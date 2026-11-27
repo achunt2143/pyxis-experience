@@ -164,7 +164,7 @@ export interface PyxisAppDef {
    * and this is ignored. See `entryUrlFor`.
    */
   devPort?: number;
-  /** Show in the LeftLauncher pinned strip. */
+  /** Pinned to the launch bar. */
   pinned?: boolean;
   defaultSize: { width: number; height: number };
   category: 'system' | 'pim' | 'utility';

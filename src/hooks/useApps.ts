@@ -121,7 +121,7 @@ export interface AppsState {
   /** Every installed app, id-sorted. Nova's list is the source of truth. */
   apps: DesktopApp[];
   byId: (id: string) => DesktopApp | undefined;
-  /** Apps to draw in the LeftLauncher's pinned strip. */
+  /** Apps pinned to the launch bar. */
   pinned: DesktopApp[];
   /** True until the first List call settles, either way. */
   loading: boolean;
