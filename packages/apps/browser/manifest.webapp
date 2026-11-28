@@ -1,5 +1,5 @@
 {
-  "id": "browser",
+  "id": "org.pyxis.browser",
   "name": "Vela",
   "version": "0.1.0",
   "type": "web",

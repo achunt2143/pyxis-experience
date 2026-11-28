@@ -39,7 +39,12 @@ const Input = RemochiInput as unknown as React.ForwardRefExoticComponent<
   React.InputHTMLAttributes<HTMLInputElement> & React.RefAttributes<HTMLInputElement>
 >;
 
-const SHELL_REQUESTERS = new Set(['bloom', 'bloom-overlay']);
+const SHELL_REQUESTERS = new Set([
+  'org.pyxis.bloom',
+  'org.pyxis.bloom-overlay',
+  'bloom',
+  'bloom-overlay',
+]);
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const PrivilegeLockContext = createContext(false);

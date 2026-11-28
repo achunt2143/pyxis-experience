@@ -172,7 +172,7 @@ describe('toasts rise from the dashboard', () => {
     );
     const toast = container.querySelector<HTMLElement>('[data-notification-id="t"]')!;
     expect(toast.textContent).toContain('Tasks');
-    const icon = toast.querySelector<HTMLElement>('[data-app-drop="tasks"]')!;
+    const icon = toast.querySelector<HTMLElement>('[data-app-drop="org.pyxis.tasks"]')!;
     expect(icon.style.borderRadius).toMatch(/^\d+px \d+px \d+px \d+px$/);
   });
 });
@@ -208,7 +208,7 @@ describe('the notification centre opens upward from the dashboard', () => {
     // Rows carry the app's name (Nova's, not the id) and its icon.
     const row = panel.querySelector<HTMLElement>('[data-notification-id="x"]')!;
     expect(row.textContent).toContain('Tasks ·');
-    expect(row.querySelector('[data-app-drop="tasks"]')).not.toBeNull();
+    expect(row.querySelector('[data-app-drop="org.pyxis.tasks"]')).not.toBeNull();
     expect(panel.querySelector('[data-notification-id="y"]')!.textContent).toContain('System ·');
   });
 

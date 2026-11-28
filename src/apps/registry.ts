@@ -43,56 +43,56 @@ export interface AppAccent {
 }
 
 export const APP_ACCENTS: Record<string, AppAccent> = {
-  terminal: {
+  'org.pyxis.terminal': {
     bg: 'linear-gradient(180deg, #243040 0%, #161e29 100%)',
     hue: '#34d399',
     border: '#334155',
     iconColor: '#34d399',
     shadow: 'rgba(15, 23, 42, 0.24)',
   },
-  browser: {
+  'org.pyxis.browser': {
     bg: 'linear-gradient(180deg, #247db7 0%, #195f8f 100%)',
     hue: '#0284c7',
     border: '#38bdf8',
     iconColor: '#ffffff',
     shadow: 'rgba(25, 95, 143, 0.22)',
   },
-  files: {
+  'org.pyxis.files': {
     bg: 'linear-gradient(180deg, #cf7824 0%, #a85b14 100%)',
     hue: '#d97706',
     border: '#f59e0b',
     iconColor: '#ffffff',
     shadow: 'rgba(168, 91, 20, 0.22)',
   },
-  notes: {
+  'org.pyxis.notes': {
     bg: 'linear-gradient(180deg, #d6a31d 0%, #b08210 100%)',
     hue: '#eab308',
     border: '#eab308',
     iconColor: '#ffffff',
     shadow: 'rgba(176, 130, 16, 0.22)',
   },
-  contacts: {
+  'org.pyxis.contacts': {
     bg: 'linear-gradient(180deg, #198f86 0%, #116b64 100%)',
     hue: '#0d9488',
     border: '#2dd4bf',
     iconColor: '#ffffff',
     shadow: 'rgba(17, 107, 100, 0.22)',
   },
-  tasks: {
+  'org.pyxis.tasks': {
     bg: 'linear-gradient(180deg, #6857d4 0%, #4d3ead 100%)',
     hue: '#7c3aed',
     border: '#818cf8',
     iconColor: '#ffffff',
     shadow: 'rgba(77, 62, 173, 0.22)',
   },
-  settings: {
+  'org.pyxis.settings': {
     bg: 'linear-gradient(180deg, #5f6f82 0%, #435060 100%)',
     hue: '#64748b',
     border: '#64748b',
     iconColor: '#f8fafc',
     shadow: 'rgba(67, 80, 96, 0.22)',
   },
-  installer: {
+  'org.pyxis.installer': {
     bg: 'linear-gradient(180deg, #d65c26 0%, #ab4214 100%)',
     hue: '#ea580c',
     border: '#fb923c',
@@ -101,8 +101,22 @@ export const APP_ACCENTS: Record<string, AppAccent> = {
   },
 };
 
-function canonicalAppId(id: string): string {
-  return id === 'browser-window' ? 'browser' : id;
+const LEGACY_APP_ID_MAP: Record<string, string> = {
+  bloom: 'org.pyxis.bloom',
+  'bloom-overlay': 'org.pyxis.bloom-overlay',
+  terminal: 'org.pyxis.terminal',
+  browser: 'org.pyxis.browser',
+  'browser-window': 'org.pyxis.browser',
+  files: 'org.pyxis.files',
+  notes: 'org.pyxis.notes',
+  contacts: 'org.pyxis.contacts',
+  tasks: 'org.pyxis.tasks',
+  settings: 'org.pyxis.settings',
+  installer: 'org.pyxis.installer',
+};
+
+export function canonicalAppId(id: string): string {
+  return LEGACY_APP_ID_MAP[id] ?? id;
 }
 
 /** An app's Lumen hue (`AppAccent.hue`), or undefined for an app Bloom has no accent for. */
@@ -207,7 +221,7 @@ export function entryUrlFor(appId: string, entry = 'index.html'): string | null 
 
 export const PYXIS_APPS: PyxisAppDef[] = [
   {
-    id: 'terminal',
+    id: 'org.pyxis.terminal',
     name: 'Terminal',
     icon: Terminal,
     devPort: 5180,
@@ -216,7 +230,7 @@ export const PYXIS_APPS: PyxisAppDef[] = [
     category: 'system',
   },
   {
-    id: 'browser',
+    id: 'org.pyxis.browser',
     name: 'Vela',
     icon: VelaIcon,
     devPort: 5181,
@@ -225,8 +239,8 @@ export const PYXIS_APPS: PyxisAppDef[] = [
     category: 'system',
   },
   {
-    id: 'files',
-    name: 'File Manager',
+    id: 'org.pyxis.files',
+    name: 'Files',
     icon: Folder,
     devPort: 5182,
     pinned: true,
@@ -234,7 +248,7 @@ export const PYXIS_APPS: PyxisAppDef[] = [
     category: 'system',
   },
   {
-    id: 'notes',
+    id: 'org.pyxis.notes',
     name: 'Notes',
     icon: StickyNote,
     devPort: 5183,
@@ -243,7 +257,7 @@ export const PYXIS_APPS: PyxisAppDef[] = [
     category: 'pim',
   },
   {
-    id: 'contacts',
+    id: 'org.pyxis.contacts',
     name: 'Contacts',
     icon: Users,
     devPort: 5184,
@@ -251,7 +265,7 @@ export const PYXIS_APPS: PyxisAppDef[] = [
     category: 'pim',
   },
   {
-    id: 'tasks',
+    id: 'org.pyxis.tasks',
     name: 'Tasks',
     icon: CheckSquare,
     devPort: 5185,
@@ -259,7 +273,7 @@ export const PYXIS_APPS: PyxisAppDef[] = [
     category: 'pim',
   },
   {
-    id: 'settings',
+    id: 'org.pyxis.settings',
     name: 'Settings',
     icon: Settings,
     devPort: 5186,
@@ -267,7 +281,7 @@ export const PYXIS_APPS: PyxisAppDef[] = [
     category: 'system',
   },
   {
-    id: 'installer',
+    id: 'org.pyxis.installer',
     name: 'App Installer',
     icon: Package,
     devPort: 5187,

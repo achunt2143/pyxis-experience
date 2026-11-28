@@ -25,8 +25,8 @@ import { TopSystemBar } from '../TopSystemBar';
 const fake = vi.hoisted(() => ({
   apps: [
     {
-      id: 'files',
-      name: 'File Manager',
+      id: 'org.pyxis.files',
+      name: 'Files',
       info: {} as DesktopApp['info'],
       entryUrl: null,
       defaultSize: { width: 720, height: 500 },
@@ -90,7 +90,7 @@ describe('TopSystemBar privilege badge', () => {
     const state: PrivilegeState = {
       active: true,
       grant: {
-        appId: 'files',
+        appId: 'org.pyxis.files',
         reason: 'Change system files',
         grantedAt: Date.now(),
         expiresAt: Date.now() + 185_000,
@@ -98,7 +98,7 @@ describe('TopSystemBar privilege badge', () => {
       },
       grants: [
         {
-          appId: 'files',
+          appId: 'org.pyxis.files',
           reason: 'Change system files',
           grantedAt: Date.now(),
           expiresAt: Date.now() + 185_000,
@@ -112,7 +112,7 @@ describe('TopSystemBar privilege badge', () => {
     expect(badge).not.toBeNull();
     expect(badge.style.borderRadius).toBe(waterdrop(24));
     expect(badge.querySelector('svg')).not.toBeNull();
-    expect(badge.textContent).toContain('File Manager');
+    expect(badge.textContent).toContain('Files');
     expect(badge.textContent).toContain('3:05');
 
     const lockBtn = screen.getByRole('button', { name: 'Lock' });
@@ -124,7 +124,7 @@ describe('TopSystemBar privilege badge', () => {
 describe('PrivilegePromptDialog', () => {
   const sampleReq: PrivilegePromptRequest = {
     requestId: 'req-1',
-    appId: 'files',
+    appId: 'org.pyxis.files',
     reason: 'Change system files',
     requestedAt: Date.now(),
     durationSecs: 300,
@@ -140,7 +140,7 @@ describe('PrivilegePromptDialog', () => {
     const dialog = document.body.querySelector<HTMLElement>('[data-privilege-dialog]')!;
     expect(dialog).not.toBeNull();
     expect(dialog.textContent).toContain(
-      'File Manager wants to change system files. Enter your password to allow this for 5 minutes.'
+      'Files wants to change system files. Enter your password to allow this for 5 minutes.'
     );
     expect(dialog.textContent).toContain(
       "Pyxis never asks for your password inside an app's window."
@@ -155,7 +155,7 @@ describe('PrivilegePromptDialog', () => {
   });
 
   it('shows error feedback on wrong password and grants privilege on correct password', async () => {
-    const req = await requestPrivilege('Change system files', 'files');
+    const req = await requestPrivilege('Change system files', 'org.pyxis.files');
     expect(req.pending).toBe(true);
     const onAuthenticated = vi.fn();
 
@@ -170,19 +170,19 @@ describe('PrivilegePromptDialog', () => {
       expect(err?.textContent).toContain('Incorrect password');
     });
     expect(onAuthenticated).not.toHaveBeenCalled();
-    expect((await getPrivilegeState('files')).active).toBe(false);
+    expect((await getPrivilegeState('org.pyxis.files')).active).toBe(false);
 
     fireEvent.change(input, { target: { value: 'pyxis' } });
     fireEvent.click(screen.getByRole('button', { name: 'Unlock' }));
 
     await waitFor(() => expect(onAuthenticated).toHaveBeenCalledTimes(1));
-    const state = await getPrivilegeState('files');
+    const state = await getPrivilegeState('org.pyxis.files');
     expect(state.active).toBe(true);
     expect(state.pending).toHaveLength(0);
   });
 
   it('dismisses the pending prompt on Cancel or Escape', async () => {
-    const req1 = await requestPrivilege('Change system files', 'files');
+    const req1 = await requestPrivilege('Change system files', 'org.pyxis.files');
     const onDismiss = vi.fn();
     const { rerender } = render(
       <PrivilegePromptDialog request={req1.request!} onDismiss={onDismiss} />
@@ -190,13 +190,13 @@ describe('PrivilegePromptDialog', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1));
-    expect((await getPrivilegeState('files')).pending).toHaveLength(0);
+    expect((await getPrivilegeState('org.pyxis.files')).pending).toHaveLength(0);
 
-    const req2 = await requestPrivilege('Change system files', 'files');
+    const req2 = await requestPrivilege('Change system files', 'org.pyxis.files');
     rerender(<PrivilegePromptDialog request={req2.request!} onDismiss={onDismiss} />);
     fireEvent.keyDown(window, { key: 'Escape' });
     await waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(2));
-    expect((await getPrivilegeState('files')).pending).toHaveLength(0);
+    expect((await getPrivilegeState('org.pyxis.files')).pending).toHaveLength(0);
   });
 
   it('traps Tab and Shift+Tab inside the dialog and restores previous focus on close', async () => {
@@ -445,7 +445,7 @@ describe('usePrivilegeState hook and ShellLayer integration', () => {
 describe('PrivilegePromptDialog actions', () => {
   const base: PrivilegePromptRequest = {
     requestId: 'req-a',
-    appId: 'files',
+    appId: 'org.pyxis.files',
     reason: 'SECRET-APP-TEXT',
     requestedAt: Date.now(),
   };
@@ -459,32 +459,32 @@ describe('PrivilegePromptDialog actions', () => {
       'package.install',
       { package: 'weather', title: 'Weather', version: '1.2' },
       'Install software',
-      'File Manager wants to install Weather 1.2.',
+      'Files wants to install Weather 1.2.',
     ],
     [
       'package.install',
       { package: 'weather' },
       'Install software',
-      'File Manager wants to install weather.',
+      'Files wants to install weather.',
     ],
-    ['package.remove', { package: 'notes' }, 'Remove software', 'File Manager wants to remove notes.'],
+    ['package.remove', { package: 'notes' }, 'Remove software', 'Files wants to remove notes.'],
     [
       'network.manage',
       { ssid: 'Home' },
       'Change network settings',
-      'File Manager wants to join the Wi-Fi network Home.',
+      'Files wants to join the Wi-Fi network Home.',
     ],
     [
       'network.manage',
       { hostname: 'box' },
       'Change network settings',
-      'File Manager wants to change the hostname to box.',
+      'Files wants to change the hostname to box.',
     ],
     [
       'accounts.manage',
       { username: 'alex' },
       'Manage users',
-      'File Manager wants to create or remove the user alex.',
+      'Files wants to create or remove the user alex.',
     ],
   ];
 
@@ -512,14 +512,14 @@ describe('PrivilegePromptDialog actions', () => {
     const dialog = dialogOf({ ...base, action: 'filesystem.system-write', durationSecs: 300 });
     expect(dialog.querySelector('h2')!.textContent).toBe('Privileged Access');
     expect(dialog.textContent).toContain(
-      'File Manager wants to change system files. Enter your password to allow this for 5 minutes.'
+      'Files wants to change system files. Enter your password to allow this for 5 minutes.'
     );
   });
 
   it('gives an unknown action a generic sentence', () => {
     const dialog = dialogOf({ ...base, action: 'time.set', details: { x: 'y' } });
     expect(dialog.querySelector('h2')!.textContent).toBe('System change');
-    expect(dialog.textContent).toContain('File Manager wants to make a system change (time.set).');
+    expect(dialog.textContent).toContain('Files wants to make a system change (time.set).');
     expect(dialog.textContent).not.toContain('SECRET-APP-TEXT');
   });
 });
@@ -528,7 +528,7 @@ describe('PrivilegePromptDialog: the shell as requester', () => {
   it('names the shell Pyxis, not Bloom', () => {
     render(
       <PrivilegePromptDialog
-        request={{ requestId: 'r-shell', appId: 'bloom', appName: 'Bloom', action: 'package.install', details: { package: 'Weather', version: '1.2' } } as never}
+        request={{ requestId: 'r-shell', appId: 'org.pyxis.bloom', appName: 'Bloom', action: 'package.install', details: { package: 'Weather', version: '1.2' } } as never}
       />
     );
     const dialog = document.body.querySelector('[data-privilege-dialog]')!;

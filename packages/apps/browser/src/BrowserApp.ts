@@ -286,7 +286,7 @@ export default view(spec, {
         return;
       }
 
-      this.setLastSession({ sessionId: res.sessionId, appId: res.appId ?? 'browser', url });
+      this.setLastSession({ sessionId: res.sessionId, appId: res.appId ?? 'org.pyxis.browser', url });
       this.setLastOpened(url);
       this.setInput(url);
       this.$.address.setValue(url);

@@ -1,5 +1,5 @@
 {
-  "id": "contacts",
+  "id": "org.pyxis.contacts",
   "name": "Contacts",
   "version": "0.1.0",
   "type": "web",

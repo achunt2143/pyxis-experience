@@ -129,7 +129,7 @@ describe('nova.List mock matches the Rust projection', () => {
     // AppHost's manifests use `entry` for the built-in-component hint
     // ('TerminalApp'); Nova's is a path. Same field name, different
     // meaning — conflating them is how the two projections got merged.
-    const terminal = (await novaList()).find((a) => a.id === 'terminal');
+    const terminal = (await novaList()).find((a) => a.id === 'org.pyxis.terminal');
     expect(terminal?.entry).toBe('index.html');
   });
 });
@@ -137,23 +137,23 @@ describe('nova.List mock matches the Rust projection', () => {
 describe('nova.GetInfo', () => {
   it('adds running, and sessionId only while running', async () => {
     const before = (await echoClient.callMethod('nova', 'org.pyxis.nova', 'GetInfo', {
-      appId: 'terminal',
+      appId: 'org.pyxis.terminal',
     })) as NovaAppInfo;
     expect(before.running).toBe(false);
     expect(before.sessionId).toBeUndefined();
 
     const launched = (await echoClient.callMethod('nova', 'org.pyxis.nova', 'Launch', {
-      appId: 'terminal',
+      appId: 'org.pyxis.terminal',
     })) as { sessionId: string };
     expect(launched.sessionId).toBeTruthy();
 
     const after = (await echoClient.callMethod('nova', 'org.pyxis.nova', 'GetInfo', {
-      appId: 'terminal',
+      appId: 'org.pyxis.terminal',
     })) as NovaAppInfo;
     expect(after.running).toBe(true);
     expect(after.sessionId).toBe(launched.sessionId);
 
-    await echoClient.callMethod('nova', 'org.pyxis.nova', 'Close', { appId: 'terminal' });
+    await echoClient.callMethod('nova', 'org.pyxis.nova', 'Close', { appId: 'org.pyxis.terminal' });
   });
 
   it('errors for an app that is not installed', async () => {

@@ -1,5 +1,5 @@
 {
-  "id": "tasks",
+  "id": "org.pyxis.tasks",
   "name": "Tasks",
   "version": "0.1.0",
   "type": "web",

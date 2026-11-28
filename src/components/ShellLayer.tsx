@@ -123,8 +123,8 @@ export const ShellLayer: React.FC<ShellLayerProps> = ({ windowStore, reporting }
       return;
     }
     // The "Browser" entry launches a real, full vela (Gecko) window directly
-    // under the unified `"browser"` identity rather than Bloom's BrowserApp stub.
-    if (appId === 'browser') {
+    // under the unified `"org.pyxis.browser"` identity rather than Bloom's BrowserApp stub.
+    if (appId === 'org.pyxis.browser' || appId === 'browser') {
       echo.openExternalBrowser(BROWSER_START_PAGE).then((res) => {
         if (!res) setLaunchError("Couldn't open the browser");
       }).catch((err) => {

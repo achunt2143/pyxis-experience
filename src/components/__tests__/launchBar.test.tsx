@@ -248,7 +248,7 @@ describe('the notification dashboard', () => {
     expect(chips.map((c) => c.dataset.dashboardChip)).toEqual(['b', 'c']);
     expect(chips[1].textContent).toContain('Title c');
     expect(chips[1].textContent).toContain('Body c');
-    expect(chips[1].querySelector('[data-app-drop="tasks"]')).not.toBeNull();
+    expect(chips[1].querySelector('[data-app-drop="org.pyxis.tasks"]')).not.toBeNull();
     const count = container.querySelector<HTMLElement>('[data-dashboard-count]')!;
     expect(count.textContent).toBe('3');
     expect(count.style.background).toBe('var(--px-spinner-red)');

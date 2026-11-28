@@ -31,7 +31,12 @@ import {
 import type { WindowsState } from '../hooks/compositorWindows';
 
 /** Evo lists the shell's own windows too; they are the desktop, not over it. */
-const SHELL_APP_IDS = new Set(['bloom', 'bloom-overlay']);
+const SHELL_APP_IDS = new Set([
+  'org.pyxis.bloom',
+  'org.pyxis.bloom-overlay',
+  'bloom',
+  'bloom-overlay',
+]);
 
 const asWallpaperId = (raw: unknown) => (isWallpaperId(raw) ? raw : undefined);
 

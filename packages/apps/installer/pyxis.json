@@ -1,5 +1,5 @@
 {
-  "id": "installer",
+  "id": "org.pyxis.installer",
   "title": "App Installer",
   "vendor": "Pyxis Project",
   "version": "0.1.0",

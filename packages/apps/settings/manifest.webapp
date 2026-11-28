@@ -1,5 +1,5 @@
 {
-  "id": "settings",
+  "id": "org.pyxis.settings",
   "name": "Settings",
   "version": "0.1.0",
   "type": "web",

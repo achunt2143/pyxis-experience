@@ -176,15 +176,34 @@ function uuid(): string {
 // running, crashed badges) without a real daemon. The mock is intentionally
 // only used when `window.__gecko_ipc` is absent.
 
+const LEGACY_BUILTIN_APP_IDS: Record<string, string> = {
+  bloom: 'org.pyxis.bloom',
+  'bloom-overlay': 'org.pyxis.bloom-overlay',
+  terminal: 'org.pyxis.terminal',
+  browser: 'org.pyxis.browser',
+  'browser-window': 'org.pyxis.browser',
+  files: 'org.pyxis.files',
+  notes: 'org.pyxis.notes',
+  contacts: 'org.pyxis.contacts',
+  tasks: 'org.pyxis.tasks',
+  settings: 'org.pyxis.settings',
+  installer: 'org.pyxis.installer',
+};
+
+function canonicalizeAppId(id: string): string {
+  const trimmed = id.trim();
+  return LEGACY_BUILTIN_APP_IDS[trimmed] ?? trimmed;
+}
+
 const MOCK_APPS = [
-  { id: 'terminal', name: 'Terminal', icon: '💻', running: false },
-  { id: 'files', name: 'File Manager', icon: '📁', running: false },
-  { id: 'settings', name: 'Settings', icon: '⚙️', running: false },
-  { id: 'browser', name: 'Vela', icon: '⛵', running: false },
-  { id: 'notes', name: 'Notes', icon: '📝', running: false },
-  { id: 'contacts', name: 'Contacts', icon: '👤', running: false },
-  { id: 'tasks', name: 'Tasks', icon: '✅', running: false },
-  { id: 'installer', name: 'App Installer', icon: '📦', running: false },
+  { id: 'org.pyxis.terminal', name: 'Terminal', icon: '💻', running: false },
+  { id: 'org.pyxis.files', name: 'Files', icon: '📁', running: false },
+  { id: 'org.pyxis.settings', name: 'Settings', icon: '⚙️', running: false },
+  { id: 'org.pyxis.browser', name: 'Vela', icon: '⛵', running: false },
+  { id: 'org.pyxis.notes', name: 'Notes', icon: '📝', running: false },
+  { id: 'org.pyxis.contacts', name: 'Contacts', icon: '👤', running: false },
+  { id: 'org.pyxis.tasks', name: 'Tasks', icon: '✅', running: false },
+  { id: 'org.pyxis.installer', name: 'App Installer', icon: '📦', running: false },
 ];
 
 // Installable `.ipk` packages the installer mock "discovers". Shaped
@@ -499,14 +518,14 @@ function mockBaseName(p: string): string {
 }
 
 const MOCK_ENTRIES: Record<string, string> = {
-  terminal: 'TerminalApp',
-  files: 'FilesApp',
-  settings: 'SettingsApp',
-  browser: 'BrowserApp',
-  notes: 'NotesApp',
-  contacts: 'ContactsApp',
-  tasks: 'TasksApp',
-  installer: 'InstallerApp',
+  'org.pyxis.terminal': 'TerminalApp',
+  'org.pyxis.files': 'FilesApp',
+  'org.pyxis.settings': 'SettingsApp',
+  'org.pyxis.browser': 'BrowserApp',
+  'org.pyxis.notes': 'NotesApp',
+  'org.pyxis.contacts': 'ContactsApp',
+  'org.pyxis.tasks': 'TasksApp',
+  'org.pyxis.installer': 'InstallerApp',
 };
 
 function mockManifests() {
@@ -542,25 +561,25 @@ function mockManifests() {
  * opkg-over-system precedence on a shared id mirrors nova.rs::reload's scan
  * order + tier_may_claim_id.
  */
-const MOCK_PIM_APPS = new Set(['notes', 'contacts', 'tasks']);
+const MOCK_PIM_APPS = new Set(['org.pyxis.notes', 'org.pyxis.contacts', 'org.pyxis.tasks']);
 
 const MOCK_APP_ACCENTS: Record<string, string> = {
-  terminal: '#34d399',
-  browser: '#0284c7',
-  files: '#d97706',
-  notes: '#eab308',
-  contacts: '#0d9488',
-  tasks: '#7c3aed',
-  settings: '#64748b',
-  installer: '#ea580c',
+  'org.pyxis.terminal': '#34d399',
+  'org.pyxis.browser': '#0284c7',
+  'org.pyxis.files': '#d97706',
+  'org.pyxis.notes': '#eab308',
+  'org.pyxis.contacts': '#0d9488',
+  'org.pyxis.tasks': '#7c3aed',
+  'org.pyxis.settings': '#64748b',
+  'org.pyxis.installer': '#ea580c',
 };
 
 const MOCK_APP_CAPABILITIES: Record<string, string[]> = {
-  terminal: ['terminal'],
-  files: ['filesystem:read', 'filesystem:write', 'filesystem:user', 'filesystem:system'],
-  settings: ['power', 'audio', 'network:read', 'network:manage', 'settings:write'],
-  browser: ['network:read', 'browser'],
-  installer: ['appManager:install', 'appManager:manage'],
+  'org.pyxis.terminal': ['terminal'],
+  'org.pyxis.files': ['filesystem:read', 'filesystem:write', 'filesystem:user', 'filesystem:system'],
+  'org.pyxis.settings': ['power', 'audio', 'network:read', 'network:manage', 'settings:write'],
+  'org.pyxis.browser': ['network:read', 'browser'],
+  'org.pyxis.installer': ['appManager:install', 'appManager:manage'],
 };
 
 const mockRevokedPermissions = new Map<string, Set<string>>();
@@ -630,7 +649,8 @@ function mockNovaRegistry(): NovaAppInfo[] {
 }
 
 function sessionsForApp(appId: string): MockSession[] {
-  return Array.from(mockSessions.values()).filter((s) => s.appId === appId);
+  const canonical = canonicalizeAppId(appId);
+  return Array.from(mockSessions.values()).filter((s) => canonicalizeAppId(s.appId) === canonical);
 }
 
 function mockResponse(
@@ -662,7 +682,7 @@ function mockResponse(
   if (iface.endsWith('appHost') || iface.endsWith('AppHost')) {
     switch (method) {
       case 'LaunchApp': {
-        const appId = String(args.appId ?? args.app_id ?? '');
+        const appId = canonicalizeAppId(String(args.appId ?? args.app_id ?? ''));
         const sessionId = uuid();
         const startedAt = mockNowSecs();
         const pid = Math.floor(Math.random() * 32000) + 1000;
@@ -1076,7 +1096,7 @@ function mockResponse(
   if (iface.endsWith('nova') || iface.endsWith('Nova')) {
     switch (method) {
       case 'Launch': {
-        const appId = String(args.appId ?? args.app_id ?? '');
+        const appId = canonicalizeAppId(String(args.appId ?? args.app_id ?? ''));
         // Single-instance: raise an existing live session instead of spawning.
         const existing = sessionsForApp(appId).find(
           (s) => s.state === 'running' || s.state === 'starting'
@@ -1093,7 +1113,7 @@ function mockResponse(
         return { sessionId: res?.sessionId ?? uuid(), appId, raised: false };
       }
       case 'Close': {
-        const appId = String(args.appId ?? '');
+        const appId = canonicalizeAppId(String(args.appId ?? ''));
         const s = sessionsForApp(appId)[0];
         if (!s) return { appId, sessionId: null };
         mockResponse('org.pyxis.appHost', 'CloseApp', { sessionId: s.sessionId }, fanOut);
@@ -1103,7 +1123,7 @@ function mockResponse(
         // No real compositor stacking to affect in the dev/browser mock —
         // just report the already-running session's first surface, so
         // callers (Bloom's dock) get the same shape as the native response.
-        const appId = String(args.appId ?? '');
+        const appId = canonicalizeAppId(String(args.appId ?? ''));
         const s = sessionsForApp(appId).find(
           (x) => x.state === 'running' || x.state === 'starting'
         );
@@ -1122,7 +1142,7 @@ function mockResponse(
         if (typeof window !== 'undefined') {
           window.open(url, '_blank', 'noopener,noreferrer');
         }
-        return { sessionId: uuid(), appId: 'browser', url };
+        return { sessionId: uuid(), appId: 'org.pyxis.browser', url };
       }
       case 'GetAppIcon':
         return { icon: null };
@@ -1131,7 +1151,7 @@ function mockResponse(
         // carries no `running`/`sessionId`; liveness comes from AppHost.
         return { apps: mockNovaRegistry() };
       case 'GetInfo': {
-        const appId = String(args.appId ?? '');
+        const appId = canonicalizeAppId(String(args.appId ?? ''));
         const info = mockNovaRegistry().find((x) => x.id === appId);
         if (!info) return { error: `app '${appId}' is not installed` };
         // GetInfo alone adds liveness, and sessionId only while running.
@@ -1159,7 +1179,8 @@ function mockResponse(
             effective: effectiveMockPermissions(app.id, declared),
           };
         };
-        const appId = typeof args.appId === 'string' && args.appId ? args.appId : null;
+        const rawAppId = typeof args.appId === 'string' && args.appId ? args.appId : null;
+        const appId = rawAppId ? canonicalizeAppId(rawAppId) : null;
         if (appId) {
           const app = registry.find((x) => x.id === appId);
           if (!app) return { error: `app '${appId}' is not installed` };
@@ -1168,7 +1189,7 @@ function mockResponse(
         return { apps: registry.map(buildEntry) };
       }
       case 'SetPermission': {
-        const appId = String(args.appId ?? '');
+        const appId = canonicalizeAppId(String(args.appId ?? ''));
         const permission = String(args.permission ?? '');
         const granted = Boolean(args.granted);
         const app = mockNovaRegistry().find((x) => x.id === appId);
@@ -1749,9 +1770,10 @@ function emitPrivilegeSignal(
 export function emitMockPrivilegeAction(
   action: string,
   details: Record<string, string>,
-  appId = 'installer',
+  appId = 'org.pyxis.installer',
   reason = 'An app-supplied reason that the dialog never shows'
 ): string {
+  appId = canonicalizeAppId(appId);
   const now = Date.now();
   const req: MockPrivilegeRequest = {
     requestId: uuid(),
@@ -1787,7 +1809,7 @@ function mockPrivilege(
 
   switch (method.toLowerCase()) {
     case 'request': {
-      const appId = String(args.appId ?? args.app_id ?? 'files').trim() || 'files';
+      const appId = canonicalizeAppId(String(args.appId ?? args.app_id ?? 'org.pyxis.files').trim() || 'org.pyxis.files');
       const reason =
         typeof args.reason === 'string' && args.reason.trim()
           ? args.reason.trim()
@@ -1832,12 +1854,12 @@ function mockPrivilege(
     }
 
     case 'getstate': {
-      const appId = typeof args.appId === 'string' && args.appId ? args.appId : undefined;
+      const appId = typeof args.appId === 'string' && args.appId ? canonicalizeAppId(args.appId) : undefined;
       return buildMockPrivilegeState(appId, now);
     }
 
     case 'revoke': {
-      const appId = typeof args.appId === 'string' && args.appId ? args.appId : undefined;
+      const appId = typeof args.appId === 'string' && args.appId ? canonicalizeAppId(args.appId) : undefined;
       let changed = false;
       if (appId) {
         const prev = mockPrivilegeGrants.get(appId);
@@ -1868,12 +1890,13 @@ function mockPrivilege(
           : typeof args.request_id === 'string' && args.request_id
             ? args.request_id
             : undefined;
-      const appIdArg =
+      const rawAppIdArg =
         typeof args.appId === 'string' && args.appId
           ? args.appId
           : typeof args.app_id === 'string' && args.app_id
             ? args.app_id
             : undefined;
+      const appIdArg = rawAppIdArg ? canonicalizeAppId(rawAppIdArg) : undefined;
 
       const reqIdx = requestId
         ? mockPrivilegePending.findIndex((p) => p.requestId === requestId)
@@ -1883,7 +1906,7 @@ function mockPrivilege(
             ? 0
             : -1;
       const req = reqIdx >= 0 ? mockPrivilegePending[reqIdx] : undefined;
-      const targetAppId = req?.appId ?? appIdArg ?? 'files';
+      const targetAppId = req?.appId ?? appIdArg ?? 'org.pyxis.files';
 
       if (!verifyMockAccountPassword(password)) {
         recordPrivilegeAudit(targetAppId, 'denied', req?.reason);
@@ -1932,12 +1955,13 @@ function mockPrivilege(
           : typeof args.request_id === 'string' && args.request_id
             ? args.request_id
             : undefined;
-      const appId =
+      const rawAppId =
         typeof args.appId === 'string' && args.appId
           ? args.appId
           : typeof args.app_id === 'string' && args.app_id
             ? args.app_id
             : undefined;
+      const appId = rawAppId ? canonicalizeAppId(rawAppId) : undefined;
 
       let removed: MockPrivilegeRequest[] = [];
       if (requestId) {

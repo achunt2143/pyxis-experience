@@ -173,7 +173,7 @@ describe('the privilege mock honours the contract', () => {
     const offReq = onPrivilegeRequested((r) => requested.push(r.requestId));
     const offChg = onPrivilegeChanged((s) => changed.push(s.active));
 
-    const req = await requestPrivilege('Edit /etc/hosts', 'files');
+    const req = await requestPrivilege('Edit /etc/hosts', 'org.pyxis.files');
     expect(req.granted).toBe(false);
     expect(req.pending).toBe(true);
     expect(req.requestId).toBeTruthy();
@@ -185,24 +185,24 @@ describe('the privilege mock honours the contract', () => {
     const ok = await authenticatePrivilege({
       password: MOCK_PASSWORD,
       requestId: req.requestId,
-      appId: 'files',
+      appId: 'org.pyxis.files',
     });
     expect(ok.ok).toBe(true);
     if (ok.ok) {
-      expect(ok.grant?.appId).toBe('files');
+      expect(ok.grant?.appId).toBe('org.pyxis.files');
       expect(ok.grant?.remainingSecs).toBeGreaterThan(0);
     }
 
-    const st = await getPrivilegeState('files');
+    const st = await getPrivilegeState('org.pyxis.files');
     expect(st.active).toBe(true);
-    expect(st.grant?.appId).toBe('files');
+    expect(st.grant?.appId).toBe('org.pyxis.files');
 
-    expect(await revokePrivilege('files')).toBe(true);
-    const after = await getPrivilegeState('files');
+    expect(await revokePrivilege('org.pyxis.files')).toBe(true);
+    const after = await getPrivilegeState('org.pyxis.files');
     expect(after.active).toBe(false);
     expect(changed.at(-1)).toBe(false);
 
-    const dismissed = await dismissPrivilegePrompt({ appId: 'files' });
+    const dismissed = await dismissPrivilegePrompt({ appId: 'org.pyxis.files' });
     expect(dismissed).toBe(true);
 
     offReq();

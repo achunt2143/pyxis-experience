@@ -167,7 +167,12 @@ function emit(next: Snapshot) {
   listeners.forEach((l) => l());
 }
 
-const SHELL_APP_IDS = new Set(['bloom', 'bloom-overlay']);
+const SHELL_APP_IDS = new Set([
+  'org.pyxis.bloom',
+  'org.pyxis.bloom-overlay',
+  'bloom',
+  'bloom-overlay',
+]);
 
 let storeEpoch = 0;
 

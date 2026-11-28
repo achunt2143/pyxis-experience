@@ -496,13 +496,13 @@ describe('Files: privileged access unlock', () => {
     expect(shown($(m.host, '[data-files-lock]'))).toBe(false);
     expect(buttonText(m.host, 'New Folder')!.disabled).toBe(true);
 
-    // Clicking "Unlock to make changes" raises a pending privilege request for 'files'.
+    // Clicking "Unlock to make changes" raises a pending privilege request for 'org.pyxis.files'.
     await click($(m.host, '[data-files-unlock]'));
     await flush();
-    const pendingState = await getPrivilegeState('files');
+    const pendingState = await getPrivilegeState('org.pyxis.files');
     expect(pendingState.active).toBe(false);
     expect(pendingState.pending).toHaveLength(1);
-    expect(pendingState.pending[0]!.appId).toBe('files');
+    expect(pendingState.pending[0]!.appId).toBe('org.pyxis.files');
 
     // Simulate overlay password authentication -> PrivilegeChanged unlocks Files.
     await act(async () => {
@@ -546,7 +546,7 @@ describe('Files: privileged access unlock', () => {
     // Clicking "Lock" in the status bar revokes privilege immediately.
     await click($(m.host, '[data-files-lock]'));
     await flush();
-    expect((await getPrivilegeState('files')).active).toBe(false);
+    expect((await getPrivilegeState('org.pyxis.files')).active).toBe(false);
     expect(buttonText(m.host, 'New Folder')!.disabled).toBe(true);
     expect(status(m.host)).toContain('Read-only: outside your home, files can be opened but not changed');
     expect(shown($(m.host, '[data-files-unlock]'))).toBe(true);
@@ -593,7 +593,7 @@ describe('Files: Wave A polish, validation, cache, navigation & keyboard', () =>
     // Grant privilege for /
     await click($(m.host, '[data-files-unlock]'));
     await flush();
-    const pending = (await getPrivilegeState('files')).pending[0]!;
+    const pending = (await getPrivilegeState('org.pyxis.files')).pending[0]!;
     await act(async () => {
       await authenticatePrivilege({ password: 'pyxis', requestId: pending.requestId });
     });

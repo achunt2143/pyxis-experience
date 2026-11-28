@@ -326,7 +326,12 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
           | { sessions?: Array<{ sessionId: string; appId: string; state?: string }> }
           | undefined;
         const targets = (res?.sessions ?? []).filter(
-          (s) => s.appId !== 'bloom' && s.appId !== 'lock' && (s.state === 'running' || s.state === 'suspended')
+          (s) =>
+            s.appId !== 'org.pyxis.bloom' &&
+            s.appId !== 'org.pyxis.bloom-overlay' &&
+            s.appId !== 'bloom' &&
+            s.appId !== 'lock' &&
+            (s.state === 'running' || s.state === 'suspended')
         );
         await Promise.allSettled(
           targets.map((s) =>

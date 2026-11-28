@@ -160,15 +160,15 @@ export default view(spec, {
     const offPrivilege = onPrivilegeChanged((state) => {
       if (this.destroyed) return;
       const next =
-        state.grants.some((g) => g.appId === 'files' && g.remainingSecs > 0) ||
-        (state.active && state.grant?.appId === 'files');
+        state.grants.some((g) => (g.appId === 'org.pyxis.files' || g.appId === 'files') && g.remainingSecs > 0) ||
+        (state.active && (state.grant?.appId === 'org.pyxis.files' || state.grant?.appId === 'files'));
       if (next !== this._privileged) {
         this._privileged = next;
         this.sync();
       }
     });
     onDestroy(this, offPrivilege);
-    void getPrivilegeState('files').then((state) => {
+    void getPrivilegeState('org.pyxis.files').then((state) => {
       if (this.destroyed) return;
       const next = !!state.active;
       if (next !== this._privileged) {
@@ -365,11 +365,11 @@ export default view(spec, {
     return true;
   },
   requestUnlock() {
-    void requestPrivilege('Change system files', 'files');
+    void requestPrivilege('Change system files', 'org.pyxis.files');
     return true;
   },
   revokeUnlock() {
-    void revokePrivilege('files');
+    void revokePrivilege('org.pyxis.files');
     return true;
   },
   openEntry(_sender, event) {

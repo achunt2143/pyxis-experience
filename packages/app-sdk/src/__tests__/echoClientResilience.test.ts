@@ -102,21 +102,21 @@ describe('EchoClient resilience and mock alignment', () => {
       apps: Array<{ id: string; name: string; accent: string | null }>;
     };
     const byId = Object.fromEntries(listRes.apps.map((a) => [a.id, a]));
-    expect(byId.files?.name).toBe('File Manager');
-    expect(byId.terminal?.accent).toBe('#34d399');
-    expect(byId.browser?.accent).toBe('#0284c7');
-    expect(byId.files?.accent).toBe('#d97706');
-    expect(byId.notes?.accent).toBe('#eab308');
-    expect(byId.contacts?.accent).toBe('#0d9488');
-    expect(byId.tasks?.accent).toBe('#7c3aed');
-    expect(byId.settings?.accent).toBe('#64748b');
-    expect(byId.installer?.accent).toBe('#ea580c');
+    expect(byId['org.pyxis.files']?.name).toBe('Files');
+    expect(byId['org.pyxis.terminal']?.accent).toBe('#34d399');
+    expect(byId['org.pyxis.browser']?.accent).toBe('#0284c7');
+    expect(byId['org.pyxis.files']?.accent).toBe('#d97706');
+    expect(byId['org.pyxis.notes']?.accent).toBe('#eab308');
+    expect(byId['org.pyxis.contacts']?.accent).toBe('#0d9488');
+    expect(byId['org.pyxis.tasks']?.accent).toBe('#7c3aed');
+    expect(byId['org.pyxis.settings']?.accent).toBe('#64748b');
+    expect(byId['org.pyxis.installer']?.accent).toBe('#ea580c');
 
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
     const ext = (await echoClient.callMethod('nova', 'org.pyxis.nova', 'OpenExternalBrowser', {
       url: 'https://example.com',
     })) as { appId: string; sessionId: string; url: string };
-    expect(ext.appId).toBe('browser');
+    expect(ext.appId).toBe('org.pyxis.browser');
     expect(openSpy).toHaveBeenCalled();
   });
 });

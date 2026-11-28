@@ -329,20 +329,20 @@ export function applyShellTint(tint: ShellTint, el: HTMLElement): void {
  * `manifest.webapp` / `pyxis.json` `"accent"` field and Bloom's `APP_ACCENTS`.
  */
 export const BUILTIN_APP_ACCENTS: Readonly<Record<string, string>> = {
-  terminal: '#34d399',
-  browser: '#0284c7',
-  'browser-window': '#0284c7',
-  files: '#d97706',
-  notes: '#eab308',
-  contacts: '#0d9488',
-  tasks: '#7c3aed',
-  settings: '#64748b',
-  installer: '#ea580c',
+  'org.pyxis.terminal': '#34d399',
+  'org.pyxis.browser': '#0284c7',
+  'org.pyxis.files': '#d97706',
+  'org.pyxis.notes': '#eab308',
+  'org.pyxis.contacts': '#0d9488',
+  'org.pyxis.tasks': '#7c3aed',
+  'org.pyxis.settings': '#64748b',
+  'org.pyxis.installer': '#ea580c',
 };
 
 /**
  * Resolve an app's `#rrggbb` accent from an explicit hex string or from its
- * app id / Duyo root kind name (e.g. `'notes'` or `'Notes.App'`).
+ * app id / Duyo root kind name (e.g. `'org.pyxis.notes'`, legacy `'notes'`,
+ * or `'Notes.App'`).
  */
 export function resolveAppAccent(
   accent?: string | null,
@@ -355,8 +355,12 @@ export function resolveAppAccent(
   if (typeof appIdOrRootKind === 'string' && appIdOrRootKind.length > 0) {
     const lower = appIdOrRootKind.trim().toLowerCase();
     if (BUILTIN_APP_ACCENTS[lower]) return BUILTIN_APP_ACCENTS[lower];
+    const prefixed = `org.pyxis.${lower === 'browser-window' ? 'browser' : lower}`;
+    if (BUILTIN_APP_ACCENTS[prefixed]) return BUILTIN_APP_ACCENTS[prefixed];
     const head = lower.split('.')[0];
-    if (head && BUILTIN_APP_ACCENTS[head]) return BUILTIN_APP_ACCENTS[head];
+    if (head && BUILTIN_APP_ACCENTS[`org.pyxis.${head}`]) {
+      return BUILTIN_APP_ACCENTS[`org.pyxis.${head}`];
+    }
   }
   return undefined;
 }

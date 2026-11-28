@@ -1,6 +1,6 @@
 {
-  "id": "files",
-  "name": "File Manager",
+  "id": "org.pyxis.files",
+  "name": "Files",
   "version": "0.1.0",
   "type": "web",
   "entry": "index.html",

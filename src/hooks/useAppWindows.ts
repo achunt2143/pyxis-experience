@@ -16,7 +16,12 @@ export function useCompositorWindows(): WindowsState {
   return state;
 }
 
-const SHELL_APP_IDS = new Set(['bloom', 'bloom-overlay']);
+const SHELL_APP_IDS = new Set([
+  'org.pyxis.bloom',
+  'org.pyxis.bloom-overlay',
+  'bloom',
+  'bloom-overlay',
+]);
 
 export interface AppWindows {
   views: AppWindowView[];

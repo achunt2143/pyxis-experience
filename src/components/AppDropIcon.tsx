@@ -1,7 +1,7 @@
 import { Bell, Package, type LucideIcon } from 'lucide-react';
 import { waterdrop } from '@pyxis/app-sdk';
 import { useApps } from '../hooks/useApps';
-import { appHue, getAppAccent } from '../apps/registry';
+import { appHue, canonicalAppId, getAppAccent } from '../apps/registry';
 import { AppIcon } from './AppIcon';
 import { VelaIcon } from './VelaIcon';
 
@@ -29,7 +29,7 @@ export function AppDropIcon({
   fallback?: LucideIcon;
 }) {
   const { apps } = useApps();
-  const canonicalId = appId === 'browser-window' ? 'browser' : appId;
+  const canonicalId = appId ? canonicalAppId(appId) : appId;
   const app = canonicalId ? apps.find((a) => a.id === canonicalId || a.id === appId) : undefined;
   const rawAccent = app?.accent ?? (canonicalId ? appHue(canonicalId) : undefined);
   const accent = canonicalId && rawAccent ? getAppAccent(canonicalId, rawAccent) : null;

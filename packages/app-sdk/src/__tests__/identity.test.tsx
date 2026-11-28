@@ -191,16 +191,18 @@ describe('font weight, accents, and accessibility attributes', () => {
   it('aligns display weight to 400 and BUILTIN_APP_ACCENTS to manifest hues', () => {
     expect(IDENTITY_FONT_WEIGHTS.display).toBe(400);
     expect(BUILTIN_APP_ACCENTS).toMatchObject({
-      terminal: '#34d399',
-      browser: '#0284c7',
-      files: '#d97706',
-      notes: '#eab308',
-      contacts: '#0d9488',
-      tasks: '#7c3aed',
-      settings: '#64748b',
-      installer: '#ea580c',
+      'org.pyxis.terminal': '#34d399',
+      'org.pyxis.browser': '#0284c7',
+      'org.pyxis.files': '#d97706',
+      'org.pyxis.notes': '#eab308',
+      'org.pyxis.contacts': '#0d9488',
+      'org.pyxis.tasks': '#7c3aed',
+      'org.pyxis.settings': '#64748b',
+      'org.pyxis.installer': '#ea580c',
     });
     expect(resolveAppAccent(undefined, 'browser-window')).toBe('#0284c7');
+    expect(resolveAppAccent(undefined, 'browser')).toBe('#0284c7');
+    expect(resolveAppAccent(undefined, 'org.pyxis.browser')).toBe('#0284c7');
   });
 
   it('appAccentTokens sets --px-accent only, so Remochi keeps amber for "on" and sky blue for interaction', () => {
