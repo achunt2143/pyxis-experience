@@ -14,7 +14,7 @@ that follows window focus, and a bell drawn as light instead of a box.
 |---|---|---|
 | `remochi` | 0.5.1 (npm has 0.6.0) | 0.6.0: `Label`, `RepanelStack` `upcoming` / `keepPast`, `Repanel` `hint` / `sequence` / `peekLabel`, motion modes |
 | `@duyojs/duyo` remochi pack | 1.1.3, a hand-listed set of `remochi.*` kinds built for 0.5 | `remochi.Label` and the 0.6 props above on `remochi.RepanelStack` / `remochi.Repanel` |
-| Echo `org.geckoOS.terminal` | `Open {cols, rows}`, `Write`, `Resize`, `Close`; `TerminalOutput`, `TerminalClosed {terminalId}` | the session's folder, its foreground job, its exit code, and `Open` taking a starting folder |
+| Echo `org.pyxis.terminal` | `Open {cols, rows}`, `Write`, `Resize`, `Close`; `TerminalOutput`, `TerminalClosed {terminalId}` | the session's folder, its foreground job, its exit code, and `Open` taking a starting folder |
 | App SDK `createPyxisPacks` | maps every app's accent onto `--mochi-accent` | see decision D2 |
 | Terminal app | tabs (`Terminal.Tab`), 7 icon buttons, quick-keys ribbon, Tokyo Night colours hard-coded in `TerminalScreens.tsx`, `defaultTheme: 'dark'` | everything below |
 

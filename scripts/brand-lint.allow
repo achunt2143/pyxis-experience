@@ -1,0 +1,4 @@
+# Paths the brand lint (geckos/scripts/brand-lint.sh) skips. '*' also matches '/'.
+CHANGELOG*
+INTEGRATION_NOTES.md
+scripts/brand-lint.allow

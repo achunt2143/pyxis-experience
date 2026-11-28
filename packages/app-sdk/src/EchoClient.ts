@@ -4,9 +4,9 @@
  * Thin wrapper around the Pyxis Echo IPC bus.
  *
  * In native (Synergy/gecko bridge) context, `window.pyxis` is injected by
- * `gecko/bridge/extension/gaia-bridge.js` (via the content script) once the
+ * `gecko/bridge/extension/pyxis-bridge.js` (via the content script) once the
  * extension's native-messaging handshake with `pyxis-native-host.rs`
- * completes. Its real shape (see gaia-bridge.js) is:
+ * completes. Its real shape (see pyxis-bridge.js) is:
  *
  *   window.pyxis.initialized: boolean
  *   b.callService(service, method, params) => Promise<result>
@@ -67,13 +67,13 @@ declare global {
   interface Window {
     pyxis?: PyxisBridge;
     /** @deprecated The pre-rename name of `window.pyxis`; the bridge logs each use. */
-    geckoOS?: PyxisBridge;
+    geckoOS?: PyxisBridge; // brand-lint: allow
   }
 
   interface WindowEventMap {
     pyxisReady: CustomEvent<PyxisBridge>;
     /** @deprecated Legacy name of `pyxisReady`. */
-    geckoOSReady: CustomEvent<PyxisBridge>;
+    geckoOSReady: CustomEvent<PyxisBridge>; // brand-lint: allow
   }
 }
 
@@ -116,7 +116,7 @@ function waitForBridgeReadyCancelable(timeoutMs = 3000): {
       if (settled) return;
       settled = true;
       window.removeEventListener('pyxisReady', onReady);
-      window.removeEventListener('geckoOSReady', onReady);
+      window.removeEventListener('geckoOSReady', onReady); // brand-lint: allow
       clearInterval(pollId);
       clearTimeout(timer);
       resolve(result);
@@ -124,7 +124,7 @@ function waitForBridgeReadyCancelable(timeoutMs = 3000): {
     finishRef = finish;
     const onReady = () => finish(true);
     window.addEventListener('pyxisReady', onReady);
-    window.addEventListener('geckoOSReady', onReady);
+    window.addEventListener('geckoOSReady', onReady); // brand-lint: allow
     // Poll too, not just listen for the event (real bug found via a real
     // report, 2026-07-07): the ORIGINAL version of this function bailed
     // out instantly and permanently if `window.pyxis` didn't exist yet

@@ -26,7 +26,7 @@ describe('EchoClient resilience and mock alignment', () => {
     });
   });
 
-  it('onSignal attaches native listener once geckoOSReady resolves after early mount', async () => {
+  it('onSignal attaches native listener once geckoOSReady resolves after early mount', async () => { // brand-lint: allow
     Object.defineProperty(window, 'location', {
       value: { protocol: 'pyxis:', href: 'pyxis://bloom/index.html' },
       writable: true,

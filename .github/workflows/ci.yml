@@ -41,3 +41,6 @@ jobs:
       - name: vitest
         working-directory: pyxis-experience
         run: npm test
+      - name: brand lint
+        working-directory: pyxis-experience
+        run: ../geckos/scripts/brand-lint.sh .

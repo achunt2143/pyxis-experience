@@ -11,7 +11,7 @@
 import { echoClient, getClock, setTimezone, TIME_IFACE, type EchoClock, type TimezoneChange } from '@pyxis/app-sdk';
 
 function bridge() {
-  return typeof window !== 'undefined' && (window.pyxis ?? window.geckoOS)?.initialized ? (window.pyxis ?? window.geckoOS)! : null;
+  return typeof window !== 'undefined' && (window.pyxis ?? window.geckoOS)?.initialized ? (window.pyxis ?? window.geckoOS)! : null; // brand-lint: allow
 }
 
 /** Sets the zone; rejects with the bridge's or the service's reason. */
