@@ -1,0 +1,43 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: eslint and vitest
+    runs-on: ubuntu-latest
+    steps:
+      # Vitest contract tests read Rust source from ../../../../geckos/... (a
+      # sibling of this repo), so both repos go side by side:
+      #   $GITHUB_WORKSPACE/pyxis-experience  and  $GITHUB_WORKSPACE/geckos
+      - uses: actions/checkout@v4
+        with:
+          path: pyxis-experience
+      - uses: actions/checkout@v4
+        with:
+          repository: achunt2143/geckos
+          path: geckos
+          # Contract tests track the Rust side of the same release. Change the
+          # ref if the geckos default branch is behind. If that repo is
+          # private, add a token with read access: `token: ${{ secrets.GECKOS_READ_TOKEN }}`.
+          ref: release/alpha6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: pyxis-experience/package-lock.json
+      - name: npm ci
+        working-directory: pyxis-experience
+        run: npm ci
+      - name: eslint
+        working-directory: pyxis-experience
+        run: npx eslint .
+      - name: vitest
+        working-directory: pyxis-experience
+        run: npm test
