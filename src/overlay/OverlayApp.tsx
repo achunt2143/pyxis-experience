@@ -18,7 +18,7 @@ import { useAppIdentity } from './useAppIdentity';
  * Bloom's overlay: the shell UI that has to be seen over app windows.
  *
  * vela opens this page as a second window of the shell (`--pyxis-overlay
- * overlay.html`, passed by geckoOS-boot). The window covers the whole screen
+ * overlay.html`, passed by pyxis-boot). The window covers the whole screen
  * and is transparent wherever nothing is drawn. Evo stacks it above every
  * app, and only the areas it reports (see useOverlayRegion) take clicks.
  * Everything else passes through to the app or desktop beneath. See

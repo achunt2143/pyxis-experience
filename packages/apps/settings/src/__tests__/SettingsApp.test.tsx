@@ -80,14 +80,14 @@ describe('Settings: the shell', () => {
 
   it('puts the OS version from system.getInfo in the rail footer', async () => {
     m = await mountSettings();
-    expect(m.host.textContent).toContain('Pyxis OS 0.5.0');
+    expect(m.host.textContent).toContain('Pyxis OS 0.6.0-alpha6');
   });
 
   it('says just "Pyxis OS" when the system service did not answer', async () => {
     echo.info = null;
     m = await mountSettings();
     expect(m.host.textContent).toContain('Pyxis OS');
-    expect(m.host.textContent).not.toContain('Pyxis OS 0.5.0');
+    expect(m.host.textContent).not.toContain('Pyxis OS 0.6.0-alpha6');
   });
 });
 
@@ -159,7 +159,7 @@ describe('Settings: About', () => {
     await openSection(m.host, 'about');
     const rows = Object.fromEntries($$(m.host, '[data-about]').map((r) => [r.dataset.about, r.textContent]));
     expect(Object.keys(rows)).toEqual(['os', 'kernel', 'memory', 'cpu', 'hostname', 'uptime']);
-    expect(rows.os).toContain('Pyxis OS 0.5.0 (build 1234)');
+    expect(rows.os).toContain('Pyxis 0.6.0-alpha6 (dev) (build 1234)');
     expect(rows.kernel).toContain('Linux 6.12.1');
     expect(rows.memory).toContain('4.0 GB (3.0 GB available)');
     expect(rows.cpu).toContain('QEMU Virtual CPU · 4 cores');

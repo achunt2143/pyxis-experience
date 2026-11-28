@@ -33,6 +33,18 @@ describe('aboutRows', () => {
     );
   });
 
+  it('shows the release channel after the version', () => {
+    expect(byKey({ ...GET_INFO, os: { name: 'Pyxis', version: '0.6.0-alpha6', channel: 'dev' } }).os).toBe('Pyxis 0.6.0-alpha6 (dev)');
+    expect(byKey({ ...GET_INFO, os: { name: 'Pyxis', version: '0.6.0-alpha6', channel: 'dev', build: '1234' } }).os).toBe(
+      'Pyxis 0.6.0-alpha6 (dev) (build 1234)'
+    );
+  });
+
+  it('leaves the channel out when getInfo has none or says unknown', () => {
+    expect(byKey({ ...GET_INFO, os: { name: 'Pyxis', version: '0.6.0-alpha6' } }).os).toBe('Pyxis 0.6.0-alpha6');
+    expect(byKey({ ...GET_INFO, os: { name: 'Pyxis', version: '0.6.0-alpha6', channel: 'Unknown' } }).os).toBe('Pyxis 0.6.0-alpha6');
+  });
+
   it('says unknown for a field getInfo nulled, and for deviceinfo’s "Unknown"', () => {
     const partial = { ...GET_INFO, kernel: null, memory: null, hostname: null, os: { name: 'Unknown', version: 'Unknown', build: 'Unknown' } };
     expect(byKey(partial)).toMatchObject({ os: UNKNOWN, kernel: UNKNOWN, memory: UNKNOWN, hostname: UNKNOWN });

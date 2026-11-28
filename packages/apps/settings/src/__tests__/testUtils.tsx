@@ -157,7 +157,15 @@ export function installEcho() {
   ];
   echo.info = {
     hostname: 'pyxis-vm',
-    os: { name: 'Pyxis OS', version: '0.5.0', build: '1234' },
+    os: {
+      id: 'pyxis',
+      name: 'Pyxis',
+      version: '0.6.0-alpha6',
+      version_name: 'alpha6',
+      pretty_name: 'Pyxis 0.6.0-alpha6 (dev)',
+      channel: 'dev',
+      build: '1234',
+    },
     kernel: { name: 'Linux', release: '6.12.1' },
     cpu: { count: 4, model: 'QEMU Virtual CPU' },
     memory: { total: 4 * 1024 ** 3, available: 3 * 1024 ** 3 },

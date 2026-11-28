@@ -11,7 +11,16 @@ export const SYSTEM_IFACE = 'org.pyxis.system';
 /** The parts of `getInfo` About reads; everything optional, since any field may be null. */
 export interface SystemInfo {
   hostname?: string | null;
-  os?: { name?: string; version?: string; build?: string } | null;
+  os?: {
+    id?: string;
+    name?: string;
+    version?: string;
+    version_name?: string;
+    pretty_name?: string;
+    /** The release channel from /etc/os-release, e.g. "dev" or "stable". */
+    channel?: string;
+    build?: string;
+  } | null;
   kernel?: { name?: string; release?: string; version?: string } | null;
   cpu?: { count?: number; model?: string; frequency?: string } | null;
   memory?: { total?: number; available?: number; used?: number } | null;
@@ -72,7 +81,11 @@ export function aboutRows(info: SystemInfo | null): AboutRow[] {
   const osName = known(os?.name);
   const osVersion = known(os?.version);
   const osBuild = known(os?.build);
-  const osText = osName || osVersion ? [osName, osVersion].filter(Boolean).join(' ') + (osBuild ? ` (build ${osBuild})` : '') : null;
+  const osChannel = known(os?.channel);
+  const osText =
+    osName || osVersion
+      ? [osName, osVersion].filter(Boolean).join(' ') + (osChannel ? ` (${osChannel})` : '') + (osBuild ? ` (build ${osBuild})` : '')
+      : null;
 
   const k = info?.kernel;
   const kernelText = known(k?.release) ? [known(k?.name), known(k?.release)].filter(Boolean).join(' ') : null;
