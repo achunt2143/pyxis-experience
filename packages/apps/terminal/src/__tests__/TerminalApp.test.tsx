@@ -135,6 +135,16 @@ const wait = (ms: number) =>
     await new Promise((r) => setTimeout(r, ms));
   });
 
+/** Poll every 10 ms until `pred()` is truthy (faster on fast machines, resilient under parallel load). */
+const waitForCondition = async (pred: () => unknown, maxMs = 1500) => {
+  const deadline = Date.now() + maxMs;
+  while (!pred() && Date.now() < deadline) {
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 10));
+    });
+  }
+};
+
 /** The Session menu's own items (the selection menu is a separate popup). */
 const menuItem = (label: string) =>
   $$(document.body, '[role="dialog"][aria-modal="true"]:not(.mochi-dialog) button')
@@ -142,7 +152,7 @@ const menuItem = (label: string) =>
     .find((b) => b.textContent === `(${label})`)!;
 const openSessionMenu = async () => {
   click(buttonLabelled(m!.host, 'Session menu'));
-  await wait(20);
+  await waitForCondition(() => menuItem('Close Session'));
 };
 const chooseFromMenu = async (label: string) => {
   await openSessionMenu();
@@ -342,7 +352,7 @@ describe('Terminal: sessions', () => {
     await pick(0);
     expect(currentRow(m.host)).toBe(rows(m.host)[0]);
     expect($$(m.host, '.term-screen').map((s) => s.style.display)).toEqual(['block', 'none']);
-    await wait(120);
+    await waitForCondition(() => first.focused > before);
     expect(first.focused).toBeGreaterThan(before);
   });
 
@@ -720,7 +730,7 @@ describe('Terminal: the Session menu', () => {
     m = await mountTerminal();
     expect($(frontPane(), '.term-screens')).toBeTruthy();
     await chooseFromMenu('Profile');
-    await wait(50);
+    await waitForCondition(() => $(frontPane(), '.mochi-header-content')?.textContent === 'Profile');
     expect($(frontPane(), '.mochi-header-content')?.textContent).toBe('Profile');
     expect($(frontPane(), '.term-screens')).toBeNull();
   });
@@ -729,7 +739,7 @@ describe('Terminal: the Session menu', () => {
     m = await mountTerminal();
     await newSession();
     await chooseFromMenu('Clear');
-    await wait(20);
+    await waitForCondition(() => menuItem('Clear') === undefined);
     expect(menuItem('Clear')).toBeUndefined();
   });
 
@@ -1327,7 +1337,7 @@ describe('Terminal: PTY lifecycle', () => {
       term.cols = 90;
       term.rows = 30;
       await pick(0);
-      await wait(60);
+      await waitForCondition(() => called('Resize').at(-1)?.args['cols'] === 90);
       expect(called('Resize').pop()?.args).toEqual({ terminalId: id1, cols: 90, rows: 30 });
     } finally {
       globalThis.ResizeObserver = originalRO;

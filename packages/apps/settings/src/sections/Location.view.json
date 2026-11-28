@@ -4,7 +4,7 @@
   "published": { "clock": null, "location": null, "stored": null, "hour24": false, "editing": false, "saveError": "" },
   "components": [
     { "kind": "Settings.Groupbox", "title": "Location", "glyph": "MapPin", "glyphColor": "#f43f5e", "group": "location", "components": [
-      { "kind": "pyxis.Control", "classes": "st-secondary", "content": "Where the sun is for the Daylight wallpaper and the Auto theme. Nothing leaves the device." },
+      { "kind": "pyxis.Control", "classes": "st-secondary", "content": "Where the sun is for the time-of-day wallpaper and the Auto theme. Nothing leaves the device." },
       { "name": "source", "kind": "Settings.Fact", "label": "Location" },
       { "name": "coords", "kind": "Settings.Fact", "label": "Coordinates" },
       { "name": "sun", "kind": "Settings.Fact", "label": "Today", "glyph": "Sunrise", "attributes": { "data-location-sun": true } },
