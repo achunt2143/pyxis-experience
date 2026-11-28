@@ -13,7 +13,7 @@
  *   window.geckoOS.addEventListener(service, eventName, callback) => unsub
  *
  * `service` is the short, exactly-cased Echo destination suffix (e.g.
- * `'appHost'`, `'appManager'`, `'power'`) — the native host builds the full
+ * `'appHost'`, `'nova'`, `'power'`) — the native host builds the full
  * Echo destination/interface as `org.geckoOS.<service>`, so the casing must
  * match what `echo/src/bin/daemon.rs` actually registers.
  *
@@ -1194,40 +1194,6 @@ function mockResponse(
     }
   }
 
-  // ---- AppManager (legacy shim) ----
-  if (iface.endsWith('AppManager') || iface.endsWith('appManager')) {
-    switch (method) {
-      case 'launch':
-      case 'Launch':
-        return {
-          success: true,
-          pid: Math.floor(Math.random() * 32000) + 1000,
-          appId: args.app_id ?? args.appId,
-        };
-      case 'close':
-      case 'Close':
-        return { success: true };
-      case 'list':
-      case 'List':
-        return { apps: MOCK_APPS, count: MOCK_APPS.length };
-      case 'get_active':
-      case 'getActive':
-        return { appId: null };
-      case 'set_active':
-      case 'setActive':
-        return { success: true };
-      case 'kill':
-      case 'Kill':
-      case 'restart':
-      case 'Restart':
-        return { success: true };
-      case 'install':
-      case 'uninstall':
-        return { success: true, appId: args.app_id ?? args.appId ?? null };
-      default:
-        return { success: false, error: `unknown method ${method}` };
-    }
-  }
   // ---- Settings (org.geckoOS.settings) ----
   // Mirrors echo/src/services/settings.rs: get answers an absent key with its
   // default, set refuses a bad pyxis.* value (settingsSchema.ts mirrors the
