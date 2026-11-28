@@ -199,8 +199,8 @@ export function installEcho() {
     available: 46 * 1024 ** 3,
   };
   echo.servicesList = [
-    { name: 'settings', destination: 'org.geckoOS.settings', kind: 'builtin', reachable: true },
-    { name: 'network', destination: 'org.geckoOS.network', kind: 'builtin', reachable: true },
+    { name: 'settings', destination: 'org.pyxis.settings', kind: 'builtin', reachable: true },
+    { name: 'network', destination: 'org.pyxis.network', kind: 'builtin', reachable: true },
   ];
   echo.calls = [];
   echo.signals = new Map();
@@ -260,7 +260,7 @@ export function installEcho() {
         if (!echo.ignoreZone) {
           echo.zone = timezone;
           // The time service tells everyone, as echo does.
-          for (const cb of echo.signals.get('org.geckoOS.time::TimezoneChanged') ?? []) {
+          for (const cb of echo.signals.get('org.pyxis.time::TimezoneChanged') ?? []) {
             cb({ timezone, utc_offset_minutes: OFFSETS[timezone] ?? 0 });
           }
         }

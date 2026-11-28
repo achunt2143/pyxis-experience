@@ -101,7 +101,7 @@ export type AppManifestSource = 'manifest.webapp' | 'appinfo.json';
 
 /**
  * One app as Nova's registry projects it — the response shape of
- * `org.geckoOS.nova` `List` (as `{ apps: NovaAppInfo[] }`) and `GetInfo`.
+ * `org.pyxis.nova` `List` (as `{ apps: NovaAppInfo[] }`) and `GetInfo`.
  *
  * Mirrors echo/src/services/nova.rs::RegistryEntry::info_json(), which is
  * WebAppManifest::to_info_json() plus `source`/`tier`/`removable`, with

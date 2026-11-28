@@ -28,9 +28,9 @@ describe('installErrorText', () => {
 
 
 describe('a refusal from Echo is never answered by the mock', () => {
-  const original = window.geckoOS;
+  const original = window.pyxis;
   afterEach(() => {
-    window.geckoOS = original;
+    window.pyxis = original;
     vi.restoreAllMocks();
   });
 
@@ -41,12 +41,12 @@ describe('a refusal from Echo is never answered by the mock', () => {
   });
 
   it('callMethod rethrows a dismissed install instead of returning the mock success', async () => {
-    window.geckoOS = {
+    window.pyxis = {
       initialized: true,
       callService: vi.fn().mockRejectedValue(new Error('{"reason":"denied","error":"Cancelled"}')),
-    } as unknown as typeof window.geckoOS;
+    } as unknown as typeof window.pyxis;
     await expect(
-      echoClient.callMethod('installer', 'org.geckoOS.installer', 'Install', { packagePath: '/x.ipk' })
+      echoClient.callMethod('installer', 'org.pyxis.installer', 'Install', { packagePath: '/x.ipk' })
     ).rejects.toThrow('denied');
   });
 });

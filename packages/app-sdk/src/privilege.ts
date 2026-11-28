@@ -3,7 +3,7 @@
  * access for system operations, and Bloom's overlay prompts the user for
  * their password outside the app's window.
  *
- * `Echo` owns the grant, timer, and audit log (`org.geckoOS.privilege`).
+ * `Echo` owns the grant, timer, and audit log (`org.pyxis.privilege`).
  * Apps never see the password: they call `requestPrivilege`, observe
  * `getPrivilegeState` / `onPrivilegeChanged`, and can call `revokePrivilege`.
  * Only the shell overlay calls `authenticatePrivilege` and
@@ -12,8 +12,8 @@
 import { useEffect, useState } from 'react';
 import { echoClient } from './EchoClient';
 
-export const PRIVILEGE_SERVICE = 'org.geckoOS.privilege';
-export const PRIVILEGE_IFACE = 'org.geckoOS.privilege';
+export const PRIVILEGE_SERVICE = 'org.pyxis.privilege';
+export const PRIVILEGE_IFACE = 'org.pyxis.privilege';
 
 const BRIDGE_SERVICE = 'privilege';
 

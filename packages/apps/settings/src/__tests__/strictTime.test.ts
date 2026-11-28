@@ -2,12 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getClockStrict, setTimezoneStrict } from '../strictTime';
 
 afterEach(() => {
-  delete window.geckoOS;
+  delete window.pyxis;
 });
 
 function fakeBridge(callService: (service: string, method: string, params?: Record<string, unknown>) => Promise<unknown>) {
-  window.geckoOS = { initialized: true, callService: vi.fn(callService), addEventListener: () => () => {} };
-  return window.geckoOS.callService as ReturnType<typeof vi.fn>;
+  window.pyxis = { initialized: true, callService: vi.fn(callService), addEventListener: () => () => {} };
+  return window.pyxis.callService as ReturnType<typeof vi.fn>;
 }
 
 describe('setTimezoneStrict on a device', () => {

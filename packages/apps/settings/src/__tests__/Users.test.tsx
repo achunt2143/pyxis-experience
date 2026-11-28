@@ -356,9 +356,9 @@ describe('Settings: Users & Lock, the lock', () => {
     expect($(host, '[data-lock-notifications]')!.dataset.lockNotifications).toBe('full');
     expect(checked($(host, '[data-lock-notifications-option="full"]'))).toBe(true);
 
-    emit('org.geckoOS.settings', 'SettingChanged', { key: 'pyxis.lock.notifications', value: 'hidden' });
+    emit('org.pyxis.settings', 'SettingChanged', { key: 'pyxis.lock.notifications', value: 'hidden' });
     expect(checked($(host, '[data-lock-notifications-option="hidden"]'))).toBe(true);
-    emit('org.geckoOS.settings', 'SettingChanged', { key: 'pyxis.lock.after', value: null });
+    emit('org.pyxis.settings', 'SettingChanged', { key: 'pyxis.lock.after', value: null });
     await settle();
     expect(text(host, '[data-lock-after] .mochi-dropdown-value')).toBe('Never');
   });

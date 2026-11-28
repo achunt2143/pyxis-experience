@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { UNKNOWN, aboutRows, formatBytes, formatUptime, type SystemInfo } from '../about';
 
-/** A real `org.geckoOS.system.getInfo` answer (echo-daemon on a dev host, 2026-11-09), names changed. */
+/** A real `org.pyxis.system.getInfo` answer (echo-daemon on a dev host, 2026-11-09), names changed. */
 const GET_INFO = {
   cpu: { count: 4, frequency: '3867.515 MHz', model: 'AMD Ryzen 5 3600 6-Core Processor' },
   domain: '',

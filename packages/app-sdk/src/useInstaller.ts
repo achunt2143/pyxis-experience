@@ -1,7 +1,7 @@
 /**
  * useInstaller
  * ------------
- * React binding for the `org.geckoOS.installer` Echo service
+ * React binding for the `org.pyxis.installer` Echo service
  * (`echo/src/services/installer.rs`) — `.ipk` discovery, metadata, and
  * opkg-backed install/remove.
  *
@@ -21,7 +21,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { echoClient } from './EchoClient';
 
 export const INSTALLER_SERVICE = 'installer';
-export const INSTALLER_IFACE = 'org.geckoOS.installer';
+export const INSTALLER_IFACE = 'org.pyxis.installer';
 export const INSTALLER_SIGNALS = {
   started: 'InstallStarted',
   progress: 'InstallProgress',

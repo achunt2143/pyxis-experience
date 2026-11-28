@@ -277,7 +277,7 @@ export function __resetAppsStore() {
 /**
  * useApps
  * -------
- * The shell's app list, from Nova (`org.geckoOS.nova` List), refreshed on
+ * The shell's app list, from Nova (`org.pyxis.nova` List), refreshed on
  * Nova's registry signals. Backed by one shared store, so N consumers cost
  * one round trip.
  *

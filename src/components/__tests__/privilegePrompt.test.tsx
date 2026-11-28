@@ -393,8 +393,8 @@ describe('PrivilegePromptDialog', () => {
 
 describe('usePrivilegeState hook and ShellLayer integration', () => {
   it('exports expected privilege service constants', () => {
-    expect(PRIVILEGE_SERVICE).toBe('org.geckoOS.privilege');
-    expect(PRIVILEGE_IFACE).toBe('org.geckoOS.privilege');
+    expect(PRIVILEGE_SERVICE).toBe('org.pyxis.privilege');
+    expect(PRIVILEGE_IFACE).toBe('org.pyxis.privilege');
   });
 
   it('ticks 1s countdown while a grant is active and clears on revoke', async () => {

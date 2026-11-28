@@ -53,7 +53,7 @@ describe.skipIf(!haveBridge)('filesystem contract (bridge <-> mock)', () => {
     const rows = serviceRows(source, 'filesystem');
     expect(Object.keys(rows).length).toBeGreaterThan(10);
     for (const [method, capability] of Object.entries(rows)) {
-      const res = (await echoClient.callMethod('filesystem', 'org.geckoOS.filesystem', method, {
+      const res = (await echoClient.callMethod('filesystem', 'org.pyxis.filesystem', method, {
         path: '/etc/hostname',
         source: '/etc/hostname',
         destination: '/etc/copy',

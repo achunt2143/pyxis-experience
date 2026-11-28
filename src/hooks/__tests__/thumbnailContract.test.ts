@@ -78,7 +78,7 @@ describe('parseThumbnails', () => {
 
 describe('the mock stands in for Evo', () => {
   it('answers with one picture per window, at the window\'s aspect and inside the bounds', async () => {
-    const nova = (m: string, a: Record<string, unknown>) => echoClient.callMethod('nova', 'org.geckoOS.nova', m, a);
+    const nova = (m: string, a: Record<string, unknown>) => echoClient.callMethod('nova', 'org.pyxis.nova', m, a);
     await nova('Launch', { appId: 'files' });
     await new Promise((r) => setTimeout(r, 700));
     const list = (await echoClient.callMethod('evo', EVO_IFACE, 'ListWindows', {})) as {

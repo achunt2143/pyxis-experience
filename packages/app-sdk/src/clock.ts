@@ -2,7 +2,7 @@
  * Time and place: the device's clock in its time zone, and where it is for
  * the sun.
  *
- * Both come from echo's `org.geckoOS.time` (echo/src/services/time.rs), never
+ * Both come from echo's `org.pyxis.time` (echo/src/services/time.rs), never
  * from the page's `Date`/`Intl` zone: vela caches the zone it started with,
  * so after `setTimezone` a page's own offset is stale until it restarts. Echo
  * answers with the UTC instant and the zone's offset, and `useClock` builds
@@ -13,7 +13,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { echoClient } from './EchoClient';
 import { onSettingChange, SETTING_KEYS } from './settingsBus';
 
-export const TIME_IFACE = 'org.geckoOS.time';
+export const TIME_IFACE = 'org.pyxis.time';
 
 export const TIME_SIGNALS = {
   /** `{ timezone, utc_offset_minutes }` */

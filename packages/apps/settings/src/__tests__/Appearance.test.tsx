@@ -49,7 +49,7 @@ describe('Settings: Appearance, the theme', () => {
 
   it('follows a theme changed elsewhere (quick settings, echo-cli)', async () => {
     m = await mountSettings();
-    emit('org.geckoOS.settings', 'SettingChanged', { key: 'pyxis.theme', value: 'dark' });
+    emit('org.pyxis.settings', 'SettingChanged', { key: 'pyxis.theme', value: 'dark' });
     expect(checked($(m.host, '[data-theme-choice="dark"]'))).toBe(true);
   });
 
@@ -102,7 +102,7 @@ describe('Settings: Appearance, the launch bar', () => {
 
   it('follows a placement changed elsewhere', async () => {
     m = await mountSettings();
-    emit('org.geckoOS.settings', 'SettingChanged', { key: 'pyxis.launchBar.position', value: 'left' });
+    emit('org.pyxis.settings', 'SettingChanged', { key: 'pyxis.launchBar.position', value: 'left' });
     expect(checked($(m.host, '[data-launch-bar-choice="left"]'))).toBe(true);
   });
 
@@ -146,7 +146,7 @@ describe('Settings: Appearance, the wallpaper', () => {
 
   it('follows a wallpaper changed elsewhere', async () => {
     m = await mountSettings();
-    emit('org.geckoOS.settings', 'SettingChanged', { key: 'pyxis.wallpaper', value: 'forest' });
+    emit('org.pyxis.settings', 'SettingChanged', { key: 'pyxis.wallpaper', value: 'forest' });
     expect(checked($(m.host, '[data-wallpaper="forest"]'))).toBe(true);
   });
 
@@ -159,9 +159,9 @@ describe('Settings: Appearance, the wallpaper', () => {
     await click($(m.host, '[data-wallpaper-motion="flow"]')!);
     expect(checked($(m.host, '[data-wallpaper-motion="flow"]'))).toBe(true);
 
-    emit('org.geckoOS.settings', 'SettingChanged', { key: 'pyxis.animations', value: 'reduced' });
+    emit('org.pyxis.settings', 'SettingChanged', { key: 'pyxis.animations', value: 'reduced' });
     expect(text(m.host, '[data-wallpaper-motion-note]')).toContain('Animations are reduced (Accessibility)');
-    emit('org.geckoOS.settings', 'SettingChanged', { key: 'pyxis.animations', value: 'off' });
+    emit('org.pyxis.settings', 'SettingChanged', { key: 'pyxis.animations', value: 'off' });
     expect(text(m.host, '[data-wallpaper-motion-note]')).toContain('Animations are off');
   });
 });

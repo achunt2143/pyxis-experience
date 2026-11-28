@@ -14,20 +14,20 @@ import {
 } from '../index';
 
 describe('services native strictness, launch restore order, and getAppIcon', () => {
-  const originalGeckoOS = window.geckoOS;
+  const originalBridge = window.pyxis;
 
   afterEach(() => {
     vi.restoreAllMocks();
-    if (originalGeckoOS === undefined) {
-      delete window.geckoOS;
+    if (originalBridge === undefined) {
+      delete window.pyxis;
     } else {
-      window.geckoOS = originalGeckoOS;
+      window.pyxis = originalBridge;
     }
   });
 
   it('launchApp uses callMethodStrict when native bridge is present and fails loudly on denial', async () => {
     const callService = vi.fn().mockRejectedValue(new Error('Capability denied: appManager:manage'));
-    window.geckoOS = {
+    window.pyxis = {
       initialized: true,
       callService,
       addEventListener: () => () => {},
@@ -39,7 +39,7 @@ describe('services native strictness, launch restore order, and getAppIcon', () 
 
   it('openExternalBrowser uses callMethodStrict when native bridge is present', async () => {
     const callService = vi.fn().mockRejectedValue(new Error('Capability denied: browser'));
-    window.geckoOS = {
+    window.pyxis = {
       initialized: true,
       callService,
       addEventListener: () => () => {},
@@ -74,7 +74,7 @@ describe('services native strictness, launch restore order, and getAppIcon', () 
 
   it('launchApp falls back to nova.Focus if evo RestoreWindow/FocusWindow are denied', async () => {
     const calls: string[] = [];
-    window.geckoOS = {
+    window.pyxis = {
       initialized: true,
       callService: vi.fn(async (svc, method) => {
         calls.push(`${svc}:${method}`);
@@ -113,14 +113,14 @@ describe('services native strictness, launch restore order, and getAppIcon', () 
 });
 
 describe('privilege, appStorage, and localDate helpers', () => {
-  const originalGeckoOS = window.geckoOS;
+  const originalBridge = window.pyxis;
 
   afterEach(() => {
     vi.restoreAllMocks();
-    if (originalGeckoOS === undefined) {
-      delete window.geckoOS;
+    if (originalBridge === undefined) {
+      delete window.pyxis;
     } else {
-      window.geckoOS = originalGeckoOS;
+      window.pyxis = originalBridge;
     }
   });
 
@@ -183,7 +183,7 @@ describe('privilege, appStorage, and localDate helpers', () => {
     spy.mockResolvedValueOnce(undefined);
     expect(await saveAppData('tasks', { tasks: [] })).toBe(false);
 
-    window.geckoOS = {
+    window.pyxis = {
       initialized: true,
       callService: vi.fn().mockRejectedValue(new Error('write denied')),
       addEventListener: () => () => {},

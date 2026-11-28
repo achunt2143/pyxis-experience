@@ -56,7 +56,7 @@ export interface AppListEntry {
 }
 
 const TERMINAL_SERVICE = 'terminal';
-export const TERMINAL_IFACE = 'org.geckoOS.terminal';
+export const TERMINAL_IFACE = 'org.pyxis.terminal';
 export const TERMINAL_SIGNALS = {
   output: 'TerminalOutput',
   closed: 'TerminalClosed',
@@ -88,7 +88,7 @@ export function useEcho() {
     () => ({
       isNative: () => echoClient.isNative(),
 
-      // Launch an app via Nova (org.geckoOS.nova). Nova enforces
+      // Launch an app via Nova (org.pyxis.nova). Nova enforces
       // single-instance (raises an existing card instead of spawning a
       // duplicate) and ensures the app's profile before delegating to AppHost,
       // which supervises the vela process Evo composites. Per-app lifecycle
@@ -103,7 +103,7 @@ export function useEcho() {
       closeApp,
 
       // Raise and give keyboard focus to an already-running app's real
-      // compositor window via Nova (org.geckoOS.nova.Focus -> evo's
+      // compositor window via Nova (org.pyxis.nova.Focus -> evo's
       // FocusWindow Echo IPC command). Unlike `launchApp` on an already-
       // running single-instance app (which only updates AppHost's "active
       // session" bookkeeping), this actually moves compositor input focus
@@ -151,7 +151,7 @@ export function useEcho() {
       },
 
       // Open `url` in a real, independent vela browser window via Nova
-      // (org.geckoOS.nova.OpenExternalBrowser) rather than embedding it in
+      // (org.pyxis.nova.OpenExternalBrowser) rather than embedding it in
       // an `<iframe>` — real sites' X-Frame-Options/CSP frame-ancestors
       // headers block framing outright, but a top-level browsing context
       // is never subject to those. See echo/src/services/nova.rs's

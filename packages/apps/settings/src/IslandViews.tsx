@@ -1085,7 +1085,7 @@ export function PowerBrightnessCard() {
     setResetStatus('');
     setErrorMsg('');
     try {
-      const res = (await echoClient.callMethod('settings', 'org.geckoOS.settings', 'reset', {})) as
+      const res = (await echoClient.callMethod('settings', 'org.pyxis.settings', 'reset', {})) as
         | { success?: boolean; error?: string }
         | undefined;
       if (!mountedRef.current) return;
@@ -1249,7 +1249,7 @@ export function NetworkConfigCard() {
         getNetworkInterfaces(),
         getNetworkDetails(),
         scanWifi(),
-        echoClient.callMethod('system', 'org.geckoOS.system', 'getInfo', {}).catch(() => null) as Promise<{
+        echoClient.callMethod('system', 'org.pyxis.system', 'getInfo', {}).catch(() => null) as Promise<{
           hostname?: string;
         } | null>,
       ]);

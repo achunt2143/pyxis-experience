@@ -94,7 +94,7 @@ export function resetMockSession(password: string | null = MOCK_PASSWORD): void 
 
 type FanOut = (signal: string, data: unknown, ifaceOverride?: string) => void;
 
-const SESSION_IFACE = 'org.geckoOS.session';
+const SESSION_IFACE = 'org.pyxis.session';
 
 /** What `Date.now()` is: a function so a test can set the clock. */
 const now = () => Date.now();

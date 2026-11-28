@@ -322,7 +322,7 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
     // state before the kernel halts (echo's PowerService also drains them).
     try {
       const drain = (async () => {
-        const res = (await echoClient.callMethod('appHost', 'org.geckoOS.appHost', 'ListRunningApps', {})) as
+        const res = (await echoClient.callMethod('appHost', 'org.pyxis.appHost', 'ListRunningApps', {})) as
           | { sessions?: Array<{ sessionId: string; appId: string; state?: string }> }
           | undefined;
         const targets = (res?.sessions ?? []).filter(
@@ -330,7 +330,7 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
         );
         await Promise.allSettled(
           targets.map((s) =>
-            echoClient.callMethod('appHost', 'org.geckoOS.appHost', 'CloseApp', { sessionId: s.sessionId })
+            echoClient.callMethod('appHost', 'org.pyxis.appHost', 'CloseApp', { sessionId: s.sessionId })
           )
         );
       })();

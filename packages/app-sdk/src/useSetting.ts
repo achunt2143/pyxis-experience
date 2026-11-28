@@ -10,7 +10,7 @@ export type SettingParser<T> = (raw: unknown) => T | undefined;
 /**
  * useSetting
  * ----------
- * One setting, read from the `org.geckoOS.settings` Echo service and kept
+ * One setting, read from the `org.pyxis.settings` Echo service and kept
  * live: it follows a change made in any app (Echo's `SettingChanged`), in a
  * sibling document, or in this one (see settingsBus.ts).
  *

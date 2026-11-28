@@ -10,13 +10,13 @@ The desktop shell (`bloom`), shared Echo IPC SDK (`@pyxis/app-sdk`), and built-i
   - `src/overlay/`: `Alt+Tab` window switcher, card overview, and workspace overlay.
   - `src/hooks/`: Live bindings for `useApps`, `useWindows`, `useSettings`, `useNotifications`, `useSession`, and `useTheme`.
 - **`packages/app-sdk/` — `@pyxis/app-sdk`**
-  - Typed `EchoClient` over `window.geckoOS` (`org.geckoOS.*` services) with stateful browser-dev mocks when running outside Gecko.
-  - Service helpers for `session`, `accounts`, `privilege` (`org.geckoOS.privilege`), `filesystem`, `settings`, `time`, `nova`, `appHost`, `notifications`, `audio`, and `wallpaper`.
+  - Typed `EchoClient` over `window.pyxis` (`org.pyxis.*` services) with stateful browser-dev mocks when running outside Gecko.
+  - Service helpers for `session`, `accounts`, `privilege` (`org.pyxis.privilege`), `filesystem`, `settings`, `time`, `nova`, `appHost`, `notifications`, `audio`, and `wallpaper`.
   - Shared design tokens, Daylight dynamic wallpaper engine, Mochi/Duyo helpers (`@pyxis/app-sdk/duyo`), and `VelaIcon` / `AppDropIcon` components.
 - **`packages/apps/` — Built-in Duyo System Applications**
   - `browser` — **Pyxis Vela** web browser
   - `files` — File manager (home scope + read-only/unlockable system scope)
-  - `terminal` — Terminal emulator over `org.geckoOS.terminal`
+  - `terminal` — Terminal emulator over `org.pyxis.terminal`
   - `settings` — System settings (Appearance, Sound, Accessibility, Network, Date & Time, Users & Lock, System & Privileged Access, About)
   - `installer` — `.ipk` package installer with declared-permission review
   - `notes`, `contacts`, `tasks` — PIM suite
@@ -45,4 +45,4 @@ npm test
 
 ## Echo IPC & Native Bridge
 
-When running inside Gecko on Pyxis OS, `@pyxis/app-sdk` talks to `window.geckoOS`, which is backed by `PyxisBridgeParent.sys.mjs` and `echo-daemon` over Unix-domain sockets. Sensitive actions (`privilege.Authenticate`, `session.lock`/`unlock`, window management, cross-app notifications) are capability-gated at the bridge so only trusted shell components can invoke them. Outside Gecko (`npm run dev` / Vitest), `EchoClient` automatically uses deterministic in-memory mocks.
+When running inside Gecko on Pyxis OS, `@pyxis/app-sdk` talks to `window.pyxis`, which is backed by `PyxisBridgeParent.sys.mjs` and `echo-daemon` over Unix-domain sockets. Sensitive actions (`privilege.Authenticate`, `session.lock`/`unlock`, window management, cross-app notifications) are capability-gated at the bridge so only trusted shell components can invoke them. Outside Gecko (`npm run dev` / Vitest), `EchoClient` automatically uses deterministic in-memory mocks.

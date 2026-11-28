@@ -64,7 +64,7 @@ function infoJsonExtraKeys(source: string): string[] {
 }
 
 async function novaList(): Promise<NovaAppInfo[]> {
-  const res = (await echoClient.callMethod('nova', 'org.geckoOS.nova', 'List', {})) as {
+  const res = (await echoClient.callMethod('nova', 'org.pyxis.nova', 'List', {})) as {
     apps: NovaAppInfo[];
   };
   return res.apps;
@@ -105,7 +105,7 @@ describe('nova.List mock matches the Rust projection', () => {
       expect(app).not.toHaveProperty('exec');
       expect(app).not.toHaveProperty('sessions');
     }
-    const res = (await echoClient.callMethod('nova', 'org.geckoOS.nova', 'List', {})) as Record<
+    const res = (await echoClient.callMethod('nova', 'org.pyxis.nova', 'List', {})) as Record<
       string,
       unknown
     >;
@@ -136,28 +136,28 @@ describe('nova.List mock matches the Rust projection', () => {
 
 describe('nova.GetInfo', () => {
   it('adds running, and sessionId only while running', async () => {
-    const before = (await echoClient.callMethod('nova', 'org.geckoOS.nova', 'GetInfo', {
+    const before = (await echoClient.callMethod('nova', 'org.pyxis.nova', 'GetInfo', {
       appId: 'terminal',
     })) as NovaAppInfo;
     expect(before.running).toBe(false);
     expect(before.sessionId).toBeUndefined();
 
-    const launched = (await echoClient.callMethod('nova', 'org.geckoOS.nova', 'Launch', {
+    const launched = (await echoClient.callMethod('nova', 'org.pyxis.nova', 'Launch', {
       appId: 'terminal',
     })) as { sessionId: string };
     expect(launched.sessionId).toBeTruthy();
 
-    const after = (await echoClient.callMethod('nova', 'org.geckoOS.nova', 'GetInfo', {
+    const after = (await echoClient.callMethod('nova', 'org.pyxis.nova', 'GetInfo', {
       appId: 'terminal',
     })) as NovaAppInfo;
     expect(after.running).toBe(true);
     expect(after.sessionId).toBe(launched.sessionId);
 
-    await echoClient.callMethod('nova', 'org.geckoOS.nova', 'Close', { appId: 'terminal' });
+    await echoClient.callMethod('nova', 'org.pyxis.nova', 'Close', { appId: 'terminal' });
   });
 
   it('errors for an app that is not installed', async () => {
-    const res = (await echoClient.callMethod('nova', 'org.geckoOS.nova', 'GetInfo', {
+    const res = (await echoClient.callMethod('nova', 'org.pyxis.nova', 'GetInfo', {
       appId: 'nope',
     })) as { error?: string };
     expect(res.error).toMatch(/not installed/);
@@ -170,7 +170,7 @@ describe('the registry is dynamic', () => {
   const WEATHER = '/tmp/weather_1.0.0_all.ipk';
 
   beforeEach(async () => {
-    await echoClient.callMethod('installer', 'org.geckoOS.installer', 'Remove', {
+    await echoClient.callMethod('installer', 'org.pyxis.installer', 'Remove', {
       package: 'weather',
     });
   });
@@ -178,7 +178,7 @@ describe('the registry is dynamic', () => {
   it('surfaces an installed .ipk app that no built-in overlay knows', async () => {
     expect((await novaList()).map((a) => a.id)).not.toContain('weather');
 
-    await echoClient.callMethod('installer', 'org.geckoOS.installer', 'Install', {
+    await echoClient.callMethod('installer', 'org.pyxis.installer', 'Install', {
       packagePath: WEATHER,
     });
 
@@ -194,13 +194,13 @@ describe('the registry is dynamic', () => {
   });
 
   it('announces registry changes on Nova\'s interface, not the installer\'s', async () => {
-    // useApps subscribes to org.geckoOS.nova. On device it is Nova, not the
+    // useApps subscribes to org.pyxis.nova. On device it is Nova, not the
     // installer, that emits RegistryChanged (installer.rs ends by calling
     // Nova reload) — if the mock emitted it on the installer iface instead,
     // the launcher would never refresh after an install.
     const seen: unknown[] = [];
-    const off = echoClient.onSignal('org.geckoOS.nova', 'RegistryChanged', (d) => seen.push(d));
-    await echoClient.callMethod('installer', 'org.geckoOS.installer', 'Install', {
+    const off = echoClient.onSignal('org.pyxis.nova', 'RegistryChanged', (d) => seen.push(d));
+    await echoClient.callMethod('installer', 'org.pyxis.installer', 'Install', {
       packagePath: WEATHER,
     });
     off();
@@ -208,12 +208,12 @@ describe('the registry is dynamic', () => {
   });
 
   it('drops the app again when the package is removed', async () => {
-    await echoClient.callMethod('installer', 'org.geckoOS.installer', 'Install', {
+    await echoClient.callMethod('installer', 'org.pyxis.installer', 'Install', {
       packagePath: WEATHER,
     });
     expect((await novaList()).map((a) => a.id)).toContain('weather');
 
-    await echoClient.callMethod('installer', 'org.geckoOS.installer', 'Remove', {
+    await echoClient.callMethod('installer', 'org.pyxis.installer', 'Remove', {
       package: 'weather',
     });
     expect((await novaList()).map((a) => a.id)).not.toContain('weather');
@@ -313,7 +313,7 @@ describe('the registry store is shared', () => {
     const spy = vi
       .spyOn(echoClient, 'onSignal')
       .mockImplementation((iface, signal, cb) => {
-        if (iface === 'org.geckoOS.nova') subscribed.push(signal);
+        if (iface === 'org.pyxis.nova') subscribed.push(signal);
         return real(iface, signal, cb);
       });
 

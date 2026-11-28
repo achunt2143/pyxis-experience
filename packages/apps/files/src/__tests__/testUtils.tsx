@@ -62,11 +62,11 @@ export const callsOf = (method: string) => fake.calls.filter((c) => c.method ===
 
 export function installFake() {
   vi.spyOn(echoClient, 'callMethod').mockImplementation(async (service, iface, method, args = {}) => {
-    if (service === 'deviceInfo' && iface === 'org.geckoOS.deviceInfo' && method === 'getStorageInfo') {
+    if (service === 'deviceInfo' && iface === 'org.pyxis.deviceInfo' && method === 'getStorageInfo') {
       if (!fake.storage) throw new Error('storage unavailable');
       return { partitions: structuredClone(fake.storage) };
     }
-    if (service !== 'filesystem' || iface !== 'org.geckoOS.filesystem') throw new Error(`unexpected call ${service}.${method}`);
+    if (service !== 'filesystem' || iface !== 'org.pyxis.filesystem') throw new Error(`unexpected call ${service}.${method}`);
     fake.calls.push({ method, args });
     if (fake.failing[method]) return { error: fake.failing[method] };
     const path = String(args['path'] ?? '');

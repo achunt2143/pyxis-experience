@@ -18,7 +18,7 @@ import { resetMockPrivilege } from '../../../packages/app-sdk/src/EchoClient';
 import { MOCK_PASSWORD, resetMockSession } from '../../../packages/app-sdk/src/sessionMock';
 
 /**
- * Privilege contract tests: verifies `org.geckoOS.privilege` across
+ * Privilege contract tests: verifies `org.pyxis.privilege` across
  * echo/src/services/privilege.rs, echo/src/bin/daemon.rs,
  * PyxisBridgeParent.sys.mjs, packages/app-sdk/src/privilege.ts, and EchoClient's mock.
  */
@@ -44,7 +44,7 @@ describe.runIf(haveRust)('the SDK speaks the privilege service the Rust register
   it('names: interface, service, and signals match privilege.rs (lowercase privilege for bridge lookup)', () => {
     expect(PRIVILEGE_SERVICE).toBe(rustStr(rust(), 'PRIVILEGE_SERVICE'));
     expect(PRIVILEGE_IFACE).toBe(rustStr(rust(), 'PRIVILEGE_IFACE'));
-    expect(PRIVILEGE_IFACE).toBe('org.geckoOS.privilege');
+    expect(PRIVILEGE_IFACE).toBe('org.pyxis.privilege');
     expect(PRIVILEGE_SIGNALS.requested).toBe(rustStr(rust(), 'SIGNAL_PRIVILEGE_REQUESTED'));
     expect(PRIVILEGE_SIGNALS.changed).toBe(rustStr(rust(), 'SIGNAL_PRIVILEGE_CHANGED'));
   });

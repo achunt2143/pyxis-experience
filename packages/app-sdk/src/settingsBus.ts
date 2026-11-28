@@ -1,7 +1,7 @@
 /**
  * settingsBus
  * -----------
- * Read/write user settings through the real `org.geckoOS.settings` Echo
+ * Read/write user settings through the real `org.pyxis.settings` Echo
  * service (echo/src/services/settings.rs, a JSON file under
  * /var/lib/pyxis), and hear every change, wherever it was made.
  *
@@ -24,7 +24,7 @@
 import echoClient from './EchoClient';
 
 const SETTINGS_SERVICE = 'settings';
-export const SETTINGS_IFACE = 'org.geckoOS.settings';
+export const SETTINGS_IFACE = 'org.pyxis.settings';
 export const SETTING_CHANGED_SIGNAL = 'SettingChanged';
 
 const CHANNEL_NAME = 'pyxis-settings';

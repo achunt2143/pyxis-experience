@@ -4,7 +4,7 @@ import { EchoClient, echoClient } from '../EchoClient';
 import { SETTING_KEYS } from '../settingsBus';
 
 describe('EchoClient resilience and mock alignment', () => {
-  const originalGeckoOS = window.geckoOS;
+  const originalBridge = window.pyxis;
   const originalLocation = window.location;
 
   beforeEach(() => {
@@ -14,10 +14,10 @@ describe('EchoClient resilience and mock alignment', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
-    if (originalGeckoOS === undefined) {
-      delete window.geckoOS;
+    if (originalBridge === undefined) {
+      delete window.pyxis;
     } else {
-      window.geckoOS = originalGeckoOS;
+      window.pyxis = originalBridge;
     }
     Object.defineProperty(window, 'location', {
       value: originalLocation,
@@ -32,7 +32,7 @@ describe('EchoClient resilience and mock alignment', () => {
       writable: true,
       configurable: true,
     });
-    delete window.geckoOS;
+    delete window.pyxis;
 
     const client = new EchoClient();
     const received: unknown[] = [];
@@ -43,7 +43,7 @@ describe('EchoClient resilience and mock alignment', () => {
       return nativeUnsub;
     });
 
-    const unsub = client.onSignal('org.geckoOS.evo', 'WindowCreated', (d) => received.push(d));
+    const unsub = client.onSignal('org.pyxis.evo', 'WindowCreated', (d) => received.push(d));
     expect(addEventListener).not.toHaveBeenCalled();
 
     const bridge = {
@@ -51,8 +51,8 @@ describe('EchoClient resilience and mock alignment', () => {
       callService: vi.fn(),
       addEventListener,
     };
-    window.geckoOS = bridge;
-    window.dispatchEvent(new CustomEvent('geckoOSReady', { detail: bridge }));
+    window.pyxis = bridge;
+    window.dispatchEvent(new CustomEvent('pyxisReady', { detail: bridge }));
 
     await vi.waitFor(() => expect(addEventListener).toHaveBeenCalledWith('evo', 'WindowCreated', expect.any(Function)));
     registeredCb?.({ window_id: 9 });
@@ -62,18 +62,18 @@ describe('EchoClient resilience and mock alignment', () => {
     expect(nativeUnsub).toHaveBeenCalledTimes(1);
   });
 
-  it('onSignal cancels pending waitForGeckoOSReady when unsubscribed before bridge ready', async () => {
+  it('onSignal cancels pending waitForBridgeReady when unsubscribed before bridge ready', async () => {
     vi.useFakeTimers();
     Object.defineProperty(window, 'location', {
       value: { protocol: 'pyxis:', href: 'pyxis://bloom/index.html' },
       writable: true,
       configurable: true,
     });
-    delete window.geckoOS;
+    delete window.pyxis;
 
     const client = new EchoClient();
     const addEventListener = vi.fn(() => () => {});
-    const unsub = client.onSignal('org.geckoOS.evo', 'WindowCreated', () => {});
+    const unsub = client.onSignal('org.pyxis.evo', 'WindowCreated', () => {});
     unsub();
 
     const bridge = {
@@ -81,15 +81,15 @@ describe('EchoClient resilience and mock alignment', () => {
       callService: vi.fn(),
       addEventListener,
     };
-    window.geckoOS = bridge;
-    window.dispatchEvent(new CustomEvent('geckoOSReady', { detail: bridge }));
+    window.pyxis = bridge;
+    window.dispatchEvent(new CustomEvent('pyxisReady', { detail: bridge }));
     await vi.advanceTimersByTimeAsync(3100);
 
     expect(addEventListener).not.toHaveBeenCalled();
   });
 
   it('settings.set mock returns a rejected Promise rather than throwing synchronously', async () => {
-    const promise = echoClient.callMethod('settings', 'org.geckoOS.settings', 'set', {
+    const promise = echoClient.callMethod('settings', 'org.pyxis.settings', 'set', {
       key: SETTING_KEYS.theme,
       value: 123,
     });
@@ -98,7 +98,7 @@ describe('EchoClient resilience and mock alignment', () => {
   });
 
   it('aligns MOCK_APPS, MOCK_APP_ACCENTS, OpenExternalBrowser, and Launch windowId with manifests', async () => {
-    const listRes = (await echoClient.callMethod('nova', 'org.geckoOS.nova', 'List', {})) as {
+    const listRes = (await echoClient.callMethod('nova', 'org.pyxis.nova', 'List', {})) as {
       apps: Array<{ id: string; name: string; accent: string | null }>;
     };
     const byId = Object.fromEntries(listRes.apps.map((a) => [a.id, a]));
@@ -113,7 +113,7 @@ describe('EchoClient resilience and mock alignment', () => {
     expect(byId.installer?.accent).toBe('#ea580c');
 
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
-    const ext = (await echoClient.callMethod('nova', 'org.geckoOS.nova', 'OpenExternalBrowser', {
+    const ext = (await echoClient.callMethod('nova', 'org.pyxis.nova', 'OpenExternalBrowser', {
       url: 'https://example.com',
     })) as { appId: string; sessionId: string; url: string };
     expect(ext.appId).toBe('browser');

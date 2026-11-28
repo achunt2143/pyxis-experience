@@ -108,7 +108,7 @@ describe('Settings: Accessibility', () => {
   it('follows a change made elsewhere', async () => {
     m = await mountSettings();
     await openSection(m.host, 'accessibility');
-    emit('org.geckoOS.settings', 'SettingChanged', { key: 'pyxis.animations', value: 'off' });
+    emit('org.pyxis.settings', 'SettingChanged', { key: 'pyxis.animations', value: 'off' });
     expect(checked($(m.host, '[data-animation-mode="off"]'))).toBe(true);
   });
 });
@@ -322,7 +322,7 @@ describe('Settings: Sound', () => {
   it('follows a volume changed elsewhere (the slider too: remochi 0.4 sliders are controlled)', async () => {
     m = await mountSettings();
     await openSection(m.host, 'sound');
-    emit('org.geckoOS.audio', 'VolumeChanged', { volume: 72, muted: false });
+    emit('org.pyxis.audio', 'VolumeChanged', { volume: 72, muted: false });
     expect($(m.host, '[data-settings-stage]')!.textContent).toContain('72%');
     expect($(m.host, '[role="slider"]')!.getAttribute('aria-valuenow')).toBe('72');
   });
@@ -627,7 +627,7 @@ describe('Settings: Wave A reliability, validation, confirmations & a11y', () =>
     expect($(m.host, '[data-app-permissions-error][role="alert"]')!.textContent).toContain('Failed to revoke');
     expect($(m.host, '[data-permission-toggle="files:filesystem:write"]')!.getAttribute('aria-checked')).toBe('true');
 
-    emit('org.geckoOS.privilege', 'PrivilegeChanged', {
+    emit('org.pyxis.privilege', 'PrivilegeChanged', {
       active: true,
       grants: [
         {

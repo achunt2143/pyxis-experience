@@ -16,7 +16,7 @@ import {
  * Notification contract tests.
  *
  * This is the nova contract suite's pattern applied to
- * org.geckoOS.notification. The mock in EchoClient.ts used to answer every
+ * org.pyxis.notification. The mock in EchoClient.ts used to answer every
  * notification call with the same canned "System Ready" entry. So the
  * shell's centre "worked" in `npm run dev`, while on a device it called a
  * `list` method nothing had registered, and every notification vanished

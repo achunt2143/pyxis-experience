@@ -64,7 +64,7 @@ function renderVolumeChannel(
 
 /**
  * Sound: master output volume/devices, microphone input volume/devices, and system sound
- * previews through `org.geckoOS.audio` and `org.geckoOS.sound`.
+ * previews through `org.pyxis.audio` and `org.pyxis.sound`.
  */
 export default view(spec, {
   create() {

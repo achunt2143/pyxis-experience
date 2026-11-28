@@ -4,7 +4,7 @@
  *
  * Echo owns the decision and Evo owns the secret: the lock itself is Evo's
  * state (it draws only the overlay while locked), and it starts and ends only
- * through echo's `org.geckoOS.session` (echo/src/services/session.rs). A page
+ * through echo's `org.pyxis.session` (echo/src/services/session.rs). A page
  * can ask to lock (`lock`). It can never unlock by itself: `unlock` hands the
  * password to Echo, which checks it, applies the rate limit, and tells Evo.
  * `lock` and `logout` need `settings:write` (the shell, and Settings' Users &
@@ -16,7 +16,7 @@
  */
 import { echoClient } from './EchoClient';
 
-export const SESSION_IFACE = 'org.geckoOS.session';
+export const SESSION_IFACE = 'org.pyxis.session';
 const SESSION_SERVICE = 'session';
 
 export const SESSION_SIGNALS = {
@@ -82,7 +82,7 @@ export async function lock(): Promise<boolean> {
 }
 
 /**
- * Log out the active user session (`org.geckoOS.session.logout`): closes
+ * Log out the active user session (`org.pyxis.session.logout`): closes
  * running user apps, revokes privilege grants, and locks the session back to
  * the lock / user-picker screen.
  */
@@ -99,7 +99,7 @@ export async function logout(): Promise<boolean> {
 
 /**
  * Switch the active session to `user` and lock the screen so the target user
- * can authenticate (`org.geckoOS.session.switchUser`).
+ * can authenticate (`org.pyxis.session.switchUser`).
  */
 export async function switchUser(user: string): Promise<boolean> {
   try {

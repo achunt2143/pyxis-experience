@@ -3,7 +3,7 @@
  * ----------
  * Small JSON-document store for the PIM apps (Notes, Contacts, Tasks…).
  *
- * Native path: persists through the real `org.geckoOS.filesystem` Echo
+ * Native path: persists through the real `org.pyxis.filesystem` Echo
  * service as `~/<store>.json`. On a device, `~` is the calling app's own
  * storage: the bridge confines every filesystem call an app makes to
  * /var/lib/pyxis/data/<app id> (echo/src/services/filesystem/scope.rs), so
@@ -22,7 +22,7 @@
 import echoClient from './EchoClient';
 
 const FS_SERVICE = 'filesystem';
-const FS_IFACE = 'org.geckoOS.filesystem';
+const FS_IFACE = 'org.pyxis.filesystem';
 
 function docPath(store: string): string {
   return `~/${store}.json`;

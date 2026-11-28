@@ -11,13 +11,13 @@
  * text included, so these need `notifications:manage`. That is a privileged
  * capability, which only the shell holds.
  *
- * The backing store is echo's `org.geckoOS.notification`
+ * The backing store is echo's `org.pyxis.notification`
  * (echo/src/services/notification.rs). It signals every change, so a view
  * never has to poll.
  */
 import { echoClient } from './EchoClient';
 
-export const NOTIFICATION_IFACE = 'org.geckoOS.notification';
+export const NOTIFICATION_IFACE = 'org.pyxis.notification';
 const NOTIFICATION_SERVICE = 'notification';
 
 export const NOTIFICATION_SIGNALS = {

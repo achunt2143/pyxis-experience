@@ -1,17 +1,17 @@
 /**
  * Sound: the output volume and device, and the named system sounds.
  *
- * Volume and outputs are echo's `org.geckoOS.audio`
+ * Volume and outputs are echo's `org.pyxis.audio`
  * (echo/src/services/audio.rs), a thin layer over PipeWire/WirePlumber. It
  * signals every change, so the quick-settings slider and Settings follow
- * each other. System sounds are `org.geckoOS.sound`
+ * each other. System sounds are `org.pyxis.sound`
  * (echo/src/services/sound.rs): `playSystemSound('error')` plays the image's
  * error sound, whatever file that currently is.
  */
 import { echoClient } from './EchoClient';
 
-export const AUDIO_IFACE = 'org.geckoOS.audio';
-export const SOUND_IFACE = 'org.geckoOS.sound';
+export const AUDIO_IFACE = 'org.pyxis.audio';
+export const SOUND_IFACE = 'org.pyxis.sound';
 
 export const AUDIO_SIGNALS = {
   /** `{ volume, muted }` */
@@ -41,7 +41,7 @@ export interface AudioOutput {
   isDefault: boolean;
 }
 
-/** Input (microphone) device reported by `org.geckoOS.audio.listInputs`. */
+/** Input (microphone) device reported by `org.pyxis.audio.listInputs`. */
 export type AudioInput = AudioOutput;
 
 /** One audio-service call. On a machine with no audio stack, or one where

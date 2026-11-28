@@ -146,7 +146,7 @@ describe.runIf(existsSync(ECHO_IPC_RS))('evo window signals', () => {
       })
     );
     const nova = (m: string, a: Record<string, unknown>) =>
-      echoClient.callMethod('nova', 'org.geckoOS.nova', m, a);
+      echoClient.callMethod('nova', 'org.pyxis.nova', m, a);
     const evo = (m: string, a: Record<string, unknown>) =>
       echoClient.callMethod('evo', EVO_IFACE, m, a);
 

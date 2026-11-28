@@ -1,6 +1,6 @@
 /**
  * Accounts: who the people of this machine are, and their password and
- * profile. Echo's `org.geckoOS.accounts` (echo/src/services/accounts.rs);
+ * profile. Echo's `org.pyxis.accounts` (echo/src/services/accounts.rs);
  * every call needs `settings:write`, which only the shell and Settings hold.
  *
  * One user for now (the session user); the shape is a list so the lock
@@ -9,7 +9,7 @@
  */
 import { echoClient } from './EchoClient';
 
-export const ACCOUNTS_IFACE = 'org.geckoOS.accounts';
+export const ACCOUNTS_IFACE = 'org.pyxis.accounts';
 const ACCOUNTS_SERVICE = 'accounts';
 
 export interface Account {
@@ -58,7 +58,7 @@ export async function listAccounts(): Promise<Account[]> {
 }
 
 /**
- * Create a new local user account (`org.geckoOS.accounts.create`).
+ * Create a new local user account (`org.pyxis.accounts.create`).
  * Rejects when the username is invalid, reserved, or already exists.
  */
 export async function createAccount(input: CreateAccountInput): Promise<Account> {
@@ -72,7 +72,7 @@ export async function createAccount(input: CreateAccountInput): Promise<Account>
 }
 
 /**
- * Delete a secondary user account (`org.geckoOS.accounts.delete`).
+ * Delete a secondary user account (`org.pyxis.accounts.delete`).
  * Cannot delete the primary user (`geckouser`) or the currently active user.
  */
 export async function deleteAccount(user: string): Promise<void> {

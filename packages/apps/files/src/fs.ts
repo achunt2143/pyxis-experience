@@ -4,7 +4,7 @@ import { echoClient } from '@pyxis/app-sdk';
 import type { DirState, FsEntry } from './model';
 
 export const FS_SERVICE = 'filesystem';
-export const FS_IFACE = 'org.geckoOS.filesystem';
+export const FS_IFACE = 'org.pyxis.filesystem';
 
 /** A call that throws when the service answers `{ error }`. */
 export async function fsCall(

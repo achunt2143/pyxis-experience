@@ -18,7 +18,7 @@
  */
 import { echoClient } from './EchoClient';
 
-export const EVO_IFACE = 'org.geckoOS.evo';
+export const EVO_IFACE = 'org.pyxis.evo';
 
 /** A rectangle in the overlay's CSS pixels, which are the screen's. */
 export interface OverlayRect {

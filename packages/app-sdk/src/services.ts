@@ -91,9 +91,9 @@ export interface AppPermissionInfo {
 
 export type PowerAction = 'sleep' | 'reboot' | 'shutdown';
 
-// Service-name strings must match `echo/src/bin/daemon.rs` (`org.geckoOS.<service>`).
+// Service-name strings must match `echo/src/bin/daemon.rs` (`org.pyxis.<service>`).
 export const NOVA_SERVICE = 'nova';
-export const NOVA_IFACE = 'org.geckoOS.nova';
+export const NOVA_IFACE = 'org.pyxis.nova';
 
 /**
  * Registry-mutating signals Nova emits (`echo/src/services/nova.rs`).
@@ -107,12 +107,12 @@ export const NOVA_SIGNALS = {
 } as const;
 
 export const POWER_SERVICE = 'power';
-export const POWER_IFACE = 'org.geckoOS.power';
+export const POWER_IFACE = 'org.pyxis.power';
 export const NETWORK_SERVICE = 'network';
-export const NETWORK_IFACE = 'org.geckoOS.network';
+export const NETWORK_IFACE = 'org.pyxis.network';
 
 export const APPHOST_SERVICE = 'appHost';
-export const APPHOST_IFACE = 'org.geckoOS.appHost';
+export const APPHOST_IFACE = 'org.pyxis.appHost';
 export const APPHOST_SIGNALS = {
   starting: 'AppStarting',
   running: 'AppRunning',
@@ -441,7 +441,7 @@ export async function setScreenBrightness(
 
 export async function getStorageInfo(): Promise<StoragePartition[]> {
   try {
-    const res = (await echoClient.callMethod('deviceInfo', 'org.geckoOS.deviceInfo', 'getStorageInfo', {})) as
+    const res = (await echoClient.callMethod('deviceInfo', 'org.pyxis.deviceInfo', 'getStorageInfo', {})) as
       | {
           partitions?: Array<Partial<StoragePartition>>;
           total?: number;
@@ -481,7 +481,7 @@ export async function getStorageInfo(): Promise<StoragePartition[]> {
 
 export async function listSystemServices(): Promise<SystemServiceStatus[]> {
   try {
-    const res = (await echoClient.callMethod('system', 'org.geckoOS.system', 'listServices', {})) as
+    const res = (await echoClient.callMethod('system', 'org.pyxis.system', 'listServices', {})) as
       | { services?: Array<Partial<SystemServiceStatus>> }
       | undefined;
     if (!Array.isArray(res?.services)) return [];

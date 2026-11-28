@@ -3,7 +3,7 @@ import type { Terminal } from '@xterm/xterm';
 /**
  * Interactive Mock Unix Shell for Dev / Browser Mode.
  *
- * What a page gets when `org.geckoOS.terminal.Open` answers nothing (the dev server): a
+ * What a page gets when `org.pyxis.terminal.Open` answers nothing (the dev server): a
  * line editor with a handful of commands, written straight into the xterm view. Moved
  * verbatim from the React app.
  */

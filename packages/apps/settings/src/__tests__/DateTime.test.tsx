@@ -77,7 +77,7 @@ describe('Settings: Date & Time, the clock', () => {
     m = await mountSettings();
     await openDateTime(m.host);
     echo.zone = 'Asia/Tokyo';
-    emit('org.geckoOS.time', 'TimezoneChanged', { timezone: 'Asia/Tokyo', utc_offset_minutes: 540 });
+    emit('org.pyxis.time', 'TimezoneChanged', { timezone: 'Asia/Tokyo', utc_offset_minutes: 540 });
     await settle();
     expect(text(m.host, '[data-clock-zone]')).toBe('Asia/Tokyo');
     expect($(m.host, '[data-timezone-current]')!.dataset.timezoneCurrent).toBe('Asia/Tokyo');

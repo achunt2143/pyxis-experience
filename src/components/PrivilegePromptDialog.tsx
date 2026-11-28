@@ -388,7 +388,7 @@ function PrivilegePromptScrim({
 }
 
 /**
- * Overlay password prompt for privilege elevation (`org.geckoOS.privilege`).
+ * Overlay password prompt for privilege elevation (`org.pyxis.privilege`).
  * Always rendered in Bloom's overlay above app windows so an app can never
  * read or spoof the user's password inside its own window.
  */

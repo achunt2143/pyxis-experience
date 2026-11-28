@@ -62,7 +62,7 @@ let opened: string[] = [];
 let closed: string[] = [];
 let native = true;
 
-const TERMINAL = 'org.geckoOS.terminal';
+const TERMINAL = 'org.pyxis.terminal';
 const QUERY = '(max-width: 768px), (pointer: coarse)';
 
 const seed = (profile: Partial<TerminalProfile> = {}, recent: string[] = []) => {

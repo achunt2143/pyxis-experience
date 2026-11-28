@@ -27,7 +27,7 @@ import { MOCK_PASSWORD, resetMockSession } from '../../../packages/app-sdk/src/s
 
 /**
  * Session and accounts contract tests: this is the notification suite's
- * pattern applied to org.geckoOS.session and org.geckoOS.accounts. The method
+ * pattern applied to org.pyxis.session and org.pyxis.accounts. The method
  * and signal names, the answer shapes and the rate limit are read out of the
  * Rust source (echo/src/services/session.rs and accounts.rs), so a rename or a
  * new field there fails at the desk instead of on a device. The mock's
@@ -189,8 +189,8 @@ describe('Evo’s lock calls', () => {
 
   it('the dev mock answers them like Evo: ok', async () => {
     const { echoClient } = await import('@pyxis/app-sdk');
-    expect(await echoClient.callMethod('evo', 'org.geckoOS.evo', 'SetIdleLock', { seconds: 600 })).toMatchObject({ ok: true });
-    expect(await echoClient.callMethod('evo', 'org.geckoOS.evo', 'SetLockOrigin', { x: 640, y: 461 })).toMatchObject({ ok: true });
+    expect(await echoClient.callMethod('evo', 'org.pyxis.evo', 'SetIdleLock', { seconds: 600 })).toMatchObject({ ok: true });
+    expect(await echoClient.callMethod('evo', 'org.pyxis.evo', 'SetLockOrigin', { x: 640, y: 461 })).toMatchObject({ ok: true });
   });
 });
 

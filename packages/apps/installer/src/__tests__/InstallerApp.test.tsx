@@ -115,7 +115,7 @@ describe('Installer', () => {
     await click(button('Confirm'));
     await advance(50);
     // (the mock's installed set is shared with the previous test, which added weather)
-    expect(spy).toHaveBeenCalledWith('installer', 'org.geckoOS.installer', 'Remove', expect.objectContaining({ package: expect.any(String) }));
+    expect(spy).toHaveBeenCalledWith('installer', 'org.pyxis.installer', 'Remove', expect.objectContaining({ package: expect.any(String) }));
     expect(host.querySelectorAll('.inst-card').length).toBeLessThan(before);
   });
 

@@ -1,12 +1,12 @@
 /**
- * About: `org.geckoOS.system.getInfo` (echo/src/services/system.rs) turned
+ * About: `org.pyxis.system.getInfo` (echo/src/services/system.rs) turned
  * into rows. A field the service couldn't read is null there, and a fact
  * deviceinfo couldn't find reads "Unknown"; both show here as "unknown"
  * rather than as a guess.
  */
 import { echoClient } from '@pyxis/app-sdk';
 
-export const SYSTEM_IFACE = 'org.geckoOS.system';
+export const SYSTEM_IFACE = 'org.pyxis.system';
 
 /** The parts of `getInfo` About reads; everything optional, since any field may be null. */
 export interface SystemInfo {

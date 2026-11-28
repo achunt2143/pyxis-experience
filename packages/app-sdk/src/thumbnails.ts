@@ -3,7 +3,7 @@
  *
  * A Bloom page can't speak Wayland, so it can't screencopy another window.
  * Evo draws each window itself, at card size, and hands the picture over as a
- * data URL: `org.geckoOS.evo GetWindowThumbnails`
+ * data URL: `org.pyxis.evo GetWindowThumbnails`
  * (evo/src/shell/thumbnails.rs). The method name and reply fields mirror
  * evo/src/enhancements/echo_ipc.rs; src/hooks/__tests__/thumbnailContract.test.ts
  * reads them back out of that file.

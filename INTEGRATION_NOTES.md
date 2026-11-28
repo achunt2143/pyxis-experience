@@ -9,12 +9,12 @@ only covers the concrete, current-code consequences of that design.
 
 ## 1. Bridge wiring — verified correct, no changes needed
 
-`src/services/EchoClient.ts` targets the real `window.geckoOS` bridge
-(`initialized`, `callService`, `addEventListener`, `geckoOSReady` event),
+`src/services/EchoClient.ts` targets the real `window.pyxis (formerly window.geckoOS)` bridge
+(`initialized`, `callService`, `addEventListener`, `pyxisReady` event),
 exactly matching `gecko/bridge/extension/gaia-bridge.js`'s shape. Service name
 casing (`appHost`, `appManager`, `notification`) matches what
 `echo/src/bin/daemon.rs` registers. The dev/browser mock path
-(`window.geckoOS` undefined) is untouched and still fully exercises the UI.
+(`window.pyxis (formerly window.geckoOS)` undefined) is untouched and still fully exercises the UI.
 
 `src/services/useEcho.ts`'s `useAppHost()` ref-mutation pattern
 (`echoRef.current = echo` inside a `useEffect`) is correct — the ref is not
@@ -26,7 +26,7 @@ note to that effect.
 Checked `echo/src/services/apphost.rs` (`emit_lifecycle`, `bind_surface`,
 `unbind_surface`) against `useEcho.ts`'s `APPHOST_IFACE`/`APPHOST_SIGNALS`:
 
-- Interface: `org.geckoOS.appHost` — matches.
+- Interface: `org.pyxis.appHost` — matches.
 - Signal names: `AppStarting`, `AppRunning`, `AppStopped`, `AppCrashed`,
   `AppSurfaceMapped`, `AppSurfaceUnmapped` — all match exactly
   (`apphost.rs`'s `transition()`/`bind_surface()`/`unbind_surface()`).
@@ -36,7 +36,7 @@ Checked `echo/src/services/apphost.rs` (`emit_lifecycle`, `bind_surface`,
 
 **Important finding: Evo's own signals are a separate, lower-level channel
 that Bloom does not need to consume directly.** Evo registers its own Echo
-service (`org.geckoOS.evo`) with compositor-level signals
+service (`org.pyxis.evo`) with compositor-level signals
 (`WindowCreated`/`WindowClosed`/`WindowFocusChanged`/`WindowMinimized`/
 `WindowMaximized`/`WorkspaceChanged`/etc. — see
 `evo/src/enhancements/echo_ipc.rs`'s `create_service_interface()`). Bloom does
@@ -166,12 +166,12 @@ generalizing the pattern `terminal.html` established:
   the future pyxis-webapp kiosk the same pages run as real Wayland clients
   and the embed path is replaced by Evo compositing.
 - New PIM apps (Notes/Contacts/Tasks) persist JSON docs through the real
-  `org.geckoOS.filesystem` service (`~/.local/share/geckoos/pim/<app>.json`,
+  `org.pyxis.filesystem` service (`~/.local/share/geckoos/pim/<app>.json`,
   see `src/services/appStorage.ts`); Settings + theme + wallpaper go through
-  `org.geckoOS.settings` (`src/services/settingsBus.ts`, changes fanned out
+  `org.pyxis.settings` (`src/services/settingsBus.ts`, changes fanned out
   cross-document via BroadcastChannel). EchoClient's dev mock answers both
   services from localStorage. Mock iface matching was made case-insensitive
-  (the old `endsWith('Network')` never matched `org.geckoOS.network`, so
+  (the old `endsWith('Network')` never matched `org.pyxis.network`, so
   network status always rendered undefined fields).
 - `apps/{notes,contacts,tasks}/` manifests + launch stubs added on the
   geckos side, mirroring `apps/terminal`.

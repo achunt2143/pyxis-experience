@@ -138,7 +138,7 @@ describe('bindSetting', () => {
       m === 'get' && s === 'settings' ? new Promise((r) => (release = r)) : real(s, i, m, a),
     );
     bindSetting(c, 'pyxis.theme', 'theme', 'x', oneOf('light', 'dark', 'auto'));
-    await echoClient.emitSignal('org.geckoOS.settings', 'SettingChanged', { key: 'pyxis.theme', value: 'dark' });
+    await echoClient.emitSignal('org.pyxis.settings', 'SettingChanged', { key: 'pyxis.theme', value: 'dark' });
     release({ value: 'light' });
     await flush();
     expect(c.get('theme')).toBe('dark');
@@ -152,7 +152,7 @@ describe('bindSetting', () => {
     bindSetting(c, 'pyxis.theme', 'theme', 'x', oneOf('light', 'dark', 'auto'));
     await flush();
     spy.mockClear();
-    await echoClient.emitSignal('org.geckoOS.settings', 'SettingChanged', { key: 'pyxis.theme', value: 'light' });
+    await echoClient.emitSignal('org.pyxis.settings', 'SettingChanged', { key: 'pyxis.theme', value: 'light' });
     expect(spy).toHaveBeenCalledTimes(1);
   });
 });

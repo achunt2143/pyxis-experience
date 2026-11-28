@@ -1,7 +1,7 @@
 /**
  * Wallpapers are shared vocabulary between the Bloom desktop shell (renders
  * the current one) and the Settings app (lets the user pick one). Stored via
- * the real `org.geckoOS.settings` service and broadcast on the settings bus
+ * the real `org.pyxis.settings` service and broadcast on the settings bus
  * so the running shell reacts live even though Settings is a separate
  * process/package.
  *

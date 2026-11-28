@@ -1,28 +1,28 @@
 /**
  * EchoClient
  * -----------
- * Thin wrapper around the GeckoOS Echo IPC bus.
+ * Thin wrapper around the Pyxis Echo IPC bus.
  *
- * In native (Synergy/gecko bridge) context, `window.geckoOS` is injected by
+ * In native (Synergy/gecko bridge) context, `window.pyxis` is injected by
  * `gecko/bridge/extension/gaia-bridge.js` (via the content script) once the
- * extension's native-messaging handshake with `geckoOS-native-host.rs`
+ * extension's native-messaging handshake with `pyxis-native-host.rs`
  * completes. Its real shape (see gaia-bridge.js) is:
  *
- *   window.geckoOS.initialized: boolean
- *   window.geckoOS.callService(service, method, params) => Promise<result>
- *   window.geckoOS.addEventListener(service, eventName, callback) => unsub
+ *   window.pyxis.initialized: boolean
+ *   b.callService(service, method, params) => Promise<result>
+ *   window.pyxis.addEventListener(service, eventName, callback) => unsub
  *
  * `service` is the short, exactly-cased Echo destination suffix (e.g.
  * `'appHost'`, `'nova'`, `'power'`) — the native host builds the full
- * Echo destination/interface as `org.geckoOS.<service>`, so the casing must
+ * Echo destination/interface as `org.pyxis.<service>`, so the casing must
  * match what `echo/src/bin/daemon.rs` actually registers.
  *
- * `window.geckoOS` becomes non-undefined as soon as the bridge script runs,
+ * `window.pyxis` becomes non-undefined as soon as the bridge script runs,
  * but `callService` throws until the async init handshake finishes and
- * `initialized` flips to true (or the `geckoOSReady` window event fires) —
+ * `initialized` flips to true (or the `pyxisReady` window event fires) —
  * callers must wait for that before calling through.
  *
- * In dev/browser context (no extension), `window.geckoOS` is never defined,
+ * In dev/browser context (no extension), `window.pyxis` is never defined,
  * and calls are answered by a local mock that returns plausible data so the
  * UI is fully exercised without a host.
  */
@@ -49,7 +49,7 @@ export interface EchoMessage {
 
 type SignalCallback = (data: unknown) => void;
 
-interface GeckoOSBridge {
+interface PyxisBridge {
   initialized: boolean;
   callService: (
     service: string,
@@ -65,35 +65,45 @@ interface GeckoOSBridge {
 
 declare global {
   interface Window {
-    geckoOS?: GeckoOSBridge;
+    pyxis?: PyxisBridge;
+    /** @deprecated The pre-rename name of `window.pyxis`; the bridge logs each use. */
+    geckoOS?: PyxisBridge;
   }
 
   interface WindowEventMap {
-    geckoOSReady: CustomEvent<GeckoOSBridge>;
+    pyxisReady: CustomEvent<PyxisBridge>;
+    /** @deprecated Legacy name of `pyxisReady`. */
+    geckoOSReady: CustomEvent<PyxisBridge>;
   }
 }
 
+/** The bridge global: `window.pyxis`, else the deprecated `window.pyxis` (an older vela). */
+function bridge(): PyxisBridge | undefined {
+  if (typeof window === 'undefined') return undefined;
+  return window.pyxis ?? window.pyxis;
+}
+
 /**
- * Resolves once `window.geckoOS` has finished its init handshake, or after
+ * Resolves once `window.pyxis` has finished its init handshake, or after
  * `timeoutMs` if it never does (e.g. the extension is present but the native
  * host never connects) — callers treat a `false` result the same as "not
  * native" and fall back to the mock.
  */
-function waitForGeckoOSReadyCancelable(timeoutMs = 3000): {
+function waitForBridgeReadyCancelable(timeoutMs = 3000): {
   promise: Promise<boolean>;
   cancel: () => void;
 } {
   if (typeof window === 'undefined') {
     return { promise: Promise.resolve(false), cancel: () => {} };
   }
-  if (window.geckoOS?.initialized) {
+  if (bridge()?.initialized) {
     return { promise: Promise.resolve(true), cancel: () => {} };
   }
   // Only worth polling/waiting under pyxis:// -- that's the only context
   // where the compiled-in JSWindowActor bridge (PyxisBridgeChild/Parent,
   // matched via ActorManagerParent's `matches: ["pyxis://*/*"]`) could ever
   // attach at all. In a plain http(s) dev-server context (no extension, no
-  // pyxis:// actor), window.geckoOS will NEVER appear, so waiting out the
+  // pyxis:// actor), window.pyxis will NEVER appear, so waiting out the
   // full timeout here would only slow down every single mock call during
   // local development for no benefit.
   if (typeof location === 'undefined' || location.protocol !== 'pyxis:') {
@@ -105,6 +115,7 @@ function waitForGeckoOSReadyCancelable(timeoutMs = 3000): {
     const finish = (result: boolean) => {
       if (settled) return;
       settled = true;
+      window.removeEventListener('pyxisReady', onReady);
       window.removeEventListener('geckoOSReady', onReady);
       clearInterval(pollId);
       clearTimeout(timer);
@@ -112,38 +123,39 @@ function waitForGeckoOSReadyCancelable(timeoutMs = 3000): {
     };
     finishRef = finish;
     const onReady = () => finish(true);
+    window.addEventListener('pyxisReady', onReady);
     window.addEventListener('geckoOSReady', onReady);
     // Poll too, not just listen for the event (real bug found via a real
     // report, 2026-07-07): the ORIGINAL version of this function bailed
-    // out instantly and permanently if `window.geckoOS` didn't exist yet
+    // out instantly and permanently if `window.pyxis` didn't exist yet
     // at the exact moment this ran — correct if the JSWindowActor always
     // finishes attaching before any page script executes, but that's not
     // guaranteed: under QEMU's default `-display gtk,gl=on` (what `make
     // run` actually uses), the actor's cross-process creation lagged
-    // behind React's effects running, so `window.geckoOS` was still
+    // behind React's effects running, so `window.pyxis` was still
     // undefined at check time and every native call silently fell back to
     // the mock forever — even though the bridge itself was fully working
-    // and would have appeared a short moment later. Polling for `window.geckoOS` to even come into
+    // and would have appeared a short moment later. Polling for `window.pyxis` to even come into
     // existence (not just its `.initialized` flag) makes this resilient
     // to that timing difference instead of depending on it.
     const pollId = setInterval(() => {
-      if (window.geckoOS?.initialized) {
+      if (bridge()?.initialized) {
         finish(true);
       }
     }, 50);
     const timer = setTimeout(() => {
-      finish(!!window.geckoOS?.initialized);
+      finish(!!bridge()?.initialized);
     }, timeoutMs);
   });
   return { promise, cancel: () => finishRef(false) };
 }
 
-function waitForGeckoOSReady(timeoutMs = 3000): Promise<boolean> {
-  return waitForGeckoOSReadyCancelable(timeoutMs).promise;
+function waitForBridgeReady(timeoutMs = 3000): Promise<boolean> {
+  return waitForBridgeReadyCancelable(timeoutMs).promise;
 }
 
 /** Derives the Echo service-name suffix (e.g. `'appHost'`) from an
- * `org.geckoOS.<service>`-shaped interface string, for `addEventListener`. */
+ * `org.pyxis.<service>`-shaped interface string, for `addEventListener`. */
 function ifaceToService(iface: string): string {
   const parts = iface.split('.');
   return parts.length > 0 ? parts[parts.length - 1] : iface;
@@ -253,7 +265,7 @@ const mockSessions = new Map<string, MockSession>();
 // and every change is announced with the signal and payload Evo emits
 // (evo/src/enhancements/echo_ipc.rs); src/hooks/__tests__/evoContract.test.ts
 // holds the two together.
-const EVO_MOCK_IFACE = 'org.geckoOS.evo';
+const EVO_MOCK_IFACE = 'org.pyxis.evo';
 
 interface MockWindow {
   window_id: number;
@@ -452,7 +464,7 @@ const MOCK_FS_TREE: Record<string, { name: string; isDirectory: boolean; size?: 
 // them as base64 and FilesApp renders images inline.
 const MOCK_FILE_CONTENT: Record<string, string> = {
   '~/README.md':
-    '# GeckoOS\n\nWelcome to Pyxis. This is a seeded mock file shown in dev mode.\n',
+    '# Pyxis\n\nWelcome to Pyxis. This is a seeded mock file shown in dev mode.\n',
   '~/Documents/notes.txt':
     'Shopping list\n- terminfo\n- bash-completion\n- coffee\n',
   '~/Documents/project-spec.md':
@@ -632,16 +644,16 @@ function mockResponse(
   fanOut?: (signal: string, data: unknown, ifaceOverride?: string) => void
 ): unknown {
   // ---- The lock: Echo's session and accounts, Evo's Lock calls ----
-  if (iface === 'org.geckoOS.session') return mockSession(method, args, fanOut);
-  if (iface === 'org.geckoOS.accounts') return mockAccounts(method, args, fanOut);
+  if (iface === 'org.pyxis.session') return mockSession(method, args, fanOut);
+  if (iface === 'org.pyxis.accounts') return mockAccounts(method, args, fanOut);
   if (
-    iface === 'org.geckoOS.Privilege' ||
-    iface === 'org.geckoOS.privilege' ||
+    iface === 'org.pyxis.Privilege' ||
+    iface === 'org.pyxis.privilege' ||
     iface.toLowerCase().endsWith('.privilege')
   ) {
     return mockPrivilege(method, args, fanOut, iface);
   }
-  if (iface === 'org.geckoOS.evo') {
+  if (iface === 'org.pyxis.evo') {
     const lockAnswer = mockEvoLock(method, args, fanOut);
     if (lockAnswer !== undefined) return lockAnswer;
   }
@@ -858,7 +870,7 @@ function mockResponse(
       case 'SubscribeAppLifecycle':
         return {
           success: true,
-          interface: 'org.geckoOS.appHost',
+          interface: 'org.pyxis.appHost',
           signals: [
             'AppStarting',
             'AppRunning',
@@ -873,7 +885,7 @@ function mockResponse(
     }
   }
 
-  // ---- Evo window calls (org.geckoOS.evo) ----
+  // ---- Evo window calls (org.pyxis.evo) ----
   // Keyed by window_id, like the real handlers. Focus on a minimized window
   // does nothing here: restoring is a separate call, so a shell that forgets
   // it is visibly wrong in dev too.
@@ -944,9 +956,9 @@ function mockResponse(
           unmapMockWindow(windowId, fanOut);
           if (left.surfaces.length === 0) {
             mockSessions.delete(owner.sessionId);
-            fanOut?.('AppStopped', { ...left, state: 'stopped', surfaces: [] }, 'org.geckoOS.appHost');
+            fanOut?.('AppStopped', { ...left, state: 'stopped', surfaces: [] }, 'org.pyxis.appHost');
           } else {
-            fanOut?.('AppSurfaceUnmapped', { ...left, surfaces: [...left.surfaces] }, 'org.geckoOS.appHost');
+            fanOut?.('AppSurfaceUnmapped', { ...left, surfaces: [...left.surfaces] }, 'org.pyxis.appHost');
           }
         } else {
           unmapMockWindow(windowId, fanOut);
@@ -958,7 +970,7 @@ function mockResponse(
     }
   }
 
-  // ---- Installer (.ipk / opkg — org.geckoOS.installer) ----
+  // ---- Installer (.ipk / opkg — org.pyxis.installer) ----
   // Mirrors echo/src/services/installer.rs: package discovery + metadata,
   // then install/remove that end by refreshing Nova's registry. The mock
   // replays the same InstallProgress/InstallCompleted signal sequence the
@@ -1023,7 +1035,7 @@ function mockResponse(
           fanOut?.(
             'RegistryChanged',
             { count: mockNovaRegistry().length },
-            'org.geckoOS.nova'
+            'org.pyxis.nova'
           );
           fanOut?.('InstallCompleted', { ...result, registeredApps: mockNovaRegistry().length });
           return result;
@@ -1036,7 +1048,7 @@ function mockResponse(
         fanOut?.(
           'RegistryChanged',
           { count: result.registeredApps },
-          'org.geckoOS.nova'
+          'org.pyxis.nova'
         );
         fanOut?.('RemoveCompleted', result);
         return result;
@@ -1054,7 +1066,7 @@ function mockResponse(
     }
   }
 
-  // ---- Nova (app runtime host — org.geckoOS.nova) ----
+  // ---- Nova (app runtime host — org.pyxis.nova) ----
   // Nova is the shell's app-management authority; it delegates lifecycle to
   // AppHost. The mock mirrors that: Launch/Close reuse the AppHost session
   // bookkeeping above (and its fan-out, which callMethod binds to the
@@ -1075,7 +1087,7 @@ function mockResponse(
             ? { sessionId: existing.sessionId, appId, raised: true, windowId }
             : { sessionId: existing.sessionId, appId, raised: true };
         }
-        const res = mockResponse('org.geckoOS.appHost', 'LaunchApp', { appId }, fanOut) as
+        const res = mockResponse('org.pyxis.appHost', 'LaunchApp', { appId }, fanOut) as
           | { sessionId?: string }
           | undefined;
         return { sessionId: res?.sessionId ?? uuid(), appId, raised: false };
@@ -1084,7 +1096,7 @@ function mockResponse(
         const appId = String(args.appId ?? '');
         const s = sessionsForApp(appId)[0];
         if (!s) return { appId, sessionId: null };
-        mockResponse('org.geckoOS.appHost', 'CloseApp', { sessionId: s.sessionId }, fanOut);
+        mockResponse('org.pyxis.appHost', 'CloseApp', { sessionId: s.sessionId }, fanOut);
         return { appId, sessionId: s.sessionId };
       }
       case 'Focus': {
@@ -1179,8 +1191,8 @@ function mockResponse(
           revokedSet.add(permission);
         }
         const effective = effectiveMockPermissions(appId, declared);
-        fanOut?.('PermissionsChanged', { appId, permission, granted, effective }, 'org.geckoOS.nova');
-        fanOut?.('RegistryChanged', { reason: 'permissions', appId }, 'org.geckoOS.nova');
+        fanOut?.('PermissionsChanged', { appId, permission, granted, effective }, 'org.pyxis.nova');
+        fanOut?.('RegistryChanged', { reason: 'permissions', appId }, 'org.pyxis.nova');
         return {
           id: app.id,
           name: app.name,
@@ -1194,7 +1206,7 @@ function mockResponse(
     }
   }
 
-  // ---- Settings (org.geckoOS.settings) ----
+  // ---- Settings (org.pyxis.settings) ----
   // Mirrors echo/src/services/settings.rs: get answers an absent key with its
   // default, set refuses a bad pyxis.* value (settingsSchema.ts mirrors the
   // Rust schema), and every write that changes a key signals SettingChanged.
@@ -1260,7 +1272,7 @@ function mockResponse(
     }
   }
 
-  // ---- Filesystem (org.geckoOS.filesystem) ----
+  // ---- Filesystem (org.pyxis.filesystem) ----
   // The file-document subset the PIM apps use (readFile/writeFile/exists/
   // deleteFile), each path becoming one localStorage entry, PLUS a seeded
   // readDirectory tree so FilesApp has something to browse without a real
@@ -1441,7 +1453,7 @@ function mockResponse(
   }
 
   // Power / Battery — interface suffixes are matched case-insensitively:
-  // the real interfaces are lowercase (`org.geckoOS.network` etc.), and the
+  // the real interfaces are lowercase (`org.pyxis.network` etc.), and the
   // old case-sensitive endsWith('Network') never matched, so these calls
   // fell through to the generic `{ success: true }` and the UI rendered
   // undefined fields (e.g. a spurious "offline" badge).
@@ -1472,52 +1484,52 @@ function mockResponse(
   if (iface.toLowerCase().endsWith('notification')) {
     return mockNotifications(method, args, fanOut);
   }
-  if (iface === 'org.geckoOS.time') {
+  if (iface === 'org.pyxis.time') {
     return mockTime(method, args, fanOut);
   }
-  if (iface === 'org.geckoOS.audio') {
+  if (iface === 'org.pyxis.audio') {
     return mockAudio(method, args, fanOut);
   }
-  if (iface === 'org.geckoOS.evo' && method === 'SetOverlayFocus') {
+  if (iface === 'org.pyxis.evo' && method === 'SetOverlayFocus') {
     return { success: true, focused: Boolean(args.focused) };
   }
-  if (iface === 'org.geckoOS.evo' && method === 'GetOverlayState') {
+  if (iface === 'org.pyxis.evo' && method === 'GetOverlayState') {
     return { keyboard: false, rects: [], workArea: { top: 0, bottom: 0, left: 0, right: 0 } };
   }
-  if (iface === 'org.geckoOS.evo' && method === 'SetWorkArea') {
+  if (iface === 'org.pyxis.evo' && method === 'SetWorkArea') {
     return { success: true, ...args };
   }
-  if (iface === 'org.geckoOS.evo' && method === 'SetMinimizeTargets') {
+  if (iface === 'org.pyxis.evo' && method === 'SetMinimizeTargets') {
     // No compositor to minimize into; accept the table, as Evo does.
     const targets = Array.isArray(args.targets) ? args.targets : [];
     return { ok: true, targets: targets.length };
   }
-  if (iface === 'org.geckoOS.evo' && method === 'SetAppIdentity') {
+  if (iface === 'org.pyxis.evo' && method === 'SetAppIdentity') {
     // No title bars to draw; accept the table, as Evo does.
     const apps = Array.isArray(args.apps) ? args.apps : [];
     return { ok: true, apps: apps.length, icons: apps.filter((a) => a && typeof a === 'object' && 'icon' in a).length };
   }
-  if (iface === 'org.geckoOS.evo' && method === 'GetWindowThumbnails') {
+  if (iface === 'org.pyxis.evo' && method === 'GetWindowThumbnails') {
     return mockThumbnails(args);
   }
-  if (iface === 'org.geckoOS.evo' && method === 'SetAnimationSettings') {
+  if (iface === 'org.pyxis.evo' && method === 'SetAnimationSettings') {
     if (args.mode === 'full' || args.mode === 'reduced' || args.mode === 'off') mockAnimation.mode = args.mode;
     if (typeof args.scale === 'number' && Number.isFinite(args.scale)) {
       mockAnimation.scale = Math.min(10, Math.max(0, args.scale));
     }
     return { ok: true, mode: mockAnimation.mode, scale: mockAnimation.scale };
   }
-  if (iface === 'org.geckoOS.evo' && method === 'GetAnimationState') {
+  if (iface === 'org.pyxis.evo' && method === 'GetAnimationState') {
     const zero = { open: 0, close: 0, minimize: 0, restore: 0, geometry: 0 };
     return { ...mockAnimation, active: 0, started: { ...zero }, completed: { ...zero } };
   }
-  if (iface === 'org.geckoOS.evo' && method === 'SetOverlayRegion') {
+  if (iface === 'org.pyxis.evo' && method === 'SetOverlayRegion') {
     // No compositor in the browser. Accept the region, as Evo does, so the
     // overlay page runs the same way in a dev-server tab.
     const rects = Array.isArray(args.rects) ? args.rects : [];
     return { success: true, rects: rects.length };
   }
-  if (iface === 'org.geckoOS.sound') {
+  if (iface === 'org.pyxis.sound') {
     // No sound files in the browser; succeed, as the device does for any
     // sound it has.
     return method === 'play'
@@ -1622,11 +1634,11 @@ function mockNotifications(
   }
 }
 
-// ---- Privilege (org.geckoOS.privilege / org.geckoOS.Privilege) ----
+// ---- Privilege (org.pyxis.privilege / org.pyxis.Privilege) ----
 // Stateful stand-in for Echo's privilege elevation service: manages 5-minute
 // per-app grants, pending overlay prompts, audit entries, and signals.
 
-const PRIVILEGE_SIGNAL_IFACE = 'org.geckoOS.privilege';
+const PRIVILEGE_SIGNAL_IFACE = 'org.pyxis.privilege';
 const DEFAULT_PRIVILEGE_DURATION_SECS = 300;
 
 interface MockPrivilegeGrant {
@@ -1973,7 +1985,7 @@ export class EchoClient {
   private signalSubs = new Map<string, Set<SignalCallback>>();
 
   isNative(): boolean {
-    return typeof window !== 'undefined' && !!window.geckoOS;
+    return typeof window !== 'undefined' && !!bridge();
   }
 
   async callMethod(
@@ -1984,20 +1996,21 @@ export class EchoClient {
   ): Promise<unknown> {
     // NOT gated on `this.isNative()` first (real bug, found via a real
     // report, 2026-07-07): that check is a synchronous, one-shot read of
-    // `window.geckoOS` — if the JSWindowActor bridge hasn't finished
+    // `window.pyxis` — if the JSWindowActor bridge hasn't finished
     // attaching yet at the exact moment a caller's effect fires (a real,
     // reproducible race under QEMU's default `-display gtk,gl=on`; never
     // seen under `-display egl-headless`), this would skip
-    // waitForGeckoOSReady() entirely and fall to mock permanently, even
+    // waitForBridgeReady() entirely and fall to mock permanently, even
     // though the bridge would have appeared moments later.
-    // waitForGeckoOSReady() itself now handles both "no bridge, ever" (a
+    // waitForBridgeReady() itself now handles both "no bridge, ever" (a
     // plain http(s) dev context) and "bridge not attached YET" (pyxis://,
     // still initializing) correctly, so it's the only gate needed here.
-    const ready = await waitForGeckoOSReady();
-    if (ready && window.geckoOS) {
+    const ready = await waitForBridgeReady();
+    const b = bridge();
+    if (ready && b) {
       try {
-        const shortService = service.replace(/^org\.geckoOS\./, '');
-        return await window.geckoOS.callService(shortService, method, args);
+        const shortService = service.replace(/^org\.pyxis\./, '');
+        return await b.callService(shortService, method, args);
       } catch (err) {
         // A refusal the user or the device decided (a dismissed root-access
         // dialog, no answer in time, an unsigned package) is an answer, not a
@@ -2011,7 +2024,7 @@ export class EchoClient {
     // always live on appHost's iface; a nova call that spawns/kills a session
     // delegates to appHost, so bind the fan-out there for nova calls too or
     // the shell's appHost subscription wouldn't receive them.
-    const fanOutIface = iface.endsWith('nova') ? 'org.geckoOS.appHost' : iface;
+    const fanOutIface = iface.endsWith('nova') ? 'org.pyxis.appHost' : iface;
     return Promise.resolve(mockResponse(iface, method, args, this.mockFanOut(fanOutIface)));
   }
 
@@ -2029,12 +2042,13 @@ export class EchoClient {
     method: string,
     args: Record<string, unknown> = {}
   ): Promise<unknown> {
-    const ready = await waitForGeckoOSReady();
-    if (ready && window.geckoOS) {
-      const shortService = service.replace(/^org\.geckoOS\./, '');
-      return window.geckoOS.callService(shortService, method, args);
+    const ready = await waitForBridgeReady();
+    const b = bridge();
+    if (ready && b) {
+      const shortService = service.replace(/^org\.pyxis\./, '');
+      return b.callService(shortService, method, args);
     }
-    const fanOutIface = iface.endsWith('nova') ? 'org.geckoOS.appHost' : iface;
+    const fanOutIface = iface.endsWith('nova') ? 'org.pyxis.appHost' : iface;
     return Promise.resolve(mockResponse(iface, method, args, this.mockFanOut(fanOutIface)));
   }
 
@@ -2057,7 +2071,7 @@ export class EchoClient {
   }
 
   /**
-   * Fans a signal out to local subscribers. `window.geckoOS` has no
+   * Fans a signal out to local subscribers. `window.pyxis` has no
    * client-originated "emit" capability — its bridge only pushes
    * service-originated events *to* content via `addEventListener` — so this
    * stays local-only regardless of native/mock mode. It exists for same-tab
@@ -2092,14 +2106,14 @@ export class EchoClient {
 
     if (this.isNative()) {
       const service = ifaceToService(iface);
-      nativeUnsub = window.geckoOS!.addEventListener(service, signal, callback);
+      nativeUnsub = bridge()!.addEventListener(service, signal, callback);
     } else {
-      const wait = waitForGeckoOSReadyCancelable();
+      const wait = waitForBridgeReadyCancelable();
       cancelWait = wait.cancel;
       void wait.promise.then((ready) => {
-        if (unsubscribed || !ready || !window.geckoOS) return;
+        if (unsubscribed || !ready || !bridge()) return;
         const service = ifaceToService(iface);
-        nativeUnsub = window.geckoOS.addEventListener(service, signal, callback);
+        nativeUnsub = bridge()!.addEventListener(service, signal, callback);
       });
     }
 

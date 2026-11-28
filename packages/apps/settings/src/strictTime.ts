@@ -11,14 +11,14 @@
 import { echoClient, getClock, setTimezone, TIME_IFACE, type EchoClock, type TimezoneChange } from '@pyxis/app-sdk';
 
 function bridge() {
-  return typeof window !== 'undefined' && window.geckoOS?.initialized ? window.geckoOS : null;
+  return typeof window !== 'undefined' && (window.pyxis ?? window.geckoOS)?.initialized ? (window.pyxis ?? window.geckoOS)! : null;
 }
 
 /** Sets the zone; rejects with the bridge's or the service's reason. */
 export async function setTimezoneStrict(timezone: string): Promise<TimezoneChange> {
-  const geckoOS = bridge();
-  if (!geckoOS || !echoClient.isNative()) return setTimezone(timezone);
-  const res = (await geckoOS.callService('time', 'setTimezone', { timezone })) as
+  const pyxis = bridge();
+  if (!pyxis || !echoClient.isNative()) return setTimezone(timezone);
+  const res = (await pyxis.callService('time', 'setTimezone', { timezone })) as
     | (Partial<TimezoneChange> & { error?: string })
     | undefined;
   if (typeof res?.timezone !== 'string' || typeof res.utc_offset_minutes !== 'number') {
@@ -29,8 +29,8 @@ export async function setTimezoneStrict(timezone: string): Promise<TimezoneChang
 
 /** What the time service says the clock is now; rejects if it can't be asked. */
 export async function getClockStrict(): Promise<EchoClock> {
-  const geckoOS = bridge();
-  const res = geckoOS && echoClient.isNative() ? ((await geckoOS.callService('time', 'getClock', {})) as EchoClock | undefined) : await getClock();
+  const pyxis = bridge();
+  const res = pyxis && echoClient.isNative() ? ((await pyxis.callService('time', 'getClock', {})) as EchoClock | undefined) : await getClock();
   if (typeof res?.timezone !== 'string' || typeof res.utc_offset_minutes !== 'number') {
     throw new Error(`no answer from ${TIME_IFACE}`);
   }

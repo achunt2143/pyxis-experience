@@ -1,4 +1,4 @@
-// Evo's window surface as the shell sees it: the `org.geckoOS.evo` service's
+// Evo's window surface as the shell sees it: the `org.pyxis.evo` service's
 // window calls and the signals it emits. The names and payload fields mirror
 // evo/src/enhancements/echo_ipc.rs (`emit_window_*`, the `ListWindows`
 // handler); src/hooks/__tests__/evoContract.test.ts reads them back out of
