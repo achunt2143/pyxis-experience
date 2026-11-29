@@ -8,5 +8,5 @@
   "category": "system",
   "singleInstance": true,
   "display": "windowed",
-  "permissions": ["terminal"]
+  "permissions": ["terminal", "filesystem:read", "filesystem:write"]
 }

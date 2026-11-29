@@ -10,6 +10,23 @@ need the matching Evo, Echo and vela bridge entries from that changelog.
 
 ## [Unreleased]
 
+## [0.1.0-alpha.6] - 2026-11-28
+
+Alpha 6 ("One name, firm ground") aligns Pyxis Experience with the `org.pyxis`
+namespace, Apache-2.0 licensing, systemd service supervision, and Firefox ESR 153 Vela.
+
+### Licensing & Identity
+
+#### Added
+- `LICENSE` (`Apache-2.0`), `NOTICE`, and `THIRD_PARTY_NOTICES.md`.
+
+#### Changed
+- Migrated all built-in app IDs to `org.pyxis.<app>` (`org.pyxis.bloom`, `org.pyxis.files`, `org.pyxis.notes`, `org.pyxis.contacts`, `org.pyxis.tasks`, `org.pyxis.settings`, `org.pyxis.terminal`, `org.pyxis.browser`, `org.pyxis.installer`) and renamed `"File Manager"` to `"Files"`.
+- Migrated shell, SDK, and contract suites to `org.pyxis.*` bus names and `window.pyxis`, keeping a logged `window.geckoOS` alias in `EchoClient` through Beta 1.
+
+#### Removed
+- Dead `LeftLauncher.tsx` and `pinned-item-overrides.css`.
+
 ### SDK (`@pyxis/app-sdk`)
 
 #### Added
@@ -21,7 +38,7 @@ need the matching Evo, Echo and vela bridge entries from that changelog.
 ### Apps
 
 #### Changed
-- Terminal is rebuilt on Remochi (`docs/terminal-makeover-plan.md`):
+- Terminal is rebuilt on Remochi (`docs/terminal-makeover-plan.md`) and declares `filesystem:read` and `filesystem:write` capabilities in its manifest for device sessions:
   - Sessions, not tabs. A `RepanelStack` holds a Sessions pane (a numbered row per shell with its folder, its job and a state word: Running after 2 s, Done, Exited N, a bell count; "Start In" recent folders; `( New Session )`), the active session's pane (its folder as the nameplate, a Subheader with folder, shell and size, the keys row and `( Session ⌄ )` at the bottom), and Profile.
   - A session whose job finished while you were elsewhere waits as the right-hand peek.
   - The shell's exit code decides: 0 closes the session, any other code keeps it ("The shell ended with code N. Press Enter to start it again.").
