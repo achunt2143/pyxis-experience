@@ -165,7 +165,25 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
   const network = useNetworkStatus();
   const clock = useClock();
   const showBatteryPercent = useSetting(SETTING_KEYS.showBatteryPercent, true, asBoolean);
+  const [osLabel, setOsLabel] = useState<string>('Pyxis');
   const headingId = useId();
+
+  useEffect(() => {
+    let mounted = true;
+    void echoClient
+      .callMethod('system', 'org.pyxis.system', 'getInfo', {})
+      .then((res) => {
+        if (!mounted || !res || typeof res !== 'object') return;
+        const os = (res as { os?: { name?: string; version?: string; pretty_name?: string } | null }).os;
+        if (!os) return;
+        const label = os.pretty_name?.trim() || [os.name, os.version].filter(Boolean).join(' ').trim();
+        if (label) setOsLabel(label);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const localPanelRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -500,7 +518,7 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
                   Quick settings
                 </h2>
                 <div data-qs-date="" style={{ fontSize: 11.5, color: 'var(--px-material-ink-quiet)', marginTop: 2 }}>
-                  Pyxis OS 0.1.0 · {formattedDate}
+                  {osLabel} · {formattedDate}
                 </div>
               </div>
 

@@ -23,6 +23,7 @@ namespace, Apache-2.0 licensing, systemd service supervision, and Firefox ESR 15
 #### Changed
 - Migrated all built-in app IDs to `org.pyxis.<app>` (`org.pyxis.bloom`, `org.pyxis.files`, `org.pyxis.notes`, `org.pyxis.contacts`, `org.pyxis.tasks`, `org.pyxis.settings`, `org.pyxis.terminal`, `org.pyxis.browser`, `org.pyxis.installer`) and renamed `"File Manager"` to `"Files"`.
 - Migrated shell, SDK, and contract suites to `org.pyxis.*` bus names and `window.pyxis`, keeping a logged `window.geckoOS` alias in `EchoClient` through Beta 1.
+- Updated `QuickSettingsMenu` to read the live OS name and version from `org.pyxis.system.getInfo`, and switched `useAppIdentity` icon SVG serialization to `renderToStaticMarkup` so all app waterdrop icons render in Evo title bars and Card Overview.
 
 #### Removed
 - Dead `LeftLauncher.tsx` and `pinned-item-overrides.css`.

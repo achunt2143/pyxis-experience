@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
-import { flushSync } from 'react-dom';
-import { createRoot } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { Package, type LucideIcon } from 'lucide-react';
 import { getAppIcon, setAppIdentity, useShellTint, type AppIdentity } from '@pyxis/app-sdk';
 import { useApps, type DesktopApp } from '../hooks/useApps';
@@ -58,14 +57,9 @@ export function waterdropPath(ctx: CanvasRenderingContext2D, size: number, corne
 
 /** A Lucide glyph as standalone SVG markup, white. */
 export function glyphSvg(Glyph: LucideIcon): string {
-  const host = document.createElement('div');
-  const root = createRoot(host);
-  flushSync(() => {
-    root.render(React.createElement(Glyph, { size: GLYPH_SIZE, color: '#ffffff', strokeWidth: GLYPH_STROKE }));
-  });
-  const svg = host.innerHTML;
-  root.unmount();
-  return svg;
+  return renderToStaticMarkup(
+    React.createElement(Glyph, { size: GLYPH_SIZE, color: '#ffffff', strokeWidth: GLYPH_STROKE })
+  );
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
