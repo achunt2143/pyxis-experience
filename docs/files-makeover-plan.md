@@ -53,9 +53,15 @@ selector. The unit tests do, and these change:
 | `button[aria-label="Back to folder"]` | same label, now the `( Folder )` button at the bottom of Places |
 | `button[aria-label="Places"]`, `"Close Inspector"`, `"Clear Search"`, `[data-files-unlock]`, `[data-files-lock]`, `New Folder`, `.files-entry`, `.files-crumb`, `input[placeholder="Search…"]` | unchanged |
 
+## Tests
+
+jsdom measures every element 0 wide, which Remochi's stack reads as narrow (one pane drawn, the past one inert).
+`testUtils.tsx` stubs the stack's `getBoundingClientRect` to 1024 wide by default (`setWidth(400)` for narrow), so
+the existing tests keep exercising the wide layout.
+
 ## Phases
 
-Each lands as its own commit and keeps the app working.
+Phases 1 and 2 landed as one commit (the views and the menus depend on each other); tests and docs follow.
 
 1. **Panes and the foot.** The `.files-pane-foot` style; Folder, Places and Inspector views move their commands to it; `keepPast: true`.
 2. **Menus.** Go and View popups in `FilesBrowser`; `sortChoice` in `model.ts` (pure, unit-tested) replaces `nextSort`.
