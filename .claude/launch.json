@@ -30,6 +30,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "packages/apps/installer"],
       "port": 5187
+    },
+    {
+      "name": "settings-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "packages/apps/settings"],
+      "port": 5186
     }
   ]
 }
