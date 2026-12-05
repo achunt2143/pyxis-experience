@@ -15,6 +15,22 @@ export function stubCanvas() {
   })) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 }
 
+/**
+ * jsdom measures every element as 0 wide, which Remochi's stack reads as narrow: one pane, the
+ * others not drawn. The tests default to a wide window; `setWidth(400)` makes it narrow.
+ */
+let stackWidth = 1024;
+export const setWidth = (width: number) => {
+  stackWidth = width;
+};
+export const resetWidth = () => setWidth(1024);
+const realRect = HTMLElement.prototype.getBoundingClientRect;
+HTMLElement.prototype.getBoundingClientRect = function () {
+  const rect = realRect.call(this);
+  if (this.getAttribute('aria-roledescription') !== 'stacked panels') return rect;
+  return { x: 0, y: 0, top: 0, left: 0, bottom: 0, height: 0, width: stackWidth, right: stackWidth, toJSON: () => ({}) } as DOMRect;
+};
+
 export const dir = (path: string, size = 0): FsEntry => entry(path, { isDirectory: true, isFile: false, size });
 export const file = (path: string, size = 100): FsEntry => entry(path, { size });
 function entry(path: string, over: Partial<FsEntry>): FsEntry {
@@ -176,6 +192,40 @@ export const dialogButton = (text: string, title?: string) => {
 /** The name field of the open dialog, or null when none is open. */
 export const nameInput = (placeholder: string) =>
   openDialog()?.querySelector<HTMLInputElement>(`input[placeholder="${placeholder}"]`) ?? null;
+
+/** The open popup's actions (a Go or View menu, or an entry's menu), in order; none when no popup is open. */
+const popupButtons = () => $$(document.body, '.mochi-contextual-popup button');
+const capLabel = (b: HTMLElement) => b.textContent?.trim().replace(/^\(\s*|\s*\)$/g, '');
+export const menuLabels = () => popupButtons().map(capLabel);
+const waitFor = async (pred: () => unknown, maxMs = 1000) => {
+  const deadline = Date.now() + maxMs;
+  while (!pred() && Date.now() < deadline) {
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 10));
+    });
+  }
+};
+/** Opens the menu behind the bottom button labelled `aria-label` (Go menu, View menu) and returns its items. */
+export async function openMenu(host: ParentNode, button: 'Go menu' | 'View menu'): Promise<string[]> {
+  await click($(host, `button[aria-label="${button}"]`));
+  await waitFor(() => popupButtons().length > 0);
+  return menuLabels() as string[];
+}
+/** Opens the menu, reads its items and puts it away again (a click outside closes a popup). */
+export async function peekMenu(host: ParentNode, button: 'Go menu' | 'View menu'): Promise<string[]> {
+  const labels = await openMenu(host, button);
+  await click(document.body);
+  await waitFor(() => popupButtons().length === 0);
+  return labels;
+}
+/** Picks `label` from the Go or View menu. */
+export async function chooseFromMenu(host: ParentNode, button: 'Go menu' | 'View menu', label: string) {
+  await openMenu(host, button);
+  const item = popupButtons().find((b) => capLabel(b) === label);
+  if (!item) throw new Error(`no "${label}" in the ${button}: ${menuLabels().join(', ')}`);
+  await click(item);
+  await flush();
+}
 
 export const click = (el: HTMLElement | null | undefined) =>
   act(() => {

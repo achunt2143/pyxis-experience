@@ -1,26 +1,25 @@
-import { view, type Component } from '@duyojs/duyo';
+import { view, type Component, type ComponentEvent } from '@duyojs/duyo';
 import spec from './FilesBrowser.view.json';
 import type { CodeBehind } from './FilesBrowser.view.gen';
-import { getCrumbsForPath, isReadOnly, type DirState, type FsEntry, type SortBy, type SortOrder } from './model';
+import { getCrumbsForPath, isReadOnly, type DirState, type FsEntry, type SortBy } from './model';
 import type { CrumbItem } from './FilesCrumb';
 import './FilesCrumb';
 import './ListingKind';
 
+const SORT_LABELS: Record<SortBy, string> = { name: 'Name', size: 'Size', modified: 'Modified', type: 'Type' };
+
 /**
- * The folder panel: toolbar (back, up, breadcrumbs, search, view, sort, New Folder), status bar
- * and the listing. It keeps no state of its own besides what the controls show: the app pushes
- * `folder`, `canBack`, `viewMode`, `sortBy`/`sortOrder`, `query`, `busy`, `dir` (loading, error
- * or entries), `entries` (already filtered and sorted) and `selectedPath`; every control raises
- * an event the app handles.
+ * The folder panel: the folder's name, breadcrumbs and search, a status line, the listing, and at
+ * the bottom the Go and View menus and New Folder. It keeps no state of its own besides what the
+ * controls show: the app pushes `folder`, `canBack`, `canForward`, `viewMode`, `sortBy`/`sortOrder`,
+ * `showHidden`, `query`, `busy`, `dir` (loading, error or entries), `entries` (already filtered and
+ * sorted) and `selectedPath`; every control raises an event the app handles. The menus list only
+ * what applies right now (a Remochi popup action has no disabled state), built when they open.
  */
 export default view(spec, {
   create() {
     this.inherited();
     this.folderChanged();
-    this.canBackChanged();
-    this.canForwardChanged();
-    this.sortByChanged();
-    this.showHiddenChanged();
     this.updateStatus();
     this.updateBody();
   },
@@ -31,9 +30,8 @@ export default view(spec, {
     const label = (component: Component, text: string) =>
       document.querySelector(`[data-duyo-id="${component.id}"] button`)?.setAttribute('aria-label', text);
     label(this.$.placesBtn, 'Places');
-    label(this.$.back, 'Go Back');
-    label(this.$.forward, 'Go Forward');
-    label(this.$.up, 'Parent Directory');
+    label(this.$.goButton, 'Go menu');
+    label(this.$.viewButton, 'View menu');
   },
 
   focusSearch() {
@@ -49,18 +47,6 @@ export default view(spec, {
     this.doOpenPlaces();
     return true;
   },
-  goBack() {
-    this.doGoBack();
-    return true;
-  },
-  goForward() {
-    this.doGoForward();
-    return true;
-  },
-  goUp() {
-    this.doGoUp();
-    return true;
-  },
   pickCrumb(sender: Component) {
     this.doNavigate({ path: (sender['item'] as CrumbItem).path });
     return true;
@@ -73,16 +59,53 @@ export default view(spec, {
     this.doSearch({ value: '' });
     return true;
   },
-  pickView(_sender, event) {
-    this.doViewMode({ mode: event['index'] === 0 ? 'list' : 'grid' });
+
+  /** Opened a tick later: the popup closes on any click outside it, the opening one included. */
+  openGoMenu() {
+    const actions: Array<{ label: string; action: string }> = [];
+    if (this.canBack) actions.push({ label: 'Back', action: 'back' });
+    if (this.canForward) actions.push({ label: 'Forward', action: 'forward' });
+    const folder = this.folder as string;
+    if (folder !== '/' && folder !== '~') actions.push({ label: 'Parent Folder', action: 'up' });
+    actions.push({ label: 'Refresh', action: 'reload' });
+    this.$.goMenu.setActions(actions);
+    this.openMenu(this.$.goMenu);
     return true;
   },
-  cycleSort() {
-    this.doCycleSort();
+  openViewMenu() {
+    const by = this.sortBy as SortBy;
+    const arrow = this.sortOrder === 'asc' ? '↑' : '↓';
+    const actions: Array<{ label: string; action: string }> = [
+      this.viewMode === 'list'
+        ? { label: 'Show as Grid', action: 'grid' }
+        : { label: 'Show as List', action: 'list' },
+    ];
+    for (const key of Object.keys(SORT_LABELS) as SortBy[]) {
+      actions.push({
+        label: `Sort by ${SORT_LABELS[key]}${key === by ? ` ${arrow}` : ''}`,
+        action: `sort:${key}`,
+      });
+    }
+    actions.push({ label: this.showHidden ? 'Hide Hidden Files' : 'Show Hidden Files', action: 'hidden' });
+    this.$.viewMenu.setActions(actions);
+    this.openMenu(this.$.viewMenu);
     return true;
   },
-  toggleHidden() {
-    this.doToggleHidden();
+  openMenu(menu: Component) {
+    setTimeout(() => {
+      if (!this.destroyed) (menu as Component & { setOpen(open: boolean): void }).setOpen(true);
+    }, 0);
+  },
+  menuAction(sender: Component, event: ComponentEvent) {
+    (sender as Component & { setOpen(open: boolean): void }).setOpen(false);
+    const action = String(event['action']);
+    if (action === 'back') this.doGoBack();
+    else if (action === 'forward') this.doGoForward();
+    else if (action === 'up') this.doGoUp();
+    else if (action === 'reload') this.doReload();
+    else if (action === 'list' || action === 'grid') this.doViewMode({ mode: action });
+    else if (action === 'hidden') this.doToggleHidden();
+    else if (action.startsWith('sort:')) this.doPickSort({ sortBy: action.slice(5) });
     return true;
   },
   newFolder() {
@@ -126,43 +149,11 @@ export default view(spec, {
     this.$.crumbs.setItems(
       crumbs.map((c, i): CrumbItem => ({ ...c, first: i === 0, last: i === crumbs.length - 1 }))
     );
-    this.$.up.setDisabled(path === '/' || path === '~');
     this.updateStatus();
     this.updateNewFolder();
   },
-  canBackChanged() {
-    this.$.back.setDisabled(!this.canBack);
-  },
-  canForwardChanged() {
-    this.$.forward.setDisabled(!this.canForward);
-  },
   viewModeChanged() {
-    this.$.views.setSelected(this.viewMode === 'list' ? 0 : 1);
     this.$.listing.setViewMode(this.viewMode);
-  },
-  sortByChanged() {
-    this.sortChanged();
-  },
-  sortOrderChanged() {
-    this.sortChanged();
-  },
-  sortChanged() {
-    const by = this.sortBy as SortBy;
-    const order = this.sortOrder as SortOrder;
-    this.$.sortWrap.setAttributes({ title: `Sort by ${by} (${order})` });
-    this.$.sortLabel.setContent(by.toUpperCase());
-  },
-  showHiddenChanged() {
-    const showing = !!this.showHidden;
-    this.$.hiddenIcon.setIcon(showing ? 'Eye' : 'EyeOff');
-    this.$.hiddenBtn.addRemoveClass('active', showing);
-    this.$.hiddenBtn.setAttributes({
-      type: 'button',
-      title: showing ? 'Hide dotfiles (Ctrl+H)' : 'Show dotfiles (Ctrl+H)',
-      'aria-label': 'Toggle hidden files',
-      'aria-pressed': String(showing),
-      'data-files-hidden-toggle': '',
-    });
   },
   queryChanged() {
     const query = this.query as string;

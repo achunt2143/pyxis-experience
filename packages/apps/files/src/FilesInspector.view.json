@@ -6,17 +6,12 @@
   "events": { "onClosePreview": "", "onRenameEntry": "", "onDeleteEntry": "", "onCopyError": "" },
   "components": [
     { "name": "header", "kind": "remochi.Header", "components": [
-      { "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:8px", "components": [
-        { "name": "badge", "kind": "remochi.Badge" },
-        { "name": "closeButton", "kind": "remochi.Button", "ontap": "close", "components": [
-          { "kind": "pyxis.Icon", "icon": "X", "size": 14 }
-        ] }
-      ] }
+      { "name": "badge", "kind": "remochi.Badge" }
     ] },
     { "kind": "pyxis.Control", "style": "padding:0 32px", "components": [
       { "kind": "remochi.Divider" }
     ] },
-    { "kind": "pyxis.Control", "style": "flex:1;overflow-y:auto;overflow-x:hidden;min-width:0;min-height:0;padding:16px 24px", "components": [
+    { "kind": "pyxis.Control", "classes": "files-pane-body", "style": "padding:16px 24px", "components": [
       { "name": "loading", "kind": "pyxis.Control", "style": "display:flex;justify-content:center;padding:32px", "components": [
         { "kind": "remochi.Spinner", "active": true, "size": "normal" }
       ] },
@@ -70,14 +65,11 @@
         ] }
       ] }
     ] },
-    { "name": "actions", "kind": "pyxis.Control", "style": "padding:12px 24px;border-top:1px solid var(--mochi-border);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;background:var(--mochi-surface)", "components": [
-      { "kind": "remochi.Button", "ontap": "rename", "components": [
-        { "kind": "pyxis.Icon", "icon": "Edit3", "size": 14, "style": "margin-right:4px;vertical-align:middle" },
-        { "kind": "pyxis.Control", "tag": "span", "content": "Rename" }
-      ] },
-      { "kind": "remochi.Button", "variant": "warning", "ontap": "remove", "components": [
-        { "kind": "pyxis.Icon", "icon": "Trash2", "size": 14, "style": "margin-right:4px;vertical-align:middle" },
-        { "kind": "pyxis.Control", "tag": "span", "content": "Delete" }
+    { "kind": "pyxis.Control", "classes": "files-pane-foot", "components": [
+      { "name": "closeButton", "kind": "remochi.Button", "content": "Close", "ontap": "close" },
+      { "name": "editActions", "kind": "pyxis.Control", "classes": "files-foot-group", "components": [
+        { "kind": "remochi.Button", "content": "Rename", "ontap": "rename" },
+        { "kind": "remochi.Button", "variant": "warning", "content": "Delete", "ontap": "remove" }
       ] }
     ] }
   ]

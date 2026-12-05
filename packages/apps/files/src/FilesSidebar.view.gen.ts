@@ -3,8 +3,6 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** remochi.Button */
-  closePlaces: Instance<"remochi.Button">;
   /** pyxis.Repeater */
   favorites: Instance<"pyxis.Repeater">;
   /** pyxis.Repeater */
@@ -15,6 +13,8 @@ export type Named = {
   storageBar: Instance<"remochi.ProgressBar">;
   /** pyxis.Control */
   storageDetail: Instance<"pyxis.Control">;
+  /** remochi.Button */
+  closePlaces: Instance<"remochi.Button">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

@@ -7,8 +7,6 @@ export type Named = {
   header: Instance<"remochi.Header">;
   /** remochi.Badge */
   badge: Instance<"remochi.Badge">;
-  /** remochi.Button */
-  closeButton: Instance<"remochi.Button">;
   /** pyxis.Control */
   loading: Instance<"pyxis.Control">;
   /** remochi.FloatingPanel */
@@ -43,8 +41,10 @@ export type Named = {
   permissions: Instance<"pyxis.Control">;
   /** pyxis.Control */
   modified: Instance<"pyxis.Control">;
+  /** remochi.Button */
+  closeButton: Instance<"remochi.Button">;
   /** pyxis.Control */
-  actions: Instance<"pyxis.Control">;
+  editActions: Instance<"pyxis.Control">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

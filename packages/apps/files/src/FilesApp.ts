@@ -8,27 +8,7 @@ import {
   revokePrivilege,
   type StoragePartition,
 } from '@pyxis/app-sdk';
-import {
-  ArrowUpDown,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-  Copy,
-  Edit3,
-  Eye,
-  EyeOff,
-  File,
-  Folder,
-  FolderPlus,
-  Lock,
-  Music,
-  PanelLeft,
-  RefreshCw,
-  Trash2,
-  Unlock,
-  X,
-} from 'lucide-react';
+import { Check, ChevronRight, Copy, File, Folder, Lock, Music, Unlock, X } from 'lucide-react';
 import spec from './FilesApp.view.json';
 import type { CodeBehind } from './FilesApp.view.gen';
 import { fetchDir, fsCall } from './fs';
@@ -44,8 +24,8 @@ import {
   isPathOrDescendant,
   isReadOnly,
   joinPath,
-  nextSort,
   normalizePath,
+  sortChoice,
   summarizeStorage,
   validateEntryName,
   visibleEntries,
@@ -67,23 +47,13 @@ import './files.css';
 
 // Every icon the Files specs name.
 registerIcons({
-  ArrowUpDown,
   Check,
-  ChevronLeft,
   ChevronRight,
-  ChevronUp,
   Copy,
-  Edit3,
-  Eye,
-  EyeOff,
   File,
   Folder,
-  FolderPlus,
   Lock,
   Music,
-  PanelLeft,
-  RefreshCw,
-  Trash2,
   Unlock,
   X,
 });
@@ -107,9 +77,10 @@ interface MenuState {
 }
 
 /**
- * Files: the three-panel file browser (places, folder, inspector). This kind owns the state
- * (path and history, folder cache, preview, dialog, menu) and every call to Echo's filesystem
- * service; the panels are views of it. A handler changes state, then `sync` pushes what the
+ * Files: the three-pane file browser (places, folder, inspector) on a RepanelStack, one pane at a
+ * time when narrow; commands are in menus and buttons at the bottom of each pane. This kind owns
+ * the state (path and history, folder cache, preview, dialog, menu) and every call to Echo's
+ * filesystem service; the panels are views of it. A handler changes state, then `sync` pushes what the
  * panels show. The inspector panel exists only while a file is being previewed (the React app
  * mounted it the same way), so it is created and destroyed here.
  *
@@ -343,8 +314,8 @@ export default view(spec, {
     this.sync();
     return true;
   },
-  cycleSort() {
-    const next = nextSort(this._sortBy, this._sortOrder);
+  pickSort(_sender, event) {
+    const next = sortChoice({ sortBy: this._sortBy, sortOrder: this._sortOrder }, event['sortBy']);
     this._sortBy = next.sortBy;
     this._sortOrder = next.sortOrder;
     this.sync();

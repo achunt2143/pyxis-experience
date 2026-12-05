@@ -163,7 +163,7 @@ export default view(spec, {
   },
   updateActions() {
     const preview = this.preview as Preview | null;
-    this.$.actions.setShowing(!!preview && (!isReadOnly(preview.entry.path) || !!this.privileged));
+    this.$.editActions.setShowing(!!preview && (!isReadOnly(preview.entry.path) || !!this.privileged));
   },
   copiedTextChanged() {
     this.$.textIcon.setIcon(this.copiedText ? 'Check' : 'Copy');

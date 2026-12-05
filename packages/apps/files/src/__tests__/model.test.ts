@@ -9,7 +9,7 @@ import {
   isReadOnly,
   joinPath,
   kindOf,
-  nextSort,
+  sortChoice,
   normalizePath,
   placeSelected,
   summarizeStorage,
@@ -112,23 +112,14 @@ describe('entries', () => {
     expect(visibleEntries(undefined, '', 'name', 'asc')).toEqual([]);
   });
 
-  it('the sort button walks name -> size -> modified -> type -> name', () => {
-    let s = { sortBy: 'name', sortOrder: 'asc' } as ReturnType<typeof nextSort>;
-    const seen = [];
-    for (let i = 0; i < 8; i++) {
-      s = nextSort(s.sortBy, s.sortOrder);
-      seen.push(`${s.sortBy}-${s.sortOrder}`);
-    }
-    expect(seen).toEqual([
-      'name-desc',
-      'size-desc',
-      'size-asc',
-      'modified-desc',
-      'modified-asc',
-      'type-asc',
-      'type-desc',
-      'name-asc',
-    ]);
+  it('a Sort entry starts a new key at its first order and flips the current one', () => {
+    const start = { sortBy: 'name', sortOrder: 'asc' } as ReturnType<typeof sortChoice>;
+    expect(sortChoice(start, 'name')).toEqual({ sortBy: 'name', sortOrder: 'desc' });
+    expect(sortChoice({ sortBy: 'name', sortOrder: 'desc' }, 'name')).toEqual({ sortBy: 'name', sortOrder: 'asc' });
+    expect(sortChoice(start, 'size')).toEqual({ sortBy: 'size', sortOrder: 'desc' });
+    expect(sortChoice(start, 'modified')).toEqual({ sortBy: 'modified', sortOrder: 'desc' });
+    expect(sortChoice({ sortBy: 'size', sortOrder: 'asc' }, 'type')).toEqual({ sortBy: 'type', sortOrder: 'asc' });
+    expect(sortChoice({ sortBy: 'type', sortOrder: 'desc' }, 'name')).toEqual({ sortBy: 'name', sortOrder: 'asc' });
   });
 
   it('classifies by extension, formats sizes, and summarizes storage partitions', () => {
