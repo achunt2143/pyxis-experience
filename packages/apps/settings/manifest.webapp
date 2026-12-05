@@ -8,5 +8,5 @@
   "category": "system",
   "singleInstance": true,
   "display": "windowed",
-  "permissions": ["power", "audio", "network:read", "network:manage", "settings:write"]
+  "permissions": ["power", "audio", "network:read", "network:manage", "settings:write", "system:update"]
 }

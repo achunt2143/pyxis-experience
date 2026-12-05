@@ -28,10 +28,10 @@ afterEach(() => {
 });
 
 describe('Settings: the shell', () => {
-  it('lists the eight sections on the rail, each carrying data-settings-section, with Appearance open', async () => {
+  it('lists the nine sections on the rail, each carrying data-settings-section, with Appearance open', async () => {
     m = await mountSettings();
     expect($$(m.host, '[data-settings-section]').map((r) => r.dataset.settingsSection)).toEqual([
-      'appearance', 'sound', 'accessibility', 'network', 'datetime', 'users', 'system', 'about',
+      'appearance', 'sound', 'accessibility', 'network', 'datetime', 'users', 'system', 'updates', 'about',
     ]);
     expect($(m.host, '[data-settings-rail]')).not.toBeNull();
     expect($(m.host, '[data-settings-stage]')!.dataset.settingsStage).toBe('appearance');
