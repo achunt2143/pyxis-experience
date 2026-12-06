@@ -192,9 +192,13 @@ describe('the contract (plan §4.4 / update.rs)', () => {
 
   it.runIf(haveRust)('update.rs implements every method, signal and reply field the SDK reads', () => {
     const rust = readFileSync(UPDATE_RS, 'utf8');
+    // The method names are registered on the bus in daemon.rs
+    // (register_update_handlers), not in update.rs.
+    const daemonRs = resolve(GECKOS, 'echo/src/bin/daemon.rs');
+    const daemon = existsSync(daemonRs) ? readFileSync(daemonRs, 'utf8') : '';
     const quoted = (name: string) => rust.includes(`"${name}"`);
     for (const method of Object.values(UPDATE_METHODS)) {
-      expect(quoted(method), `update.rs has no "${method}"`).toBe(true);
+      expect(quoted(method) || daemon.includes(`"${method}"`), `update.rs and daemon.rs have no "${method}"`).toBe(true);
     }
     for (const signal of Object.values(UPDATE_SIGNALS)) {
       expect(quoted(signal), `update.rs has no "${signal}" signal`).toBe(true);
