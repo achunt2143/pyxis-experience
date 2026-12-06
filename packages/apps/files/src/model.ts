@@ -326,16 +326,14 @@ export function visibleEntries(
   });
 }
 
-/** The sort button's cycle: name asc -> name desc -> size desc -> size asc -> modified desc -> modified asc -> type asc -> type desc -> name asc. */
-export function nextSort(sortBy: SortBy, sortOrder: SortOrder): { sortBy: SortBy; sortOrder: SortOrder } {
-  if (sortBy === 'name') {
-    return sortOrder === 'asc' ? { sortBy, sortOrder: 'desc' } : { sortBy: 'size', sortOrder: 'desc' };
-  }
-  if (sortBy === 'size') {
-    return sortOrder === 'desc' ? { sortBy, sortOrder: 'asc' } : { sortBy: 'modified', sortOrder: 'desc' };
-  }
-  if (sortBy === 'modified') {
-    return sortOrder === 'desc' ? { sortBy, sortOrder: 'asc' } : { sortBy: 'type', sortOrder: 'asc' };
-  }
-  return sortOrder === 'asc' ? { sortBy, sortOrder: 'desc' } : { sortBy: 'name', sortOrder: 'asc' };
+/** What each sort key starts at when it is picked: the order the old Sort button's cycle gave it. */
+const FIRST_ORDER: Record<SortBy, SortOrder> = { name: 'asc', size: 'desc', modified: 'desc', type: 'asc' };
+
+/** A Sort entry in the View menu: the current key flips its order, any other starts at its first. */
+export function sortChoice(
+  current: { sortBy: SortBy; sortOrder: SortOrder },
+  pick: SortBy
+): { sortBy: SortBy; sortOrder: SortOrder } {
+  if (pick === current.sortBy) return { sortBy: pick, sortOrder: current.sortOrder === 'asc' ? 'desc' : 'asc' };
+  return { sortBy: pick, sortOrder: FIRST_ORDER[pick] };
 }

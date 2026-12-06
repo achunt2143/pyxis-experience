@@ -6,14 +6,14 @@
   "events": { "onClose": "" },
   "components": [
     { "kind": "pyxis.Control", "style": "flex:1;min-height:0;position:relative", "components": [
-      { "name": "stack", "kind": "remochi.RepanelStack", "keepPast": false, "activeIndex": 1, "peek": 260, "snapPoints": [1, 2, 3], "onActiveIndexChange": "panelMoved", "components": [
+      { "name": "stack", "kind": "remochi.RepanelStack", "keepPast": true, "activeIndex": 1, "peek": 260, "snapPoints": [1, 2, 3], "onActiveIndexChange": "panelMoved", "components": [
         { "kind": "remochi.Repanel", "components": [
           { "name": "sidebar", "kind": "Files.Sidebar", "onPickPlace": "pickPlace", "onClosePlaces": "closePlaces" }
         ] },
         { "kind": "remochi.Repanel", "components": [
           { "name": "browser", "kind": "Files.Browser",
             "onGoBack": "goBack", "onGoForward": "goForward", "onGoUp": "goUp", "onOpenPlaces": "openPlaces",
-            "onNavigate": "navigate", "onSearch": "search", "onViewMode": "pickViewMode", "onCycleSort": "cycleSort",
+            "onNavigate": "navigate", "onSearch": "search", "onViewMode": "pickViewMode", "onPickSort": "pickSort",
             "onToggleHidden": "toggleHidden", "onNewFolder": "newFolder", "onReload": "reload",
             "onOpenEntry": "openEntry", "onEntryMenu": "entryMenu", "onRenameEntry": "renameEntry", "onDeleteEntry": "deleteEntry",
             "onRequestUnlock": "requestUnlock", "onRevokeUnlock": "revokeUnlock" }

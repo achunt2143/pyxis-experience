@@ -30,13 +30,87 @@ input.files-search {
   color: var(--mochi-text);
 }
 
-.files-places-btn,
-.files-places-close {
+/* ---- Panes: Header and location above, rows in the body, commands on the 32px edge ---- */
+
+.files-pane-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+/* Controls sit at the bottom of a pane, never in its Header. */
+.files-pane-foot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 24px 16px 24px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.files-pane-foot > :last-child {
+  margin-left: auto;
+}
+.files-foot-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Breadcrumbs over the search field. */
+.files-location {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 24px 8px;
+  min-width: 0;
+}
+.files-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+.files-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 360px;
+}
+
+/* The count, and Unlock or Lock. */
+.files-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 4px 24px 8px;
+  font-size: 0.76rem;
+  color: var(--mochi-text-muted);
+  min-width: 0;
+}
+.files-status-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Shown only while the stack is narrow: Places and Folder, the way between the panes. */
+.files-narrow-only {
   display: none;
 }
-.repanel[data-narrow="true"] .files-places-btn,
-.repanel[data-narrow="true"] .files-places-close {
-  display: inline-flex;
+.repanel[data-narrow="true"] .files-narrow-only {
+  display: flex;
 }
 
 .files-entry:focus-visible {
@@ -67,24 +141,6 @@ input.files-search {
 .files-crumb.last {
   background: var(--mochi-primary-soft);
   border-color: var(--mochi-primary);
-  color: var(--mochi-primary);
-  font-weight: 600;
-}
-
-/* The status bar's Refresh and Hidden toggle. */
-.files-refresh {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: var(--mochi-text-muted);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font: inherit;
-  padding: 2px 4px;
-  border-radius: 4px;
-}
-.files-refresh.active {
   color: var(--mochi-primary);
   font-weight: 600;
 }

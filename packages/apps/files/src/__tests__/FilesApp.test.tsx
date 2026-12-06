@@ -9,6 +9,7 @@ import {
   $$,
   buttonText,
   callsOf,
+  chooseFromMenu,
   click,
   crumbs,
   dialogButton,
@@ -22,9 +23,12 @@ import {
   mountFiles,
   nameInput,
   openDialog,
+  peekMenu,
   press,
   resetFake,
+  resetWidth,
   rightClick,
+  setWidth,
   shown,
   searchInput,
   status,
@@ -42,6 +46,7 @@ let m: Mounted | undefined;
 const HOME = [dir('~/Pictures'), dir('~/Documents'), file('~/notes.txt', 300), file('~/a.png', 20), file('~/big.bin', 5000)];
 
 beforeEach(() => {
+  resetWidth();
   resetMockSession();
   resetMockPrivilege();
   resetFake({
@@ -117,17 +122,17 @@ describe('Files: navigating', () => {
     expect(crumbs(m.host)).toEqual(['Home', 'Documents']);
     expect(status(m.host)).toBe('1 item');
 
-    await click($(m.host, 'button[aria-label="Go Back"]'));
+    await chooseFromMenu(m.host, 'Go menu', 'Back');
     expect(crumbs(m.host)).toEqual(['Home']);
     expect(entryNames(m.host)).toHaveLength(5);
     // Back to a folder already seen uses the cached listing.
     expect(callsOf('readDirectory')).toHaveLength(2);
 
     await click(entryRow(m.host, '~/Documents'));
-    await click($(m.host, 'button[aria-label="Parent Directory"]'));
+    await chooseFromMenu(m.host, 'Go menu', 'Parent Folder');
     expect(crumbs(m.host)).toEqual(['Home']);
-    expect($(m.host, 'button[aria-label="Parent Directory"]')!.hasAttribute('disabled')).toBe(true);
-    expect($(m.host, 'button[aria-label="Go Back"]')!.hasAttribute('disabled')).toBe(false);
+    // At Home there is no Parent Folder; Back has somewhere to go.
+    expect(await peekMenu(m.host, 'Go menu')).toEqual(['Back', 'Refresh']);
   });
 
   it('a breadcrumb jumps to that folder, and a place in the sidebar to its own', async () => {
@@ -176,35 +181,41 @@ describe('Files: search, sort, view', () => {
     expect(searchInput(m.host).value).toBe('');
   });
 
-  it('cycles name asc -> name desc -> size desc -> size asc -> modified -> type -> name asc, folders always first', async () => {
+  it('Sort in the View menu: the current key shows its direction and flips; a new key starts at its own order; folders always first', async () => {
     m = await mountFiles();
-    const sortButton = () => $(m!.host, '[title^="Sort by"] button')!;
-    expect($(m.host, '[title^="Sort by"]')!.getAttribute('title')).toBe('Sort by name (asc)');
-    await click(sortButton());
+    const sortItems = async () => (await peekMenu(m!.host, 'View menu')).filter((l) => l?.startsWith('Sort by'));
+    expect(await sortItems()).toEqual(['Sort by Name ↑', 'Sort by Size', 'Sort by Modified', 'Sort by Type']);
+    expect(entryNames(m.host)).toEqual(['Documents', 'Pictures', 'a.png', 'big.bin', 'notes.txt']);
+
+    await chooseFromMenu(m.host, 'View menu', 'Sort by Name ↑');
+    expect(await sortItems()).toEqual(['Sort by Name ↓', 'Sort by Size', 'Sort by Modified', 'Sort by Type']);
     expect(entryNames(m.host)).toEqual(['Pictures', 'Documents', 'notes.txt', 'big.bin', 'a.png']);
-    await click(sortButton());
-    expect($(m.host, '[title^="Sort by"]')!.getAttribute('title')).toBe('Sort by size (desc)');
+
+    await chooseFromMenu(m.host, 'View menu', 'Sort by Size');
+    expect(await sortItems()).toEqual(['Sort by Name', 'Sort by Size ↓', 'Sort by Modified', 'Sort by Type']);
     expect(entryNames(m.host).slice(2)).toEqual(['big.bin', 'notes.txt', 'a.png']);
-    await click(sortButton());
+
+    await chooseFromMenu(m.host, 'View menu', 'Sort by Size ↓');
     expect(entryNames(m.host).slice(2)).toEqual(['a.png', 'notes.txt', 'big.bin']);
-    await click(sortButton());
-    expect($(m.host, '[title^="Sort by"]')!.getAttribute('title')).toBe('Sort by modified (desc)');
-    await click(sortButton());
-    expect($(m.host, '[title^="Sort by"]')!.getAttribute('title')).toBe('Sort by modified (asc)');
-    await click(sortButton());
-    expect($(m.host, '[title^="Sort by"]')!.getAttribute('title')).toBe('Sort by type (asc)');
-    await click(sortButton());
-    expect($(m.host, '[title^="Sort by"]')!.getAttribute('title')).toBe('Sort by type (desc)');
-    await click(sortButton());
-    expect($(m.host, '[title^="Sort by"]')!.getAttribute('title')).toBe('Sort by name (asc)');
+
+    await chooseFromMenu(m.host, 'View menu', 'Sort by Modified');
+    expect(await sortItems()).toEqual(['Sort by Name', 'Sort by Size', 'Sort by Modified ↓', 'Sort by Type']);
+    await chooseFromMenu(m.host, 'View menu', 'Sort by Type');
+    expect(await sortItems()).toEqual(['Sort by Name', 'Sort by Size', 'Sort by Modified', 'Sort by Type ↑']);
+    await chooseFromMenu(m.host, 'View menu', 'Sort by Name');
+    expect(entryNames(m.host)).toEqual(['Documents', 'Pictures', 'a.png', 'big.bin', 'notes.txt']);
   });
 
-  it('switches between list and grid', async () => {
+  it('switches between list and grid from the View menu, which offers the other one', async () => {
     m = await mountFiles();
     expect($(m.host, '.files-listing')!.getAttribute('data-view')).toBe('list');
-    await click($$(m.host, '[data-duyo-kind="remochi.ViewSelectButton"] *').find((e) => e.textContent === '⊞' && e.children.length === 0));
+    expect((await peekMenu(m.host, 'View menu'))[0]).toBe('Show as Grid');
+    await chooseFromMenu(m.host, 'View menu', 'Show as Grid');
     expect($(m.host, '.files-listing')!.getAttribute('data-view')).toBe('grid');
     expect($$(m.host, '.files-entry')).toHaveLength(5);
+    expect((await peekMenu(m.host, 'View menu'))[0]).toBe('Show as List');
+    await chooseFromMenu(m.host, 'View menu', 'Show as List');
+    expect($(m.host, '.files-listing')!.getAttribute('data-view')).toBe('list');
   });
 
   it('draws a big folder as one element per entry, and typing in search does not redraw them', async () => {
@@ -625,7 +636,7 @@ describe('Files: Wave A polish, validation, cache, navigation & keyboard', () =>
     expect(m.host.textContent).toContain('Temporary I/O error');
 
     delete fake.failing['readDirectory'];
-    await click($(m.host, 'button[aria-label="Go Back"]'));
+    await chooseFromMenu(m.host, 'Go menu', 'Back');
     await flush();
     await click(entryRow(m.host, '~/Documents'));
     await flush();
@@ -645,9 +656,9 @@ describe('Files: Wave A polish, validation, cache, navigation & keyboard', () =>
     expect(entryNames(m.host)).toEqual(['deep.txt']);
 
     // Go back to ~ and rename Documents -> Archive
-    await click($(m.host, 'button[aria-label="Go Back"]'));
+    await chooseFromMenu(m.host, 'Go menu', 'Back');
     await flush();
-    await click($(m.host, 'button[aria-label="Go Back"]'));
+    await chooseFromMenu(m.host, 'Go menu', 'Back');
     await flush();
     const readsBefore = callsOf('readDirectory').length;
 
@@ -672,15 +683,15 @@ describe('Files: Wave A polish, validation, cache, navigation & keyboard', () =>
     expect(entryNames(m.host)).toEqual([]);
 
     // Delete Archive recursively after warming ~/Archive/sub, verify subtree cache clears
-    await click($(m.host, 'button[aria-label="Go Back"]'));
+    await chooseFromMenu(m.host, 'Go menu', 'Back');
     await flush();
     await click(entryRow(m.host, '~/Archive'));
     await flush();
     await click(entryRow(m.host, '~/Archive/sub'));
     await flush();
-    await click($(m.host, 'button[aria-label="Go Back"]'));
+    await chooseFromMenu(m.host, 'Go menu', 'Back');
     await flush();
-    await click($(m.host, 'button[aria-label="Go Back"]'));
+    await chooseFromMenu(m.host, 'Go menu', 'Back');
     await flush();
 
     await rightClick(entryRow(m.host, '~/Archive'));
@@ -701,26 +712,23 @@ describe('Files: Wave A polish, validation, cache, navigation & keyboard', () =>
     expect(entryNames(m.host)).toEqual([]);
   });
 
-  it('supports Forward button, Alt+Left/Alt+Right/Backspace, and narrow Places toggle', async () => {
+  it('supports the Go menu, Alt+Left/Alt+Right/Backspace, and narrow Places toggle', async () => {
     m = await mountFiles();
-    const backBtn = () => $(m!.host, 'button[aria-label="Go Back"]')!;
-    const forwardBtn = () => $(m!.host, 'button[aria-label="Go Forward"]')!;
-    expect(forwardBtn().hasAttribute('disabled')).toBe(true);
+    expect(await peekMenu(m.host, 'Go menu')).toEqual(['Refresh']);
 
     await click(entryRow(m.host, '~/Documents'));
     await flush();
-    expect(backBtn().hasAttribute('disabled')).toBe(false);
-    expect(forwardBtn().hasAttribute('disabled')).toBe(true);
+    expect(await peekMenu(m.host, 'Go menu')).toEqual(['Back', 'Parent Folder', 'Refresh']);
 
-    await click(backBtn());
+    await chooseFromMenu(m.host, 'Go menu', 'Back');
     await flush();
     expect(crumbs(m.host)).toEqual(['Home']);
-    expect(forwardBtn().hasAttribute('disabled')).toBe(false);
+    expect(await peekMenu(m.host, 'Go menu')).toEqual(['Forward', 'Refresh']);
 
-    await click(forwardBtn());
+    await chooseFromMenu(m.host, 'Go menu', 'Forward');
     await flush();
     expect(crumbs(m.host)).toEqual(['Home', 'Documents']);
-    expect(forwardBtn().hasAttribute('disabled')).toBe(true);
+    expect(await peekMenu(m.host, 'Go menu')).toEqual(['Back', 'Parent Folder', 'Refresh']);
 
     // Alt+Left and Alt+Right
     await press(document, 'ArrowLeft', { altKey: true });
@@ -818,9 +826,11 @@ describe('Files: Wave A polish, validation, cache, navigation & keyboard', () =>
 
     // Hidden dotfiles hidden by default, toggled by button and Ctrl+H
     expect(entryNames(m.host)).not.toContain('.bashrc');
-    await click($(m.host, '[data-files-hidden-toggle]'));
+    expect((await peekMenu(m.host, 'View menu')).at(-1)).toBe('Show Hidden Files');
+    await chooseFromMenu(m.host, 'View menu', 'Show Hidden Files');
     await flush();
     expect(entryNames(m.host)).toContain('.bashrc');
+    expect((await peekMenu(m.host, 'View menu')).at(-1)).toBe('Hide Hidden Files');
     await press(document, 'h', { ctrlKey: true });
     await flush();
     expect(entryNames(m.host)).not.toContain('.bashrc');
@@ -882,5 +892,72 @@ describe('Files: Wave A polish, validation, cache, navigation & keyboard', () =>
     expect(openDialog('Confirm Delete')).toBeTruthy();
     await click(dialogButton('Cancel'));
     await flush();
+  });
+});
+
+describe('Files: the bottom of each pane, and narrow', () => {
+  const headerOf = (host: HTMLElement, text: string) =>
+    $$(host, '.mochi-header').find((h) => h.textContent?.includes(text));
+
+  it('keeps commands out of the Headers: Go, View and New Folder sit at the bottom of the folder pane', async () => {
+    fake.files['~/notes.txt'] = 'x';
+    m = await mountFiles();
+    expect($$(headerOf(m.host, 'Home')!, 'button')).toHaveLength(0);
+    expect($$(headerOf(m.host, 'Files')!, 'button')).toHaveLength(0);
+    const foot = $(m.host, 'button[aria-label="Go menu"]')!.closest('.files-pane-foot')!;
+    expect($$(foot as HTMLElement, 'button').map((b) => b.textContent!.trim().replace(/^\(\s*|\s*\)$/g, ''))).toEqual([
+      'Places', 'Go', 'View', 'New Folder',
+    ]);
+    expect(foot.contains($(m.host, 'button[aria-label="View menu"]'))).toBe(true);
+
+    // The inspector's Header has only the badge; Close, Rename and Delete are at its bottom.
+    await click(entryRow(m.host, '~/notes.txt'));
+    await flush();
+    const inspectorFoot = $(m.host, 'button[aria-label="Close Inspector"]')!.closest('.files-pane-foot') as HTMLElement;
+    expect($$(inspectorFoot, 'button').map((b) => b.textContent!.trim().replace(/^\(\s*|\s*\)$/g, ''))).toEqual([
+      'Close', 'Rename', 'Delete',
+    ]);
+  });
+
+  it('Refresh is in the Go menu and reads the folder again; Parent Folder goes up', async () => {
+    m = await mountFiles();
+    const before = callsOf('readDirectory').length;
+    await chooseFromMenu(m.host, 'Go menu', 'Refresh');
+    await flush();
+    expect(callsOf('readDirectory').length).toBe(before + 1);
+    await click(entryRow(m.host, '~/Documents'));
+    await chooseFromMenu(m.host, 'Go menu', 'Parent Folder');
+    expect(crumbs(m.host)).toEqual(['Home']);
+  });
+
+  it('a narrow window shows one pane: Places and Back to folder move between them, a place navigates', async () => {
+    setWidth(400);
+    m = await mountFiles();
+    const stack = m.app.root.$.stack;
+    expect($(m.host, '.repanel')!.getAttribute('data-narrow')).toBe('true');
+    expect(stack.getActiveIndex()).toBe(1);
+
+    await click($(m.host, 'button[aria-label="Places"]'));
+    await flush();
+    expect(stack.getActiveIndex()).toBe(0);
+    await click($(m.host, 'button[aria-label="Back to folder"]'));
+    await flush();
+    expect(stack.getActiveIndex()).toBe(1);
+
+    await click($(m.host, 'button[aria-label="Places"]'));
+    await flush();
+    await click($$(m.host, '[data-duyo-kind="remochi.Item"]')[1]);
+    await flush();
+    expect(stack.getActiveIndex()).toBe(1);
+    expect(crumbs(m.host)).toEqual(['Home', 'Documents']);
+  });
+
+  it('Escape in the places pane goes back to the folder', async () => {
+    setWidth(400);
+    m = await mountFiles();
+    await click($(m.host, 'button[aria-label="Places"]'));
+    await flush();
+    await press(document, 'Escape');
+    expect(m.app.root.$.stack.getActiveIndex()).toBe(1);
   });
 });
