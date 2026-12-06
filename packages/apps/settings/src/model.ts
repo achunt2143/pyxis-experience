@@ -1,4 +1,4 @@
-import { Accessibility, Clock, Cpu, Info, Palette, UserRound, Volume2, Wifi } from 'lucide-react';
+import { Accessibility, Clock, Cpu, Info, Palette, RefreshCw, UserRound, Volume2, Wifi } from 'lucide-react';
 import type { SystemInfo } from './about';
 
 const RAIL_INK = 'var(--mochi-text-muted)';
@@ -13,6 +13,7 @@ export const SECTIONS = [
   { id: 'datetime', label: 'Date & Time', icon: Clock, iconName: 'Clock', color: RAIL_INK, bg: RAIL_SURFACE, kind: 'Settings.DateTime' },
   { id: 'users', label: 'Users & Lock', icon: UserRound, iconName: 'UserRound', color: RAIL_INK, bg: RAIL_SURFACE, kind: 'Settings.Users' },
   { id: 'system', label: 'System', icon: Cpu, iconName: 'Cpu', color: RAIL_INK, bg: RAIL_SURFACE, kind: 'Settings.System' },
+  { id: 'updates', label: 'Updates', icon: RefreshCw, iconName: 'RefreshCw', color: RAIL_INK, bg: RAIL_SURFACE, kind: 'Settings.Updates' },
   { id: 'about', label: 'About', icon: Info, iconName: 'Info', color: RAIL_INK, bg: RAIL_SURFACE, kind: 'Settings.About' },
 ] as const;
 

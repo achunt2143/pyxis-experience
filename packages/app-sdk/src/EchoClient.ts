@@ -31,6 +31,7 @@ import { safeGetItem, safeSetItem } from './safeStorage';
 import type { NovaAppInfo } from './types';
 import { SETTING_DEFAULTS, settingDefault, validateSetting } from './settingsSchema';
 import { mockTime } from './timeMock';
+import { mockUpdate } from './updateMock';
 import { mockAccounts, mockEvoLock, mockSession, verifyMockAccountPassword } from './sessionMock';
 
 export interface EchoHeader {
@@ -1507,6 +1508,9 @@ function mockResponse(
   }
   if (iface === 'org.pyxis.time') {
     return mockTime(method, args, fanOut);
+  }
+  if (iface === 'org.pyxis.update') {
+    return mockUpdate(method, args, fanOut);
   }
   if (iface === 'org.pyxis.audio') {
     return mockAudio(method, args, fanOut);

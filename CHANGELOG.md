@@ -10,6 +10,12 @@ need the matching Evo, Echo and vela bridge entries from that changelog.
 
 ## [Unreleased]
 
+### System updates (Alpha 7)
+
+#### Added
+- `@pyxis/app-sdk` `update.ts`: `getUpdateState`, `checkForUpdate`, `downloadUpdate`, `getUpdateHistory`, `setUpdateChannel` and the `UpdateAvailable`/`UpdateProgress`/`UpdateReady`/`UpdateRolledBack` subscriptions for Echo's `org.pyxis.update`, on `callMethodStrict` so a refused or held call never reads as done. A dev mock (`updateMock.ts`) walks idle, checking, available, downloading, ready; `localStorage['pyxis.mock.update']` = `rolled-back` or `error` picks the other two states.
+- Settings → Updates: version and channel, Check now, Download, Restart (through the power dialog), progress, a "Pyxis went back to <version> because <reason>" banner, the history and a dev/beta/stable channel picker. Settings declares `system:update`.
+
 ## [0.1.0-alpha.6] - 2026-11-28
 
 Alpha 6 ("One name, firm ground") aligns Pyxis Experience with the `org.pyxis`

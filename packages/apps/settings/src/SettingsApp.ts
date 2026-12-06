@@ -2,6 +2,7 @@ import { view, type Component, type ComponentEvent } from '@duyojs/duyo';
 import spec from "./SettingsApp.view.json";
 import {
   Accessibility, Bell, Clock, Cpu, Globe, HardDrive, Info, Mic, MicOff, Monitor, MousePointer, Palette, Shield, Type, Users, Volume2, Wifi,
+  CircleCheck, Download, History, Radio, RefreshCw, TriangleAlert,
   Eye, EyeOff, Globe2, Hash, KeyRound, Lock, MapPin, Moon, PanelBottom, PanelLeft, Play, Power, RotateCcw, Search, ShieldAlert,
   ShieldCheck, Sparkles, Sun, SunMoon, Sunrise, User, UserRound, VolumeX, Waves, WifiOff,
 } from 'lucide-react';
@@ -23,17 +24,21 @@ import './sections/Network';
 import './sections/DateTime';
 import './sections/Users';
 import './sections/System';
+import './sections/Updates';
 import './sections/About';
 import './settings.css';
 
 // Every icon the Settings views and code name (specs and the code-behinds' setIcon calls).
 registerIcons({
   Accessibility, Bell, Clock, Cpu, Globe, HardDrive, Info, Mic, MicOff, Monitor, MousePointer, Palette, Shield, Type, Users, Volume2, Wifi,
+  CircleCheck, Download, History, Radio, RefreshCw, TriangleAlert,
   Eye, EyeOff, Globe2, Hash, KeyRound, Lock, MapPin, Moon, PanelBottom, PanelLeft, Play, Power, RotateCcw, Search, ShieldAlert,
   ShieldCheck, Sparkles, Sun, SunMoon, Sunrise, User, UserRound, VolumeX, Waves, WifiOff,
 });
 
-const POWER_COPY: Record<PowerAction, { title: string; confirm: string; body: string }> = {
+type PowerCopy = { title: string; confirm: string; body: string };
+
+const POWER_COPY: Record<PowerAction, PowerCopy> = {
   shutdown: {
     title: 'Shut Down System?',
     confirm: 'Shut Down',
@@ -143,7 +148,7 @@ export default view(spec, {
       {
         kind: def.kind,
         classes: 'st-section',
-        ...(def.id === 'system' ? { status: this.powerStatus, onRequest: 'requestPower' } : {}),
+        ...(def.id === 'system' || def.id === 'updates' ? { status: this.powerStatus, onRequest: 'requestPower' } : {}),
         ...(def.id === 'about' ? { infoState: info === undefined ? 'asking' : info === null ? 'failed' : 'ready', info } : {}),
       },
       { owner: this }
@@ -157,7 +162,8 @@ export default view(spec, {
   /** System's buttons: ask before acting. */
   requestPower(_sender: Component, event: ComponentEvent) {
     const action = event['action'] as PowerAction;
-    const copy = POWER_COPY[action];
+    // A section may ask in its own words (Updates: restarting into an update).
+    const copy = (event['copy'] as PowerCopy | undefined) ?? POWER_COPY[action];
     const { powerDialog, powerText } = this.$;
     this.setPendingPower(action);
     powerDialog.setTitle(copy.title);
