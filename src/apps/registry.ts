@@ -6,6 +6,7 @@ import {
   Users,
   CheckSquare,
   Package,
+  HardDriveDownload,
   type LucideIcon,
 } from 'lucide-react';
 import { getAppIcon } from '@pyxis/app-sdk';
@@ -98,6 +99,13 @@ export const APP_ACCENTS: Record<string, AppAccent> = {
     border: '#fb923c',
     iconColor: '#ffffff',
     shadow: 'rgba(171, 66, 20, 0.22)',
+  },
+  'org.pyxis.setup': {
+    bg: 'linear-gradient(180deg, #6a63f0 0%, #3b32c4 100%)',
+    hue: '#4f46e5',
+    border: '#818cf8',
+    iconColor: '#ffffff',
+    shadow: 'rgba(59, 50, 196, 0.22)',
   },
 };
 
@@ -286,6 +294,16 @@ export const PYXIS_APPS: PyxisAppDef[] = [
     icon: Package,
     devPort: 5187,
     defaultSize: { width: 680, height: 520 },
+    category: 'system',
+  },
+  {
+    // Setup is an app only while there is something to set up (see setup/setupMode.ts, which
+    // decides whether it is listed and pinned); it opens maximized (its manifest).
+    id: 'org.pyxis.setup',
+    name: 'Install Pyxis',
+    icon: HardDriveDownload,
+    devPort: 5188,
+    defaultSize: { width: 1000, height: 680 },
     category: 'system',
   },
 ];

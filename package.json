@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "vite",
     "dev:apps": "npm run dev --workspaces --if-present",
-    "dev:all": "concurrently -n bloom,terminal,browser,files,notes,contacts,tasks,settings,installer -c auto \"npm:dev\" \"npm:dev -w packages/apps/terminal\" \"npm:dev -w packages/apps/browser\" \"npm:dev -w packages/apps/files\" \"npm:dev -w packages/apps/notes\" \"npm:dev -w packages/apps/contacts\" \"npm:dev -w packages/apps/tasks\" \"npm:dev -w packages/apps/settings\" \"npm:dev -w packages/apps/installer\"",
+    "dev:all": "concurrently -n bloom,terminal,browser,files,notes,contacts,tasks,settings,installer,setup -c auto \"npm:dev\" \"npm:dev -w packages/apps/terminal\" \"npm:dev -w packages/apps/browser\" \"npm:dev -w packages/apps/files\" \"npm:dev -w packages/apps/notes\" \"npm:dev -w packages/apps/contacts\" \"npm:dev -w packages/apps/tasks\" \"npm:dev -w packages/apps/settings\" \"npm:dev -w packages/apps/installer\" \"npm:dev -w packages/apps/setup\"",
     "views": "duyo-views src",
     "build": "duyo-views src --check && tsc -b && vite build",
     "build:all": "npm run build --workspaces --if-present && npm run build",

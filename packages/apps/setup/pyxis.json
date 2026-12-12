@@ -1,0 +1,22 @@
+{
+  "id": "org.pyxis.setup",
+  "title": "Install Pyxis",
+  "vendor": "Pyxis Project",
+  "version": "0.1.0",
+  "runtime": "web",
+  "sourceDir": "src",
+  "entry": "index.html",
+  "icon": "assets/icon.png",
+  "accent": "#4f46e5",
+  "permissions": ["system.setup", "power"],
+  "sdk": {
+    "builder": "vite"
+  },
+  "package": {
+    "section": "applications",
+    "priority": "optional",
+    "architecture": "all",
+    "maintainerEmail": "dev@pyxis.local",
+    "description": "Install Pyxis on this computer, and set it up at first boot"
+  }
+}

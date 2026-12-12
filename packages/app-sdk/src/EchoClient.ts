@@ -190,6 +190,7 @@ const LEGACY_BUILTIN_APP_IDS: Record<string, string> = {
   tasks: 'org.pyxis.tasks',
   settings: 'org.pyxis.settings',
   installer: 'org.pyxis.installer',
+  setup: 'org.pyxis.setup',
 };
 
 function canonicalizeAppId(id: string): string {
@@ -206,6 +207,7 @@ const MOCK_APPS = [
   { id: 'org.pyxis.contacts', name: 'Contacts', icon: '👤', running: false },
   { id: 'org.pyxis.tasks', name: 'Tasks', icon: '✅', running: false },
   { id: 'org.pyxis.installer', name: 'App Installer', icon: '📦', running: false },
+  { id: 'org.pyxis.setup', name: 'Install Pyxis', icon: '💿', running: false },
 ];
 
 // Installable `.ipk` packages the installer mock "discovers". Shaped
@@ -528,6 +530,7 @@ const MOCK_ENTRIES: Record<string, string> = {
   'org.pyxis.contacts': 'ContactsApp',
   'org.pyxis.tasks': 'TasksApp',
   'org.pyxis.installer': 'InstallerApp',
+  'org.pyxis.setup': 'SetupApp',
 };
 
 function mockManifests() {
@@ -574,6 +577,7 @@ const MOCK_APP_ACCENTS: Record<string, string> = {
   'org.pyxis.tasks': '#7c3aed',
   'org.pyxis.settings': '#64748b',
   'org.pyxis.installer': '#ea580c',
+  'org.pyxis.setup': '#4f46e5',
 };
 
 const MOCK_APP_CAPABILITIES: Record<string, string[]> = {
@@ -582,6 +586,7 @@ const MOCK_APP_CAPABILITIES: Record<string, string[]> = {
   'org.pyxis.settings': ['power', 'audio', 'network:read', 'network:manage', 'settings:write'],
   'org.pyxis.browser': ['network:read', 'browser'],
   'org.pyxis.installer': ['appManager:install', 'appManager:manage'],
+  'org.pyxis.setup': ['system:setup', 'power'],
 };
 
 const mockRevokedPermissions = new Map<string, Set<string>>();

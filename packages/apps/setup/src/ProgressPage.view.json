@@ -1,0 +1,24 @@
+{
+  "name": "Setup.Progress",
+  "kind": "pyxis.Control",
+  "classes": "su-page",
+  "published": { "info": {} },
+  "events": { "onBack": "" },
+  "components": [
+    { "name": "heading", "kind": "pyxis.Control", "tag": "h2", "classes": "su-h", "content": "Installing Pyxis" },
+    { "name": "lead", "kind": "pyxis.Control", "tag": "p", "classes": "su-lead", "content": "Please keep this computer on. This takes a few minutes." },
+    { "name": "bar", "kind": "remochi.ProgressBar", "value": 0, "color": "blue", "attributes": { "data-setup-progress": true } },
+    { "name": "steps", "kind": "pyxis.Repeater", "itemKind": "Setup.StepRow", "keyField": "id", "classes": "su-steps", "onSetupItem": "setupRow" },
+    { "name": "failed", "kind": "pyxis.Control", "classes": "su-error", "showing": false, "components": [
+      { "kind": "pyxis.Icon", "icon": "TriangleAlert", "size": 16, "style": "flex-shrink:0;margin-top:1px" },
+      { "kind": "pyxis.Control", "style": "min-width:0;flex:1", "components": [
+        { "kind": "pyxis.Control", "style": "font-weight:600", "content": "The install did not finish" },
+        { "name": "failText", "kind": "pyxis.Control", "style": "white-space:pre-wrap;overflow-wrap:anywhere" },
+        { "kind": "pyxis.Control", "classes": "su-muted", "style": "margin-top:6px", "content": "Nothing else on the computer was changed after this point. You can go back and try again." },
+        { "kind": "pyxis.Control", "style": "margin-top:8px", "components": [
+          { "name": "back", "kind": "remochi.Button", "variant": "normal", "content": "Back to summary", "ontap": "backTap", "attributes": { "data-setup-retry": true } }
+        ] }
+      ] }
+    ] }
+  ]
+}

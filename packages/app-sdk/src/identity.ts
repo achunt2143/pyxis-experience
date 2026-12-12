@@ -325,7 +325,7 @@ export function applyShellTint(tint: ShellTint, el: HTMLElement): void {
 // ---- Per-app accents (P2) ----
 
 /**
- * Fallback accents for the eight built-in Pyxis apps, matching their
+ * Fallback accents for the built-in Pyxis apps, matching their
  * `manifest.webapp` / `pyxis.json` `"accent"` field and Bloom's `APP_ACCENTS`.
  */
 export const BUILTIN_APP_ACCENTS: Readonly<Record<string, string>> = {
@@ -337,6 +337,7 @@ export const BUILTIN_APP_ACCENTS: Readonly<Record<string, string>> = {
   'org.pyxis.tasks': '#7c3aed',
   'org.pyxis.settings': '#64748b',
   'org.pyxis.installer': '#ea580c',
+  'org.pyxis.setup': '#4f46e5',
 };
 
 /**

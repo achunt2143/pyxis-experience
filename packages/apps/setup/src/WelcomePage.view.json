@@ -1,0 +1,20 @@
+{
+  "name": "Setup.Welcome",
+  "kind": "pyxis.Control",
+  "classes": "su-page",
+  "published": { "info": {} },
+  "events": { "onTry": "" },
+  "components": [
+    { "kind": "pyxis.Control", "classes": "su-hero", "components": [
+      { "kind": "pyxis.Control", "classes": "su-drop", "components": [
+        { "kind": "pyxis.Icon", "icon": "Droplet", "size": 34 }
+      ] },
+      { "name": "heading", "kind": "pyxis.Control", "tag": "h2", "classes": "su-h su-h-big" },
+      { "name": "lead", "kind": "pyxis.Control", "tag": "p", "classes": "su-lead" }
+    ] },
+    { "name": "tryRow", "kind": "pyxis.Control", "classes": "su-try", "showing": false, "components": [
+      { "kind": "pyxis.Control", "tag": "p", "classes": "su-muted", "content": "Not ready to install? Try Pyxis from this medium first. Nothing is changed on this computer, and you can install later from the launch bar." },
+      { "name": "try", "kind": "remochi.Button", "variant": "normal", "content": "Try Pyxis", "ontap": "tryTap", "attributes": { "data-setup-try": true } }
+    ] }
+  ]
+}

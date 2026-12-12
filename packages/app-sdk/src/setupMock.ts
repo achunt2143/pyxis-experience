@@ -18,7 +18,7 @@ import { safeGetItem, safeSetItem } from './safeStorage';
 export const MOCK_SETUP_MODE_KEY = 'pyxis.mock.setup';
 /** Total length of the fake install, ms. */
 export const MOCK_SETUP_INSTALL_MS = 6000;
-const GIB = 1024 ** 3;
+const GB = 1e9;
 const IFACE = 'org.pyxis.setup';
 type FanOut = (signal: string, data: unknown, ifaceOverride?: string) => void;
 type Mode = 'live' | 'first-boot' | 'installed';
@@ -57,9 +57,9 @@ export function resetMockSetup(mode: Mode | null = null): void {
 }
 
 const DISKS = [
-  { id: '3f9a1c07b2d4e611', model: 'Samsung SSD 970 EVO', vendor: 'Samsung', sizeBytes: 64 * GIB, removable: false, bootMedium: false, transport: 'nvme', tooSmall: false },
-  { id: '9c02ae5571d3b8f0', model: 'Ultra Fit', vendor: 'SanDisk', sizeBytes: 32 * GIB, removable: true, bootMedium: true, transport: 'usb', tooSmall: false },
-  { id: '51d7e0c9a3b6f284', model: 'SD Card Reader', vendor: 'Generic', sizeBytes: 8 * GIB, removable: true, bootMedium: false, transport: 'usb', tooSmall: true },
+  { id: '3f9a1c07b2d4e611', model: 'Samsung SSD 970 EVO', vendor: 'Samsung', sizeBytes: 64 * GB, removable: false, bootMedium: false, transport: 'nvme', tooSmall: false },
+  { id: '9c02ae5571d3b8f0', model: 'Ultra Fit', vendor: 'SanDisk', sizeBytes: 32 * GB, removable: true, bootMedium: true, transport: 'usb', tooSmall: false },
+  { id: '51d7e0c9a3b6f284', model: 'SD Card Reader', vendor: 'Generic', sizeBytes: 8 * GB, removable: true, bootMedium: false, transport: 'usb', tooSmall: true },
 ];
 
 const KEYBOARDS = [

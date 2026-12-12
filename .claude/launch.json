@@ -32,6 +32,12 @@
       "port": 5187
     },
     {
+      "name": "setup-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "packages/apps/setup"],
+      "port": 5188
+    },
+    {
       "name": "settings-dev",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "packages/apps/settings"],

@@ -1,0 +1,12 @@
+{
+  "id": "org.pyxis.setup",
+  "name": "Install Pyxis",
+  "version": "0.1.0",
+  "type": "web",
+  "entry": "index.html",
+  "accent": "#4f46e5",
+  "category": "system",
+  "singleInstance": true,
+  "display": "maximized",
+  "permissions": ["system:setup", "power"]
+}

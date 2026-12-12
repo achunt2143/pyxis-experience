@@ -1,0 +1,25 @@
+{
+  "name": "Setup.Done",
+  "kind": "pyxis.Control",
+  "classes": "su-page",
+  "published": { "info": {} },
+  "events": { "onRestart": "" },
+  "components": [
+    { "kind": "pyxis.Control", "classes": "su-hero", "components": [
+      { "kind": "pyxis.Control", "classes": "su-drop su-drop-ok", "components": [
+        { "kind": "pyxis.Icon", "icon": "Check", "size": 34 }
+      ] },
+      { "name": "heading", "kind": "pyxis.Control", "tag": "h2", "classes": "su-h su-h-big" },
+      { "name": "lead", "kind": "pyxis.Control", "tag": "p", "classes": "su-lead" }
+    ] },
+    { "name": "errorRow", "kind": "pyxis.Control", "classes": "su-error", "showing": false, "components": [
+      { "kind": "pyxis.Icon", "icon": "TriangleAlert", "size": 16, "style": "flex-shrink:0;margin-top:1px" },
+      { "name": "errorText", "kind": "pyxis.Control", "tag": "span", "style": "min-width:0;flex:1" }
+    ] },
+    { "kind": "pyxis.Control", "style": "display:flex;justify-content:center", "components": [
+      { "name": "restart", "kind": "remochi.Button", "variant": "blue", "ontap": "restartTap", "attributes": { "data-setup-restart": true }, "components": [
+        { "name": "restartLabel", "kind": "pyxis.Control", "tag": "span" }
+      ] }
+    ] }
+  ]
+}
