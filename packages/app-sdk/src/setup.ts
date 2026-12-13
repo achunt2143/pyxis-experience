@@ -120,11 +120,11 @@ export function isSetupStep(v: unknown): v is SetupStep {
   return SETUP_STEPS.some((s) => s === v);
 }
 
-/** A failure in words: a refusal from the service, or "did not answer". */
+/** A failure in words: a refusal from the service, or a plain failure. */
 export function setupErrorText(err: unknown): string {
   const raw = err instanceof Error ? err.message : typeof err === 'string' ? err : '';
   const text = installErrorText(raw);
-  return text.replace(/^Method failed:\s*/, '').trim() || 'The setup service did not answer.';
+  return text.replace(/^Method failed:\s*/, '').trim() || 'Installation failed.';
 }
 
 async function call(method: string, args: Record<string, unknown> = {}): Promise<unknown> {

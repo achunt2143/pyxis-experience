@@ -24,14 +24,13 @@
         ] }
       ] }
     ] },
-    { "name": "remove", "kind": "remochi.Dialog", "title": "Confirm Delete", "dialogType": "confirm", "confirmType": "warning", "tone": "warning", "confirmText": "Delete", "cancelText": "Cancel", "onDismiss": "dismiss", "onConfirm": "confirmDelete", "components": [
+    { "name": "remove", "kind": "remochi.Dialog", "title": "Delete?", "dialogType": "confirm", "confirmType": "warning", "tone": "warning", "confirmText": "Delete", "cancelText": "Cancel", "onDismiss": "dismiss", "onConfirm": "confirmDelete", "components": [
       { "kind": "pyxis.Control", "tag": "p", "style": "margin:0;color:var(--mochi-text);font-size:0.9rem;line-height:1.5", "components": [
-        { "kind": "pyxis.Control", "tag": "span", "content": "Delete ", "style": "color:var(--mochi-text)" },
         { "name": "removeName", "kind": "pyxis.Control", "tag": "strong", "style": "color:var(--mochi-text)" },
         { "name": "removeTail", "kind": "pyxis.Control", "tag": "span", "style": "color:var(--mochi-text)" }
       ] }
     ] },
-    { "name": "alert", "kind": "remochi.Dialog", "title": "Files Error", "dialogType": "alert", "tone": "error", "confirmText": "OK", "onDismiss": "dismissError", "onConfirm": "dismissError", "components": [
+    { "name": "alert", "kind": "remochi.Dialog", "title": "Error", "dialogType": "alert", "tone": "error", "confirmText": "OK", "onDismiss": "dismissError", "onConfirm": "dismissError", "components": [
       { "name": "errorText", "kind": "pyxis.Control", "tag": "p", "style": "margin:0;color:var(--mochi-error);font-size:0.9rem;line-height:1.5" }
     ] }
   ]

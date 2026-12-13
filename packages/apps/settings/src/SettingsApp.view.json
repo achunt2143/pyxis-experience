@@ -15,7 +15,6 @@
             ] },
             { "kind": "pyxis.Control", "attributes": { "data-settings-rail": true }, "style": "flex:1;overflow-y:auto;overflow-x:hidden;min-height:0;min-width:0;padding:4px 8px", "components": [
               { "kind": "remochi.List", "components": [
-                { "kind": "remochi.ListHeader", "content": "PREFERENCES" },
                 { "name": "rail", "kind": "pyxis.Repeater", "itemKind": "Settings.RailRow", "keyField": "id", "itemProps": { "ontap": "pickSection", "onkeydown": "railKey" } }
               ] }
             ] },

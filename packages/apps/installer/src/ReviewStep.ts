@@ -1,7 +1,7 @@
 import { view } from '@duyojs/duyo';
 import type { PackageInfo } from '@pyxis/app-sdk';
 import spec from './ReviewStep.view.json';
-import { ENFORCED_PERMISSIONS, formatSize, type UpgradeKind } from './model';
+import { formatSize, type UpgradeKind } from './model';
 import type { CodeBehind } from './ReviewStep.view.gen';
 import './PermBadge';
 
@@ -47,7 +47,6 @@ export default view(spec, {
     $.noPerms.setShowing(perms.length === 0);
     $.perms.setShowing(perms.length > 0);
     $.perms.setItems(perms);
-    $.permNote.setShowing(perms.some((p) => !ENFORCED_PERMISSIONS.has(p)));
     $.downgrade.setShowing(upgradeKind === 'downgrade');
   },
 } satisfies CodeBehind);

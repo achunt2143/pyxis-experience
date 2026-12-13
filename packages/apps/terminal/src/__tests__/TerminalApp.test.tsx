@@ -152,7 +152,7 @@ const menuItem = (label: string) =>
     .find((b) => b.textContent === `(${label})`)!;
 const openSessionMenu = async () => {
   click(buttonLabelled(m!.host, 'Session menu'));
-  await waitForCondition(() => menuItem('Close Session'));
+  await waitForCondition(() => menuItem('Close'));
 };
 const chooseFromMenu = async (label: string) => {
   await openSessionMenu();
@@ -317,7 +317,7 @@ describe('Terminal: the shell', () => {
 });
 
 describe('Terminal: sessions', () => {
-  it('starts a session from New Session: a second row, current, with its own shell and the screen in front', async () => {
+  it('starts a session from New session: a second row, current, with its own shell and the screen in front', async () => {
     m = await mountTerminal();
     await newSession();
     expect(rowTitles(m.host)).toEqual(['Home', 'Home']);
@@ -422,7 +422,7 @@ describe('Terminal: sessions', () => {
     await newSession();
     const [, second, third] = live();
     const thirdId = shellIds()[2];
-    await chooseFromMenu('Close Session');
+    await chooseFromMenu('Close');
     expect(rows(m.host)).toHaveLength(2);
     expect(rows(m.host).indexOf(currentRow(m.host)!)).toBe(1);
     expect(summaryText(m.host)).toBe('2 open, 0 running');
@@ -436,7 +436,7 @@ describe('Terminal: sessions', () => {
     m = await mountTerminal();
     await newSession();
     await pick(0);
-    await chooseFromMenu('Close Session');
+    await chooseFromMenu('Close');
     expect(rows(m.host)).toHaveLength(1);
     expect(currentRow(m.host)).toBe(rows(m.host)[0]);
     expect(live()).toHaveLength(1);
@@ -454,7 +454,7 @@ describe('Terminal: sessions', () => {
   it('closes the app when the last session is closed', async () => {
     const close = vi.spyOn(window, 'close').mockImplementation(() => {});
     m = await mountTerminal();
-    await chooseFromMenu('Close Session');
+    await chooseFromMenu('Close');
     expect(close).toHaveBeenCalled();
   });
 
@@ -674,13 +674,13 @@ describe('Terminal: the peek', () => {
 });
 
 describe('Terminal: the Session menu', () => {
-  it('opens from a button named Session menu, with Copy, Paste, Clear, Profile and Close Session', async () => {
+  it('opens from a button named Session menu, with Copy, Paste, Clear, Profile and Close', async () => {
     m = await mountTerminal();
     const button = buttonLabelled(m.host, 'Session menu');
     expect(button).toBeTruthy();
     expect(button.textContent).toContain('Session');
     await openSessionMenu();
-    for (const label of ['Copy', 'Paste', 'Clear', 'Profile', 'Close Session']) {
+    for (const label of ['Copy', 'Paste', 'Clear', 'Profile', 'Close']) {
       expect(menuItem(label), label).toBeTruthy();
     }
   });
@@ -743,10 +743,10 @@ describe('Terminal: the Session menu', () => {
     expect(menuItem('Clear')).toBeUndefined();
   });
 
-  it('closes the current session with Close Session', async () => {
+  it('closes the current session with Close', async () => {
     m = await mountTerminal();
     await newSession();
-    await chooseFromMenu('Close Session');
+    await chooseFromMenu('Close');
     expect(rows(m.host)).toHaveLength(1);
   });
 
@@ -793,7 +793,7 @@ describe('Terminal: closing a busy session', () => {
     await closeWhileRunning();
     expect(dialogOpen()).toBe(true);
     expect($(dialog(), '.term-dialog-text')?.textContent).toBe(
-      'sleep 30 is still running in this session. Closing the session stops it.'
+      'sleep 30 is still running and will be stopped.'
     );
     expect(dialog().textContent).toContain('Close pyxis?');
     expect(rows(m.host)).toHaveLength(2);
@@ -805,7 +805,7 @@ describe('Terminal: closing a busy session', () => {
     await newSession();
     await pick(0);
     await closeWhileRunning();
-    click(dialogButton('Close Session'));
+    click(dialogButton('Close'));
     await settle();
     expect(rows(m.host)).toHaveLength(1);
     expect(rowTitles(m.host)).toEqual(['Home']);
@@ -827,7 +827,7 @@ describe('Terminal: closing a busy session', () => {
     m = await mountTerminal();
     await newSession();
     await status(1, '/home/andrew', job('top'));
-    await chooseFromMenu('Close Session');
+    await chooseFromMenu('Close');
     expect(dialogOpen()).toBe(true);
     expect(rows(m.host)).toHaveLength(2);
   });
@@ -898,14 +898,14 @@ describe('Terminal: Start In', () => {
     expect(called('Open').filter((c) => 'cwd' in c.args).length).toBeGreaterThan(0);
   });
 
-  it('a plain New Session sends no cwd', async () => {
+  it('a plain New session sends no cwd', async () => {
     seed({}, ['/tmp']);
     m = await mountTerminal();
     await newSession();
     expect(called('Open').pop()?.args).toEqual({ cols: 80, rows: 24 });
   });
 
-  it('starts New Session in the most recent folder when the profile says so', async () => {
+  it('starts New session in the most recent folder when the profile says so', async () => {
     seed({ startInLastFolder: true }, ['/srv/www', '/tmp']);
     m = await mountTerminal();
     await newSession();

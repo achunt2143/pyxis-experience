@@ -39,7 +39,7 @@ export default view(spec, {
     const loading = info.loading ?? true;
     const error = info.error ?? null;
     const { heading, rescan, spinner, errorRow, errorText, empty, list, rows } = this.$;
-    heading.setContent(loading ? 'Scanning for packages…' : `${plural(packages.length, 'package')} found`);
+    heading.setContent(loading ? 'Scanning…' : `${plural(packages.length, 'package')} found`);
     rescan.setDisabled(loading);
     spinner.setShowing(loading);
     errorRow.setShowing(Boolean(error));

@@ -11,7 +11,7 @@
       { "name": "desktop", "kind": "pyxis.Control", "tag": "span", "attributes": { "data-daylight-desktop": true } }
     ] },
     { "kind": "pyxis.Control", "attributes": { "role": "radiogroup", "aria-label": "Time of day" }, "style": "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(160px, 100%), 1fr));gap:8px;width:100%;min-width:0", "components": [
-      { "name": "follow", "kind": "Settings.Choice", "option": "follow", "label": "Follow the day", "hint": "The colours follow the sun", "attributes": { "data-daylight-time": "follow" }, "ontap": "followTap" },
+      { "name": "follow", "kind": "Settings.Choice", "option": "follow", "label": "Follow the day", "attributes": { "data-daylight-time": "follow" }, "ontap": "followTap" },
       { "name": "pin", "kind": "Settings.Choice", "option": "pin", "label": "Pin this time", "attributes": { "data-daylight-time": "pin" }, "ontap": "pinTap" }
     ] }
   ]

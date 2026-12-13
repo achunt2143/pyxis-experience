@@ -57,7 +57,7 @@ describe('Contacts: loading and listing', () => {
     m = await mountContacts([...five(), seedContact(6)]);
     expect(letters(m.host)).toEqual(['A', 'B', 'C', 'D', 'E', '#']);
     expect(nameInput(m.host).value).toBe('Ada Lovelace');
-    expect(m.host.textContent).toContain('Send Email');
+    expect(m.host.textContent).toContain('Email');
   });
 
   it('shows the scrubber only above 5 contacts, with letters disabled when empty', async () => {
@@ -83,7 +83,7 @@ describe('Contacts: loading and listing', () => {
     expect(dirText(m.host)).toContain('Bob Brown');
     expect(dirText(m.host)).not.toContain('Ada');
     type(searchInput(m.host), 'zzz');
-    expect(m.host.textContent).toContain('No contacts match your search');
+    expect(m.host.textContent).toContain('No matches');
     type(searchInput(m.host), '');
     click(pill(m.host, 'Other'));
     click(pill(m.host, 'Work'));
@@ -92,9 +92,9 @@ describe('Contacts: loading and listing', () => {
 
   it('with nothing stored: empty list message, card placeholder and no export button', async () => {
     m = await mountContacts([]);
-    expect(m.host.textContent).toContain('No contacts in this category');
-    expect(m.host.textContent).toContain('Select a contact, or create a new one.');
-    expect($(m.host, '[title="Export all contacts (.vcf)"]')!.style.display).toBe('none');
+    expect(m.host.textContent).toContain('No contacts');
+    expect(m.host.textContent).toContain('No contact selected');
+    expect($(m.host, '[title="Export all"]')!.style.display).toBe('none');
   });
 
   it('draws every icon it names', async () => {
@@ -105,7 +105,7 @@ describe('Contacts: loading and listing', () => {
 
   it('keeps the title wrappers the old app had', async () => {
     m = await mountContacts(five());
-    for (const t of ['New Contact', 'Export all contacts (.vcf)', 'Star Contact', 'Export vCard (.vcf)', 'Delete Contact']) {
+    for (const t of ['New contact', 'Export all', 'Star', 'Export vCard', 'Delete']) {
       expect($(m.host, `[title="${t}"]`), t).toBeTruthy();
     }
     expect($(m.host, '[data-window-id]')).toBeTruthy();
@@ -119,7 +119,7 @@ describe('Contacts: editing', () => {
 
   it('New appends a contact, opens it, and saves after 600 ms', async () => {
     m = await mountContacts(five());
-    click(titled(m.host, 'New Contact'));
+    click(titled(m.host, 'New contact'));
     expect(nameInput(m.host).value).toBe('New contact');
     expect(storage.saves).toEqual([]);
     await advance(600);
@@ -132,13 +132,13 @@ describe('Contacts: editing', () => {
     type(nameInput(m.host), 'Zed');
     expect(letters(m.host)).toEqual(['B', 'C', 'D', 'E', 'Z']);
     type($(m.host, 'input[placeholder="name@example.com"]') as HTMLInputElement, 'zed@x.io');
-    type($(m.host, 'input[placeholder="Organization name"]') as HTMLInputElement, 'Acme');
+    type($(m.host, 'input[placeholder="Analytical Engines Ltd"]') as HTMLInputElement, 'Acme');
     type($(m.host, 'textarea') as HTMLTextAreaElement, 'hi');
     await advance(600);
     const saved = storage.saves.at(-1)!.contacts[0]!;
     expect(saved).toMatchObject({ name: 'Zed', email: 'zed@x.io', company: 'Acme', notes: 'hi' });
     expect(saved.updatedAt).toBeGreaterThan(1_700_000_000_000);
-    expect(m.host.textContent).toContain('Saved to Pyxis PIM storage');
+    expect(m.host.textContent).toContain('Saved');
     expect(m.host.textContent).toContain('@ Acme');
   });
 
@@ -147,10 +147,10 @@ describe('Contacts: editing', () => {
     const d = m.app.root.$['detail']!.$;
     act(() => d['category']!.doChange({ value: 'Family' }));
     act(() => d['birthday']!.doChange({ value: new Date('1990-02-03T12:00:00Z') }));
-    click(titled(m.host, 'Star Contact'));
+    click(titled(m.host, 'Star'));
     await advance(600);
     expect(storage.saves.at(-1)!.contacts[0]).toMatchObject({ category: 'Family', birthday: '1990-02-03', starred: true });
-    expect($(m.host, '[title="Unstar Contact"]')).toBeTruthy();
+    expect($(m.host, '[title="Unstar"]')).toBeTruthy();
   });
 
   it('copy shows feedback for 2 s', async () => {
@@ -178,8 +178,8 @@ describe('Contacts: editing', () => {
 
   it('delete asks first, then removes the contact', async () => {
     m = await mountContacts(five());
-    click(titled(m.host, 'Delete Contact'));
-    expect(document.body.textContent).toContain('from your address book? This cannot be undone.');
+    click(titled(m.host, 'Delete'));
+    expect(document.body.textContent).toContain('will be deleted for good.');
     expect(storage.saves).toEqual([]);
     click($$(document.body, 'button').filter((b) => b.textContent === '(Delete)').at(-1)!);
     expect(dirText(m.host)).not.toContain('Ada Lovelace');
@@ -192,7 +192,7 @@ describe('Contacts: editing', () => {
   it('cancelling the dialog does not close the app', async () => {
     const close = vi.spyOn(window, 'close').mockImplementation(() => {});
     m = await mountContacts(five());
-    click(titled(m.host, 'Delete Contact'));
+    click(titled(m.host, 'Delete'));
     click($$(document.body, 'button').filter((b) => b.textContent === '(Cancel)').at(-1)!);
     expect(close).not.toHaveBeenCalled();
     expect(nameInput(m.host).value).toBe('Ada Lovelace');
@@ -253,9 +253,9 @@ describe('Contacts: Wave B fixes', () => {
   it('a new contact takes the category being shown, and is starred under Starred', async () => {
     m = await mountContacts(five());
     click(pill(m.host, 'Work'));
-    click(titled(m.host, 'New Contact'));
+    click(titled(m.host, 'New contact'));
     click(pill(m.host, 'Starred'));
-    click(titled(m.host, 'New Contact'));
+    click(titled(m.host, 'New contact'));
     await advance(600);
     const made = storage.saves.at(-1)!.contacts.filter((c) => c.name === 'New contact');
     expect(made.map((c) => [c.category, c.starred])).toEqual([
@@ -267,7 +267,7 @@ describe('Contacts: Wave B fixes', () => {
   it('a new contact clears a search it would not match', async () => {
     m = await mountContacts(five());
     type(searchInput(m.host), 'ada');
-    click(titled(m.host, 'New Contact'));
+    click(titled(m.host, 'New contact'));
     expect(searchInput(m.host).value).toBe('');
     expect(dirText(m.host)).toContain('New contact');
   });

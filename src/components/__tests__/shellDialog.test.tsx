@@ -282,11 +282,11 @@ describe('the shell no longer uses remochi dialogs', () => {
   });
   it('the Launch Error and the power confirm keep their texts and ids', () => {
     const layer = read('components/ShellLayer.tsx');
-    expect(layer).toContain('title="Launch Error"');
+    expect(layer).toContain('title="Launch failed"');
     expect(layer).toContain('id="launch-error"');
     const qs = read('components/QuickSettingsMenu.tsx');
-    expect(qs).toContain("'Shut Down Pyxis'");
-    expect(qs).toContain("'Restart Pyxis'");
-    expect(qs).toContain('your computer?');
+    expect(qs).toContain("'Shut down Pyxis?'");
+    expect(qs).toContain("'Restart Pyxis?'");
+    expect(qs).toContain('Open apps will close');
   });
 });

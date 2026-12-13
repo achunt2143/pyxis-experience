@@ -83,7 +83,7 @@ export default view(spec, {
     badge.setContent(String((this.items as Note[]).length));
     heading.setContent(`${this.category} Notes`);
     empty.setShowing(this.loaded && (this.items as Note[]).length === 0);
-    empty.setContent(this.searching ? 'No notes match your search.' : 'No notes in this category.');
+    empty.setContent(this.searching ? 'No matches' : 'No notes');
   },
   searchChanged() {
     const value = String(this.search ?? '');

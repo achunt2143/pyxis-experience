@@ -28,7 +28,7 @@
           ] },
           { "name": "confirmGroup", "kind": "pyxis.Control", "style": "display:inline-flex;align-items:center;gap:4px", "showing": false, "components": [
             { "name": "confirm", "kind": "remochi.Button", "variant": "warning", "ontap": "confirmRemove", "components": [
-              { "name": "confirmLabel", "kind": "pyxis.Control", "tag": "span", "content": "Confirm", "style": "font-size:11px;font-weight:700" }
+              { "name": "confirmLabel", "kind": "pyxis.Control", "tag": "span", "content": "Remove", "style": "font-size:11px;font-weight:700" }
             ] },
             { "name": "cancel", "kind": "remochi.Button", "variant": "normal", "ontap": "cancelRemove", "components": [
               { "kind": "pyxis.Control", "tag": "span", "content": "Cancel", "style": "font-size:11px" }

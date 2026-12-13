@@ -192,8 +192,8 @@ export default view(spec, {
       const host = document.querySelector(`[data-duyo-id="${comp.id}"]`);
       host?.querySelector('button')?.setAttribute('aria-label', label);
     };
-    labelButton(this.$.home, 'Home Dashboard');
-    labelButton(this.$.reload, 'Reload in Pyxis Web Engine');
+    labelButton(this.$.home, 'Home');
+    labelButton(this.$.reload, 'Reload');
     labelButton(this.$.closeBanner, 'Dismiss active session');
   },
 
@@ -379,13 +379,13 @@ export default view(spec, {
     const { newTitle, newUrl } = this.$;
     const rawUrl = String(newUrl.value ?? '').trim();
     if (!rawUrl) {
-      this.setAddError('Please enter a URL.');
+      this.setAddError('URL is required');
       this.sync();
       return true;
     }
     const url = resolveDirectUrl(rawUrl);
     if (!url) {
-      this.setAddError('Please enter a valid URL (e.g. https://example.com or localhost:3000).');
+      this.setAddError('Not a valid URL');
       this.sync();
       return true;
     }
@@ -457,7 +457,6 @@ export default view(spec, {
     $.star.setStyle(`color:${starred ? 'var(--mochi-selected)' : 'var(--mochi-text-muted)'}`);
     $.starIcon.setStyle(`fill:${starred ? 'currentColor' : 'none'}`);
     $.offline.setShowing(!this.online);
-    $.shield.setShowing(!!this.online);
 
     // Suggestions dropdown
     const suggestions = this.inputFocused ? buildSuggestions(input, lastOpened, bookmarks, history) : [];
@@ -469,7 +468,7 @@ export default view(spec, {
     $.banner.setAttributes({ 'data-session-id': lastSession?.sessionId ?? '' });
     if (lastOpened) {
       $.bannerLetter.setContent(extractDomain(lastOpened).charAt(0).toUpperCase());
-      $.bannerUrl.setContent(`Active Session: ${lastOpened}`);
+      $.bannerUrl.setContent(lastOpened);
     }
     $.errorBar.setShowing(!!this.error);
     $.errorText.setContent(this.error ?? '');

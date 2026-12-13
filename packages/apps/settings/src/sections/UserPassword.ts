@@ -118,11 +118,8 @@ export default view(spec, {
     setState.setAttributes({ 'data-password-set': has });
     setIcon.setIcon(has ? 'ShieldCheck' : 'ShieldAlert');
     setText.setContent(has ? 'A password is set.' : 'No password is set.');
-    hint.setContent(
-      has
-        ? 'Changing it asks for the current one first.'
-        : 'The lock screen opens with a press. Set a password to keep it closed.'
-    );
+    hint.setContent('Anyone can unlock the screen.');
+    hint.setShowing(!has);
     saveButton.setContent(has ? 'Change password' : 'Set password');
 
     // The current password is asked for only while one is set.

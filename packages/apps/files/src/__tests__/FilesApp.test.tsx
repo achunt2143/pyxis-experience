@@ -92,13 +92,13 @@ describe('Files: loading', () => {
     expect($$(m.host, '.files-entry')).toHaveLength(5);
   });
 
-  it('shows the error and retries from Try Again', async () => {
+  it('shows the error and retries from Retry', async () => {
     fake.failing['readDirectory'] = 'Permission denied';
     m = await mountFiles();
     expect(m.host.textContent).toContain('Permission denied');
     expect(buttonText(m.host, 'New Folder')!.disabled).toBe(true);
     delete fake.failing['readDirectory'];
-    await click(buttonText(m.host, 'Try Again'));
+    await click(buttonText(m.host, 'Retry'));
     await flush();
     expect(callsOf('readDirectory')).toHaveLength(2);
     expect(entryNames(m.host)).toHaveLength(5);
@@ -108,7 +108,7 @@ describe('Files: loading', () => {
     m = await mountFiles();
     await click(entryRow(m.host, '~/Pictures'));
     await flush();
-    expect(m.host.textContent).toContain('This folder is empty');
+    expect(m.host.textContent).toContain('Empty folder');
     expect(status(m.host)).toBe('0 items');
   });
 });
@@ -157,7 +157,7 @@ describe('Files: navigating', () => {
     expect(callsOf('readDirectory').at(-1)!.args).toEqual({ path: '/' });
     expect(crumbs(m.host)).toEqual(['Root']);
     expect(entryNames(m.host)).toEqual(['etc', 'usr', 'vmlinuz']);
-    expect(m.host.textContent).toContain('Read-only: outside your home, files can be opened but not changed');
+    expect(m.host.textContent).toContain('Read-only');
     expect(buttonText(m.host, 'New Folder')!.disabled).toBe(true);
     await click(entryRow(m.host, '/etc'));
     await flush();
@@ -172,8 +172,7 @@ describe('Files: search, sort, view', () => {
     expect(entryNames(m.host)).toEqual(['notes.txt']);
     expect(status(m.host)).toBe('1 item matching "NOTE"');
     await type(searchInput(m.host), 'zzz');
-    expect(m.host.textContent).toContain('No matching files found');
-    expect(m.host.textContent).toContain('Try clearing your search query');
+    expect(m.host.textContent).toContain('No matches');
     await type(searchInput(m.host), '');
     await type(searchInput(m.host), 'doc');
     await click(entryRow(m.host, '~/Documents'));
@@ -244,7 +243,7 @@ describe('Files: preview', () => {
     expect(callsOf('stat')[0]!.args).toEqual({ path: '~/notes.txt' });
     expect(callsOf('readFile')[0]!.args).toEqual({ path: '~/notes.txt', encoding: 'utf-8', maxBytes: 512 * 1024 });
     expect($(m.host, 'pre')!.textContent).toBe('hello files');
-    expect(m.host.textContent).toContain('TEXT PREVIEW');
+    expect(m.host.textContent).toContain('PREVIEW');
     expect(m.host.textContent).toContain('rw-r--r--');
     expect(m.host.textContent).toContain('1.2 KB'); // stat's size wins over the listing's
     // The selected row is the previewed one.
@@ -271,13 +270,13 @@ describe('Files: preview', () => {
     await click(entryRow(m.host, '~/huge.txt'));
     await flush();
     expect(callsOf('readFile')).toHaveLength(0);
-    expect(m.host.textContent).toContain('File is too large to preview (512 KB limit)');
+    expect(m.host.textContent).toContain('Too large to preview');
     await click(entryRow(m.host, '~/big.bin'));
     await flush();
-    expect(m.host.textContent).toContain('Binary or unpreviewable file type');
+    expect(m.host.textContent).toContain('No preview');
     await click(entryRow(m.host, '~/song.mp3'));
     await flush();
-    expect(m.host.textContent).toContain('Audio File');
+    expect(m.host.textContent).toContain('Audio');
     expect(callsOf('readFile')).toHaveLength(0);
   });
 
@@ -299,7 +298,7 @@ describe('Files: preview', () => {
     await flush();
     await click(entryRow(m.host, '/vmlinuz'));
     await flush();
-    expect(m.host.textContent).toContain('FULL PATH');
+    expect(m.host.textContent).toContain('PATH');
     expect(shown(buttonText(m.host, 'Rename'))).toBe(false);
     expect(shown(buttonText(m.host, 'Delete'))).toBe(false);
   });
@@ -356,7 +355,7 @@ describe('Files: changing things', () => {
     expect(entryNames(m.host)).toContain('journal.txt');
     expect(entryNames(m.host)).not.toContain('notes.txt');
     expect($(m.host, 'pre')).toBeNull();
-    expect(m.host.textContent).not.toContain('FULL PATH');
+    expect(m.host.textContent).not.toContain('PATH');
   });
 
   it('renaming to the same name does nothing', async () => {
@@ -377,8 +376,8 @@ describe('Files: changing things', () => {
     await flush();
     await click(buttonText(m.host, 'Delete'));
     await flush();
-    expect(openDialog()!.textContent).toContain('Confirm Delete');
-    expect(openDialog()!.textContent).toContain('Delete notes.txt? This cannot be undone.');
+    expect(openDialog()!.textContent).toContain('Delete?');
+    expect(openDialog()!.textContent).toContain('notes.txt will be deleted for good.');
     expect(callsOf('deleteFile')).toHaveLength(0);
     await click(dialogButton('Delete'));
     await flush();
@@ -390,7 +389,7 @@ describe('Files: changing things', () => {
     await flush();
     await click(menuItem('Delete'));
     await flush();
-    expect(openDialog()!.textContent).toContain('Delete Pictures and everything inside it?');
+    expect(openDialog()!.textContent).toContain('Pictures and everything inside it will be deleted for good.');
     await click(dialogButton('Delete'));
     await flush();
     expect(callsOf('deleteDirectory')[0]!.args).toEqual({ path: '~/Pictures', recursive: true });
@@ -409,7 +408,7 @@ describe('Files: changing things', () => {
     expect(callsOf('deleteFile')).toHaveLength(0);
   });
 
-  it('a failing action closes the input dialog cleanly and shows only the Files Error dialog', async () => {
+  it('a failing action closes the input dialog cleanly and shows only the Error dialog', async () => {
     m = await mountFiles();
     fake.failing['createDirectory'] = 'Disk full';
     await click(buttonText(m.host, 'New Folder'));
@@ -417,11 +416,11 @@ describe('Files: changing things', () => {
     await type(nameInput('Folder name')!, 'x');
     await click(dialogButton('Create'));
     await flush();
-    expect(openDialog('Files Error')!.textContent).toContain('Disk full');
+    expect(openDialog('Error')!.textContent).toContain('Disk full');
     expect(openDialog('New Folder')).toBeUndefined();
-    await click(dialogButton('OK', 'Files Error'));
+    await click(dialogButton('OK', 'Error'));
     await flush();
-    expect(openDialog('Files Error')).toBeUndefined();
+    expect(openDialog('Error')).toBeUndefined();
     expect(openDialog('New Folder')).toBeUndefined();
   });
 });
@@ -445,7 +444,7 @@ describe('Files: context menu', () => {
     expect(document.body.textContent).toContain('~/notes.txt');
     await click(menuItem('Preview'));
     await flush();
-    expect(m.host.textContent).toContain('FULL PATH');
+    expect(m.host.textContent).toContain('PATH');
   });
 
   it('a folder offers Open Folder, and a system entry only the view action', async () => {
@@ -484,12 +483,12 @@ describe('Files: leaving', () => {
     await click(entryRow(m.host, '~/Documents')); // navigates before the preview's reads settle
     await flush();
     expect(crumbs(m.host)).toEqual(['Home', 'Documents']);
-    expect(m.host.textContent).not.toContain('FULL PATH');
+    expect(m.host.textContent).not.toContain('PATH');
   });
 });
 
 describe('Files: privileged access unlock', () => {
-  it('shows "Unlock to make changes" outside home, enables mutations after grant, and locks again on "Lock"', async () => {
+  it('shows "Unlock" outside home, enables mutations after grant, and locks again on "Lock"', async () => {
     m = await mountFiles();
 
     // Home has neither unlock nor lock button.
@@ -502,12 +501,12 @@ describe('Files: privileged access unlock', () => {
     await click(entryRow(m.host, '/etc'));
     await flush();
 
-    expect(status(m.host)).toContain('Read-only: outside your home, files can be opened but not changed');
+    expect(status(m.host)).toContain('Read-only');
     expect(shown($(m.host, '[data-files-unlock]'))).toBe(true);
     expect(shown($(m.host, '[data-files-lock]'))).toBe(false);
     expect(buttonText(m.host, 'New Folder')!.disabled).toBe(true);
 
-    // Clicking "Unlock to make changes" raises a pending privilege request for 'org.pyxis.files'.
+    // Clicking "Unlock" raises a pending privilege request for 'org.pyxis.files'.
     await click($(m.host, '[data-files-unlock]'));
     await flush();
     const pendingState = await getPrivilegeState('org.pyxis.files');
@@ -525,7 +524,7 @@ describe('Files: privileged access unlock', () => {
     });
     await flush();
 
-    expect(status(m.host)).toContain('Privileged access unlocked');
+    expect(status(m.host)).toContain('Unlocked');
     expect(status(m.host)).not.toContain('Read-only');
     expect(shown($(m.host, '[data-files-unlock]'))).toBe(false);
     expect(shown($(m.host, '[data-files-lock]'))).toBe(true);
@@ -559,7 +558,7 @@ describe('Files: privileged access unlock', () => {
     await flush();
     expect((await getPrivilegeState('org.pyxis.files')).active).toBe(false);
     expect(buttonText(m.host, 'New Folder')!.disabled).toBe(true);
-    expect(status(m.host)).toContain('Read-only: outside your home, files can be opened but not changed');
+    expect(status(m.host)).toContain('Read-only');
     expect(shown($(m.host, '[data-files-unlock]'))).toBe(true);
     expect(shown($(m.host, '[data-files-lock]'))).toBe(false);
   });
@@ -783,7 +782,7 @@ describe('Files: Wave A polish, validation, cache, navigation & keyboard', () =>
       fireEvent.error(img);
     });
     await flush();
-    expect(m.host.textContent).toContain('Failed to load image preview (corrupt or unsupported image)');
+    expect(m.host.textContent).toContain('Could not load image');
     expect(shown($(m.host, 'img[alt="a.png"]'))).toBe(false);
 
     // Clipboard failure must NOT flash Copied and surfaces an error
@@ -799,15 +798,15 @@ describe('Files: Wave A polish, validation, cache, navigation & keyboard', () =>
     expect(copyPathBtn).toBeTruthy();
     await click(copyPathBtn);
     await flush();
-    expect(openDialog('Files Error')!.textContent).toContain('Clipboard blocked');
-    await click(dialogButton('OK', 'Files Error'));
+    expect(openDialog('Error')!.textContent).toContain('Clipboard blocked');
+    await click(dialogButton('OK', 'Error'));
     await flush();
 
     await click($(m.host, 'button[aria-label="Copy Text Preview"]'));
     await flush();
     expect(m.host.textContent).not.toContain('Copied');
-    expect(openDialog('Files Error')!.textContent).toContain('Clipboard blocked');
-    await click(dialogButton('OK', 'Files Error'));
+    expect(openDialog('Error')!.textContent).toContain('Clipboard blocked');
+    await click(dialogButton('OK', 'Error'));
     await flush();
 
     // Clipboard success flashes Copied
@@ -874,10 +873,10 @@ describe('Files: Wave A polish, validation, cache, navigation & keyboard', () =>
     notesRow.focus();
     await press(notesRow, 'Enter');
     await flush();
-    expect(m.host.textContent).toContain('FULL PATH');
+    expect(m.host.textContent).toContain('PATH');
     await press(document, 'Escape');
     await flush();
-    expect(m.host.textContent).not.toContain('FULL PATH');
+    expect(m.host.textContent).not.toContain('PATH');
 
     // F2 opens Rename, Delete opens Confirm Delete
     notesRow.focus();
@@ -889,7 +888,7 @@ describe('Files: Wave A polish, validation, cache, navigation & keyboard', () =>
 
     await press(notesRow, 'Delete');
     await flush();
-    expect(openDialog('Confirm Delete')).toBeTruthy();
+    expect(openDialog('Delete?')).toBeTruthy();
     await click(dialogButton('Cancel'));
     await flush();
   });

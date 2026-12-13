@@ -12,8 +12,6 @@ export type Named = {
   /** pyxis.Control */
   busy: Instance<"pyxis.Control">;
   /** pyxis.Control */
-  busyText: Instance<"pyxis.Control">;
-  /** pyxis.Control */
   failed: Instance<"pyxis.Control">;
   /** pyxis.Control */
   failText: Instance<"pyxis.Control">;

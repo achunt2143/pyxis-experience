@@ -32,7 +32,7 @@
           { "name": "downloadButton", "kind": "remochi.Button", "variant": "affirmative", "ontap": "downloadNow" }
         ] },
         { "name": "restartWrap", "kind": "pyxis.Control", "tag": "span", "showing": false, "components": [
-          { "name": "restartButton", "kind": "remochi.Button", "variant": "affirmative", "content": "Restart now", "ontap": "restartNow" }
+          { "name": "restartButton", "kind": "remochi.Button", "variant": "affirmative", "content": "Restart", "ontap": "restartNow" }
         ] }
       ] },
       { "name": "statusBox", "kind": "pyxis.Control", "showing": false, "components": [
@@ -40,18 +40,17 @@
       ] }
     ] },
     { "kind": "Settings.Groupbox", "title": "Update channel", "glyph": "Radio", "glyphColor": "#8b5cf6", "group": "updates-channel", "components": [
-      { "kind": "pyxis.Control", "classes": "st-secondary", "content": "Which releases this device looks for. Changing it asks for your password." },
       { "name": "channels", "kind": "pyxis.Control", "attributes": { "role": "radiogroup", "aria-label": "Update channel" }, "style": "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(180px, 100%), 1fr));gap:8px;width:100%;min-width:0", "components": [
-        { "name": "chStable", "kind": "Settings.Choice", "option": "stable", "label": "Stable", "hint": "Releases that have had the longest time in testing", "attributes": { "data-update-channel": "stable" }, "ontap": "pickChannel" },
-        { "name": "chBeta", "kind": "Settings.Choice", "option": "beta", "label": "Beta", "hint": "Tested builds, a little ahead of stable", "attributes": { "data-update-channel": "beta" }, "ontap": "pickChannel" },
-        { "name": "chDev", "kind": "Settings.Choice", "option": "dev", "label": "Dev", "hint": "Every build as soon as it is made; expect rough edges", "attributes": { "data-update-channel": "dev" }, "ontap": "pickChannel" }
+        { "name": "chStable", "kind": "Settings.Choice", "option": "stable", "label": "Stable", "hint": "Most tested", "attributes": { "data-update-channel": "stable" }, "ontap": "pickChannel" },
+        { "name": "chBeta", "kind": "Settings.Choice", "option": "beta", "label": "Beta", "hint": "Ahead of stable", "attributes": { "data-update-channel": "beta" }, "ontap": "pickChannel" },
+        { "name": "chDev", "kind": "Settings.Choice", "option": "dev", "label": "Dev", "hint": "Every build; may break", "attributes": { "data-update-channel": "dev" }, "ontap": "pickChannel" }
       ] },
       { "name": "channelWait", "kind": "pyxis.Control", "classes": "st-secondary", "showing": false, "content": "Waiting for your password…" },
       { "name": "channelError", "kind": "pyxis.Control", "classes": "st-error", "showing": false }
     ] },
     { "kind": "Settings.Groupbox", "title": "History", "glyph": "History", "glyphColor": "#f59e0b", "group": "updates-history", "components": [
       { "name": "historyRows", "kind": "pyxis.Repeater", "itemKind": "Settings.Fact", "keyField": "key", "style": "display:flex;flex-direction:column;gap:6px" },
-      { "name": "historyEmpty", "kind": "pyxis.Control", "classes": "st-secondary", "content": "No updates installed yet.", "showing": false }
+      { "name": "historyEmpty", "kind": "pyxis.Control", "classes": "st-secondary", "content": "No updates yet", "showing": false }
     ] }
   ]
 }

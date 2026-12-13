@@ -30,7 +30,7 @@
           "kind": "pyxis.Control",
           "classes": "st-mochi-card",
           "components": [
-            { "kind": "pyxis.Control", "classes": "st-field-label", "content": "Add another person" },
+            { "kind": "pyxis.Control", "classes": "st-field-label", "content": "New user" },
             {
               "name": "loginField",
               "kind": "Settings.Field",

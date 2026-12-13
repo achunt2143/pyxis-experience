@@ -22,13 +22,13 @@ export default view(spec, {
         this.setLoadState('ready');
       } else {
         this.setStatus(null);
-        this.setError('Unable to detect network status: the network service did not answer.');
+        this.setError('The network service didn’t answer.');
         this.setLoadState('error');
       }
     } catch (err) {
       if (this.destroyed) return;
       this.setStatus(null);
-      this.setError(`Unable to detect network status: ${err instanceof Error ? err.message : String(err)}`);
+      this.setError(err instanceof Error ? err.message : String(err));
       this.setLoadState('error');
     }
   },
@@ -44,7 +44,7 @@ export default view(spec, {
   draw() {
     const network = this.status as NetworkStatus | null;
     const loadState = this.loadState as string;
-    const { loading, panel, errorRow, badge, netIcon, headline, detail, ssid, iface } = this.$;
+    const { loading, panel, errorRow, badge, netIcon, headline, detail } = this.$;
     loading.setShowing(loadState === 'loading');
     panel.setShowing(loadState === 'ready' && !!network);
     errorRow.setContent(this.error);
@@ -59,9 +59,9 @@ export default view(spec, {
       };color:${ok ? 'var(--mochi-success)' : 'var(--mochi-error)'}`
     );
     netIcon.setIcon(ok ? 'Wifi' : 'WifiOff');
-    headline.setContent(ok ? 'Connected to Network' : 'Disconnected');
-    detail.setContent(ok ? `Active connection via ${network.type || 'Ethernet/Wi-Fi'}` : 'No internet access');
-    ssid.setContent(network.ssid || 'Wired Connection');
-    iface.setContent(network.type || 'Standard Network');
+    headline.setContent(ok ? (network.ssid ? `Connected to ${network.ssid}` : 'Connected') : 'Disconnected');
+    const type = ok ? network.type || '' : '';
+    detail.setContent(type);
+    detail.setShowing(type !== '');
   },
 } satisfies CodeBehind);

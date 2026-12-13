@@ -131,10 +131,8 @@ export default view(spec, {
     empty.setShowing(this.loaded && items.length === 0);
     emptyText.setContent(
       String(this.search).trim()
-        ? 'No tasks match your search'
-        : this.listTotal === 0
-          ? 'No tasks yet — add one above!'
-          : 'All clear in this view'
+        ? 'No matches'
+        : 'No tasks'
     );
     rows.setShowing(this.loaded && items.length > 0);
     rows.setItems(items);

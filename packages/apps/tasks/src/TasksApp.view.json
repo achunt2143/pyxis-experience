@@ -10,7 +10,7 @@
       "components": [
         { "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:8px;min-width:0;flex:1", "components": [
           { "kind": "pyxis.Icon", "icon": "AlertCircle", "size": 15, "style": "flex-shrink:0" },
-          { "kind": "pyxis.Control", "tag": "span", "content": "Could not save changes to Pyxis PIM storage.", "style": "overflow-wrap:anywhere" }
+          { "kind": "pyxis.Control", "tag": "span", "content": "Could not save", "style": "overflow-wrap:anywhere" }
         ] },
         { "name": "retrySaveBtn", "kind": "remochi.Button", "variant": "warning", "ontap": "retrySave", "components": [
           { "kind": "pyxis.Control", "tag": "span", "content": "Retry", "style": "font-size:11px;font-weight:600" }
@@ -27,18 +27,16 @@
         ] }
       ] }
     ] },
-    { "name": "clearDialog", "kind": "remochi.Dialog", "title": "Clear Completed Tasks", "dialogType": "confirm", "confirmType": "warning", "tone": "warning", "confirmText": "Clear Done", "cancelText": "Cancel", "onConfirm": "clearConfirmed", "components": [
+    { "name": "clearDialog", "kind": "remochi.Dialog", "title": "Clear completed tasks?", "dialogType": "confirm", "confirmType": "warning", "tone": "warning", "confirmText": "Clear", "cancelText": "Cancel", "onConfirm": "clearConfirmed", "components": [
       { "kind": "pyxis.Control", "tag": "p", "style": "margin:0;color:var(--mochi-text);font-size:0.9rem;line-height:1.5", "components": [
-        { "kind": "pyxis.Control", "tag": "span", "content": "Are you sure you want to permanently clear all ", "style": "color:var(--mochi-text)" },
         { "name": "clearCount", "kind": "pyxis.Control", "tag": "span", "content": "0", "style": "color:var(--mochi-text)" },
-        { "kind": "pyxis.Control", "tag": "span", "content": " completed tasks?", "style": "color:var(--mochi-text)" }
+        { "kind": "pyxis.Control", "tag": "span", "content": " completed tasks will be deleted for good.", "style": "color:var(--mochi-text)" }
       ] }
     ] },
-    { "name": "deleteDialog", "kind": "remochi.Dialog", "title": "Delete Task", "dialogType": "confirm", "confirmType": "warning", "tone": "warning", "confirmText": "Delete", "cancelText": "Cancel", "onConfirm": "deleteConfirmed", "components": [
+    { "name": "deleteDialog", "kind": "remochi.Dialog", "title": "Delete this task?", "dialogType": "confirm", "confirmType": "warning", "tone": "warning", "confirmText": "Delete", "cancelText": "Cancel", "onConfirm": "deleteConfirmed", "components": [
       { "kind": "pyxis.Control", "tag": "p", "style": "margin:0;color:var(--mochi-text);font-size:0.9rem;line-height:1.5", "components": [
-        { "kind": "pyxis.Control", "tag": "span", "content": "Delete ", "style": "color:var(--mochi-text)" },
         { "name": "deleteName", "kind": "pyxis.Control", "tag": "strong", "content": "this task", "style": "color:var(--mochi-text)" },
-        { "kind": "pyxis.Control", "tag": "span", "content": "? This cannot be undone.", "style": "color:var(--mochi-text)" }
+        { "kind": "pyxis.Control", "tag": "span", "content": " will be deleted for good.", "style": "color:var(--mochi-text)" }
       ] }
     ] }
   ]

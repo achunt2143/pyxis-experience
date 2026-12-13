@@ -22,7 +22,7 @@
     ] },
     { "kind": "pyxis.Control", "style": "padding:12px 16px;border-top:1px solid var(--mochi-border);background:var(--mochi-surface)", "components": [
       { "kind": "pyxis.Control", "style": "display:flex;justify-content:space-between;margin-bottom:6px", "components": [
-        { "kind": "pyxis.Control", "tag": "span", "content": "LIST PROGRESS", "style": "font-size:0.72rem;font-weight:600;color:var(--mochi-text-muted)" },
+        { "kind": "pyxis.Control", "tag": "span", "content": "PROGRESS", "style": "font-size:0.72rem;font-weight:600;color:var(--mochi-text-muted)" },
         { "name": "percent", "kind": "pyxis.Control", "tag": "span", "content": "0%", "style": "font-size:0.72rem;color:var(--mochi-primary);font-weight:600" }
       ] },
       { "name": "bar", "kind": "remochi.ProgressBar", "color": "blue", "height": "6px" }

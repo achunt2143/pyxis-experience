@@ -9,7 +9,7 @@
         { "kind": "pyxis.Control", "style": "display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;min-width:0", "components": [
           { "name": "avatar", "kind": "pyxis.Control", "attributes": { "data-user-avatar": true, "aria-hidden": true } },
           { "kind": "pyxis.Control", "style": "flex:1;min-width:min(200px, 100%);display:flex;flex-direction:column;gap:8px", "components": [
-            { "name": "nameField", "kind": "Settings.Field", "label": "Display name", "placeholder": "Your name", "attr": "data-profile-name", "onEnter": "saveName" },
+            { "name": "nameField", "kind": "Settings.Field", "label": "Display name", "placeholder": "Ada Lovelace", "attr": "data-profile-name", "onEnter": "saveName" },
             { "kind": "pyxis.Control", "style": "display:flex;justify-content:flex-end", "components": [
               { "kind": "pyxis.Control", "tag": "span", "attributes": { "data-profile-save": true }, "components": [
                 { "kind": "remochi.Button", "content": "Save name", "ontap": "saveName" }

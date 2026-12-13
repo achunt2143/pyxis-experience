@@ -58,7 +58,7 @@ export default view(spec, {
     const write = navigator.clipboard?.writeText;
     if (typeof write !== 'function') {
       this.setCopied(false);
-      this.setCopyError('Clipboard is unavailable.');
+      this.setCopyError('Could not copy');
       return true;
     }
     void Promise.resolve(write.call(navigator.clipboard, `${note.title}\n\n${note.body}`)).then(
@@ -75,7 +75,7 @@ export default view(spec, {
       () => {
         if (this.destroyed || token !== this._copyToken) return;
         this.setCopied(false);
-        this.setCopyError('Could not copy note to clipboard.');
+        this.setCopyError('Could not copy');
         if (this._copiedTimer) clearTimeout(this._copiedTimer);
         this._copiedTimer = setTimeout(() => {
           this._copiedTimer = null;
@@ -117,7 +117,7 @@ export default view(spec, {
       title.setValue(note.title);
       category.setValue(note.category || 'General');
       body.setValue(note.body);
-      const pinLabel = note.pinned ? 'Unpin Note' : 'Pin Note to Top';
+      const pinLabel = note.pinned ? 'Unpin' : 'Pin';
       pinWrap.setAttributes({ title: pinLabel });
       pinButton.setAttributes({ 'aria-label': pinLabel });
       pinButton.setVariant(note.pinned ? 'warning' : 'normal');
@@ -127,7 +127,7 @@ export default view(spec, {
     }
   },
   loadedChanged() {
-    this.$.emptyText.setContent(this.loaded ? 'Select a note from the left, or create a new one.' : '');
+    this.$.emptyText.setContent(this.loaded ? 'No note selected' : '');
   },
   saveStatusChanged() {
     this.$.saving.setShowing(this.saveStatus === 'saving');

@@ -287,7 +287,7 @@ export default view(spec, {
       const name = sessionName(s);
       const job = s.job.command.split(/\s+/).slice(0, 2).join(' ');
       this.$.closeDialog.setTitle(`Close ${name}?`);
-      this.$.closeText.setContent(`${job} is still running in this session. Closing the session stops it.`);
+      this.$.closeText.setContent(`${job} is still running and will be stopped.`);
       this.$.closeDialog.setOpen(true);
       return;
     }

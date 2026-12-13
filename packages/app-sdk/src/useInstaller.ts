@@ -96,8 +96,8 @@ const IDLE: InstallProgress = { phase: 'idle', message: '', package: null };
  */
 export function installErrorText(raw: string): string {
   const reason = /"reason"\s*:\s*"([a-z-]+)"/.exec(raw)?.[1];
-  if (reason === 'unsigned') return 'This package is not signed by a trusted publisher, so it was not installed.';
-  if (reason === 'bad-signature') return 'This package’s signature does not match. It may have been altered, so it was not installed.';
+  if (reason === 'unsigned') return "This package isn't signed by a trusted publisher.";
+  if (reason === 'bad-signature') return "This package's signature doesn't match. It may have been altered.";
   // Held calls (installer, nova, network, accounts) wait for the root-access
   // dialog; these are the three ways that wait can end without a change.
   if (reason === 'denied') return 'Cancelled.';
@@ -269,7 +269,7 @@ export function useInstaller(): InstallerState {
       )) as { package?: string; error?: string } | undefined;
       const err = errorOf(res);
       if (err !== null || !res) {
-        if (alive.current) setError(err && err.trim() ? err : 'Failed to remove package');
+        if (alive.current) setError(err && err.trim() ? err : "Couldn't remove the package");
         return false;
       }
       if (alive.current) {
@@ -284,7 +284,7 @@ export function useInstaller(): InstallerState {
       }
       return true;
     } catch (e) {
-      const msg = e instanceof Error && e.message.trim() ? e.message : 'Failed to remove package';
+      const msg = e instanceof Error && e.message.trim() ? e.message : "Couldn't remove the package";
       if (alive.current) setError(msg);
       return false;
     }

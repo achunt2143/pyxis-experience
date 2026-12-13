@@ -6,6 +6,7 @@ import { type DesktopWindowType, type AppLifecycleState } from '../types';
 import { useAppHost } from '@pyxis/app-sdk';
 import { IN_COMPOSITOR } from '../utils/environment';
 import { useMotion } from '../useMotion';
+import { useAppName } from '../hooks/useAppName';
 import { PULSE, TRANSITION } from '../motion';
 import { STATUS_STRIP_HEIGHT } from './TopSystemBar';
 import {
@@ -41,11 +42,9 @@ interface DesktopWindowProps {
  * up an unexpected exit on the daemon side). Gives the user a one-click
  * recovery via `useAppHost().relaunch`.
  */
-const CrashOverlay: React.FC<{ appId: string; pid: number }> = ({
-  appId,
-  pid,
-}) => {
+const CrashOverlay: React.FC<{ appId: string }> = ({ appId }) => {
   const { relaunch } = useAppHost();
+  const name = useAppName(appId);
   const [busy, setBusy] = React.useState(false);
   const onRelaunch = async () => {
     setBusy(true);
@@ -93,12 +92,7 @@ const CrashOverlay: React.FC<{ appId: string; pid: number }> = ({
         <AlertTriangle size={26} color="#FF5252" />
       </div>
       <div style={{ fontWeight: 600, fontSize: '1.25rem' }}>
-        {appId} stopped unexpectedly
-      </div>
-      <div style={{ opacity: 0.85, fontSize: '0.875rem' }}>
-        {pid > 0
-          ? `Process ${pid} exited with a non-zero status.`
-          : 'The session ended without a clean shutdown.'}
+        {name} stopped
       </div>
       <div style={{ marginTop: '8px' }}>
         <Button
@@ -108,7 +102,7 @@ const CrashOverlay: React.FC<{ appId: string; pid: number }> = ({
           style={{ '--mochi-error': '#ff6b6b' } as React.CSSProperties}
         >
           <RotateCcw size={16} style={{ marginRight: '6px', verticalAlign: 'middle' }} />
-          {busy ? 'Relaunching…' : 'Relaunch app'}
+          {busy ? 'Relaunching…' : 'Relaunch'}
         </Button>
       </div>
     </div>
@@ -162,7 +156,7 @@ const WindowContent: React.FC<{
       <div style={{ position: 'relative', height: '100%', width: '100%' }}>
         {inner}
         {crashed ? (
-          <CrashOverlay appId={win.appId} pid={session?.pid ?? 0} />
+          <CrashOverlay appId={win.appId} />
         ) : null}
       </div>
     );
@@ -196,7 +190,7 @@ const WindowContent: React.FC<{
         </div>
       </div>
       {crashed ? (
-        <CrashOverlay appId={win.appId} pid={session?.pid ?? 0} />
+        <CrashOverlay appId={win.appId} />
       ) : null}
     </div>
   );

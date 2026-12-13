@@ -6,9 +6,9 @@ export const PHASE_ORDER: InstallPhase[] = ['verifying', 'installing', 'register
 
 export const PHASE_LABEL: Record<InstallPhase, string> = {
   idle: 'Ready',
-  verifying: 'Verifying package',
+  verifying: 'Verifying',
   installing: 'Installing',
-  registering: 'Registering with launcher',
+  registering: 'Registering',
   done: 'Installed',
   failed: 'Failed',
 };

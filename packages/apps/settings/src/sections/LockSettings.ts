@@ -87,7 +87,7 @@ export default view(spec, {
     const locked = await lock();
     if (this.destroyed) return true;
     if (locked) this.setStatus('Locking…');
-    else this.setError("Couldn't lock the screen: the session service didn't answer.");
+    else this.setError("Couldn't lock the screen.");
     return true;
   },
   async logoutNow() {
@@ -96,7 +96,7 @@ export default view(spec, {
     const signedOut = await logout();
     if (this.destroyed) return true;
     if (signedOut) this.setStatus('Signing out…');
-    else this.setError("Couldn't log out: the session service didn't answer.");
+    else this.setError("Couldn't log out.");
     return true;
   },
 

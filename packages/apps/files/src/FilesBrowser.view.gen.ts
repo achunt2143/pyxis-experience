@@ -27,8 +27,6 @@ export type Named = {
   empty: Instance<"pyxis.Control">;
   /** pyxis.Control */
   emptyTitle: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  emptyHint: Instance<"pyxis.Control">;
   /** Files.Listing */
   listing: Instance<"Files.Listing">;
   /** remochi.Button */

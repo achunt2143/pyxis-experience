@@ -364,7 +364,7 @@ export const LaunchBar: React.FC<LaunchBarProps> = ({
   const rail = position === 'left';
   const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
   const buttons = useRef<Record<string, HTMLButtonElement | null>>({});
-  const { stateForApp, sessionForApp, sessions } = useAppHost();
+  const { stateForApp, sessions } = useAppHost();
   const { viewForApp } = useAppWindows();
   const { byId: appsById, pinned: pinnedApps } = useApps();
   // Evo's Lumen landings: a window reaching or leaving an icon ripples it.
@@ -431,7 +431,6 @@ export const LaunchBar: React.FC<LaunchBarProps> = ({
     const appWindows = groupedWindows[appId] ?? [];
     const running = appWindows.length > 0 || orphanAppIds.has(appId);
     const lifecycleState = stateForApp(appId);
-    const session = sessionForApp(appId);
     const view = viewForApp(appId);
     // Evo's windows say so in the view; the dev preview's in its own store.
     const minimized =
@@ -504,7 +503,7 @@ export const LaunchBar: React.FC<LaunchBarProps> = ({
           }}
           aria-haspopup={hasMultiple ? 'menu' : undefined}
           aria-expanded={hasMultiple ? expandedGroup === appId : undefined}
-          title={`${name}${minimized ? ' (Minimized)' : running ? ' (Running)' : ''}${session?.pid ? ` · pid ${session.pid}` : ''}`}
+          title={`${name}${minimized ? ' (Minimized)' : running ? ' (Running)' : ''}`}
           aria-label={name}
           onClick={() => handleAppClick(appId, name)}
           data-app={appId}

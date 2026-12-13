@@ -124,7 +124,7 @@ export default view(spec, {
       kind === 'manual'
         ? `Set by hand: ${location?.label ?? stored?.label ?? ''}`
         : kind === 'none'
-          ? `None: ${clock?.timezone} has no city, so a fixed 06:30–18:30 day stands in.`
+          ? `None (fixed 06:30–18:30 day)`
           : `From time zone: ${zoneCity}`
     );
     source.setAttributes({ 'data-location-source': kind });

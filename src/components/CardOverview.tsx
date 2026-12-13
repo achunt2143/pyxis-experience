@@ -1105,10 +1105,7 @@ const CardOverviewOverlay: React.FC<
               <Layers size={32} />
             </div>
             <div className="px-ui">
-              <div style={{ fontSize: '1.1rem', color: '#ffffff' }}>No Active Cards</div>
-              <div style={{ fontSize: '0.85rem', color: 'rgba(255, 255, 255, 0.6)', marginTop: 4 }}>
-                Running applications will appear as cards here.
-              </div>
+              <div style={{ fontSize: '1.1rem', color: '#ffffff' }}>No cards</div>
             </div>
 
             {onOpenAppDrawer && (
@@ -1137,7 +1134,7 @@ const CardOverviewOverlay: React.FC<
                 }}
               >
                 <Grid3x3 size={15} />
-                <span>Open App Drawer</span>
+                <span>Apps</span>
               </button>
             )}
           </motion.div>

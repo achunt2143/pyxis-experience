@@ -240,13 +240,13 @@ export default view(spec, {
       const ok = await state.remove(name);
       if (this.destroyed) return true;
       if (!ok) {
-        this.setInstalledError(`Failed to remove ${name}.`);
+        this.setInstalledError(`Could not remove ${name}.`);
       } else {
         await state.refresh();
       }
     } catch (err) {
       if (!this.destroyed) {
-        this.setInstalledError(`Failed to remove ${name}: ${err instanceof Error ? err.message : String(err)}`);
+        this.setInstalledError(`Could not remove ${name}: ${err instanceof Error ? err.message : String(err)}`);
       }
     } finally {
       if (!this.destroyed) this.setRemoving(null);

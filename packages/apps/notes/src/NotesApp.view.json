@@ -10,7 +10,7 @@
       "components": [
         { "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:8px;min-width:0;flex:1", "components": [
           { "kind": "pyxis.Icon", "icon": "AlertCircle", "size": 15, "style": "flex-shrink:0" },
-          { "kind": "pyxis.Control", "tag": "span", "content": "Could not save changes to Pyxis PIM storage.", "style": "overflow-wrap:anywhere" }
+          { "kind": "pyxis.Control", "tag": "span", "content": "Could not save", "style": "overflow-wrap:anywhere" }
         ] },
         { "name": "retrySaveBtn", "kind": "remochi.Button", "variant": "warning", "ontap": "retrySave", "components": [
           { "kind": "pyxis.Control", "tag": "span", "content": "Retry", "style": "font-size:11px;font-weight:600" }
@@ -27,11 +27,10 @@
         ] }
       ] }
     ] },
-    { "name": "deleteDialog", "kind": "remochi.Dialog", "title": "Delete Note", "dialogType": "confirm", "confirmType": "warning", "tone": "warning", "confirmText": "Delete", "cancelText": "Cancel", "onConfirm": "deleteConfirmed", "components": [
+    { "name": "deleteDialog", "kind": "remochi.Dialog", "title": "Delete this note?", "dialogType": "confirm", "confirmType": "warning", "tone": "warning", "confirmText": "Delete", "cancelText": "Cancel", "onConfirm": "deleteConfirmed", "components": [
       { "kind": "pyxis.Control", "tag": "p", "style": "margin:0;color:var(--mochi-text);font-size:0.9rem;line-height:1.5", "components": [
-        { "kind": "pyxis.Control", "tag": "span", "content": "Delete ", "style": "color:var(--mochi-text)" },
         { "name": "deleteName", "kind": "pyxis.Control", "tag": "strong", "content": "this note", "style": "color:var(--mochi-text)" },
-        { "kind": "pyxis.Control", "tag": "span", "content": "? This cannot be undone.", "style": "color:var(--mochi-text)" }
+        { "kind": "pyxis.Control", "tag": "span", "content": " will be deleted for good.", "style": "color:var(--mochi-text)" }
       ] }
     ] }
   ]

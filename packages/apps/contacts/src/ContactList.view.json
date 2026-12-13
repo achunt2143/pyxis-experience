@@ -7,18 +7,18 @@
   "components": [
     { "kind": "remochi.Header", "content": "Contacts", "components": [
       { "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:6px", "components": [
-        { "kind": "pyxis.Control", "tag": "span", "attributes": { "title": "New Contact" }, "components": [
-          { "name": "newButton", "kind": "remochi.Button", "variant": "blue", "ontap": "add", "attributes": { "aria-label": "New Contact" }, "components": [
+        { "kind": "pyxis.Control", "tag": "span", "attributes": { "title": "New contact" }, "components": [
+          { "name": "newButton", "kind": "remochi.Button", "variant": "blue", "ontap": "add", "attributes": { "aria-label": "New contact" }, "components": [
             { "kind": "pyxis.Icon", "icon": "Plus", "size": 14, "style": "vertical-align:middle;margin-right:4px" },
             { "kind": "pyxis.Control", "tag": "span", "content": "New" }
           ] }
         ] },
-        { "kind": "pyxis.Control", "tag": "span", "attributes": { "title": "Import contacts (.vcf)" }, "components": [
+        { "kind": "pyxis.Control", "tag": "span", "attributes": { "title": "Import" }, "components": [
           { "name": "importButton", "kind": "remochi.Button", "variant": "normal", "ontap": "importPick", "attributes": { "aria-label": "Import contacts" }, "components": [
             { "kind": "pyxis.Icon", "icon": "Upload", "size": 14, "style": "vertical-align:middle" }
           ] }
         ] },
-        { "name": "exportWrap", "kind": "pyxis.Control", "tag": "span", "showing": false, "attributes": { "title": "Export all contacts (.vcf)" }, "components": [
+        { "name": "exportWrap", "kind": "pyxis.Control", "tag": "span", "showing": false, "attributes": { "title": "Export all" }, "components": [
           { "kind": "remochi.Button", "variant": "normal", "ontap": "exportAll", "attributes": { "aria-label": "Export all contacts" }, "components": [
             { "kind": "pyxis.Icon", "icon": "Download", "size": 14, "style": "vertical-align:middle" }
           ] }
@@ -30,7 +30,7 @@
     ] },
     { "kind": "pyxis.Control", "style": "padding:8px 16px;display:flex;align-items:center;gap:8px;background:var(--mochi-surface);border-bottom:1px solid var(--mochi-border);min-width:0", "components": [
       { "kind": "pyxis.Control", "style": "flex:1;min-width:0;position:relative", "components": [
-        { "name": "search", "kind": "remochi.Input", "type": "search", "placeholder": "Search contacts…", "width": "100%", "classes": "contacts-search", "style": "display:block", "oninput": "searchInput" }
+        { "name": "search", "kind": "remochi.Input", "type": "search", "placeholder": "Search", "width": "100%", "classes": "contacts-search", "style": "display:block", "oninput": "searchInput" }
       ] }
     ] },
     { "name": "notice", "kind": "pyxis.Control", "showing": false, "attributes": { "role": "status" },

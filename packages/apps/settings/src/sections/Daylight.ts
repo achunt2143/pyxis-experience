@@ -67,11 +67,11 @@ export default view(spec, {
     scrubber.setPinned(pinned);
     scrubber.setHour24(hour24);
 
-    sun.setContent(this.sunText + (this.fixedDay ? ' (no location: a fixed day)' : ''));
+    sun.setContent(this.sunText + (this.fixedDay ? ' (fixed day)' : ''));
     desktop.setContent(
       pinned === null
-        ? `Desktop follows the day: now ${fmt(this.nowMinutes)}, ${this.nowPhase}`
-        : `Desktop pinned at ${fmt(pinned)}, ${this.pinnedPhase}`
+        ? `Now ${fmt(this.nowMinutes)}, ${this.nowPhase}`
+        : `Pinned at ${fmt(pinned)}, ${this.pinnedPhase}`
     );
 
     follow.setChecked(pinned === null);
@@ -80,7 +80,7 @@ export default view(spec, {
       pinned === null
         ? `Always show ${fmt(shown)}`
         : this.scrubbing && Math.round(shown) !== pinned
-          ? `Always ${fmt(pinned)}; choose to pin ${fmt(shown)} instead`
+          ? `Always ${fmt(pinned)}; pin ${fmt(shown)} instead`
           : `Always ${fmt(pinned)} (${this.pinnedPhase})`
     );
   },

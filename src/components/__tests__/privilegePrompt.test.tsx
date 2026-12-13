@@ -135,23 +135,14 @@ describe('PrivilegePromptDialog', () => {
     expect(document.body.querySelector('[data-privilege-dialog]')).toBeNull();
   });
 
-  it('displays app name, 5-minute message, security notice, and collapsible sudo Details', () => {
+  it('displays the app name and the 5-minute message, and nothing else to read', () => {
     render(<PrivilegePromptDialog request={sampleReq} />);
     const dialog = document.body.querySelector<HTMLElement>('[data-privilege-dialog]')!;
     expect(dialog).not.toBeNull();
-    expect(dialog.textContent).toContain(
-      'Files wants to change system files. Enter your password to allow this for 5 minutes.'
-    );
-    expect(dialog.textContent).toContain(
-      "Pyxis never asks for your password inside an app's window."
-    );
-    const details = dialog.querySelector('details')!;
-    expect(details).not.toBeNull();
-    expect(details.open).toBe(false);
-    expect(details.querySelector('summary')!.textContent).toBe('Details');
-    expect(details.textContent).toContain(
-      'Pyxis uses sudo for this. In Terminal, sudo -l lists the same rules, and /etc/sudoers.d/pyxis holds them.'
-    );
+    expect(dialog.textContent).toContain('Files wants to change system files for 5 minutes.');
+    expect(dialog.textContent).not.toContain('sudo');
+    expect(dialog.textContent).not.toContain('never asks');
+    expect(dialog.querySelector('details')).toBeNull();
   });
 
   it('shows error feedback on wrong password and grants privilege on correct password', async () => {
@@ -208,7 +199,6 @@ describe('PrivilegePromptDialog', () => {
 
     const { rerender } = render(<PrivilegePromptDialog request={sampleReq} />);
     const input = screen.getByLabelText('Password') as HTMLInputElement;
-    const summary = document.body.querySelector('[data-privilege-dialog] summary') as HTMLElement;
     const cancelBtn = screen.getByRole('button', { name: 'Cancel' });
     const unlockBtn = screen.getByRole('button', { name: 'Unlock' });
 
@@ -219,13 +209,9 @@ describe('PrivilegePromptDialog', () => {
     fireEvent.keyDown(cancelBtn, { key: 'Tab' });
     expect(document.activeElement).toBe(unlockBtn);
     fireEvent.keyDown(unlockBtn, { key: 'Tab' });
-    expect(document.activeElement).toBe(summary);
-    fireEvent.keyDown(summary, { key: 'Tab' });
     expect(document.activeElement).toBe(input);
 
     fireEvent.keyDown(input, { key: 'Tab', shiftKey: true });
-    expect(document.activeElement).toBe(summary);
-    fireEvent.keyDown(summary, { key: 'Tab', shiftKey: true });
     expect(document.activeElement).toBe(unlockBtn);
 
     rerender(<PrivilegePromptDialog request={null} />);
@@ -313,7 +299,7 @@ describe('PrivilegePromptDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => {
       const err = document.body.querySelector('[data-privilege-error]');
-      expect(err?.textContent).toContain('Could not dismiss prompt');
+      expect(err?.textContent).toContain("Couldn't close the prompt");
     });
     expect(onDismiss).not.toHaveBeenCalled();
     expect((screen.getByRole('button', { name: 'Cancel' }) as HTMLButtonElement).disabled).toBe(false);
@@ -510,16 +496,14 @@ describe('PrivilegePromptDialog actions', () => {
 
   it('keeps the file-write wording for filesystem.system-write', () => {
     const dialog = dialogOf({ ...base, action: 'filesystem.system-write', durationSecs: 300 });
-    expect(dialog.querySelector('h2')!.textContent).toBe('Privileged Access');
-    expect(dialog.textContent).toContain(
-      'Files wants to change system files. Enter your password to allow this for 5 minutes.'
-    );
+    expect(dialog.querySelector('h2')!.textContent).toBe('System files');
+    expect(dialog.textContent).toContain('Files wants to change system files for 5 minutes.');
   });
 
   it('gives an unknown action a generic sentence', () => {
     const dialog = dialogOf({ ...base, action: 'time.set', details: { x: 'y' } });
-    expect(dialog.querySelector('h2')!.textContent).toBe('System change');
-    expect(dialog.textContent).toContain('Files wants to make a system change (time.set).');
+    expect(dialog.querySelector('h2')!.textContent).toBe('System settings');
+    expect(dialog.textContent).toContain('Files wants to change system settings.');
     expect(dialog.textContent).not.toContain('SECRET-APP-TEXT');
   });
 });

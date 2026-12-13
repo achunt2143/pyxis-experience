@@ -315,7 +315,7 @@ const AppDrawerContent: React.FC<AppDrawerContentProps> = ({
           ref={searchInputRef}
           type="search"
           className="px-drawer-search"
-          placeholder="Search applications…"
+          placeholder="Search apps"
           aria-label="Search applications"
           value={search}
           onChange={(e) => {
@@ -385,16 +385,16 @@ const AppDrawerContent: React.FC<AppDrawerContentProps> = ({
             )}
             <div style={{ fontSize: '0.86rem', fontWeight: 500 }}>
               {error
-                ? "Couldn't reach the app registry"
+                ? "Couldn't load apps"
                 : loading
-                  ? 'Loading applications…'
-                  : 'No applications found'}
+                  ? 'Loading…'
+                  : 'No apps'}
             </div>
             {error && <div style={{ fontSize: '0.75rem', opacity: 0.7 }}>{error}</div>}
             {!error && !loading && search && (
               <div style={{ marginTop: 8 }}>
                 <ShellPill kind="secondary" onClick={() => setSearch('')}>
-                  Clear search filter
+                  Clear
                 </ShellPill>
               </div>
             )}

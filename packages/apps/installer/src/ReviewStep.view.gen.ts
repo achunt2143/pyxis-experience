@@ -38,8 +38,6 @@ export type Named = {
   /** pyxis.Repeater */
   perms: Instance<"pyxis.Repeater">;
   /** pyxis.Control */
-  permNote: Instance<"pyxis.Control">;
-  /** pyxis.Control */
   downgrade: Instance<"pyxis.Control">;
 };
 

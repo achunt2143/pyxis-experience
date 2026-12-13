@@ -90,11 +90,10 @@ export function describeAction(
     case '':
     case 'filesystem.system-write':
       return {
-        title: 'Privileged Access',
+        title: 'System files',
         sentence: (
           <>
-            {appName} wants to change system files. Enter your password to allow this for{' '}
-            {durationPhrase}.
+            {appName} wants to change system files for {durationPhrase}.
           </>
         ),
       };
@@ -169,10 +168,10 @@ export function describeAction(
       };
     default:
       return {
-        title: 'System change',
+        title: 'System settings',
         sentence: (
           <>
-            {app} wants to make a system change ({request.action}).
+            {app} wants to change system settings.
           </>
         ),
       };
@@ -221,7 +220,6 @@ function PrivilegePromptScrim({
   const { tr, to } = useMotion();
   const isPresent = useIsPresent();
   const copy = describeAction(request, appName, durationPhrase);
-  const isFileWrite = !request.action || request.action === 'filesystem.system-write';
 
   return (
     <motion.div
@@ -282,22 +280,7 @@ function PrivilegePromptScrim({
         >
           <p style={{ margin: 0 }}>
             {copy.sentence}
-            {isFileWrite ? '' : ' Enter your password to allow this.'}
           </p>
-          <p style={{ margin: 0, fontSize: 12.5, opacity: 0.78 }}>
-            Pyxis never asks for your password inside an app&apos;s window.
-          </p>
-          {isFileWrite && (
-          <details style={{ fontSize: 12.5, opacity: 0.85 }}>
-            <summary style={{ cursor: 'pointer', fontWeight: 600, userSelect: 'none' }}>
-              Details
-            </summary>
-            <p style={{ margin: '6px 0 0', lineHeight: 1.45 }}>
-              Pyxis uses sudo for this. In Terminal, sudo -l lists the same rules, and
-              /etc/sudoers.d/pyxis holds them.
-            </p>
-          </details>
-          )}
         </div>
 
         {/* remochi's field, as in the apps; its border goes red on an error. */}
@@ -479,13 +462,13 @@ export function PrivilegePromptDialog({
       const dismissed = await dismissPrivilegePrompt({ requestId: request.requestId, appId: request.appId });
       if (!mountedRef.current) return;
       if (!dismissed) {
-        setError('Could not dismiss prompt. Please try again.');
+        setError("Couldn't close the prompt");
         return;
       }
       onDismiss?.();
     } catch (err) {
       if (mountedRef.current) {
-        setError(err instanceof Error ? err.message : 'Could not dismiss prompt. Please try again.');
+        setError(err instanceof Error ? err.message : "Couldn't close the prompt");
       }
     } finally {
       if (mountedRef.current) {
@@ -587,7 +570,18 @@ export function PrivilegePromptDialog({
         setError(null);
       } else {
         setRetryAtMs(null);
-        setError(res.error || 'Incorrect password');
+        // Echo's own text carries counts and milliseconds, which the dialog
+        // shows in its own way: words by reason, except where the SDK's
+        // sentence is the way out (no password set).
+        setError(
+          res.reason === 'wrong'
+            ? 'Incorrect password'
+            : res.reason === 'wait'
+              ? 'Too many attempts'
+              : res.reason === 'no-password'
+                ? res.error
+                : "Couldn't check the password"
+        );
       }
       window.setTimeout(() => {
         inputRef.current?.focus();

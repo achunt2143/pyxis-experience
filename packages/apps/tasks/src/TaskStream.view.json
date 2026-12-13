@@ -12,7 +12,7 @@
         { "name": "clearWrap", "kind": "pyxis.Control", "tag": "span", "showing": false, "attributes": { "title": "Clear completed tasks" }, "components": [
           { "kind": "remochi.Button", "variant": "warning", "ontap": "clearDone", "components": [
             { "kind": "pyxis.Icon", "icon": "Trash2", "size": 13, "style": "margin-right:4px;vertical-align:middle" },
-            { "kind": "pyxis.Control", "tag": "span", "content": "Clear Done" }
+            { "kind": "pyxis.Control", "tag": "span", "content": "Clear done" }
           ] }
         ] }
       ] }
@@ -23,7 +23,7 @@
     { "kind": "pyxis.Control", "style": "padding:10px 24px;background:var(--mochi-surface);border-bottom:1px solid var(--mochi-border);display:flex;flex-direction:column;gap:8px", "components": [
       { "name": "form", "kind": "pyxis.Control", "tag": "form", "onsubmit": "submitDraft", "style": "display:flex;gap:8px;align-items:center", "components": [
         { "kind": "pyxis.Control", "style": "flex:1;min-width:0", "components": [
-          { "name": "draft", "kind": "remochi.Input", "placeholder": "Add a task and press Enter…", "width": "100%", "classes": "tasks-draft", "style": "display:block", "oninput": "draftInput" }
+          { "name": "draft", "kind": "remochi.Input", "placeholder": "New task", "width": "100%", "classes": "tasks-draft", "style": "display:block", "oninput": "draftInput" }
         ] },
         { "name": "addButton", "kind": "remochi.Button", "variant": "blue", "htmlType": "submit", "disabled": true, "attributes": { "aria-label": "Add Task" }, "components": [
           { "kind": "pyxis.Icon", "icon": "Plus", "size": 16, "style": "vertical-align:middle" }
@@ -33,7 +33,7 @@
         { "name": "chips", "kind": "pyxis.Repeater", "itemKind": "Tasks.Pill", "keyField": "id", "itemProps": { "ontap": "pickChip" },
           "style": "display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex:1;min-width:0" },
         { "kind": "pyxis.Control", "style": "width:150px;flex-shrink:1;min-width:96px", "components": [
-          { "name": "search", "kind": "remochi.Input", "type": "search", "placeholder": "Search tasks…", "width": "100%", "classes": "tasks-search", "style": "display:block", "oninput": "searchInput", "attributes": { "aria-label": "Search tasks" } }
+          { "name": "search", "kind": "remochi.Input", "type": "search", "placeholder": "Search", "width": "100%", "classes": "tasks-search", "style": "display:block", "oninput": "searchInput", "attributes": { "aria-label": "Search tasks" } }
         ] },
         { "kind": "pyxis.Control", "style": "width:116px;flex-shrink:0", "components": [
           { "name": "sort", "kind": "remochi.Dropdown", "onChange": "sortInput", "options": [

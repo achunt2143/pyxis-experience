@@ -160,7 +160,7 @@ describe('Settings: Appearance, the wallpaper', () => {
     expect(checked($(m.host, '[data-wallpaper-motion="flow"]'))).toBe(true);
 
     emit('org.pyxis.settings', 'SettingChanged', { key: 'pyxis.animations', value: 'reduced' });
-    expect(text(m.host, '[data-wallpaper-motion-note]')).toContain('Animations are reduced (Accessibility)');
+    expect(text(m.host, '[data-wallpaper-motion-note]')).toContain('Animations are reduced');
     emit('org.pyxis.settings', 'SettingChanged', { key: 'pyxis.animations', value: 'off' });
     expect(text(m.host, '[data-wallpaper-motion-note]')).toContain('Animations are off');
   });
@@ -173,7 +173,7 @@ describe('Settings: Appearance, Daylight', () => {
     expect($(m.host, '[data-daylight-scrubber]')).not.toBeNull();
     expect($$(m.host, '[data-daylight-time]').map((c) => c.dataset.daylightTime)).toEqual(['follow', 'pin']);
     expect(checked($(m.host, '[data-daylight-time="follow"]'))).toBe(true);
-    expect(text(m.host, '[data-daylight-desktop]')).toContain('Desktop follows the day');
+    expect(text(m.host, '[data-daylight-desktop]')).toContain('Now ');
     expect(text(m.host, '[data-daylight-sun]')).toMatch(/Sunrise/);
 
     await click($(m.host, '[data-wallpaper="aurora"]')!);
@@ -203,7 +203,7 @@ describe('Settings: Appearance, Daylight', () => {
     await click($(m.host, '[data-daylight-time="pin"]')!);
     expect(lastSet()).toEqual({ key: 'pyxis.wallpaper.pinnedTime', value: 390 });
     expect(checked($(m.host, '[data-daylight-time="pin"]'))).toBe(true);
-    expect(text(m.host, '[data-daylight-desktop]')).toContain('Desktop pinned at 06:30 AM');
+    expect(text(m.host, '[data-daylight-desktop]')).toContain('Pinned at 06:30 AM');
     expect($(m.host, '[data-daylight-scrub-reset]')!.textContent).toContain('Back to pinned');
 
     await click($(m.host, '[data-daylight-time="follow"]')!);

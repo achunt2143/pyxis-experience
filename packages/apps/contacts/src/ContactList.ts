@@ -102,7 +102,7 @@ export default view(spec, {
     pills.setItems(CATEGORIES.map((id): PillItem => ({ id, count: counts[id] ?? 0, active: id === this.category })));
     loading.setShowing(!this.loaded);
     empty.setShowing(this.loaded && items.length === 0);
-    emptyText.setContent(this.search ? 'No contacts match your search' : 'No contacts in this category');
+    emptyText.setContent(this.search ? 'No matches' : 'No contacts');
     directory.setShowing(this.loaded && items.length > 0);
     directory.setItems(items);
     if (this.$.search.getValue() !== this.search) this.$.search.setValue(this.search as string);

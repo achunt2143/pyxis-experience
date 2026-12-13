@@ -86,7 +86,7 @@ export default view(spec, {
   },
   isDirectoryChanged() {
     this.$.removeTail.setContent(
-      this.isDirectory ? ' and everything inside it? This cannot be undone.' : '? This cannot be undone.'
+      this.isDirectory ? ' and everything inside it will be deleted for good.' : ' will be deleted for good.'
     );
   },
   existingNamesChanged() {

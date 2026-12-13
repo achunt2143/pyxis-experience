@@ -258,10 +258,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                     fontSize: 15,
                   }}
                 >
-                  All caught up
-                </div>
-                <div style={{ fontSize: 12, color: 'var(--px-material-ink-quiet)' }}>
-                  No new notifications right now.
+                  No notifications
                 </div>
               </div>
             ) : (

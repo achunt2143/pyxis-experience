@@ -20,6 +20,6 @@
     "priority": "optional",
     "architecture": "all",
     "maintainerEmail": "dev@pyxis.local",
-    "description": "Task and to-do manager for Pyxis"
+    "description": "Track things to do"
   }
 }

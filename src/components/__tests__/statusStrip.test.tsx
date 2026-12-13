@@ -227,6 +227,6 @@ describe('the notification centre opens upward from the dashboard', () => {
 
   it('says all caught up when empty', () => {
     centre({ notifications: [] });
-    expect(screen.getByText('All caught up')).toBeTruthy();
+    expect(screen.getByText('No notifications')).toBeTruthy();
   });
 });

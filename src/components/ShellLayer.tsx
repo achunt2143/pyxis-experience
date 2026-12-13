@@ -414,7 +414,7 @@ export const ShellLayer: React.FC<ShellLayerProps> = ({ windowStore, reporting }
         <ShellDialog
           open={launchError !== null}
           id="launch-error"
-          title="Launch Error"
+          title="Launch failed"
           tone="error"
           confirmLabel="OK"
           onConfirm={() => setLaunchError(null)}

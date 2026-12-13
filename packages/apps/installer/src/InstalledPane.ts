@@ -102,7 +102,7 @@ export default view(spec, {
     rows.refresh();
     empty.setShowing(shown.length === 0);
     empty.setContent(
-      this._search ? 'No applications match your search query.' : 'No installed packages found in scan directories.',
+      this._search ? 'No matches' : 'No installed packages',
     );
   },
 } satisfies CodeBehind);

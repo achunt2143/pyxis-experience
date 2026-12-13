@@ -388,7 +388,7 @@ export default view(spec, {
     return true;
   },
   inspectorCopyError(_sender: Component, event: ComponentEvent) {
-    this._actionError = String(event['message'] ?? 'Failed to copy to clipboard');
+    this._actionError = String(event['message'] ?? 'Could not copy');
     this.sync();
     return true;
   },

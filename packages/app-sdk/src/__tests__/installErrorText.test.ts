@@ -6,9 +6,9 @@ import { installErrorText } from '../useInstaller';
 describe('installErrorText', () => {
   it('turns the installer service refusals into words', () => {
     expect(installErrorText('Method failed: {"reason":"unsigned","error":"x.ipk has no detached signature"}')).toContain(
-      'not signed'
+      "isn't signed"
     );
-    expect(installErrorText('{"reason":"bad-signature","error":"verify failed"}')).toContain('does not match');
+    expect(installErrorText('{"reason":"bad-signature","error":"verify failed"}')).toContain("doesn't match");
   });
 
   it('turns the root-access dialog outcomes into words', () => {

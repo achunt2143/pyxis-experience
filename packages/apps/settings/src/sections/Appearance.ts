@@ -205,14 +205,13 @@ export default view(spec, {
 
     motionFlow.setChecked(motion === 'flow');
     motionStill.setChecked(motion === 'still');
-    motionStill.setHint(isDaylight ? 'Stands still; the colours still follow the day' : 'Stands still');
+    motionStill.setHint(isDaylight ? 'Colours still follow the day' : '');
 
     const note = animationMode !== 'full' && motion === 'flow';
     present(motionNote, note, { 'data-wallpaper-motion-note': true });
     if (note) {
       motionNote.setContent(
-        `Animations are ${animationMode === 'off' ? 'off' : 'reduced'} (Accessibility), so the wallpaper stands still` +
-          (animationMode === 'off' ? ' and changes colour only when the phase of the day does.' : ' and its colours change once a minute.')
+        `Animations are ${animationMode === 'off' ? 'off' : 'reduced'}, so the wallpaper stands still.`
       );
     }
 

@@ -48,7 +48,7 @@ export type SortBy = 'name' | 'size' | 'modified' | 'type';
 export type SortOrder = 'asc' | 'desc';
 export type ViewMode = 'list' | 'grid';
 
-export const TOO_LARGE_PREVIEW_MSG = 'File is too large to preview (512 KB limit)';
+export const TOO_LARGE_PREVIEW_MSG = 'Too large to preview';
 
 export interface Preview {
   entry: FsEntry;

@@ -105,7 +105,7 @@ export default view(spec, {
     d.nameField.setValue(c.name);
     d.badge.setContent(c.category || 'Personal');
     d.subtitle.setContent((c.jobTitle ? `${c.jobTitle} ` : '') + (c.company ? `@ ${c.company}` : ''));
-    d.starWrap.setAttributes({ title: c.starred ? 'Unstar Contact' : 'Star Contact' });
+    d.starWrap.setAttributes({ title: c.starred ? 'Unstar' : 'Star' });
     d.starButton.setVariant(c.starred ? 'warning' : 'normal');
     d.starIcon.setColor(c.starred ? 'var(--mochi-selected)' : 'currentColor');
     d.starIcon.setStyle(c.starred ? 'vertical-align:middle;fill:var(--mochi-selected)' : 'vertical-align:middle');
@@ -130,7 +130,7 @@ export default view(spec, {
     d.notes.setValue(c.notes);
   },
   loadedChanged() {
-    this.$.emptyText.setContent(this.loaded ? 'Select a contact, or create a new one.' : 'Loading address book…');
+    this.$.emptyText.setContent(this.loaded ? 'No contact selected' : 'Loading…');
   },
   saveStatusChanged() {
     this.$.saving.setShowing(this.saveStatus === 'saving');

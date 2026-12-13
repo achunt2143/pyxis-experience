@@ -179,7 +179,7 @@ export const buttonText = (host: ParentNode, text: string) =>
     // remochi 0.4 draws a button's "( )" caps as text.
     (b) => b.textContent?.trim().replace(/^\(\s*|\s*\)$/g, '') === text
   );
-export const searchInput = (host: HTMLElement) => $(host, 'input[placeholder="Search…"]') as HTMLInputElement;
+export const searchInput = (host: HTMLElement) => $(host, 'input[placeholder="Search"]') as HTMLInputElement;
 /** remochi draws every Dialog, closed ones too (hidden by `aria-hidden`); this is the open one. */
 export const openDialog = (title?: string): HTMLElement | undefined =>
   $$(document.body, '[role="dialog"]').find(

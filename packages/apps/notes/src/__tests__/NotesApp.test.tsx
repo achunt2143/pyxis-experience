@@ -65,7 +65,7 @@ describe('Notes: loading', () => {
       'Note number 0',
     ]);
     expect(bodyArea(m.host).value).toContain('# Heading 0');
-    expect($(m.host, '[title="Pin Note to Top"]')).toBeTruthy();
+    expect($(m.host, '[title="Pin"]')).toBeTruthy();
   });
 
   it('draws every icon it names (pyxis.Icon warns once for a name lucide lacks, and draws nothing)', async () => {
@@ -89,8 +89,8 @@ describe('Notes: loading', () => {
   it('with nothing stored: an empty list and the editor placeholder', async () => {
     m = await mountNotes([]);
     expect(rows(m.host)).toEqual([]);
-    expect(m.host.textContent).toContain('No notes in this category.');
-    expect(m.host.textContent).toContain('Select a note from the left, or create a new one.');
+    expect(m.host.textContent).toContain('No notes');
+    expect(m.host.textContent).toContain('No note selected');
     expect(titleInput(m.host).closest('[style*="display: none"]')).toBeTruthy();
   });
 
@@ -118,7 +118,7 @@ describe('Notes: creating', () => {
 
   it('adds an untitled General note on top, opens it, and saves after 500 ms', async () => {
     m = await mountNotes(five());
-    click(titled(m.host, 'New Note'));
+    click(titled(m.host, 'New note'));
     expect(rows(m.host).length).toBe(6);
     expect(titleInput(m.host).value).toBe('Untitled note');
     expect(rows(m.host).find((r) => r.classList.contains('selected'))!.textContent).toContain('Untitled note');
@@ -131,16 +131,16 @@ describe('Notes: creating', () => {
     const saved = storage.saves[0]!.notes[0]!;
     expect(saved).toMatchObject({ title: 'Untitled note', body: '', pinned: false, category: 'General' });
     expect(Object.keys(saved).sort()).toEqual(['body', 'category', 'id', 'pinned', 'title', 'updatedAt']);
-    expect(m.host.textContent).toContain('Saved to Pyxis PIM storage');
+    expect(m.host.textContent).toContain('Saved');
   });
 
   it('files the new note under the active category pill, and pins when viewing Pinned', async () => {
     m = await mountNotes(five());
     click(pill(m.host, 'Work'));
-    click(titled(m.host, 'New Note'));
+    click(titled(m.host, 'New note'));
     expect(m.app.root.$['editor']!.get('note')).toMatchObject({ category: 'Work', pinned: false });
     click(pill(m.host, 'Pinned'));
-    click(titled(m.host, 'New Note'));
+    click(titled(m.host, 'New note'));
     expect(m.app.root.$['editor']!.get('note')).toMatchObject({ category: 'General', pinned: true });
     expect(rowTitles(m.host)).toContain('Untitled note');
   });
@@ -151,7 +151,7 @@ describe('Notes: creating', () => {
     m = await mountNotes(five());
     type(searchInput(m.host), 'nonexistent-filter');
     expect(rows(m.host)).toHaveLength(0);
-    click(titled(m.host, 'New Note'));
+    click(titled(m.host, 'New note'));
     await advance(0);
     expect(searchInput(m.host).value).toBe('');
     expect(rowTitles(m.host)).toContain('Untitled note');
@@ -175,7 +175,7 @@ describe('Notes: editing and autosave', () => {
     await advance(1);
     expect(storage.saves).toHaveLength(1);
     expect(storage.saves[0]!.notes.find((n) => n.id === 'n0')!.title).toBe('Groceries list');
-    expect(m.host.textContent).toContain('Saved to Pyxis PIM storage');
+    expect(m.host.textContent).toContain('Saved');
     // The list row follows the field at once.
     expect(rowTitles(m.host)).toContain('Groceries list');
   });
@@ -239,14 +239,14 @@ describe('Notes: pin', () => {
 
   it('pins the open note: it jumps ahead, the pill counts it, and it is saved', async () => {
     m = await mountNotes(five());
-    click(titled(m.host, 'Pin Note to Top'));
-    expect($(m.host, '[title="Unpin Note"]')).toBeTruthy();
+    click(titled(m.host, 'Pin'));
+    expect($(m.host, '[title="Unpin"]')).toBeTruthy();
     expect(rowTitles(m.host).slice(0, 2).sort()).toEqual(['Note number 0', 'Note number 4']);
     expect(pill(m.host, 'Pinned').lastElementChild!.textContent).toBe('2');
     await advance(500);
     expect(storage.saves.at(-1)!.notes.filter((n) => n.pinned).map((n) => n.id).sort()).toEqual(['n0', 'n4']);
 
-    click(titled(m.host, 'Unpin Note'));
+    click(titled(m.host, 'Unpin'));
     expect(pill(m.host, 'Pinned').lastElementChild!.textContent).toBe('1');
   });
 });
@@ -279,7 +279,7 @@ describe('Notes: filtering', () => {
     click(pill(m.host, 'Work'));
     type(searchInput(m.host), 'brown');
     expect(rows(m.host)).toHaveLength(0); // n2 is Ideas
-    expect(m.host.textContent).toContain('No notes match your search.');
+    expect(m.host.textContent).toContain('No matches');
     type(searchInput(m.host), '');
     expect(rowTitles(m.host)).toEqual(['Note number 1']);
   });
@@ -300,20 +300,20 @@ describe('Notes: opening and deleting', () => {
   it('asks via warning Dialog, can be cancelled, and deletes on Confirm returning stack to 0', async () => {
     const close = vi.spyOn(window, 'close').mockImplementation(() => {});
     m = await mountNotes(five());
-    click(titled(m.host, 'Delete Note'));
-    expect(document.body.textContent).toContain('? This cannot be undone.');
+    click(titled(m.host, 'Delete'));
+    expect(document.body.textContent).toContain(' will be deleted for good.');
     const dialog = document.body.querySelector('.mochi-dialog-overlay.open [role="dialog"]');
     expect(dialog?.getAttribute('data-tone')).toBe('warning');
     click($$(document.body, 'button').filter((b) => b.textContent === '(Cancel)').at(-1)!);
     expect(close).not.toHaveBeenCalled();
     expect(rows(m.host)).toHaveLength(5);
 
-    click(titled(m.host, 'Delete Note'));
+    click(titled(m.host, 'Delete'));
     click($$(document.body, 'button').filter((b) => b.textContent === '(Delete)').at(-1)!);
     expect(rowTitles(m.host)).not.toContain('Note number 0');
     expect(rows(m.host)).toHaveLength(4);
     expect(m.app.root.$['stack']!.get('activeIndex')).toBe(0);
-    expect(m.host.textContent).toContain('Select a note from the left, or create a new one.');
+    expect(m.host.textContent).toContain('No note selected');
     expect(titleInput(m.host).closest('[style*="display: none"]')).toBeTruthy();
     await advance(500);
     expect(storage.saves.at(-1)!.notes.map((n) => n.id)).toEqual(['n1', 'n2', 'n3', 'n4']);
@@ -335,7 +335,7 @@ describe('Notes: copy and export', () => {
     const writeText = vi.fn(async () => {});
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     m = await mountNotes([seedNote(0, { title: 'T', body: 'B' })]);
-    click(titled(m.host, 'Copy Note Content'));
+    click(titled(m.host, 'Copy'));
     expect(writeText).toHaveBeenCalledWith('T\n\nB');
     await act(async () => {});
     expect(m.app.root.$['editor']!.$['copyIcon']!.get('icon')).toBe('Check');
@@ -351,7 +351,7 @@ describe('Notes: copy and export', () => {
     });
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     m = await mountNotes([seedNote(0, { title: 'T', body: 'B' })]);
-    click(titled(m.host, 'Copy Note Content'));
+    click(titled(m.host, 'Copy'));
     await act(async () => {});
     expect(m.app.root.$['editor']!.$['copyIcon']!.get('icon')).toBe('Copy');
     expect($(m.host, '[role="alert"]')!.textContent).toContain('Could not copy');
@@ -370,7 +370,7 @@ describe('Notes: copy and export', () => {
       downloads.push(this.download);
     });
     m = await mountNotes([seedNote(0, { title: 'My: Note!', body: 'text' })]);
-    click(titled(m.host, 'Export Note as Markdown (.md)'));
+    click(titled(m.host, 'Export as Markdown'));
     expect(downloads).toEqual(['my__note_.md']);
     expect(await blobs[0]!.text()).toBe('# My: Note!\n\ntext');
   });
@@ -394,14 +394,14 @@ describe('Notes: Wave B regression, save failure, accessibility & shortcuts', ()
     await act(async () => {});
     expect(m.app.root.get('saveStatus')).toBe('error');
     const alert = $$(m.host, '[role="alert"]').find((el) => el.style.display !== 'none');
-    expect(alert?.textContent).toContain('Could not save changes');
+    expect(alert?.textContent).toContain('Could not save');
 
     storage.saveResult = true;
     const retryBtn = $$(alert!, 'button').find((b) => b.textContent?.includes('Retry'))!;
     click(retryBtn);
     await act(async () => {});
     expect(m.app.root.get('saveStatus')).toBe('saved');
-    expect(m.host.textContent).toContain('Saved to Pyxis PIM storage');
+    expect(m.host.textContent).toContain('Saved');
   });
 
   it('flushes pending edits on pagehide', async () => {
@@ -418,7 +418,7 @@ describe('Notes: Wave B regression, save failure, accessibility & shortcuts', ()
   it('search clear button, keyboard accessible NoteRow, aria-labels, and Ctrl+N/Ctrl+F/Escape', async () => {
     m = await mountNotes(five());
     // aria-labels on icon buttons
-    for (const label of ['Pin Note to Top', 'Copy Note Content', 'Export Note as Markdown (.md)', 'Delete Note', 'Back to Notes']) {
+    for (const label of ['Pin', 'Copy', 'Export as Markdown', 'Delete', 'Back to Notes']) {
       expect($(m.host, `button[aria-label="${label}"]`), label).toBeTruthy();
     }
 

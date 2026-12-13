@@ -73,8 +73,8 @@ export const $$ = (host: HTMLElement, selector: string) => [...host.querySelecto
 /** The directory's rows (remochi Items), by their drawn titles. */
 export const rowTitles = (host: HTMLElement) =>
   $$(host, '.contacts-scroll [data-mochi-item], .contacts-scroll .mochi-item').map((r) => r.textContent ?? '');
-export const searchInput = (host: HTMLElement) => $(host, 'input[placeholder="Search contacts…"]') as HTMLInputElement;
-export const nameInput = (host: HTMLElement) => $(host, 'input[placeholder="Contact Name"]') as HTMLInputElement;
+export const searchInput = (host: HTMLElement) => $(host, 'input[placeholder="Search"]') as HTMLInputElement;
+export const nameInput = (host: HTMLElement) => $(host, 'input[placeholder="Ada Lovelace"]') as HTMLInputElement;
 export const titled = (host: HTMLElement, title: string) => $(host, `[title="${title}"] button`)!;
 export const pill = (host: HTMLElement, label: string) =>
   $$(host, '.contacts-pill').find((p) => p.textContent?.includes(label))!;

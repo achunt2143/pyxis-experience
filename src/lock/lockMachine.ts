@@ -48,7 +48,7 @@ export interface LockModel {
   /** When this wait was first heard of (the ring drains from here to `retryAtMs`). */
   waitStartMs: number | null;
   attemptsLeft: number | null;
-  /** The last try was wrong and nothing has been typed since ("Not quite. Try again."). */
+  /** The last try was wrong and nothing has been typed since ("Wrong password"). */
   notQuite: boolean;
   /** Unlock succeeded on IPC, but LockChanged was not confirmed within grace timeout. */
   unconfirmed: boolean;

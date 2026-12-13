@@ -17,6 +17,6 @@
     "priority": "optional",
     "architecture": "all",
     "maintainerEmail": "dev@pyxis.local",
-    "description": "Install and manage .ipk application packages"
+    "description": "Install and remove apps"
   }
 }

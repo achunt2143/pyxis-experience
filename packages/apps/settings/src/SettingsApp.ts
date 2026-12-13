@@ -40,22 +40,22 @@ type PowerCopy = { title: string; confirm: string; body: string };
 
 const POWER_COPY: Record<PowerAction, PowerCopy> = {
   shutdown: {
-    title: 'Shut Down System?',
-    confirm: 'Shut Down',
-    body: 'Are you sure you want to shut down Pyxis OS? Any unsaved work will be lost.',
+    title: 'Shut down?',
+    confirm: 'Shut down',
+    body: 'Unsaved work will be lost.',
   },
   reboot: {
-    title: 'Restart System?',
+    title: 'Restart?',
     confirm: 'Restart',
-    body: 'Are you sure you want to restart Pyxis OS? Applications will close.',
+    body: 'Open apps will close.',
   },
-  sleep: { title: 'Suspend System?', confirm: 'Sleep', body: 'Put Pyxis OS into low-power sleep mode?' },
+  sleep: { title: 'Sleep?', confirm: 'Sleep', body: '' },
 };
 
 const POWER_PROGRESS: Record<PowerAction, string> = {
-  sleep: 'Entering sleep mode...',
-  reboot: 'Rebooting system...',
-  shutdown: 'Shutting down system...',
+  sleep: 'Going to sleep…',
+  reboot: 'Restarting…',
+  shutdown: 'Shutting down…',
 };
 
 /**
@@ -169,6 +169,7 @@ export default view(spec, {
     powerDialog.setTitle(copy.title);
     powerDialog.setConfirmText(copy.confirm);
     powerText.setContent(copy.body);
+    powerText.setShowing(copy.body !== '');
     powerDialog.setOpen(true);
     return true;
   },
@@ -186,7 +187,7 @@ export default view(spec, {
     } catch (err) {
       console.error('Power action failed:', err);
       if (this.destroyed) return true;
-      this.setPowerStatus('Power command failed.');
+      this.setPowerStatus('Couldn’t do that.');
       this._statusTimer = setTimeout(() => {
         if (!this.destroyed) this.setPowerStatus('');
       }, 3000);

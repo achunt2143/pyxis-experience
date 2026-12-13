@@ -195,8 +195,8 @@ export default view(spec, {
     const privileged = !!this.privileged;
     const suffix = outsideHome
       ? privileged
-        ? ' · Privileged access unlocked'
-        : ' · Read-only: outside your home, files can be opened but not changed'
+        ? ' · Unlocked'
+        : ' · Read-only'
       : '';
     this.$.status.setContent(
       `${count} ${count === 1 ? 'item' : 'items'}` +
@@ -220,7 +220,6 @@ export default view(spec, {
     listing.setShowing(!loading && !error && !empty);
     if (error) this.$.errorText.setContent(dir?.error ?? '');
     const searching = this.query !== '';
-    this.$.emptyTitle.setContent(searching ? 'No matching files found' : 'This folder is empty');
-    this.$.emptyHint.setContent(searching ? 'Try clearing your search query' : 'Create a new folder or add files here');
+    this.$.emptyTitle.setContent(searching ? 'No matches' : 'Empty folder');
   },
 } satisfies CodeBehind);

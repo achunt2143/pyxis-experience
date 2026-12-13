@@ -64,7 +64,7 @@ function fresh(scenario: MockUpdateScenario): MockUpdate {
     scenario,
     state: scenario === 'error' ? 'error' : 'idle',
     progress: 0,
-    error: scenario === 'error' ? 'Could not reach the update server (network unreachable).' : null,
+    error: scenario === 'error' ? "Couldn't reach the update server" : null,
     lastCheck: rolled ? t - 3 * 60 * 60 * 1000 : null,
     available: null,
     channel: 'dev',
@@ -134,7 +134,7 @@ function check(m: MockUpdate, fanOut?: FanOut): Promise<unknown> {
   return delay(MOCK_UPDATE_CHECK_MS, () => {
     if (m.scenario === 'error') {
       m.state = 'error';
-      m.error = 'Could not reach the update server (network unreachable).';
+      m.error = "Couldn't reach the update server";
       return { error: m.error };
     }
     m.state = 'idle';

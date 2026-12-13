@@ -91,7 +91,7 @@ describe('resting', () => {
     expect(state(container)).toBe('rest');
     expect(container.querySelector('[data-lock-clock]')?.textContent).toMatch(/^\d{1,2}:\d{2}$/);
     expect(container.querySelector('.lock-date b')?.textContent).toMatch(/^(Sun|Mon|Tues|Wednes|Thurs|Fri|Satur)day$/);
-    expect(screen.getByText('Just type to unlock')).toBeTruthy();
+    expect(screen.getByText('Just type')).toBeTruthy();
     expect(container.querySelector('.lock-mini')?.textContent).toBe('AAndrew');
     // No field until something wakes it.
     expect(container.querySelector('[data-lock-field]')).toBeNull();
@@ -209,7 +209,7 @@ describe('trying a password', () => {
     const field = container.querySelector<HTMLElement>('[data-lock-field]')!;
     expect(field.dataset.wrong).toBe('true');
     expect(field.querySelectorAll('.lock-dot[data-bad="true"]')).toHaveLength(4);
-    expect(screen.getByText('Not quite. Try again.')).toBeTruthy();
+    expect(screen.getByText('Wrong password')).toBeTruthy();
     await waitFor(() => expect(state(container)).toBe('awake'), { timeout: 2000 });
     expect(field.querySelectorAll('.lock-dot')).toHaveLength(0);
   });
@@ -325,8 +325,7 @@ describe('no password set', () => {
       withMotion('off', <LockScreen session={session({ has_password: false })} notifications={[]} unlocking={false} />)
     );
     expect(state(container)).toBe('no-password');
-    expect(screen.getByText('Press Enter to unlock')).toBeTruthy();
-    expect(screen.getByText('Set a password in Settings → Users to protect this screen')).toBeTruthy();
+    expect(screen.getByText('Press Enter')).toBeTruthy();
     expect(container.querySelector('[data-lock-field]')).toBeNull();
 
     // Typing and clicking don't unlock a screen that has nothing to type into.
@@ -571,7 +570,7 @@ describe('unlock grace timeout verification', () => {
     });
     // Must stay interactive instead of faking 'unlocking' while locked.
     expect(state(container)).toBe('awake');
-    expect(container.querySelector('[data-lock-message]')?.textContent).toContain('Could not confirm unlock');
+    expect(container.querySelector('[data-lock-message]')?.textContent).toContain("Couldn't unlock");
   });
 
   it('transitions to unlocking after grace timeout if getSessionState confirms unlocked', async () => {

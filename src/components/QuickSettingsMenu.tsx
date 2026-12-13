@@ -612,7 +612,7 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
                 on={showBatteryPercent}
                 icon={<BatteryGlyph size={16} />}
                 label="Battery percent"
-                detail="In the status strip"
+                detail={showBatteryPercent ? 'On' : 'Off'}
                 control={
                   <TileSwitch
                     label="Battery percent"
@@ -822,14 +822,14 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
       <ShellDialog
         open={confirmAction !== null}
         id={shownAction === 'shutdown' ? 'shutdown' : 'restart'}
-        title={shownAction === 'shutdown' ? 'Shut Down Pyxis' : 'Restart Pyxis'}
-        confirmLabel={shownAction === 'shutdown' ? 'Shut Down' : 'Restart'}
+        title={shownAction === 'shutdown' ? 'Shut down Pyxis?' : 'Restart Pyxis?'}
+        confirmLabel={shownAction === 'shutdown' ? 'Shut down' : 'Restart'}
         confirmKind="destructive"
         cancelLabel="Cancel"
         onConfirm={handleConfirmPower}
         onCancel={() => setConfirmAction(null)}
       >
-        Are you sure you want to {shownAction === 'shutdown' ? 'shut down' : 'restart'} your computer?
+        Open apps will close.
       </ShellDialog>
     </>
   );

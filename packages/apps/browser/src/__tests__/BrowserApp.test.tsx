@@ -106,12 +106,11 @@ describe('Browser: opening a page', () => {
     await settle();
     expect(opened()).toEqual(['https://example.com/path']);
     expect(addressBar(m.host).value).toBe('https://example.com/path');
-    expect(shownText(m.host)).toContain('Active Session: https://example.com/path');
-    expect(shownText(m.host)).toContain('Running in independent Pyxis Web Engine (vela)');
+    expect(shownText(m.host)).toContain('https://example.com/path');
     expect(stored<HistoryItem[]>(RECENT_STORAGE_KEY).map((h) => [h.url, h.title])).toEqual([
       ['https://example.com/path', 'example.com'],
     ]);
-    expect(titled(m.host, 'Reload in Pyxis Web Engine').style.display).not.toBe('none');
+    expect(titled(m.host, 'Reload').style.display).not.toBe('none');
     expect(titled(m.host, 'Add to Bookmarks')).not.toBeNull();
   });
 
@@ -139,7 +138,7 @@ describe('Browser: opening a page', () => {
     submit(addressBar(m.host));
     await settle();
     expect(shownText(m.host)).toContain("Couldn't open https://example.com");
-    expect(shownText(m.host)).not.toContain('Active Session');
+    expect(shownText(m.host)).not.toContain('Show window');
     expect(stored<HistoryItem[]>(RECENT_STORAGE_KEY)).toEqual([]);
     // The next attempt clears the message.
     echo.opens = true;
@@ -155,11 +154,11 @@ describe('Browser: opening a page', () => {
     await settle();
     let release!: (v: unknown) => void;
     vi.mocked(echoClient.callMethod).mockImplementation(() => new Promise((r) => (release = r)));
-    click(titledButton(m.host, 'Reload in Pyxis Web Engine'));
+    click(titledButton(m.host, 'Reload'));
     await settle();
-    expect(titledButton(m.host, 'Reload in Pyxis Web Engine').hasAttribute('disabled')).toBe(true);
+    expect(titledButton(m.host, 'Reload').hasAttribute('disabled')).toBe(true);
     await act(async () => release({ sessionId: 's2' }));
-    expect(titledButton(m.host, 'Reload in Pyxis Web Engine').hasAttribute('disabled')).toBe(false);
+    expect(titledButton(m.host, 'Reload').hasAttribute('disabled')).toBe(false);
   });
 
   it('keeps one history entry per url, newest first, at most fifty', async () => {
@@ -180,18 +179,18 @@ describe('Browser: opening a page', () => {
     expect(h[0].url).toBe('https://brand-new.example');
   });
 
-  it('Focus Window opens the session url again; its X ends the session but keeps the address', async () => {
+  it('Show window opens the session url again; its X ends the session but keeps the address', async () => {
     m = await mountBrowser();
     type(addressBar(m.host), 'https://example.com');
     submit(addressBar(m.host));
     await settle();
-    click(buttonText(m.host, 'Focus Window')!);
+    click(buttonText(m.host, 'Show window')!);
     await settle();
     expect(opened()).toEqual(['https://example.com', 'https://example.com']);
-    expect(shownText(m.host)).toContain('Active Session');
+    expect(shownText(m.host)).toContain('Show window');
     click($$(m.host, 'button').find((b) => b.querySelector('.lucide-x') && !b.classList.contains('br-icon-btn'))!);
     await settle();
-    expect(shownText(m.host)).not.toContain('Active Session');
+    expect(shownText(m.host)).not.toContain('Show window');
     expect(addressBar(m.host).value).toBe('https://example.com');
   });
 
@@ -223,11 +222,11 @@ describe('Browser: opening a page', () => {
     type(addressBar(m.host), 'https://example.com');
     submit(addressBar(m.host));
     await settle();
-    click(titledButton(m.host, 'Home Dashboard'));
+    click(titledButton(m.host, 'Home'));
     await settle();
     expect(addressBar(m.host).value).toBe('');
-    expect(shownText(m.host)).not.toContain('Active Session');
-    expect(titled(m.host, 'Reload in Pyxis Web Engine').style.display).toBe('none');
+    expect(shownText(m.host)).not.toContain('Show window');
+    expect(titled(m.host, 'Reload').style.display).toBe('none');
   });
 });
 
@@ -319,13 +318,13 @@ describe('Browser: views', () => {
     expect(opened()).toEqual(['https://github.com']);
     click($(m.host, '.br-add-tile')!);
     expect(pill(m.host, 'Bookmarks').classList.contains('active')).toBe(true);
-    expect(shownText(m.host)).toContain('Add New Bookmark');
+    expect(shownText(m.host)).toContain('New bookmark');
     expect(rows(m.host)).toHaveLength(5);
     expect(tiles(m.host)).toHaveLength(0);
     await act(async () => {
       await new Promise((r) => setTimeout(r, 0));
     });
-    expect(document.activeElement).toBe($(m.host, 'input[placeholder^="Site Title"]'));
+    expect(document.activeElement).toBe($(m.host, 'input[placeholder="Pyxis Docs"]'));
   });
 
   it('Bookmarks: opens, deletes, and adds with a title or without, including Enter submit', async () => {
@@ -341,12 +340,12 @@ describe('Browser: views', () => {
     expect(rows(m.host)).toHaveLength(4);
 
     click(buttonText(m.host, 'Add Bookmark')!);
-    const [title, url] = $$(m.host, 'input[placeholder^="Site Title"], input[placeholder^="URL"]');
+    const [title, url] = $$(m.host, 'input[placeholder="Pyxis Docs"], input[placeholder="https://example.com"]');
     type(url as HTMLInputElement, 'pyxis.dev');
-    click(buttonText(m.host, 'Save Bookmark')!);
+    click(buttonText(m.host, 'Save')!);
     let b = stored<Bookmark[]>(BOOKMARKS_STORAGE_KEY);
     expect(b[0]).toMatchObject({ title: 'pyxis.dev', url: 'https://pyxis.dev' });
-    expect(shownText(m.host)).not.toContain('Add New Bookmark');
+    expect(shownText(m.host)).not.toContain('New bookmark');
 
     click(buttonText(m.host, 'Add Bookmark')!);
     type(title as HTMLInputElement, 'My Site');
@@ -364,20 +363,20 @@ describe('Browser: views', () => {
     m = await mountBrowser();
     click(pill(m.host, 'Bookmarks'));
     click(buttonText(m.host, 'Add Bookmark')!);
-    const [title, url] = $$(m.host, 'input[placeholder^="Site Title"], input[placeholder^="URL"]');
+    const [title, url] = $$(m.host, 'input[placeholder="Pyxis Docs"], input[placeholder="https://example.com"]');
     type(title as HTMLInputElement, 'Half');
-    click(buttonText(m.host, 'Save Bookmark')!);
+    click(buttonText(m.host, 'Save')!);
     expect(stored<Bookmark[]>(BOOKMARKS_STORAGE_KEY)).toHaveLength(5);
-    expect(shownText(m.host)).toContain('Add New Bookmark');
-    expect(shownText(m.host)).toContain('Please enter a URL.');
+    expect(shownText(m.host)).toContain('New bookmark');
+    expect(shownText(m.host)).toContain('URL is required');
 
     type(url as HTMLInputElement, 'not a valid url');
-    click(buttonText(m.host, 'Save Bookmark')!);
+    click(buttonText(m.host, 'Save')!);
     expect(stored<Bookmark[]>(BOOKMARKS_STORAGE_KEY)).toHaveLength(5);
-    expect(shownText(m.host)).toContain('Please enter a valid URL');
+    expect(shownText(m.host)).toContain('Not a valid URL');
 
     click(buttonText(m.host, 'Cancel')!);
-    expect(shownText(m.host)).not.toContain('Add New Bookmark');
+    expect(shownText(m.host)).not.toContain('New bookmark');
     expect((title as HTMLInputElement).value).toBe('');
     expect((url as HTMLInputElement).value).toBe('');
   });
@@ -386,7 +385,7 @@ describe('Browser: views', () => {
     localStorage.setItem(BOOKMARKS_STORAGE_KEY, '[]');
     m = await mountBrowser();
     click(pill(m.host, 'Bookmarks'));
-    expect(shownText(m.host)).toContain('No bookmarks saved yet. Add your favorite sites!');
+    expect(shownText(m.host)).toContain('No bookmarks');
   });
 
   it('History: lists visits, opens and removes one, and confirms before clearing all with legacy key', async () => {
@@ -406,15 +405,15 @@ describe('Browser: views', () => {
     expect(stored<HistoryItem[]>(RECENT_STORAGE_KEY).map((h) => h.id)).toEqual([expect.stringMatching(/^hist-/), 'h2']);
     click(buttonText(m.host, 'Clear History')!);
     // Dialog opens and cancelling leaves history intact.
-    expect(document.body.textContent).toContain('Clear Browsing History');
+    expect(document.body.textContent).toContain('Clear history?');
     expect(stored<HistoryItem[]>(RECENT_STORAGE_KEY)).toHaveLength(2);
     click($$(document.body, 'button').filter((b) => b.textContent === '(Cancel)').at(-1)!);
     expect(stored<HistoryItem[]>(RECENT_STORAGE_KEY)).toHaveLength(2);
     // Confirming clears history and legacy key.
     click(buttonText(m.host, 'Clear History')!);
-    click($$(document.body, 'button').filter((b) => b.textContent === '(Clear History)').at(-1)!);
+    click($$(document.body, 'button').filter((b) => b.textContent === '(Clear)').at(-1)!);
     expect(localStorage.getItem('pyxis_browser_recent')).toBeNull();
-    expect(shownText(m.host)).toContain('No browsing history recorded yet.');
+    expect(shownText(m.host)).toContain('No history');
     expect(buttonText(m.host, 'Clear History')).toBeUndefined();
   });
 
@@ -432,28 +431,21 @@ describe('Browser: views', () => {
 });
 
 describe('Browser: network', () => {
-  it('shows an offline badge instead of the shield while disconnected, polling each minute', async () => {
+  it('shows an offline badge while disconnected, polling each minute', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     m = await mountBrowser();
-    const shieldShown = () => {
-      const el = titled(m!.host, 'Pyxis Web Protection Active');
-      return el.style.display !== 'none';
-    };
     const offlineShown = () =>
       $$(m!.host, '[data-duyo-kind]').some((e) => e.textContent === 'offline' && e.style.display !== 'none');
-    expect(shieldShown()).toBe(true);
     expect(offlineShown()).toBe(false);
     echo.network = { connected: false, ssid: '', type: 'none' };
     await act(async () => {
       await vi.advanceTimersByTimeAsync(60_000);
     });
-    expect(shieldShown()).toBe(false);
     expect(offlineShown()).toBe(true);
     echo.network = { connected: true, ssid: 'x', type: 'wifi' };
     await act(async () => {
       await vi.advanceTimersByTimeAsync(60_000);
     });
-    expect(shieldShown()).toBe(true);
   });
 
   it('stops polling when the app goes', async () => {
@@ -473,7 +465,6 @@ describe('Browser: network', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(60_000);
     });
-    expect(titled(m.host, 'Pyxis Web Protection Active').style.display).not.toBe('none');
   });
 });
 
@@ -498,7 +489,7 @@ describe('Browser: Wave A URL normalization, session recovery & keyboard accessi
     expect(buildSuggestions('1.5', null, [], []).some((s) => s.type === 'url')).toBe(false);
   });
 
-  it('tracks lastSession, does not duplicate history on Focus Window, and recovers opening state on error + dismisses errorBar', async () => {
+  it('tracks lastSession, does not duplicate history on Show window, and recovers opening state on error + dismisses errorBar', async () => {
     m = await mountBrowser();
     type(addressBar(m.host), 'localhost:3000');
     submit(addressBar(m.host));
@@ -511,18 +502,18 @@ describe('Browser: Wave A URL normalization, session recovery & keyboard accessi
     expect(historyAfterOpen).toHaveLength(1);
     const firstVisitAt = historyAfterOpen[0]!.visitedAt;
 
-    // Focus Window re-activates via OpenExternalBrowser without bumping/duplicating history
+    // Show window re-activates via OpenExternalBrowser without bumping/duplicating history
     await new Promise((r) => setTimeout(r, 5));
-    click(buttonText(m.host, 'Focus Window')!);
+    click(buttonText(m.host, 'Show window')!);
     await settle();
     expect(opened()).toEqual(['http://localhost:3000', 'http://localhost:3000']);
     expect(stored<HistoryItem[]>(RECENT_STORAGE_KEY)[0]!.visitedAt).toBe(firstVisitAt);
 
     // Rejection from openExternalBrowser resets opening=false and shows dismissible errorBar
     vi.mocked(echoClient.callMethod).mockRejectedValueOnce(new Error('vela spawn failed'));
-    click(titledButton(m.host, 'Reload in Pyxis Web Engine'));
+    click(titledButton(m.host, 'Reload'));
     await settle();
-    expect(titledButton(m.host, 'Reload in Pyxis Web Engine').hasAttribute('disabled')).toBe(false);
+    expect(titledButton(m.host, 'Reload').hasAttribute('disabled')).toBe(false);
     expect(shownText(m.host)).toContain("Couldn't open http://localhost:3000");
 
     const closeErr = $(m.host, 'button[aria-label="Dismiss error"]')!;
@@ -537,9 +528,9 @@ describe('Browser: Wave A URL normalization, session recovery & keyboard accessi
     click(pill(m.host, 'Bookmarks'));
     const addAnother = (u: string) => {
       click(buttonText(m!.host, 'Add Bookmark')!);
-      const urlInput = $(m!.host, 'input[placeholder^="URL"]') as HTMLInputElement;
+      const urlInput = $(m!.host, 'input[placeholder="https://example.com"]') as HTMLInputElement;
       type(urlInput, u);
-      click(buttonText(m!.host, 'Save Bookmark')!);
+      click(buttonText(m!.host, 'Save')!);
     };
     addAnother('https://alpha.example');
     addAnother('https://beta.example');
@@ -557,7 +548,7 @@ describe('Browser: Wave A URL normalization, session recovery & keyboard accessi
     m = await mountBrowser();
 
     // Verify aria-labels on toolbar and row buttons
-    expect($(m.host, 'button[aria-label="Home Dashboard"]')).toBeTruthy();
+    expect($(m.host, 'button[aria-label="Home"]')).toBeTruthy();
     expect($(m.host, 'button[aria-label="Clear address bar"]')).toBeTruthy();
     expect($(m.host, 'button[aria-label="Add to Bookmarks"]')).toBeTruthy();
 
@@ -590,7 +581,7 @@ describe('Browser: Wave A URL normalization, session recovery & keyboard accessi
     });
     await settle();
     expect(opened()).toEqual(['http://localhost:3000']);
-    expect($(m.host, 'button[aria-label="Reload in Pyxis Web Engine"]')).toBeTruthy();
+    expect($(m.host, 'button[aria-label="Reload"]')).toBeTruthy();
     expect($(m.host, 'button[aria-label="Dismiss active session"]')).toBeTruthy();
 
     // Keyboard activation on Add Shortcut tile & Bookmarks pill & row buttons
@@ -599,12 +590,12 @@ describe('Browser: Wave A URL normalization, session recovery & keyboard accessi
     act(() => {
       fireEvent.keyDown(addTile, { key: ' ' });
     });
-    expect(shownText(m.host)).toContain('Add New Bookmark');
+    expect(shownText(m.host)).toContain('New bookmark');
     // Escape closes addForm
     act(() => {
       fireEvent.keyDown(document, { key: 'Escape' });
     });
-    expect(shownText(m.host)).not.toContain('Add New Bookmark');
+    expect(shownText(m.host)).not.toContain('New bookmark');
 
     // Row action buttons have aria-labels
     expect($(m.host, 'button[aria-label="Open DuckDuckGo"]')).toBeTruthy();

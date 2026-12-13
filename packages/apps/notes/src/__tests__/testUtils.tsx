@@ -69,7 +69,7 @@ export const rows = (host: HTMLElement) => $$(host, '.notes-row');
 export const rowTitles = (host: HTMLElement) => rows(host).map((r) => $(r, '.notes-title')!.textContent);
 export const titleInput = (host: HTMLElement) => $(host, 'input[aria-label="note title"]') as HTMLInputElement;
 export const bodyArea = (host: HTMLElement) => $(host, 'textarea') as HTMLTextAreaElement;
-export const searchInput = (host: HTMLElement) => $(host, 'input[placeholder="Search notes…"]') as HTMLInputElement;
+export const searchInput = (host: HTMLElement) => $(host, 'input[placeholder="Search"]') as HTMLInputElement;
 export const pill = (host: HTMLElement, label: string) =>
   $$(host, '.notes-pill').find((p) => p.textContent?.startsWith(label))!;
 export const titled = (host: HTMLElement, title: string) => $(host, `[title="${title}"] button`)!;

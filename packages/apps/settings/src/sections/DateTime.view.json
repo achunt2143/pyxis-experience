@@ -13,7 +13,7 @@
             { "name": "zoneText", "kind": "pyxis.Control", "tag": "span", "attributes": { "data-clock-zone": true } },
             { "name": "offsetText", "kind": "pyxis.Control", "tag": "span" }
           ] },
-          { "name": "unsynced", "kind": "pyxis.Control", "classes": "st-secondary", "showing": false, "content": "The time service hasn't answered; this is the page's own clock.", "style": "margin-top:2px" }
+          { "name": "unsynced", "kind": "pyxis.Control", "classes": "st-secondary", "showing": false, "content": "Time service unavailable.", "style": "margin-top:2px" }
         ] },
         { "kind": "pyxis.Control", "attributes": { "data-clock24h": true }, "style": "display:flex;align-items:center;gap:10px", "components": [
           { "kind": "pyxis.Control", "tag": "span", "content": "24-hour clock", "style": "font-weight:600;font-size:0.88rem" },

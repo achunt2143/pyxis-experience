@@ -18,12 +18,12 @@
           { "name": "tabWizard", "kind": "remochi.Button", "variant": "blue", "classes": "inst-tab active", "ontap": "tapWizard", "components": [
             { "kind": "pyxis.Control", "tag": "span", "style": "display:inline-flex;align-items:center;gap:6px", "components": [
               { "kind": "pyxis.Icon", "icon": "Package", "size": 13 },
-              { "kind": "pyxis.Control", "tag": "span", "content": "Install Package (.ipk)" }
+              { "kind": "pyxis.Control", "tag": "span", "content": "Install" }
             ] }
           ] },
           { "name": "tabInstalled", "kind": "remochi.Button", "variant": "normal", "classes": "inst-tab", "ontap": "tapInstalled", "components": [
             { "kind": "pyxis.Control", "tag": "span", "style": "display:inline-flex;align-items:center;gap:6px", "components": [
-              { "kind": "pyxis.Control", "tag": "span", "content": "Installed Applications" },
+              { "kind": "pyxis.Control", "tag": "span", "content": "Installed" },
               { "name": "installedCount", "kind": "pyxis.Control", "tag": "span", "classes": "inst-tab-count", "content": "0" }
             ] }
           ] }
@@ -31,16 +31,16 @@
         { "kind": "remochi.Divider", "thickness": 1, "style": "flex-shrink:0" },
         { "name": "wizardBody", "kind": "pyxis.Control", "classes": "inst-scroll-body", "style": "flex:1;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;padding:16px 32px", "components": [
           { "name": "wizard", "kind": "remochi.Wizard", "showStepNumbers": true, "onComplete": "closeApp", "onCancel": "closeApp", "onStepChange": "wizardStepped", "components": [
-            { "kind": "remochi.WizardStep", "label": "Choose", "title": "Choose a package", "description": "Select an .ipk package to install.", "onNext": "guardNext", "components": [
+            { "kind": "remochi.WizardStep", "label": "Choose", "title": "Package", "onNext": "guardNext", "components": [
               { "name": "choose", "kind": "Installer.Choose", "onRescan": "rescan", "onPick": "pickPackage" }
             ] },
-            { "kind": "remochi.WizardStep", "label": "Review", "title": "Review details", "description": "Check package specifications and requested permissions.", "onNext": "guardNext", "components": [
+            { "kind": "remochi.WizardStep", "label": "Review", "title": "Details", "onNext": "guardNext", "components": [
               { "name": "review", "kind": "Installer.Review" }
             ] },
-            { "kind": "remochi.WizardStep", "label": "Install", "title": "Installing", "description": "Running opkg and registering with Pyxis desktop.", "onNext": "guardNext", "components": [
+            { "kind": "remochi.WizardStep", "label": "Install", "title": "Installing", "onNext": "guardNext", "components": [
               { "name": "install", "kind": "Installer.Install", "onRetry": "retryInstall" }
             ] },
-            { "kind": "remochi.WizardStep", "label": "Done", "title": "Installation complete", "components": [
+            { "kind": "remochi.WizardStep", "label": "Done", "title": "Installed", "components": [
               { "name": "done", "kind": "Installer.Done", "onOpen": "launchFromDone", "onAgain": "startOver" }
             ] }
           ] }

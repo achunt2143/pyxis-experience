@@ -4,8 +4,8 @@
   "published": { "clock": null, "location": null, "stored": null, "hour24": false, "editing": false, "saveError": "" },
   "components": [
     { "kind": "Settings.Groupbox", "title": "Location", "glyph": "MapPin", "glyphColor": "#f43f5e", "group": "location", "components": [
-      { "kind": "pyxis.Control", "classes": "st-secondary", "content": "Where the sun is for the time-of-day wallpaper and the Auto theme. Nothing leaves the device." },
-      { "name": "source", "kind": "Settings.Fact", "label": "Location" },
+      { "kind": "pyxis.Control", "classes": "st-secondary", "content": "Sets sunrise and sunset for the wallpaper and Auto theme." },
+      { "name": "source", "kind": "Settings.Fact", "label": "Source" },
       { "name": "coords", "kind": "Settings.Fact", "label": "Coordinates" },
       { "name": "sun", "kind": "Settings.Fact", "label": "Today", "glyph": "Sunrise", "attributes": { "data-location-sun": true } },
       { "name": "actions", "kind": "pyxis.Control", "style": "display:flex;gap:8px;flex-wrap:wrap", "components": [
@@ -17,17 +17,17 @@
         ] }
       ] },
       { "name": "form", "kind": "pyxis.Control", "classes": "st-mochi-card", "showing": false, "components": [
-        { "name": "fLabel", "kind": "Settings.Field", "label": "Name", "placeholder": "e.g. Home (optional)", "field": "label", "onEnter": "save" },
+        { "name": "fLabel", "kind": "Settings.Field", "label": "Name", "placeholder": "Home", "field": "label", "onEnter": "save" },
         { "kind": "pyxis.Control", "style": "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(160px, 100%), 1fr));gap:10px;width:100%;min-width:0", "components": [
-          { "name": "fLat", "kind": "Settings.Field", "label": "Latitude", "placeholder": "e.g. 34.05 or 34.05 N", "field": "lat", "onEnter": "save" },
-          { "name": "fLon", "kind": "Settings.Field", "label": "Longitude", "placeholder": "e.g. -118.24 or 118.24 W", "field": "lon", "onEnter": "save" }
+          { "name": "fLat", "kind": "Settings.Field", "label": "Latitude", "placeholder": "34.05", "field": "lat", "onEnter": "save" },
+          { "name": "fLon", "kind": "Settings.Field", "label": "Longitude", "placeholder": "-118.24", "field": "lon", "onEnter": "save" }
         ] },
         { "kind": "pyxis.Control", "style": "display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap", "components": [
           { "kind": "pyxis.Control", "tag": "span", "attributes": { "data-location-cancel": true }, "components": [
             { "kind": "remochi.Button", "content": "Cancel", "ontap": "cancelEditing" }
           ] },
           { "kind": "pyxis.Control", "tag": "span", "attributes": { "data-location-save": true }, "components": [
-            { "kind": "remochi.Button", "content": "Save location", "ontap": "save" }
+            { "kind": "remochi.Button", "content": "Save", "ontap": "save" }
           ] }
         ] }
       ] },

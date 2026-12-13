@@ -88,7 +88,7 @@ export const keyButton = (host: HTMLElement, label: string) =>
 export const keyLabels = (host: HTMLElement) => $$(host, '.term-key button').map((k) => k.textContent?.replace(/^\(|\)$/g, ''));
 export const buttonLabelled = (host: HTMLElement, label: string) => $(host, `button[aria-label="${label}"]`)!;
 export const newButton = (host: HTMLElement) =>
-  $$(host, 'button').find((b) => b.textContent?.includes('New Session'))!;
+  $$(host, 'button').find((b) => b.textContent?.includes('New session'))!;
 export const screens = (host: HTMLElement) => $(host, '.term-screens')!;
 
 export const click = (el: HTMLElement) =>

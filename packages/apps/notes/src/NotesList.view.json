@@ -6,8 +6,8 @@
   "events": { "onAddNote": "", "onSelectNote": "", "onSearchChange": "", "onCategoryChange": "" },
   "components": [
     { "kind": "remochi.Header", "content": "Notes", "components": [
-      { "kind": "pyxis.Control", "tag": "span", "attributes": { "title": "New Note" }, "components": [
-        { "name": "newNoteButton", "kind": "remochi.Button", "variant": "affirmative", "ontap": "add", "attributes": { "aria-label": "New Note" }, "components": [
+      { "kind": "pyxis.Control", "tag": "span", "attributes": { "title": "New note" }, "components": [
+        { "name": "newNoteButton", "kind": "remochi.Button", "variant": "affirmative", "ontap": "add", "attributes": { "aria-label": "New note" }, "components": [
           { "kind": "pyxis.Icon", "icon": "Plus", "size": 14, "style": "vertical-align:middle;margin-right:4px" },
           { "kind": "pyxis.Control", "tag": "span", "content": "Note", "style": "font-size:12px;font-weight:600" }
         ] }
@@ -19,7 +19,7 @@
     { "kind": "pyxis.Control", "style": "display:flex;gap:8px;padding:8px 16px;align-items:center;background:var(--mochi-surface);border-bottom:1px solid var(--mochi-border);min-width:0", "components": [
       { "kind": "pyxis.Control", "style": "position:relative;flex:1;min-width:0;display:flex;align-items:center", "components": [
         { "kind": "pyxis.Icon", "icon": "Search", "size": 14, "color": "var(--mochi-text-muted)", "style": "position:absolute;left:10px;top:50%;transform:translateY(-50%);pointer-events:none;z-index:1" },
-        { "name": "search", "kind": "remochi.Input", "placeholder": "Search notes…", "width": "100%", "classes": "notes-search", "style": "display:block", "oninput": "searchInput" },
+        { "name": "search", "kind": "remochi.Input", "placeholder": "Search", "width": "100%", "classes": "notes-search", "style": "display:block", "oninput": "searchInput" },
         { "name": "clearSearch", "kind": "pyxis.Control", "tag": "button", "showing": false, "classes": "notes-search-clear", "ontap": "clearSearch", "attributes": { "type": "button", "aria-label": "Clear Search", "title": "Clear Search" }, "components": [
           { "kind": "pyxis.Icon", "icon": "X", "size": 12 }
         ] }

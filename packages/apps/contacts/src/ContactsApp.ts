@@ -172,7 +172,7 @@ export default view(spec, {
   importFile(_sender, event) {
     const imported = parseVCards(String(event['text'] ?? ''));
     if (imported.length === 0) {
-      this.$.list.setNotice('No contacts found in that file.');
+      this.$.list.setNotice('No contacts in that file');
       return true;
     }
     this.mutate((prev: Contact[]) => [...prev, ...imported]);

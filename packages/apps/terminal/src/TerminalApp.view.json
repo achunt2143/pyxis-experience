@@ -20,7 +20,7 @@
             "itemProps": { "ontap": "startIn" }, "classes": "term-rows" }
         ] },
         { "kind": "pyxis.Control", "classes": "term-pane-foot", "components": [
-          { "name": "newButton", "kind": "remochi.Button", "content": "New Session", "ontap": "newSession" }
+          { "name": "newButton", "kind": "remochi.Button", "content": "New session", "ontap": "newSession" }
         ] }
       ] },
 
@@ -39,7 +39,6 @@
 
       { "name": "profilePanel", "kind": "remochi.Repanel", "showing": false, "components": [
         { "kind": "remochi.Header", "content": "Profile" },
-        { "kind": "remochi.Subheader", "content": "Every session uses this profile" },
         { "kind": "pyxis.Control", "classes": "term-pane-body term-profile", "components": [
           { "kind": "remochi.Label", "content": "Text" },
           { "kind": "pyxis.Control", "classes": "term-field", "components": [
@@ -53,15 +52,13 @@
             { "name": "cursorBar", "kind": "remochi.Radio", "group": "term-cursor", "value": "bar", "content": "Bar", "onChange": "cursorPicked" },
             { "name": "cursorUnderline", "kind": "remochi.Radio", "group": "term-cursor", "value": "underline", "content": "Underline", "onChange": "cursorPicked" }
           ] },
-          { "kind": "pyxis.Control", "tag": "p", "classes": "term-note", "content": "The cursor fills when this window has focus and becomes an outline when it doesn't, like the window controls." },
 
           { "kind": "remochi.Label", "content": "Bell" },
           { "kind": "pyxis.Control", "classes": "term-field-column", "attributes": { "role": "radiogroup", "aria-label": "Bell" }, "components": [
-            { "name": "bellLight", "kind": "remochi.Radio", "group": "term-bell", "value": "light", "content": "Light the pane edge", "onChange": "bellPicked" },
-            { "name": "bellSound", "kind": "remochi.Radio", "group": "term-bell", "value": "sound", "content": "Play the Pyxis sound", "onChange": "bellPicked" },
-            { "name": "bellNone", "kind": "remochi.Radio", "group": "term-bell", "value": "none", "content": "Nothing", "onChange": "bellPicked" }
+            { "name": "bellLight", "kind": "remochi.Radio", "group": "term-bell", "value": "light", "content": "Light", "onChange": "bellPicked" },
+            { "name": "bellSound", "kind": "remochi.Radio", "group": "term-bell", "value": "sound", "content": "Sound", "onChange": "bellPicked" },
+            { "name": "bellNone", "kind": "remochi.Radio", "group": "term-bell", "value": "none", "content": "None", "onChange": "bellPicked" }
           ] },
-          { "kind": "pyxis.Control", "tag": "p", "classes": "term-note", "content": "A bell in another session puts a count on its row, whichever you choose." },
 
           { "kind": "remochi.Label", "content": "Sessions" },
           { "kind": "pyxis.Control", "classes": "term-field", "components": [
@@ -90,7 +87,7 @@
         { "label": "Paste", "action": "paste" },
         { "label": "Clear", "action": "clear" },
         { "label": "Profile", "action": "profile" },
-        { "label": "Close Session", "action": "close", "type": "warning" }
+        { "label": "Close", "action": "close", "type": "warning" }
       ] },
     { "name": "selectionMenu", "kind": "remochi.PopupPanel", "onAction": "sessionMenuAction",
       "actions": [
@@ -98,7 +95,7 @@
         { "label": "Paste", "action": "paste" }
       ] },
     { "name": "closeDialog", "kind": "remochi.Dialog", "dialogType": "confirm", "confirmType": "warning", "tone": "warning",
-      "confirmText": "Close Session", "cancelText": "Cancel", "onConfirm": "closeConfirmed", "onCancel": "closeCancelled", "onDismiss": "closeCancelled", "components": [
+      "confirmText": "Close", "cancelText": "Cancel", "onConfirm": "closeConfirmed", "onCancel": "closeCancelled", "onDismiss": "closeCancelled", "components": [
       { "name": "closeText", "kind": "pyxis.Control", "tag": "p", "classes": "term-dialog-text" }
     ] }
   ]

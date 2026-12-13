@@ -62,7 +62,7 @@ export default view(spec, {
     const removing = Boolean(this.removing);
     const launching = Boolean(this.launching);
     this.$.confirm.setDisabled(removing);
-    this.$.confirmLabel.setContent(removing ? 'Removing…' : 'Confirm');
+    this.$.confirmLabel.setContent(removing ? 'Removing…' : 'Remove');
     this.$.launchBtn.setDisabled(launching || removing);
     this.$.launchLabel.setContent(launching ? 'Launching…' : 'Launch');
   },

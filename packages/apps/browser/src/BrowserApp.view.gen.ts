@@ -5,8 +5,6 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 export type Named = {
   /** remochi.Badge */
   offline: Instance<"remochi.Badge">;
-  /** pyxis.Control */
-  shield: Instance<"pyxis.Control">;
   /** remochi.Button */
   home: Instance<"remochi.Button">;
   /** pyxis.Control */

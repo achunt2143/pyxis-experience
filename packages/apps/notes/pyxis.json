@@ -20,6 +20,6 @@
     "priority": "optional",
     "architecture": "all",
     "maintainerEmail": "dev@pyxis.local",
-    "description": "Note-taking app for Pyxis"
+    "description": "Take and organize notes"
   }
 }

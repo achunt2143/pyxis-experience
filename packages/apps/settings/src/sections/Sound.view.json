@@ -13,8 +13,8 @@
     "error": ""
   },
   "components": [
-    { "kind": "Settings.Groupbox", "title": "Master volume", "glyph": "Volume2", "glyphColor": "#3b82f6", "components": [
-      { "name": "noAudio", "kind": "remochi.Subheader", "content": "No audio output is available.", "showing": false },
+    { "kind": "Settings.Groupbox", "title": "Volume", "glyph": "Volume2", "glyphColor": "#3b82f6", "components": [
+      { "name": "noAudio", "kind": "remochi.Subheader", "content": "No audio output", "showing": false },
       { "name": "controls", "kind": "pyxis.Control", "classes": "st-mochi-card", "style": "gap:12px", "components": [
         { "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:12px;width:100%;min-width:0", "components": [
           { "name": "mute", "kind": "pyxis.Control", "tag": "button", "classes": "st-mute", "attributes": { "aria-label": "Mute" }, "ontap": "toggleMute", "components": [
@@ -28,16 +28,16 @@
         { "kind": "pyxis.Control", "style": "display:flex;justify-content:flex-end", "components": [
           { "kind": "remochi.Button", "ontap": "playTone", "components": [
             { "kind": "pyxis.Icon", "icon": "Play", "size": 13, "style": "margin-right:6px;vertical-align:middle" },
-            { "kind": "pyxis.Control", "tag": "span", "content": "Play Test Tone" }
+            { "kind": "pyxis.Control", "tag": "span", "content": "Play test tone" }
           ] }
         ] }
       ] }
     ] },
-    { "kind": "Settings.Groupbox", "title": "Output device", "glyph": "Sparkles", "glyphColor": "#3b82f6", "components": [
+    { "kind": "Settings.Groupbox", "title": "Output", "glyph": "Sparkles", "glyphColor": "#3b82f6", "components": [
       { "name": "outputs", "kind": "pyxis.Repeater", "itemKind": "Settings.OutputRow", "keyField": "id", "itemProps": { "ontap": "pickOutput" }, "style": "display:flex;flex-direction:column;gap:6px;width:100%;min-width:0" }
     ] },
-    { "kind": "Settings.Groupbox", "title": "Input (microphone)", "glyph": "Mic", "glyphColor": "#10b981", "attributes": { "data-sound-input": true }, "components": [
-      { "name": "noInputAudio", "kind": "remochi.Subheader", "content": "No microphone input is available.", "showing": false },
+    { "kind": "Settings.Groupbox", "title": "Input", "glyph": "Mic", "glyphColor": "#10b981", "attributes": { "data-sound-input": true }, "components": [
+      { "name": "noInputAudio", "kind": "remochi.Subheader", "content": "No microphone", "showing": false },
       { "name": "inputControls", "kind": "pyxis.Control", "classes": "st-mochi-card", "style": "flex-direction:row;align-items:center;gap:12px;width:100%;min-width:0", "components": [
         { "name": "inputMute", "kind": "pyxis.Control", "tag": "button", "classes": "st-mute", "attributes": { "data-input-mute": true, "aria-label": "Mute microphone" }, "ontap": "toggleInputMute", "components": [
           { "name": "inputMuteIcon", "kind": "pyxis.Icon", "icon": "Mic", "size": 20 }

@@ -34,10 +34,8 @@ export default view(spec, {
     $.content.setShowing(Boolean(result));
     if (!result) return;
     const name = result.title ?? result.package;
-    $.title.setContent(`${name} installed successfully!`);
-    $.detail.setContent(
-      `Version ${result.version} · ${result.registeredApps} application registered in Pyxis launcher`,
-    );
+    $.title.setContent(`${name} installed`);
+    $.detail.setContent(`Version ${result.version}`);
     $.notLaunchable.setShowing(!result.launchable);
     $.open.setShowing(result.launchable);
     $.open.setDisabled(Boolean(launched || launching));

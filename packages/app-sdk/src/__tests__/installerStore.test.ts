@@ -51,7 +51,7 @@ describe('installerStore error and InstallFailed handling', () => {
     vi.spyOn(echoClient, 'callMethod').mockRejectedValueOnce(new Error(''));
     const okEmpty = await (c.get('installer') as InstallerState).remove('weather');
     expect(okEmpty).toBe(false);
-    expect((c.get('installer') as InstallerState).error).toBe('Failed to remove package');
+    expect((c.get('installer') as InstallerState).error).toBe("Couldn't remove the package");
 
     c.destroy();
     runtime.destroy();

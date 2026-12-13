@@ -236,11 +236,11 @@ export default view(spec, {
     this.$.progressText.setContent(progressText(live?.phase ?? null, fraction));
 
     const available = info?.available ?? null;
-    const showNotes = available !== null && (state === 'available' || downloading || state === 'ready');
+    const showNotes = !!available?.notes && (state === 'available' || downloading || state === 'ready');
     const size = sizeText(available?.sizeBytes);
     this.$.notes.setShowing(showNotes);
     if (showNotes) {
-      this.$.notes.setContent([size ? `Download size ${size}.` : '', available.notes].filter(Boolean).join(' '));
+      this.$.notes.setContent(available?.notes ?? '');
     }
 
     const shadowed = info?.etcShadowed ?? [];
@@ -248,7 +248,7 @@ export default view(spec, {
     if (shadowed.length > 0) {
       const shown = shadowed.slice(0, 4).join(', ');
       const more = shadowed.length > 4 ? ` and ${shadowed.length - 4} more` : '';
-      this.$.shadowed.setContent(`Files you have customised are kept as they are: ${shown}${more}.`);
+      this.$.shadowed.setContent(`Kept as they are: ${shown}${more}.`);
     }
 
     const problem = (this._error as string) || (state === 'error' ? (info?.error ?? '') : '');
@@ -285,7 +285,7 @@ export default view(spec, {
       )
     );
     this.$.historyEmpty.setShowing(rows.length === 0);
-    this.$.historyEmpty.setContent(this._history === null ? 'The history isn’t available.' : 'No updates installed yet.');
+    this.$.historyEmpty.setContent(this._history === null ? 'The history isn’t available.' : 'No updates yet');
   },
 } satisfies CodeBehind);
 

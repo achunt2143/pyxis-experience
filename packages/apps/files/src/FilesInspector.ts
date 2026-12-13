@@ -87,7 +87,7 @@ export default view(spec, {
   async writeClipboard(value: string, property: 'copiedText' | 'copiedPath') {
     const clipboard = navigator.clipboard;
     if (!clipboard || typeof clipboard.writeText !== 'function') {
-      if (!this.destroyed) this.doCopyError({ message: 'Clipboard access is unavailable' });
+      if (!this.destroyed) this.doCopyError({ message: 'Could not copy' });
       return;
     }
     try {
@@ -96,7 +96,7 @@ export default view(spec, {
     } catch (err) {
       if (!this.destroyed) {
         this.doCopyError({
-          message: err instanceof Error ? err.message : 'Failed to copy to clipboard',
+          message: err instanceof Error ? err.message : 'Could not copy',
         });
       }
     }
@@ -136,8 +136,8 @@ export default view(spec, {
     d.audioSize.setContent(formatBytes(entry.size));
     d.metaText.setContent(
       this._imageError
-        ? 'Failed to load image preview (corrupt or unsupported image)'
-        : preview.error || 'Binary or unpreviewable file type'
+        ? 'Could not load image'
+        : preview.error || 'No preview'
     );
   },
 

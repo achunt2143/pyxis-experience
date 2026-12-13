@@ -185,7 +185,7 @@ describe('strictness and helpers', () => {
 
   it('setupErrorText strips the bridge prefix and never answers empty', () => {
     expect(setupErrorText(new Error('Method failed: the disk went away'))).toBe('the disk went away');
-    expect(setupErrorText(undefined)).toMatch(/did not answer/);
+    expect(setupErrorText(undefined)).toBe('Installation failed.');
   });
 
   it('deriveUserName makes a valid login from a full name', () => {

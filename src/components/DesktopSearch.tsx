@@ -174,7 +174,7 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
       type: 'app',
       section: 'apps',
       title: app.name,
-      subtitle: app.category ? `${app.category.toUpperCase()} · ${app.id}` : app.id,
+      subtitle: app.category ? app.category.toUpperCase() : undefined,
       badge: 'App',
       badgeColor: 'var(--px-material-ink-quiet)',
       icon: <AppDropIcon appId={app.id} size={24} />,
@@ -192,7 +192,6 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
         type: 'action',
         section: 'actions',
         title: `Take a note: "${rawQ}"`,
-        subtitle: 'Save note and open Notes app',
         badge: 'Note',
         badgeColor: '#f59e0b',
         icon: <FileText size={18} style={{ color: '#f59e0b' }} />,
@@ -208,7 +207,6 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
         type: 'action',
         section: 'actions',
         title: `Add task: "${rawQ}"`,
-        subtitle: 'Add to Tasks checklist',
         badge: 'Task',
         badgeColor: '#10b981',
         icon: <CheckSquare size={18} style={{ color: '#10b981' }} />,
@@ -223,8 +221,8 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
         id: 'action-web',
         type: 'action',
         section: 'actions',
-        title: /^https?:\/\//i.test(rawQ) ? `Open "${rawQ}" in Browser` : `Search Web for "${rawQ}"`,
-        subtitle: /^https?:\/\//i.test(rawQ) ? 'Open URL in Vela' : 'Search DuckDuckGo in Browser',
+        title: /^https?:\/\//i.test(rawQ) ? `Open "${rawQ}" in Browser` : `Search the web for "${rawQ}"`,
+        subtitle: /^https?:\/\//i.test(rawQ) ? undefined : 'DuckDuckGo',
         badge: 'Web',
         badgeColor: '#0ea5e9',
         icon: <Globe size={18} style={{ color: '#0ea5e9' }} />,
@@ -241,7 +239,6 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
         type: 'action',
         section: 'actions',
         title: `Run in Terminal: "${rawQ}"`,
-        subtitle: 'Launch terminal session',
         badge: 'Terminal',
         badgeColor: '#6366f1',
         icon: <Terminal size={18} style={{ color: '#6366f1' }} />,
@@ -301,8 +298,8 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
         id: `note-${n.id}`,
         type: 'note' as const,
         section: 'pim' as const,
-        title: n.title || 'Untitled Note',
-        subtitle: n.body ? n.body.slice(0, 45) : (n.category ?? 'Note'),
+        title: n.title || 'Untitled',
+        subtitle: n.body ? n.body.slice(0, 45) : n.category,
         badge: 'Note',
         badgeColor: '#f59e0b',
         icon: <FileText size={18} style={{ color: '#f59e0b' }} />,
@@ -320,7 +317,7 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
         type: 'task' as const,
         section: 'pim' as const,
         title: t.text,
-        subtitle: t.done ? 'Completed task' : (t.priority ? `${t.priority} priority` : 'Pending task'),
+        subtitle: t.done ? 'Done' : t.priority ? `${t.priority} priority` : undefined,
         badge: 'Task',
         badgeColor: '#10b981',
         icon: <CheckSquare size={18} style={{ color: t.done ? '#9ca3af' : '#10b981' }} />,
@@ -336,11 +333,11 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
 
     const secList: Array<{ id: string; label: string; items: SearchResultItem[] }> = [];
     if (appItems.length > 0) {
-      secList.push({ id: 'apps', label: `Applications (${appItems.length})`, items: appItems });
+      secList.push({ id: 'apps', label: 'Apps', items: appItems });
     }
-    secList.push({ id: 'actions', label: 'Quick Actions', items: actionItems });
+    secList.push({ id: 'actions', label: 'Actions', items: actionItems });
     if (pimItems.length > 0) {
-      secList.push({ id: 'pim', label: `Personal Data (${pimItems.length})`, items: pimItems });
+      secList.push({ id: 'pim', label: 'Personal data', items: pimItems });
     }
 
     return { flatResults: flat, sections: secList };
@@ -606,7 +603,7 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
                   color: 'var(--px-material-ink-quiet)',
                 }}
               >
-                No matching results
+                No results
               </div>
             ) : (
               sections.map((section) => (

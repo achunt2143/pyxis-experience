@@ -59,15 +59,14 @@ describe('Installer', () => {
     await mount();
     await click(button('Next'));
     await advance(10);
-    expect(text()).toContain('Choose a package');
+    expect(text()).toContain('Package');
     await click($$('.inst-row')[1]);
     expect($$('.inst-row.selected')).toHaveLength(1);
     await click(button('Next'));
     await advance(10);
-    expect(text()).toContain('Review details');
-    expect(text()).toContain('PACKAGE SPECIFICATIONS');
+    expect(text()).toContain('Details');
+    expect(text()).toContain('Identifier');
     expect(text()).toContain('Example Corp');
-    expect(text()).toContain('recorded for the app registry only'); // network/location unenforced
   });
 
   it('installs through the phases and ends on Done', async () => {
@@ -76,43 +75,43 @@ describe('Installer', () => {
     await click(button('Next'));
     await click(button('Next')); // -> Install, which starts at once
     await advance(10);
-    expect(text()).toContain('Verifying package');
+    expect(text()).toContain('Verifying');
     // Next stays blocked until the install is done.
     await click(button('Next'));
     expect(text()).toContain('Installing');
-    expect(text()).not.toContain('Installation complete');
+    expect(text()).not.toContain('Open Weather');
     await advance(700);
-    expect(text()).toContain('Running opkg install');
+    expect(text()).toContain('Installing');
     await advance(1200);
     expect(text()).toContain('Weather 1.0.0 installed');
     await click(button('Next'));
     await advance(10);
-    expect(text()).toContain('Weather installed successfully!');
+    expect(text()).toContain('Weather installed');
     expect(text()).toContain('Open Weather');
-    expect(text()).toContain('Installation log');
+    expect(text()).toContain('Log');
 
-    await click(button('Install another package'));
+    await click(button('Install another'));
     await advance(10);
-    expect(text()).toContain('Choose a package');
+    expect(text()).toContain('Package');
   });
 
   it('shows the installed list, searches it and removes with confirmation', async () => {
     await mount();
-    await click(button('Installed Applications'));
+    await click(button('Installed'));
     expect(text()).toContain('Notes');
-    const search = host.querySelector<HTMLInputElement>('input[placeholder="Search installed applications…"]')!;
+    const search = host.querySelector<HTMLInputElement>('input[placeholder="Search"]')!;
     await act(async () => { fireEvent.change(search, { target: { value: 'zzz' } }); });
-    expect(text()).toContain('No applications match your search query.');
+    expect(text()).toContain('No matches');
     await act(async () => { fireEvent.change(search, { target: { value: '' } }); });
     const spy = vi.spyOn(echoClient, 'callMethod');
     const before = host.querySelectorAll('.inst-card').length;
     // First press asks, second confirms.
     await click(trash());
-    expect(text()).toContain('Confirm');
+    expect(text()).toContain('Remove');
     await click(button('Cancel'));
-    expect(text()).not.toContain('Confirm');
+    expect(text()).not.toContain('Remove');
     await click(trash());
-    await click(button('Confirm'));
+    await click(button('Remove'));
     await advance(50);
     // (the mock's installed set is shared with the previous test, which added weather)
     expect(spy).toHaveBeenCalledWith('installer', 'org.pyxis.installer', 'Remove', expect.objectContaining({ package: expect.any(String) }));
@@ -198,7 +197,7 @@ describe('Installer', () => {
     await click($$('.mochi-wizard-step')[0]);
     await advance(50);
     expect(spy.mock.calls.filter((c) => c[2] === 'ListAvailable').length).toBeGreaterThan(listCallsBefore);
-    expect(text()).toContain('Choose a package');
+    expect(text()).toContain('Package');
   });
 
   it('supports Ctrl+F/Escape in Installed tab, aria-label on trash, and displays remove/launch errors', async () => {
@@ -214,14 +213,14 @@ describe('Installer', () => {
     });
 
     await mount();
-    await click(button('Installed Applications'));
+    await click(button('Installed'));
     await advance(10);
 
     const trashBtn = host.querySelector('button[aria-label^="Remove "]');
     expect(trashBtn).not.toBeNull();
 
     // Ctrl+F focuses search input.
-    const search = host.querySelector<HTMLInputElement>('input[placeholder="Search installed applications…"]')!;
+    const search = host.querySelector<HTMLInputElement>('input[placeholder="Search"]')!;
     await act(async () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', ctrlKey: true, bubbles: true }));
     });
@@ -232,11 +231,11 @@ describe('Installer', () => {
       fireEvent.change(search, { target: { value: 'Notes' } });
     });
     await click(trash());
-    expect(text()).toContain('Confirm');
+    expect(text()).toContain('Remove');
     await act(async () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     });
-    expect(text()).not.toContain('Confirm');
+    expect(text()).not.toContain('Remove');
     expect(search.value).toBe('Notes');
 
     await act(async () => {
@@ -251,8 +250,8 @@ describe('Installer', () => {
 
     // Remove failure shows error banner.
     await click(trash());
-    await click(button('Confirm'));
+    await click(button('Remove'));
     await advance(50);
-    expect(host.querySelector('[data-installed-error][role="alert"]')!.textContent).toContain('Failed to remove');
+    expect(host.querySelector('[data-installed-error][role="alert"]')!.textContent).toContain('Could not remove');
   });
 });

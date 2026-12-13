@@ -123,7 +123,7 @@ export const installerStore = createStore<InstallerState>(
         })) as { package?: string; error?: string } | undefined;
         const err = errorOf(res);
         if (err !== null || !res) {
-          patch({ error: err && err.trim() ? err : 'Failed to remove package' });
+          patch({ error: err && err.trim() ? err : "Couldn't remove the package" });
           return false;
         }
         patch({
@@ -134,7 +134,7 @@ export const installerStore = createStore<InstallerState>(
         });
         return true;
       } catch (e) {
-        const msg = e instanceof Error && e.message.trim() ? e.message : 'Failed to remove package';
+        const msg = e instanceof Error && e.message.trim() ? e.message : "Couldn't remove the package";
         patch({ error: msg });
         return false;
       }

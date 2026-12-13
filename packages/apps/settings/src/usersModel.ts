@@ -143,12 +143,11 @@ export type LockNotifications = 'hidden' | 'count' | 'full';
 export const LOCK_NOTIFICATION_CHOICES: ReadonlyArray<{
   value: LockNotifications;
   label: string;
-  hint: string;
   glyph: string;
 }> = [
-  { value: 'hidden', label: 'Hidden', hint: 'Nothing about them on the lock screen', glyph: 'EyeOff' },
-  { value: 'count', label: 'Count only', hint: 'How many, not what they say', glyph: 'Hash' },
-  { value: 'full', label: 'Full', hint: 'Who and what, in full', glyph: 'Eye' },
+  { value: 'hidden', label: 'Hidden', glyph: 'EyeOff' },
+  { value: 'count', label: 'Count only', glyph: 'Hash' },
+  { value: 'full', label: 'Full', glyph: 'Eye' },
 ];
 
 // ---- The session user ----

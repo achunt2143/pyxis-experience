@@ -67,7 +67,7 @@ describe('Tasks: loading and views', () => {
   it('empty store shows the empty message', async () => {
     m = await mountTasks([]);
     expect(rows(m.host)).toEqual([]);
-    expect(m.host.textContent).toContain('No tasks yet — add one above!');
+    expect(m.host.textContent).toContain('No tasks');
   });
 
   it('shows a spinner until the load lands', async () => {
@@ -240,7 +240,7 @@ describe('Tasks: stream and inspector', () => {
       priority: 'medium',
       category: 'Work',
     });
-    expect(m.host.textContent).toContain('Saved to Pyxis PIM storage');
+    expect(m.host.textContent).toContain('Saved');
   });
 
   it('the due date picker writes an ISO date', async () => {
@@ -264,7 +264,7 @@ describe('Tasks: stream and inspector', () => {
     m = await mountTasks([seedTask(0), seedTask(1)]);
     open(m.host, 'Task number 0');
     click(buttonText(m.host, 'Delete'));
-    expect(document.body.textContent).toContain('This cannot be undone.');
+    expect(document.body.textContent).toContain('will be deleted for good.');
     expect(document.body.textContent).toContain('Task number 0');
     expect(rows(m.host).length).toBe(2);
     click($$(document.body, 'button').filter((b) => b.textContent === '(Delete)').at(-1)!);
@@ -284,13 +284,13 @@ describe('Tasks: stream and inspector', () => {
     expect(rows(m.host).length).toBe(1);
   });
 
-  it('Clear Done is offered only with completed tasks and clears them after confirming', async () => {
+  it('Clear done is offered only with completed tasks and clears them after confirming', async () => {
     m = await mountTasks([seedTask(0), seedTask(1, { done: true }), seedTask(2, { done: true })]);
     const wrap = $(m.host, '[title="Clear completed tasks"]')!;
     expect(wrap.style.display).not.toBe('none');
-    click(buttonText(m.host, 'Clear Done'));
-    expect(document.body.textContent).toContain('clear all 2 completed tasks?');
-    click($$(document.body, 'button').filter((b) => b.textContent === '(Clear Done)').at(-1)!);
+    click(buttonText(m.host, 'Clear done'));
+    expect(document.body.textContent).toContain('2 completed tasks will be deleted for good.');
+    click($$(document.body, 'button').filter((b) => b.textContent === '(Clear)').at(-1)!);
     expect(rowTexts(m.host)).toEqual(['Task number 0']);
     expect($(m.host, '[title="Clear completed tasks"]')!.style.display).toBe('none');
     await advance(600);
@@ -368,7 +368,7 @@ describe('Tasks: Wave B fixes', () => {
 
   it('search narrows the stream by title and notes, and Escape clears it', async () => {
     m = await mountTasks([seedTask(0), seedTask(1, { notes: 'call the plumber' }), seedTask(2)]);
-    const search = $(m.host, 'input[placeholder="Search tasks…"]') as HTMLInputElement;
+    const search = $(m.host, 'input[placeholder="Search"]') as HTMLInputElement;
     type(search, 'plumber');
     expect(rowTexts(m.host)).toEqual(['Task number 1']);
     type(search, 'number 2');

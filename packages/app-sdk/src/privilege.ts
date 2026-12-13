@@ -365,8 +365,8 @@ export async function authenticatePrivilege(
           : reason === 'wrong'
             ? 'Incorrect password'
             : reason === 'wait'
-              ? 'Too many attempts, please wait'
-              : 'Authentication failed',
+              ? 'Too many attempts'
+              : "Couldn't check the password",
       ...(typeof rawAttemptsLeft === 'number' ? { attempts_left: rawAttemptsLeft } : {}),
       ...(typeof rawRetryAtMs === 'number' || rawRetryAtMs === null
         ? { retry_at_ms: rawRetryAtMs as number | null }
@@ -376,7 +376,7 @@ export async function authenticatePrivilege(
     return {
       ok: false,
       reason: 'error',
-      error: err instanceof Error ? err.message : 'Authentication failed',
+      error: err instanceof Error ? err.message : "Couldn't check the password",
     };
   }
 }

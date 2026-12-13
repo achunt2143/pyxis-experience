@@ -232,7 +232,7 @@ describe('Theme and Remochi 0.6 consistency across Bloom shell', () => {
     expect(helperLine.style.color).toBe('var(--color-text-secondary)');
     expect(container.innerHTML).not.toContain('var(--color-text-muted)');
 
-    const relaunchBtn = screen.getByRole('button', { name: /Relaunch app/i });
+    const relaunchBtn = screen.getByRole('button', { name: /Relaunch/i });
     expect(relaunchBtn.style.getPropertyValue('--mochi-error')).toBe('#ff6b6b');
   });
 

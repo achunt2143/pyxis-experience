@@ -221,7 +221,7 @@ const MOCK_PACKAGES = [
     package: 'notes',
     version: '0.2.0',
     architecture: 'all',
-    description: 'Note-taking app for Pyxis',
+    description: 'Note-taking',
     maintainer: 'Pyxis Project <dev@pyxis.local>',
     installedSize: 233619,
     title: 'Notes',
@@ -234,7 +234,7 @@ const MOCK_PACKAGES = [
     package: 'weather',
     version: '1.0.0',
     architecture: 'all',
-    description: 'Weather forecasts for Pyxis',
+    description: 'Weather forecasts',
     maintainer: 'Example Corp <dev@example.com>',
     installedSize: 118240,
     title: 'Weather',
@@ -1029,9 +1029,9 @@ function mockResponse(
         const pkg = MOCK_PACKAGES.find((p) => p.path === path);
         if (!pkg) return { error: `no package at ${path}` };
         const phases: [string, string][] = [
-          ['verifying', 'Reading package metadata'],
-          ['installing', 'Running opkg install'],
-          ['registering', 'Refreshing app registry'],
+          ['verifying', 'Checking the package'],
+          ['installing', 'Installing'],
+          ['registering', 'Adding to the launcher'],
         ];
         const result = {
           package: pkg.package,

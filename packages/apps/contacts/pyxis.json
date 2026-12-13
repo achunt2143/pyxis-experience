@@ -20,6 +20,6 @@
     "priority": "optional",
     "architecture": "all",
     "maintainerEmail": "dev@pyxis.local",
-    "description": "Contact manager for Pyxis"
+    "description": "Keep people and their details"
   }
 }

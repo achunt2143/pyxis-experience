@@ -5,7 +5,6 @@ import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import {
   Badge,
   Button,
-  Collapsable,
   Divider,
   Dropdown,
   Input,
@@ -486,7 +485,7 @@ export function AccountRoster({
                                 onDelete(acct.user);
                               }}
                             >
-                              {busy ? 'Removing…' : 'Confirm'}
+                              {busy ? 'Removing…' : 'Remove'}
                             </Button>
                           </span>
                           <span data-account-cancel-delete={acct.user}>
@@ -529,10 +528,10 @@ export function PrivilegedAccessCard() {
     try {
       const ok = await revokePrivilege(appId);
       if (!ok) {
-        setErrorMsg(`Failed to lock privileged access for ${appId}.`);
+        setErrorMsg(`Failed to lock ${appId}.`);
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : `Failed to lock privileged access for ${appId}.`);
+      setErrorMsg(err instanceof Error ? installErrorText(err.message) : `Failed to lock ${appId}.`);
     } finally {
       setRevoking((prev) => (prev === appId ? null : prev));
     }
@@ -549,7 +548,7 @@ export function PrivilegedAccessCard() {
           variant="compact"
           hoverable={false}
           className="st-wrap-item"
-          title="Locked — system files outside your home folder are read-only"
+          title="System files"
           rightContent={
             <Badge
               content="Locked"
@@ -592,7 +591,7 @@ export function PrivilegedAccessCard() {
             padding: '10px 14px',
           }}
         >
-          <div style={fieldLabelStyle}>Recent privileged activity</div>
+          <div style={fieldLabelStyle}>Recent activity</div>
           <Divider />
           {recentAudit.map((entry) => (
             <div
@@ -614,19 +613,6 @@ export function PrivilegedAccessCard() {
           ))}
         </div>
       )}
-
-      <Collapsable
-        title="Details"
-        data-privilege-details=""
-        className="st-compact-collapsable"
-        style={{ width: '100%', maxWidth: '100%', minWidth: 0 }}
-      >
-        <p style={{ margin: '6px 0 0', fontSize: '0.78rem', color: 'var(--mochi-text-muted)', lineHeight: 1.45 }}>
-          Pyxis uses sudo for this. In Terminal, <code>sudo -l</code> lists the same rules, and{' '}
-          <code>/etc/sudoers.d/pyxis</code> holds them. Each unlock lasts 5 minutes for the requesting
-          app only and ends when the screen locks or you tap Lock.
-        </p>
-      </Collapsable>
     </div>
   );
 }
@@ -650,7 +636,7 @@ export function AppPermissionsCard() {
       })
       .catch((err) => {
         if (!mounted) return;
-        setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to load app capabilities.');
+        setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to load app permissions.');
       })
       .finally(() => {
         if (mounted) setLoading(false);
@@ -684,7 +670,7 @@ export function AppPermissionsCard() {
   if (loading) {
     return (
       <div data-app-permissions-card="" style={secondaryText}>
-        Loading app capabilities…
+        Loading…
       </div>
     );
   }
@@ -693,7 +679,7 @@ export function AppPermissionsCard() {
     return (
       <div data-app-permissions-card="" style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', minWidth: 0 }}>
         <AlertBanner message={errorMsg} dataAttr="data-app-permissions-error" />
-        {!errorMsg && <div style={secondaryText}>No installed apps declare Echo capabilities.</div>}
+        {!errorMsg && <div style={secondaryText}>No app permissions</div>}
       </div>
     );
   }
@@ -795,11 +781,11 @@ export function DisplayCard() {
             return;
           }
           if (Array.isArray(reply?.outputs)) setOutputs(reply.outputs);
-          else setErrorMsg('Could not read display outputs.');
+          else setErrorMsg('Couldn’t read displays.');
         })
         .catch((err) => {
           if (!mounted) return;
-          setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to load display outputs.');
+          setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to load displays.');
         })
         .finally(() => {
           if (mounted) setLoading(false);
@@ -829,7 +815,7 @@ export function DisplayCard() {
         setErrorMsg(res.error || `Failed to update display ${name}.`);
       } else if (Array.isArray(res?.outputs)) {
         setOutputs(res.outputs);
-        setSavedMsg(`Saved layout for ${name}`);
+        setSavedMsg(`Saved ${name}`);
       } else {
         setErrorMsg(`Failed to update display ${name}.`);
       }
@@ -843,7 +829,7 @@ export function DisplayCard() {
   if (loading) {
     return (
       <div data-display-card="" style={secondaryText}>
-        Loading display outputs…
+        Loading…
       </div>
     );
   }
@@ -852,7 +838,7 @@ export function DisplayCard() {
     return (
       <div data-display-card="" style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', minWidth: 0 }}>
         <AlertBanner message={errorMsg} dataAttr="data-display-error" />
-        {!errorMsg && <div style={secondaryText}>No active display outputs detected.</div>}
+        {!errorMsg && <div style={secondaryText}>No displays</div>}
       </div>
     );
   }
@@ -931,7 +917,7 @@ export function DisplayCard() {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', minWidth: 0 }}>
-              <span style={fieldLabelStyle}>Position (X, Y)</span>
+              <span style={fieldLabelStyle}>Position</span>
               <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', maxWidth: '100%', minWidth: 0 }}>
                 <NumberInput
                   label="X"
@@ -1008,7 +994,7 @@ export function PowerBrightnessCard() {
       if (typeof savedDnd === 'boolean') setDnd(savedDnd);
       if (bat) setBattery(bat);
       if (hwRes.status === 'rejected' || brightRes.status === 'rejected') {
-        setErrorMsg('Failed to load power and brightness preferences.');
+        setErrorMsg('Failed to load power settings.');
       }
     });
 
@@ -1095,7 +1081,7 @@ export function PowerBrightnessCard() {
         return;
       }
       setConfirmReset(false);
-      setResetStatus('System preferences restored to defaults.');
+      setResetStatus('Settings reset.');
       const [brightRes, dndRes] = await Promise.allSettled([
         getSetting(SETTING_KEYS.brightness),
         getSetting(SETTING_KEYS.dnd),
@@ -1121,8 +1107,8 @@ export function PowerBrightnessCard() {
   const batteryText = battery
     ? battery.present && typeof battery.level === 'number'
       ? `${battery.charging ? 'Charging' : 'On battery'} · ${battery.level}%`
-      : 'AC power (no battery detected)'
-    : 'Checking power source…';
+      : 'Plugged in'
+    : 'Checking…';
 
   return (
     <div data-power-brightness-card="" style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', minWidth: 0 }}>
@@ -1145,7 +1131,7 @@ export function PowerBrightnessCard() {
         </div>
         {!backlightSupported && (
           <div style={secondaryText}>
-            Virtual display detected: preference saved (hardware backlight unavailable).
+            No backlight control on this display.
           </div>
         )}
       </div>
@@ -1155,7 +1141,6 @@ export function PowerBrightnessCard() {
         hoverable={false}
         className="st-wrap-item"
         title="Do Not Disturb"
-        subtitle="Silence pop-up notifications while working."
         rightContent={
           <Toggle
             key={dndRevertKey}
@@ -1184,7 +1169,7 @@ export function PowerBrightnessCard() {
         hoverable={false}
         className="st-wrap-item"
         title="Reset settings"
-        subtitle="Restore all system settings to factory defaults."
+        subtitle="Restores system defaults."
         rightContent={
           !confirmReset ? (
             <Button
@@ -1195,7 +1180,7 @@ export function PowerBrightnessCard() {
                 setConfirmReset(true);
               }}
             >
-              Reset Settings
+              Reset
             </Button>
           ) : (
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: '100%' }}>
@@ -1205,7 +1190,7 @@ export function PowerBrightnessCard() {
                 data-system-reset-confirm=""
                 onClick={() => void handleReset()}
               >
-                {resetting ? 'Resetting…' : 'Confirm Reset'}
+                {resetting ? 'Resetting…' : 'Reset'}
               </Button>
               <Button disabled={resetting} data-system-reset-cancel="" onClick={() => setConfirmReset(false)}>
                 Cancel
@@ -1262,7 +1247,7 @@ export function NetworkConfigCard() {
       setWirelessAvailable(scan.wirelessAvailable);
     } catch (err) {
       if (!mountedRef.current) return;
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to load network configuration.');
+      setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to load network settings.');
     }
   }, []);
 
@@ -1283,7 +1268,7 @@ export function NetworkConfigCard() {
       if (!mountedRef.current) return;
       setWifiList(scan.networks);
       setWirelessAvailable(scan.wirelessAvailable);
-      setStatusMsg(scan.wirelessAvailable ? `Found ${scan.networks.length} wireless networks` : 'No Wi-Fi adapter detected');
+      setStatusMsg(scan.wirelessAvailable ? `${scan.networks.length} networks found` : 'No Wi-Fi adapter');
     } catch (err) {
       if (!mountedRef.current) return;
       setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to scan Wi-Fi networks.');
@@ -1301,7 +1286,7 @@ export function NetworkConfigCard() {
       const res = await connectWifi(selectedSsid.trim(), wifiPassword);
       if (!mountedRef.current) return;
       if (res.success) {
-        setStatusMsg(res.message || `Saved Wi-Fi profile for ${selectedSsid}`);
+        setStatusMsg(res.message || `Saved ${selectedSsid}`);
         setWifiPassword('');
         await refresh();
       } else {
@@ -1323,14 +1308,14 @@ export function NetworkConfigCard() {
       const res = await disconnectWifi();
       if (!mountedRef.current) return;
       if (res.success) {
-        setStatusMsg('Disconnected wireless session');
+        setStatusMsg('Disconnected');
         await refresh();
       } else {
-        setErrorMsg('Failed to disconnect wireless session.');
+        setErrorMsg('Failed to disconnect.');
       }
     } catch (err) {
       if (!mountedRef.current) return;
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to disconnect wireless session.');
+      setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to disconnect.');
     } finally {
       if (mountedRef.current) setBusy(false);
     }
@@ -1435,7 +1420,7 @@ export function NetworkConfigCard() {
         </div>
         <Divider />
         {!wirelessAvailable && wifiList.length === 0 ? (
-          <div style={secondaryText}>No wireless interface available on this device.</div>
+          <div style={secondaryText}>No Wi-Fi adapter</div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 }}>
             {wifiList.map((net) => {
@@ -1461,7 +1446,7 @@ export function NetworkConfigCard() {
             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '4px', minWidth: 0 }}>
               <Input
                 type="text"
-                placeholder="SSID"
+                placeholder="Network name"
                 aria-label="Wi-Fi network name"
                 data-wifi-ssid-input=""
                 value={selectedSsid}
@@ -1476,8 +1461,8 @@ export function NetworkConfigCard() {
               />
               <Input
                 type="password"
-                placeholder="Passphrase"
-                aria-label="Wi-Fi passphrase"
+                placeholder="Password"
+                aria-label="Wi-Fi password"
                 data-wifi-password=""
                 value={wifiPassword}
                 onChange={(e) => setWifiPassword(e.target.value)}
@@ -1512,7 +1497,7 @@ export function NetworkConfigCard() {
           {gateway && <span style={secondaryText}>Gateway: {gateway}</span>}
         </div>
         {interfaces.length === 0 ? (
-          <div style={secondaryText}>No interfaces reported.</div>
+          <div style={secondaryText}>No interfaces</div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 }}>
             {interfaces.map((iface) => (
@@ -1547,11 +1532,11 @@ export function NetworkConfigCard() {
         style={mochiCardStyle}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
-          <span style={fieldLabelStyle}>DNS NAMESERVERS</span>
+          <span style={fieldLabelStyle}>DNS servers</span>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}>
             <Input
               type="text"
-              aria-label="DNS nameservers"
+              aria-label="DNS servers"
               aria-invalid={dnsInvalid || undefined}
               data-net-dns-input=""
               value={dnsInput}
@@ -1574,16 +1559,16 @@ export function NetworkConfigCard() {
               }}
             />
             <Button data-net-dns-save="" disabled={busy} onClick={() => void handleSaveDns()}>
-              Save DNS
+              Save
             </Button>
           </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
-          <span style={fieldLabelStyle}>DEVICE HOSTNAME</span>
+          <span style={fieldLabelStyle}>Hostname</span>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}>
             <Input
               type="text"
-              aria-label="Device hostname"
+              aria-label="Hostname"
               aria-invalid={hostnameInvalid || undefined}
               data-net-hostname-input=""
               value={hostnameInput}
@@ -1606,7 +1591,7 @@ export function NetworkConfigCard() {
               }}
             />
             <Button data-net-hostname-save="" disabled={busy} onClick={() => void handleSaveHostname()}>
-              Save Hostname
+              Save
             </Button>
           </div>
         </div>
@@ -1642,7 +1627,7 @@ export function SystemDiagnosticsCard() {
       setServices(svcs);
     } catch (err) {
       if (!mountedRef.current) return;
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to load storage and service diagnostics.');
+      setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to load storage and services.');
     } finally {
       if (mountedRef.current) setLoading(false);
     }
@@ -1659,15 +1644,14 @@ export function SystemDiagnosticsCard() {
   if (loading && partitions.length === 0 && services.length === 0 && !errorMsg) {
     return (
       <div data-diagnostics-card="" style={secondaryText}>
-        Checking storage and services…
+        Loading…
       </div>
     );
   }
 
   return (
     <div data-diagnostics-card="" style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%', minWidth: 0 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-        <span style={fieldLabelStyle}>STORAGE &amp; SERVICES</span>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '8px' }}>
         <Button data-diagnostics-refresh="" disabled={loading} onClick={() => void load()}>
           {loading ? 'Refreshing…' : 'Refresh'}
         </Button>
@@ -1700,7 +1684,7 @@ export function SystemDiagnosticsCard() {
 
       {services.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', width: '100%', minWidth: 0 }}>
-          <div style={{ ...fieldLabelStyle, padding: '2px 2px 0' }}>ECHO SERVICES ({services.length})</div>
+          <div style={{ ...fieldLabelStyle, padding: '2px 2px 0' }}>Services ({services.length})</div>
           {services.map((svc) => (
             <Item
               key={svc.destination || svc.name}

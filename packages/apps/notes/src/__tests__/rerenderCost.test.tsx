@@ -121,7 +121,7 @@ describe.skipIf(!enabled).each([50, 200])('Notes re-render cost, %i notes', (n) 
     });
 
     measure(`${n} notes, pin toggle`, m, () => {
-      const pin = titled(host, 'Pin Note to Top') ?? titled(host, 'Unpin Note');
+      const pin = titled(host, 'Pin') ?? titled(host, 'Unpin');
       act(() => {
         fireEvent.click(pin);
       });

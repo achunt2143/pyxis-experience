@@ -118,7 +118,7 @@ describe('Settings → Updates: the page', () => {
     expect(stateOf()).toBe('idle');
     expect(text(m!.host, '[data-update="version"]')).toContain('0.7.0-alpha7');
     expect(text(m!.host, '[data-update="channel"]')).toContain('Dev');
-    expect(text(m!.host, '[data-update-headline]')).toBe('Pyxis is up to date.');
+    expect(text(m!.host, '[data-update-headline]')).toBe('Up to date');
     expect($$(m!.host, '[data-update-history]').map((r) => r.dataset.updateHistory)).toEqual(['installed']);
     expect($(m!.host, '[data-update-channel="dev"]')!.getAttribute('aria-checked')).toBe('true');
     expect($(m!.host, '[data-update-channel="stable"]')!.getAttribute('aria-checked')).toBe('false');
@@ -190,7 +190,7 @@ describe('Settings → Updates: the page', () => {
     await open();
     expect(stateOf()).toBe('ready');
     await click(action('restart')!);
-    expect(document.body.textContent).toContain('Restart to Update?');
+    expect(document.body.textContent).toContain('Restart to update?');
     expect(callsTo('power', 'reboot')).toHaveLength(0);
     const confirm = $$(document.body, '[role="dialog"] button').find((b) => b.textContent!.includes('Restart'))!;
     await click(confirm);

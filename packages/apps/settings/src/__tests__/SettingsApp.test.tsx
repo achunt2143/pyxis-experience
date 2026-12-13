@@ -118,9 +118,8 @@ describe('Settings: Network', () => {
     m = await mountSettings();
     await openSection(m.host, 'network');
     const stage = $(m.host, '[data-settings-stage]')!;
-    expect(stage.textContent).toContain('Connected to Network');
-    expect(stage.textContent).toContain('Active connection via wifi');
-    expect(stage.textContent).toContain('GeckoNet');
+    expect(stage.textContent).toContain('Connected to GeckoNet');
+    expect(stage.textContent).toContain('wifi');
   });
 
   it('says Disconnected when it is, and clears spinner with an error when the service gives no answer or rejects', async () => {
@@ -128,15 +127,15 @@ describe('Settings: Network', () => {
     m = await mountSettings();
     await openSection(m.host, 'network');
     expect(visibleText($(m.host, '[data-settings-stage]')!)).toContain('Disconnected');
-    expect($(m.host, '[data-settings-stage]')!.textContent).toContain('Wired Connection');
+    expect($(m.host, '[data-settings-stage]')!.textContent).toContain('Disconnected');
     m.unmount();
 
     echo.network = null;
     m = await mountSettings();
     await openSection(m.host, 'network');
-    expect(visibleText($(m.host, '[data-settings-stage]')!)).not.toContain('Detecting network hardware');
+    expect(visibleText($(m.host, '[data-settings-stage]')!)).not.toContain('Loading…');
     expect(visibleText($(m.host, '[data-settings-stage]')!)).not.toContain('Connected');
-    expect($(m.host, '[data-network-error][role="alert"]')!.textContent).toContain('did not answer');
+    expect($(m.host, '[data-network-error][role="alert"]')!.textContent).toContain('didn’t answer');
     m.unmount();
 
     const { echoClient } = await import('../../../../app-sdk/src/EchoClient');
@@ -148,7 +147,7 @@ describe('Settings: Network', () => {
     });
     m = await mountSettings();
     await openSection(m.host, 'network');
-    expect(visibleText($(m.host, '[data-settings-stage]')!)).not.toContain('Detecting network hardware');
+    expect(visibleText($(m.host, '[data-settings-stage]')!)).not.toContain('Loading…');
     expect($(m.host, '[data-network-error][role="alert"]')!.textContent).toContain('network down');
   });
 });
@@ -173,7 +172,7 @@ describe('Settings: About', () => {
     m = await mountSettings();
     await openSection(m.host, 'about');
     expect($$(m.host, '[data-about]').every((r) => r.textContent!.includes('unknown'))).toBe(true);
-    expect(visibleText($(m.host, '[data-settings-stage]')!)).toContain("The system service didn't answer.");
+    expect(visibleText($(m.host, '[data-settings-stage]')!)).toContain("Couldn't read system information.");
   });
 
   it('asks the system while the answer is in flight, and the answer fills in without reopening', async () => {
@@ -186,10 +185,10 @@ describe('Settings: About', () => {
     mocked.mockImplementation(async (s, i, method, args) => (s === 'system' && method === 'getInfo' ? answer : impl(s, i, method, args)));
     m = await mountSettings();
     await openSection(m.host, 'about');
-    expect(visibleText($(m.host, '[data-settings-stage]')!)).toContain('Asking the system');
+    expect(visibleText($(m.host, '[data-settings-stage]')!)).toContain('Loading…');
     await act(async () => release(original));
     await settle();
-    expect(visibleText($(m.host, '[data-settings-stage]')!)).not.toContain('Asking the system');
+    expect(visibleText($(m.host, '[data-settings-stage]')!)).not.toContain('Loading…');
     expect(visibleText($(m.host, '[data-settings-stage]')!)).not.toContain("didn't answer");
     expect($$(m.host, '[data-about]')).toHaveLength(6);
   });
@@ -201,20 +200,20 @@ describe('Settings: System', () => {
     await openSection(m.host, 'system');
     const restart = $$(m.host, 'button').find((b) => b.textContent === 'Restart')!;
     await click(restart);
-    expect(document.body.textContent).toContain('Restart System?');
+    expect(document.body.textContent).toContain('Restart?');
     expect(callsTo('power', 'reboot')).toHaveLength(0);
 
     const confirm = $$(document.body, 'button').find((b) => b.textContent!.includes('Restart') && b !== restart)!;
     await click(confirm);
     expect(callsTo('power', 'reboot')).toHaveLength(1);
-    expect(visibleText($(m.host, '[data-settings-stage]')!)).toContain('Rebooting system...');
+    expect(visibleText($(m.host, '[data-settings-stage]')!)).toContain('Restarting…');
   });
 
   it('does nothing when the confirmation is cancelled', async () => {
     m = await mountSettings();
     await openSection(m.host, 'system');
-    await click($$(m.host, 'button').find((b) => b.textContent === 'Shut Down')!);
-    expect(document.body.textContent).toContain('Shut Down System?');
+    await click($$(m.host, 'button').find((b) => b.textContent === 'Shut down')!);
+    expect(document.body.textContent).toContain('Shut down?');
     await click($$(document.body, 'button').find((b) => b.textContent!.includes('Cancel'))!);
     expect(callsTo('power', 'shutdown')).toHaveLength(0);
     expect(visibleText($(m.host, '[data-settings-stage]')!)).not.toContain('Shutting down');
@@ -224,7 +223,7 @@ describe('Settings: System', () => {
     m = await mountSettings();
     await openSection(m.host, 'system');
     await click($$(m.host, 'button').find((b) => b.textContent === 'Restart')!);
-    expect(document.body.textContent).toContain('Restart System?');
+    expect(document.body.textContent).toContain('Restart?');
     await act(async () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     });
@@ -236,21 +235,17 @@ describe('Settings: System', () => {
     m = await mountSettings();
     await openSection(m.host, 'system');
     await click($$(m.host, 'button').find((b) => b.textContent === 'Sleep')!);
-    expect(document.body.textContent).toContain('Suspend System?');
-    expect(document.body.textContent).toContain('low-power sleep mode');
+    expect(document.body.textContent).toContain('Sleep?');
   });
 
-  it('shows the Privileged access groupbox with sudo Details disclosure', async () => {
+  it('shows the Privileged access groupbox', async () => {
     m = await mountSettings();
     await openSection(m.host, 'system');
     const stage = $(m.host, '[data-settings-stage]')!;
     expect(stage.textContent).toContain('PRIVILEGED ACCESS');
     const card = $(m.host, '[data-privilege-card]');
     expect(card).not.toBeNull();
-    const details = $(m.host, '[data-privilege-details]');
-    expect(details).not.toBeNull();
-    expect(details!.textContent).toContain('sudo -l');
-    expect(details!.textContent).toContain('/etc/sudoers.d/pyxis');
+    expect($(m.host, '[data-privilege-details]')).toBeNull();
   });
 
   it('shows App permissions and toggles capabilities via nova.SetPermission', async () => {
@@ -281,7 +276,7 @@ describe('Settings: System', () => {
     const host = m.host;
     await openSection(host, 'system');
     const stage = $(host, '[data-settings-stage]')!;
-    expect(stage.textContent).toContain('DISPLAY & OUTPUTS');
+    expect(stage.textContent).toContain('DISPLAYS');
     await vi.waitFor(() => {
       expect($(host, '[data-display-scale="eDP-1:1.5"]')).not.toBeNull();
     });
@@ -340,7 +335,7 @@ describe('Settings: Sound', () => {
   it('plays the test tone as the notification sound', async () => {
     m = await mountSettings();
     await openSection(m.host, 'sound');
-    await click($$(m.host, 'button').find((b) => b.textContent!.includes('Play Test Tone'))!);
+    await click($$(m.host, 'button').find((b) => b.textContent!.includes('Play test tone'))!);
     expect(callsTo('sound', 'play').at(-1)?.args).toEqual({ name: 'notification' });
   });
 
@@ -348,8 +343,8 @@ describe('Settings: Sound', () => {
     echo.volume = null;
     m = await mountSettings();
     await openSection(m.host, 'sound');
-    expect(visibleText($(m.host, '[data-settings-stage]')!)).toContain('No audio output is available.');
-    expect(visibleText($(m.host, '[data-settings-stage]')!)).not.toContain('Play Test Tone');
+    expect(visibleText($(m.host, '[data-settings-stage]')!)).toContain('No audio output');
+    expect(visibleText($(m.host, '[data-settings-stage]')!)).not.toContain('Play test tone');
   });
 
   it('controls microphone input mute, default input device, and system sound previews', async () => {
@@ -580,12 +575,12 @@ describe('Settings: Wave A reliability, validation, confirmations & a11y', () =>
   it('uses warning tone & confirmType on powerDialog and Escape cancels Reset Settings cleanly', async () => {
     m = await mountSettings();
     await openSection(m.host, 'system');
-    const shutdownBtn = $$(m.host, 'button').find((b) => b.textContent === 'Shut Down')!;
+    const shutdownBtn = $$(m.host, 'button').find((b) => b.textContent === 'Shut down')!;
     await click(shutdownBtn);
     const dialog = document.body.querySelector<HTMLElement>('[role="dialog"]')!;
     expect(dialog.dataset.tone).toBe('warning');
     expect(dialog.className).toContain('mochi-dialog--warning');
-    const confirmPowerBtn = $$(document.body, '[role="dialog"] button').find((b) => b.textContent!.includes('Shut Down'))!;
+    const confirmPowerBtn = $$(document.body, '[role="dialog"] button').find((b) => b.textContent!.includes('Shut down'))!;
     expect(confirmPowerBtn.className).not.toContain('affirmative');
     await click($$(document.body, '[role="dialog"] button').find((b) => b.textContent!.includes('Cancel'))!);
 
@@ -644,7 +639,7 @@ describe('Settings: Wave A reliability, validation, confirmations & a11y', () =>
     });
     await settle();
     await click($(m.host, '[data-privilege-revoke="files"]')!);
-    expect($(m.host, '[data-privilege-error][role="alert"]')!.textContent).toContain('Failed to lock privileged access');
+    expect($(m.host, '[data-privilege-error][role="alert"]')!.textContent).toContain('Failed to lock files');
 
     await slideTo($(m.host, '[data-system-brightness]')!, 35);
     expect($(m.host, '[data-power-error][role="alert"]')!.textContent).toContain('backlight error');

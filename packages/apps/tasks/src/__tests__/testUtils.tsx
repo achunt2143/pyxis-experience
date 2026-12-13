@@ -65,7 +65,7 @@ export const $$ = (host: HTMLElement, selector: string) => [...host.querySelecto
 export const rows = (host: HTMLElement) => $$(host, '.tasks-row');
 export const rowTexts = (host: HTMLElement) => rows(host).map((r) => $(r, '.tasks-row-text')!.textContent);
 export const draftInput = (host: HTMLElement) =>
-  $(host, 'input[placeholder="Add a task and press Enter…"]') as HTMLInputElement;
+  $(host, 'input[placeholder="New task"]') as HTMLInputElement;
 export const nameInput = (host: HTMLElement) => $(host, 'input[placeholder="Task name"]') as HTMLInputElement;
 export const notesArea = (host: HTMLElement) => $(host, 'textarea') as HTMLTextAreaElement;
 export const buttonText = (host: HTMLElement, text: string) =>

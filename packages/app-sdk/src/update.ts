@@ -138,7 +138,7 @@ export function updateErrorText(err: unknown): string {
   const raw = err instanceof Error ? err.message : typeof err === 'string' ? err : '';
   const text = installErrorText(raw);
   // The bridge wraps the service's error as `Method failed: <text>`.
-  return text.replace(/^Method failed:\s*/, '').trim() || 'The update service did not answer.';
+  return text.replace(/^Method failed:\s*/, '').trim() || 'Update failed.';
 }
 
 /** The service's answer to a call that must succeed: `{ok: true}`, else it throws the service's error text. */

@@ -487,9 +487,9 @@ export const LockScreen: React.FC<LockScreenProps> = ({ session, notifications, 
     phase === 'wait' && model.retryAtMs !== null
       ? `Try again in ${formatWait(waitSecondsLeft(model.retryAtMs, shownNow))}`
       : model.notQuite
-        ? 'Not quite. Try again.'
+        ? 'Wrong password'
         : model.unconfirmed
-          ? 'Could not confirm unlock. Please try again.'
+          ? "Couldn't unlock"
           : '';
 
   const submit = () => send({ type: 'key', key: 'Enter', now: Date.now() });
@@ -544,17 +544,15 @@ export const LockScreen: React.FC<LockScreenProps> = ({ session, notifications, 
         <div className="lock-orb" aria-hidden="true" />
         {name === 'no-password' ? (
           <>
-            <div>Press Enter to unlock</div>
+            <div>Press Enter</div>
             {model.unconfirmed ? (
               <div className="lock-hint-sub lock-hint-warn" role="status" aria-live="polite" data-lock-message="">
-                Could not confirm unlock. Please try again.
+                Couldn&apos;t unlock
               </div>
-            ) : (
-              <div className="lock-hint-sub">Set a password in Settings → Users to protect this screen</div>
-            )}
+            ) : null}
           </>
         ) : (
-          <div>Just type to unlock</div>
+          <div>Just type</div>
         )}
       </div>
 

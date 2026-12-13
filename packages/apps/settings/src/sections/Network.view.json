@@ -3,10 +3,10 @@
   "kind": "pyxis.Control",
   "published": { "status": null, "loadState": "loading", "error": "" },
   "components": [
-    { "kind": "Settings.Groupbox", "title": "Connection status", "glyph": "Wifi", "glyphColor": "#10b981", "components": [
+    { "kind": "Settings.Groupbox", "title": "Connection", "glyph": "Wifi", "glyphColor": "#10b981", "components": [
       { "name": "loading", "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:8px;padding:12px 0", "components": [
         { "kind": "remochi.Spinner", "styleType": "light", "size": "normal" },
-        { "kind": "pyxis.Control", "tag": "span", "classes": "st-secondary", "content": "Detecting network hardware…" }
+        { "kind": "pyxis.Control", "tag": "span", "classes": "st-secondary", "content": "Loading…" }
       ] },
       { "name": "errorRow", "kind": "pyxis.Control", "classes": "st-error st-alert-banner", "showing": false },
       { "name": "panel", "kind": "pyxis.Control", "classes": "st-mochi-card", "showing": false, "components": [
@@ -18,22 +18,10 @@
             { "name": "headline", "kind": "pyxis.Control", "style": "font-weight:700;font-size:0.92rem;overflow-wrap:anywhere" },
             { "name": "detail", "kind": "pyxis.Control", "classes": "st-secondary" }
           ] }
-        ] },
-        { "kind": "remochi.Divider" },
-        { "kind": "pyxis.Control", "style": "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(160px, 100%), 1fr));gap:12px;font-size:0.82rem;width:100%;min-width:0", "components": [
-          { "kind": "pyxis.Control", "style": "min-width:0", "components": [
-            { "kind": "pyxis.Control", "tag": "span", "classes": "st-field-label", "content": "NETWORK NAME (SSID)" },
-            { "name": "ssid", "kind": "pyxis.Control", "style": "margin-top:2px;font-weight:500;overflow-wrap:anywhere" }
-          ] },
-          { "kind": "pyxis.Control", "style": "min-width:0", "components": [
-            { "kind": "pyxis.Control", "tag": "span", "classes": "st-field-label", "content": "INTERFACE TYPE" },
-            { "name": "iface", "kind": "pyxis.Control", "style": "margin-top:2px;font-weight:500;overflow-wrap:anywhere" }
-          ] }
         ] }
       ] }
     ] },
-    { "kind": "Settings.Groupbox", "title": "Wi-Fi, interfaces & DNS", "glyph": "Globe", "glyphColor": "#0ea5e9", "components": [
-      { "kind": "pyxis.Control", "classes": "st-secondary", "content": "Scan and join Wi-Fi networks, inspect interfaces, and configure DNS or hostname." },
+    { "kind": "Settings.Groupbox", "title": "Configuration", "glyph": "Globe", "glyphColor": "#0ea5e9", "components": [
       { "name": "networkConfig", "kind": "Settings.NetworkConfigCard" }
     ] }
   ]

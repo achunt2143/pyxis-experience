@@ -17,10 +17,6 @@ export type Named = {
   headline: Instance<"pyxis.Control">;
   /** pyxis.Control */
   detail: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  ssid: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  iface: Instance<"pyxis.Control">;
   /** Settings.NetworkConfigCard */
   networkConfig: Instance<"Settings.NetworkConfigCard">;
 };

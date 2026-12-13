@@ -34,9 +34,9 @@ export function pageState(info: UpdateState | null | undefined, op: PendingOp): 
 }
 
 export const CHANNELS: ReadonlyArray<{ id: UpdateChannel; label: string; hint: string }> = [
-  { id: 'stable', label: 'Stable', hint: 'Releases that have had the longest time in testing' },
-  { id: 'beta', label: 'Beta', hint: 'Tested builds, a little ahead of stable' },
-  { id: 'dev', label: 'Dev', hint: 'Every build as soon as it is made; expect rough edges' },
+  { id: 'stable', label: 'Stable', hint: 'Most tested' },
+  { id: 'beta', label: 'Beta', hint: 'Ahead of stable' },
+  { id: 'dev', label: 'Dev', hint: 'Every build; may break' },
 ];
 
 export function channelLabel(channel: string): string {
@@ -70,11 +70,11 @@ export function headline(state: UpdatePageState, info: UpdateState | null | unde
   const next = info?.available?.version ?? '';
   switch (state) {
     case 'asking':
-      return 'Asking the system…';
+      return 'Loading…';
     case 'unavailable':
       return 'The update service didn’t answer.';
     case 'idle':
-      return 'Pyxis is up to date.';
+      return 'Up to date';
     case 'checking':
       return 'Checking for updates…';
     case 'available':
@@ -82,7 +82,7 @@ export function headline(state: UpdatePageState, info: UpdateState | null | unde
     case 'downloading':
       return `Installing Pyxis ${next}…`;
     case 'ready':
-      return `Pyxis ${next} is ready. Restart to start using it.`;
+      return `Pyxis ${next} is ready.`;
     case 'error':
       return 'The last check didn’t finish.';
   }
@@ -96,9 +96,7 @@ export function rolledBackText(rb: RolledBack): string {
 }
 
 export function rolledBackDetail(rb: RolledBack): string {
-  return rb.from
-    ? `${rb.from} was installed but didn’t pass its start-up check, so the previous version was restored. Your files and settings are unchanged.`
-    : 'The new version didn’t pass its start-up check, so the previous version was restored. Your files and settings are unchanged.';
+  return `${rb.from ? `${rb.from} didn’t start. ` : ''}Your files and settings are unchanged.`;
 }
 
 const RESULT_WORD: Record<UpdateHistoryEntry['result'], string> = {
@@ -135,7 +133,7 @@ export function sizeText(bytes: number | null | undefined): string {
 
 /** The power dialog's words when it is asking about restarting into an update. */
 export const RESTART_COPY = {
-  title: 'Restart to Update?',
+  title: 'Restart to update?',
   confirm: 'Restart',
-  body: 'Pyxis will close your apps and restart to start the new version. If it doesn’t start properly, it goes back to the version you have now.',
+  body: 'Open apps will close. If the new version doesn’t start, Pyxis goes back to this one.',
 } as const;
