@@ -2,6 +2,7 @@ import { view, type Component } from '@duyojs/duyo';
 import spec from './SummaryPage.view.json';
 import type { CodeBehind } from './SummaryPage.view.gen';
 import './Fact';
+import './Field';
 
 export interface SummaryInfo {
   mode: 'live' | 'first-boot';
@@ -21,12 +22,14 @@ export interface SummaryInfo {
   canGo: boolean;
   busy: boolean;
   error: string;
+  /** Finish was pressed without the model typed: mark the field. */
+  confirmMissed?: boolean;
 }
 
 /**
- * The last page before the work starts. Live: names the disk, says everything on it will be
- * erased, and enables Install only once the user has typed the disk's model. First boot:
- * no disk, and the button creates the account. Raises onConfirmText {value} and onGo.
+ * The Wizard's last step, Review. Live: names the disk, says everything on it will be erased,
+ * and asks for the disk's model typed back; the Wizard's Finish starts the install only then.
+ * First boot: no disk, and Finish creates the account. Raises onConfirmText {value}.
  */
 export default view(spec, {
   create() {
@@ -37,20 +40,10 @@ export default view(spec, {
     this.doConfirmText({ value: String(event['value'] ?? '') });
     return true;
   },
-  goTap() {
-    const info = this.info as Partial<SummaryInfo>;
-    if (info.canGo && !info.busy) this.doGo();
-    return true;
-  },
   infoChanged() {
     const info = this.info as Partial<SummaryInfo>;
     const live = info.mode !== 'first-boot';
     const $ = this.$;
-    $.lead.setContent(
-      live
-        ? 'Check these choices. Nothing has been written yet.'
-        : 'Check these choices. Your account is made when you continue, and the computer restarts.'
-    );
     $.disk.setShowing(live);
     $.enc.setShowing(live);
     $.disk.setText(info.diskName ?? '');
@@ -62,21 +55,19 @@ export default view(spec, {
     $.keyboard.setText(info.keyboard ?? '');
     $.zone.setText(info.timezone ?? '');
     $.erase.setShowing(live);
+    $.firstBootNote.setShowing(!live);
     $.eraseText.setContent(
-      `Everything on ${info.diskName ?? 'the disk'} (${info.diskDetail ?? ''}) will be erased. This cannot be undone.`
+      `Everything on ${info.diskName ?? 'the disk'} (${info.diskDetail ?? ''}) will be erased.`
     );
-    $.confirmLabel.setContent(`To continue, type the disk's model exactly: ${info.model ?? ''}`);
-    if ($.confirm.value !== (info.confirm ?? '')) $.confirm.setValue(info.confirm ?? '');
-    $.confirm.setPlaceholder(info.model ?? '');
-    $.confirm.setDisabled(Boolean(info.busy));
+    $.confirm.setLabel(`Type “${info.model ?? ''}” to confirm`);
+    $.confirm.setText(info.confirm ?? '');
+    $.confirm.setPrompt(info.model ?? '');
+    $.confirm.setInvalid(Boolean(info.confirmMissed) && !info.canGo);
+    $.confirm.setHint(info.confirmMissed && !info.canGo ? 'Doesn’t match yet.' : '');
     const error = info.error ?? '';
     $.errorRow.setShowing(error !== '');
     $.errorRow.setAttributes(error !== '' ? { role: 'alert', 'data-setup-error': true } : {});
     $.errorText.setContent(error);
-    const canGo = Boolean(info.canGo) && !info.busy;
-    $.go.setDisabled(!canGo);
-    $.go.setAttributes({ 'data-setup-install': true, 'aria-disabled': !canGo });
-    $.goLabel.setContent(live ? 'Install Pyxis' : 'Create account and restart');
     $.busy.setShowing(Boolean(info.busy));
   },
 } satisfies CodeBehind);

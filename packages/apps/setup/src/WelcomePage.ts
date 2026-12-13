@@ -1,6 +1,7 @@
 import { view } from '@duyojs/duyo';
 import type { SetupMode } from '@pyxis/app-sdk';
 import spec from './WelcomePage.view.json';
+import iconUrl from '../assets/icon.png';
 import type { CodeBehind } from './WelcomePage.view.gen';
 
 export interface WelcomeInfo {
@@ -8,11 +9,15 @@ export interface WelcomeInfo {
   version: string;
 }
 
-/** The first page. Live mode also offers "Try Pyxis" (raises onTry); Next is the app's footer. */
+/** The first page, outside the Wizard: Install / Get started (raises onStart), and in live mode Try Pyxis (onTry). */
 export default view(spec, {
   create() {
     this.inherited();
     this.infoChanged();
+  },
+  startTap() {
+    this.doStart();
+    return true;
   },
   tryTap() {
     this.doTry();
@@ -22,12 +27,12 @@ export default view(spec, {
     const { mode, version } = this.info as Partial<WelcomeInfo>;
     const live = mode === 'live';
     const $ = this.$;
-    $.heading.setContent(live ? 'Install Pyxis' : 'Welcome to Pyxis');
-    $.lead.setContent(
-      live
-        ? `This will install Pyxis${version ? ` ${version}` : ''} on this computer. It takes a few minutes, and you choose the disk before anything is written.`
-        : 'This computer is almost ready. Choose your language and keyboard, then make the account you will sign in with.'
-    );
-    $.tryRow.setShowing(live);
+    $.heading.setContent('Pyxis');
+    $.lead.setContent(version ? `Version ${version}` : '');
+    $.lead.setShowing(Boolean(version));
+    $.icon.setSrc(iconUrl);
+    $.icon.setAlt('');
+    $.startLabel.setContent(live ? 'Install' : 'Get started');
+    $.try.setShowing(live);
   },
 } satisfies CodeBehind);

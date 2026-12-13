@@ -1,20 +1,21 @@
 {
   "name": "Setup.Welcome",
-  "kind": "pyxis.Control",
-  "classes": "su-page",
+  "kind": "remochi.FloatingPanel",
+  "shape": "drop",
+  "classes": "su-stage",
   "published": { "info": {} },
-  "events": { "onTry": "" },
+  "events": { "onStart": "", "onTry": "" },
   "components": [
-    { "kind": "pyxis.Control", "classes": "su-hero", "components": [
-      { "kind": "pyxis.Control", "classes": "su-drop", "components": [
-        { "kind": "pyxis.Icon", "icon": "Droplet", "size": 34 }
-      ] },
-      { "name": "heading", "kind": "pyxis.Control", "tag": "h2", "classes": "su-h su-h-big" },
-      { "name": "lead", "kind": "pyxis.Control", "tag": "p", "classes": "su-lead" }
-    ] },
-    { "name": "tryRow", "kind": "pyxis.Control", "classes": "su-try", "showing": false, "components": [
-      { "kind": "pyxis.Control", "tag": "p", "classes": "su-muted", "content": "Not ready to install? Try Pyxis from this medium first. Nothing is changed on this computer, and you can install later from the launch bar." },
-      { "name": "try", "kind": "remochi.Button", "variant": "normal", "content": "Try Pyxis", "ontap": "tryTap", "attributes": { "data-setup-try": true } }
+    { "kind": "pyxis.Control", "classes": "su-stage-body", "components": [
+      { "name": "icon", "kind": "pyxis.Control", "tag": "img", "style": "width:96px;height:96px" },
+      { "name": "heading", "kind": "pyxis.Control", "tag": "h2", "classes": "mochi-wizard-title" },
+      { "name": "lead", "kind": "pyxis.Control", "classes": "mochi-wizard-description" },
+      { "kind": "pyxis.Control", "style": "display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px", "components": [
+        { "name": "try", "kind": "remochi.Button", "variant": "normal", "content": "Try Pyxis", "ontap": "tryTap", "showing": false, "attributes": { "data-setup-try": true } },
+        { "name": "start", "kind": "remochi.Button", "variant": "affirmative", "ontap": "startTap", "attributes": { "data-setup-start": true }, "components": [
+          { "name": "startLabel", "kind": "pyxis.Control", "tag": "span" }
+        ] }
+      ] }
     ] }
   ]
 }

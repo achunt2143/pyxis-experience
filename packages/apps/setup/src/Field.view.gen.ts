@@ -5,8 +5,8 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 export type Named = {
   /** pyxis.Control */
   caption: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  input: Instance<"pyxis.Control">;
+  /** remochi.Input */
+  input: Instance<"remochi.Input">;
   /** pyxis.Control */
   message: Instance<"pyxis.Control">;
 };

@@ -3,7 +3,6 @@ import type { SetupStep } from '@pyxis/app-sdk';
 import spec from './ProgressPage.view.json';
 import { STEP_LABELS } from './model';
 import type { CodeBehind } from './ProgressPage.view.gen';
-import './StepRow';
 
 export interface ProgressInfo {
   /** The steps this run walks, in order. */
@@ -18,7 +17,10 @@ export interface ProgressInfo {
   accountOnly: boolean;
 }
 
-/** Progress from `SetupProgress`: a bar, and the steps with where it is. Raises onBack after a failure. */
+/**
+ * Progress from `SetupProgress`, on one Remochi panel: the spinner, the step being done in the
+ * Wizard's title type, where it is in the run, and the bar. Raises onBack after a failure.
+ */
 export default view(spec, {
   create() {
     this.inherited();
@@ -28,29 +30,29 @@ export default view(spec, {
     this.doBack();
     return true;
   },
-  setupRow(_sender, event) {
-    const info = this.info as Partial<ProgressInfo>;
-    const order = info.steps ?? [];
-    const at = info.step ? order.indexOf(info.step) : -1;
-    const idx = order.indexOf(event['item'].id as SetupStep);
-    const failed = Boolean(info.error);
-    const state = idx < at ? 'done' : idx === at ? (failed ? 'failed' : 'active') : 'todo';
-    event['component'].setState(state);
-    return true;
-  },
   infoChanged() {
     const info = this.info as Partial<ProgressInfo>;
     const $ = this.$;
     const failed = Boolean(info.error);
-    $.bar.setValue(Math.round((info.progress ?? 0) * 100));
-    $.bar.setColor(failed ? 'red' : 'blue');
-    $.bar.setAttributes({ 'data-setup-progress': Math.round((info.progress ?? 0) * 100), role: 'progressbar' });
-    $.heading.setContent(failed ? 'Installation failed' : info.accountOnly ? 'Creating your account' : 'Installing Pyxis');
-    $.lead.setShowing(!failed);
-    $.steps.setItems((info.steps ?? []).map((id) => ({ id, label: STEP_LABELS[id] })));
-    $.steps.refresh();
+    const order = info.steps ?? [];
+    const step = info.step ?? null;
+    const at = step ? order.indexOf(step) : -1;
+    const pct = Math.round((info.progress ?? 0) * 100);
+    $.spinner.setShowing(!failed);
+    $.spinner.setActive(!failed);
+    $.failIcon.setShowing(failed);
+    $.heading.setContent(
+      failed ? 'The install did not finish' : step ? STEP_LABELS[step] : info.accountOnly ? STEP_LABELS.account : 'Getting ready'
+    );
+    $.count.setContent(!failed && order.length > 1 && at >= 0 ? `Step ${at + 1} of ${order.length}` : '');
+    $.count.setShowing(!failed && order.length > 1);
+    $.bar.setShowing(!failed && !info.accountOnly);
+    $.bar.setValue(pct);
+    $.bar.setAttributes({ 'data-setup-progress': pct, role: 'progressbar', 'aria-valuenow': pct });
+    $.heading.setAttributes({ 'aria-live': 'polite', ...(step ? { 'data-setup-step': step, 'data-setup-step-state': failed ? 'failed' : 'active' } : {}) });
     $.failed.setShowing(failed);
     $.failed.setAttributes(failed ? { role: 'alert', 'data-setup-error': true } : {});
     $.failText.setContent(info.error ?? '');
+    $.back.setShowing(failed);
   },
 } satisfies CodeBehind);

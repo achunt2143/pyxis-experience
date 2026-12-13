@@ -3,10 +3,11 @@ import spec from './ChoicePage.view.json';
 import type { ChoiceItem } from './ChoiceRow';
 import type { CodeBehind } from './ChoicePage.view.gen';
 import './ChoiceRow';
+import './Field';
 
 export interface ChoiceInfo {
-  title: string;
-  lead: string;
+  /** The list's Remochi ListHeader, in capitals (LANGUAGES). */
+  listTitle: string;
   items: ChoiceItem[];
   selectedId: string;
   /** Show a search field above the list (time zones). */
@@ -17,6 +18,8 @@ export interface ChoiceInfo {
   error?: string;
   /** Said when `items` is empty and nothing is loading. */
   emptyText?: string;
+  /** Why Next didn't move on (nothing chosen), or empty. */
+  problem?: string;
   /** Show the keyboard test field below the list. */
   test?: boolean;
   /** The `data-*` name each row carries its id in. */
@@ -25,7 +28,7 @@ export interface ChoiceInfo {
 
 /**
  * A pick-one page: Language, Keyboard, Disk and Time zone are this kind with different
- * `info`. The app pushes `info`; the page raises onPick {id}, onSearch {value} and onRetry.
+ * `info`, drawn as a Remochi List of Items (the Wizard step gives the heading). The app pushes `info`; the page raises onPick {id}, onSearch {value} and onRetry.
  * The id of the row is also on the row, under `rowAttr` (`data-setup-disk` on the Disk page).
  */
 export default view(spec, {
@@ -58,8 +61,7 @@ export default view(spec, {
     const info = this.info as Partial<ChoiceInfo>;
     const items = info.items ?? [];
     const $ = this.$;
-    $.heading.setContent(info.title ?? '');
-    $.lead.setContent(info.lead ?? '');
+    $.listHeader.setContent(info.listTitle ?? '');
     $.search.setShowing(Boolean(info.searchable));
     $.search.setPlaceholder(info.searchPlaceholder ?? 'Search');
     if ($.search.value !== (info.searchValue ?? '')) $.search.setValue(info.searchValue ?? '');
@@ -74,6 +76,9 @@ export default view(spec, {
     const showEmpty = !info.loading && error === '' && items.length === 0;
     $.empty.setShowing(showEmpty);
     $.empty.setContent(info.emptyText ?? 'Nothing to choose from.');
-    $.testBox.setShowing(Boolean(info.test));
+    $.test.setShowing(Boolean(info.test));
+    $.problem.setContent(info.problem ?? '');
+    $.problem.setShowing((info.problem ?? '') !== '');
+    $.problem.setAttributes((info.problem ?? '') !== '' ? { role: 'alert' } : {});
   },
 } satisfies CodeBehind);

@@ -1,18 +1,14 @@
 {
   "name": "Setup.Account",
   "kind": "pyxis.Control",
-  "classes": "su-page",
+  "style": "display:flex;flex-direction:column;gap:12px;max-width:420px;min-width:0",
   "published": { "info": {} },
   "events": { "onText": "" },
   "components": [
-    { "kind": "pyxis.Control", "tag": "h2", "classes": "su-h", "content": "Who are you?" },
-    { "name": "lead", "kind": "pyxis.Control", "tag": "p", "classes": "su-lead" },
-    { "kind": "pyxis.Control", "style": "display:flex;flex-direction:column;gap:12px;max-width:420px", "components": [
-      { "name": "fullName", "kind": "Setup.Field", "label": "Your name", "field": "fullName", "prompt": "Ada Lovelace", "onText": "relay" },
-      { "name": "userName", "kind": "Setup.Field", "label": "User name", "field": "userName", "prompt": "ada", "onText": "relay" },
-      { "name": "password", "kind": "Setup.Field", "label": "Password", "field": "password", "inputType": "password", "onText": "relay" },
-      { "name": "password2", "kind": "Setup.Field", "label": "Password again", "field": "password2", "inputType": "password", "onText": "relay" },
-      { "name": "problem", "kind": "pyxis.Control", "classes": "su-hint", "showing": false }
-    ] }
+    { "name": "fullName", "kind": "Setup.Field", "label": "Your name", "field": "fullName", "prompt": "Ada Lovelace", "onText": "relay" },
+    { "name": "userName", "kind": "Setup.Field", "label": "User name", "field": "userName", "prompt": "ada", "onText": "relay" },
+    { "name": "password", "kind": "Setup.Field", "label": "Password", "field": "password", "inputType": "password", "onText": "relay" },
+    { "name": "password2", "kind": "Setup.Field", "label": "Password again", "field": "password2", "inputType": "password", "onText": "relay" },
+    { "name": "problem", "kind": "pyxis.Control", "showing": false, "style": "font-size:0.78rem;color:var(--mochi-error);overflow-wrap:anywhere" }
   ]
 }

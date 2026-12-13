@@ -3,50 +3,58 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
+  /** remochi.Header */
+  title: Instance<"remochi.Header">;
   /** pyxis.Control */
-  title: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  stepText: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  fill: Instance<"pyxis.Control">;
+  body: Instance<"pyxis.Control">;
   /** pyxis.Control */
   notice: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  noticeTitle: Instance<"pyxis.Control">;
+  /** remochi.Subheader */
+  noticeTitle: Instance<"remochi.Subheader">;
   /** pyxis.Control */
   noticeText: Instance<"pyxis.Control">;
   /** remochi.Button */
   noticeAction: Instance<"remochi.Button">;
   /** Setup.Welcome */
   welcome: Instance<"Setup.Welcome">;
+  /** remochi.Wizard */
+  wizard: Instance<"remochi.Wizard">;
+  /** remochi.WizardStep */
+  languageStep: Instance<"remochi.WizardStep">;
   /** Setup.Choice */
   language: Instance<"Setup.Choice">;
+  /** remochi.WizardStep */
+  keyboardStep: Instance<"remochi.WizardStep">;
   /** Setup.Choice */
   keyboard: Instance<"Setup.Choice">;
+  /** remochi.WizardStep */
+  diskStep: Instance<"remochi.WizardStep">;
   /** Setup.Choice */
   disk: Instance<"Setup.Choice">;
+  /** remochi.WizardStep */
+  encryptionStep: Instance<"remochi.WizardStep">;
   /** Setup.Encryption */
   encryption: Instance<"Setup.Encryption">;
+  /** remochi.WizardStep */
+  accountStep: Instance<"remochi.WizardStep">;
   /** Setup.Account */
   account: Instance<"Setup.Account">;
+  /** remochi.WizardStep */
+  timezoneStep: Instance<"remochi.WizardStep">;
   /** Setup.Choice */
   timezone: Instance<"Setup.Choice">;
+  /** remochi.WizardStep */
+  summaryStep: Instance<"remochi.WizardStep">;
   /** Setup.Summary */
   summary: Instance<"Setup.Summary">;
   /** Setup.Progress */
   progress: Instance<"Setup.Progress">;
   /** Setup.Done */
   done: Instance<"Setup.Done">;
-  /** pyxis.Control */
-  footer: Instance<"pyxis.Control">;
-  /** remochi.Button */
-  back: Instance<"remochi.Button">;
-  /** remochi.Button */
-  next: Instance<"remochi.Button">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'backToSummary' | 'confirmText' | 'fieldText' | 'go' | 'goBack' | 'goNext' | 'loadDisks' | 'noticeTap' | 'pickDisk' | 'pickKeyboard' | 'pickLanguage' | 'pickTimezone' | 'restart' | 'searchKeyboard' | 'searchTimezone' | 'toggleEncryption' | 'tryPyxis';
+export type Handlers = 'backToSummary' | 'cancelWizard' | 'confirmText' | 'fieldText' | 'guardNext' | 'loadDisks' | 'loadLists' | 'noticeTap' | 'pickDisk' | 'pickKeyboard' | 'pickLanguage' | 'pickTimezone' | 'restart' | 'searchKeyboard' | 'searchTimezone' | 'start' | 'stepped' | 'toggleEncryption' | 'tryPyxis';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

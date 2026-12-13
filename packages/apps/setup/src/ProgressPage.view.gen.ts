@@ -3,14 +3,16 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
+  /** remochi.Spinner */
+  spinner: Instance<"remochi.Spinner">;
+  /** pyxis.Icon */
+  failIcon: Instance<"pyxis.Icon">;
   /** pyxis.Control */
   heading: Instance<"pyxis.Control">;
   /** pyxis.Control */
-  lead: Instance<"pyxis.Control">;
+  count: Instance<"pyxis.Control">;
   /** remochi.ProgressBar */
   bar: Instance<"remochi.ProgressBar">;
-  /** pyxis.Repeater */
-  steps: Instance<"pyxis.Repeater">;
   /** pyxis.Control */
   failed: Instance<"pyxis.Control">;
   /** pyxis.Control */
@@ -20,7 +22,7 @@ export type Named = {
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'backTap' | 'setupRow';
+export type Handlers = 'backTap';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

@@ -3,8 +3,6 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** pyxis.Control */
-  lead: Instance<"pyxis.Control">;
   /** Setup.Field */
   fullName: Instance<"Setup.Field">;
   /** Setup.Field */

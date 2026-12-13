@@ -20,10 +20,9 @@ import {
   type SetupStep,
 } from '@pyxis/app-sdk';
 import { onDestroy, registerIcons } from '@pyxis/app-sdk/duyo';
-import { Check, Droplet, ShieldAlert, TriangleAlert } from 'lucide-react';
+import { CircleCheck, RotateCcw, ShieldAlert, TriangleAlert } from 'lucide-react';
 import spec from './SetupApp.view.json';
 import {
-  PAGE_TITLES,
   accountProblem,
   canAdvance,
   confirmMatches,
@@ -54,7 +53,7 @@ import './ProgressPage';
 import './DonePage';
 import './setup.css';
 
-registerIcons({ Check, Droplet, ShieldAlert, TriangleAlert });
+registerIcons({ CircleCheck, RotateCcw, ShieldAlert, TriangleAlert });
 
 type Phase = 'loading' | 'ready' | 'unavailable' | 'installed';
 
@@ -80,6 +79,8 @@ interface State {
   /** The Summary's button was pressed and the call hasn't answered. */
   starting: boolean;
   summaryError: string;
+  /** Next (or Finish) was pressed on this page while it wasn't ready: show why. */
+  tried: PageId | null;
   step: SetupStep | null;
   progress: number;
   failure: string;
@@ -92,10 +93,12 @@ const ALL_PAGES: PageId[] = [
 ];
 
 /**
- * Setup (Install Pyxis in live mode, Welcome to Pyxis at first boot). A wizard of one page at
- * a time over `org.pyxis.setup`. Pages are dumb views the app pushes `info` into; the app
- * owns the form, the lists, the walk (`pagesFor`) and the install. Only the current page is
- * marked `data-setup-page`, and only it is pushed to.
+ * Setup (Install Pyxis in live mode, Welcome to Pyxis at first boot) over `org.pyxis.setup`,
+ * drawn with Remochi as the App Installer is: a Repanel with a Header, the Welcome page, a
+ * remochi.Wizard for the choices (its own steps, Back, Next, Cancel and Finish), then the
+ * progress and done pages. Pages are dumb views the app pushes `info` into; the app owns the
+ * form, the lists, the walk (`pagesFor`) and the install. Only the current page is marked
+ * `data-setup-page`, and only it is pushed to.
  */
 export default view(spec, {
   create() {
@@ -120,6 +123,7 @@ export default view(spec, {
       running: false,
       starting: false,
       summaryError: '',
+      tried: null,
       step: null,
       progress: 0,
       failure: '',
@@ -167,6 +171,7 @@ export default view(spec, {
     } else {
       st.mode = info.mode;
       st.version = info.version;
+      if (info.mode === 'first-boot') this.dropLiveSteps();
       st.phase = 'ready';
       st.page = 'welcome';
       this.sync();
@@ -227,25 +232,74 @@ export default view(spec, {
     const st = this._st as State;
     return st.mode === 'live' || st.mode === 'first-boot' ? pagesFor(st.mode) : [];
   },
-  goNext() {
+  /** The Wizard's pages, in its step order. */
+  wizardPages(): PageId[] {
     const st = this._st as State;
-    const pages = this.walk();
-    const at = pages.indexOf(st.page);
-    if (at < 0 || at >= pages.length - 1) return true;
-    if (!canAdvance(st.page, st.form, st.disks)) return true;
-    if (st.page === 'account') st.touchedAccount = true;
-    st.page = pages[at + 1];
-    st.summaryError = '';
+    const all: PageId[] = st.mode === 'live' || st.mode === 'first-boot' ? pagesFor(st.mode) : [];
+    return all.filter((p) => p !== 'welcome');
+  },
+  /**
+   * The Wizard draws every WizardStep child (hidden or not), so first boot, which has no disk
+   * to choose, loses the Disk and Encryption steps for good.
+   */
+  dropLiveSteps() {
+    const $ = this.$ as unknown as Record<string, Component | undefined>;
+    for (const name of ['diskStep', 'encryptionStep']) {
+      const step = $[name];
+      if (step && !step.destroyed) step.destroy();
+    }
+  },
+  start() {
+    const st = this._st as State;
+    st.page = this.wizardPages()[0] ?? 'welcome';
+    st.tried = null;
     this.sync();
     return true;
   },
-  goBack() {
+  cancelWizard() {
     const st = this._st as State;
-    const pages = this.walk();
-    const at = pages.indexOf(st.page);
-    if (at <= 0 || st.running) return true;
-    st.page = pages[at - 1];
-    st.summaryError = '';
+    if (st.running) return true;
+    st.page = 'welcome';
+    st.tried = null;
+    this.sync();
+    return true;
+  },
+  /**
+   * The Wizard's Next and Finish. True blocks it. A page that isn't ready stays and says why;
+   * Finish on the review starts the work itself (the Wizard never "completes").
+   */
+  guardNext(_sender: Component, event) {
+    const st = this._st as State;
+    const page = this.wizardPages()[event['index'] as number];
+    if (!page || st.running) return true;
+    if (page === 'summary') {
+      const disk = st.disks.find((d) => d.id === st.form.diskId);
+      if (st.mode === 'live' && !confirmMatches(st.form.confirm, disk)) {
+        st.tried = 'summary';
+        this.sync();
+      } else {
+        void this.go();
+      }
+      return true;
+    }
+    if (!canAdvance(page, st.form, st.disks)) {
+      st.tried = page;
+      if (page === 'account') st.touchedAccount = true;
+      this.sync();
+      return true;
+    }
+    if (page === 'account') st.touchedAccount = true;
+    return false;
+  },
+  /** Next, Back or a tap on an earlier step in the Wizard's header. */
+  stepped(_sender: Component, event) {
+    const st = this._st as State;
+    const page = this.wizardPages()[event['step'] as number];
+    if (page && !st.running) {
+      st.page = page;
+      st.summaryError = '';
+      st.tried = null;
+    }
     this.sync();
     return true;
   },
@@ -433,20 +487,32 @@ export default view(spec, {
   },
 
   // ---- drawing ----
-  /** Show `page` (and mark it) and hide the rest. */
-  showOnly(page: PageId | 'notice' | null) {
-    const $ = this.$ as unknown as Record<string, Component>;
+  /** Show `page` (in the Wizard, or on its own) and mark it; hide the rest. */
+  showOnly(page: PageId | 'notice') {
+    const $ = this.$ as unknown as Record<string, Component | undefined>;
+    const live = (c: Component | undefined): c is Component => c !== undefined && !c.destroyed;
     // A page that was just left goes back to empty, so nothing it said (an error) is left in
     // the document for a suite or a reader to find on a page nobody is looking at.
     const left = this._shown as PageId | undefined;
-    if (left && left !== page) $[left]?.set('info', {});
+    if (left && left !== page) {
+      const c = $[left];
+      if (live(c)) c.set('info', {});
+    }
     this._shown = page === 'notice' ? undefined : page;
     for (const name of ALL_PAGES) {
-      const on = name === page;
-      $[name].setShowing(on);
-      $[name].setAttributes(on ? { 'data-setup-page': name } : {});
+      const c = $[name];
+      if (live(c)) c.setAttributes(name === page ? { 'data-setup-page': name } : {});
     }
-    $['notice'].setShowing(page === 'notice');
+    const inWizard = page !== 'notice' && this.wizardPages().includes(page);
+    $['notice']!.setShowing(page === 'notice');
+    $['welcome']!.setShowing(page === 'welcome');
+    $['wizard']!.setShowing(inWizard);
+    $['progress']!.setShowing(page === 'progress');
+    $['done']!.setShowing(page === 'done');
+    if (inWizard) {
+      const at = this.wizardPages().indexOf(page);
+      if ($['wizard']!.get('step') !== at) $['wizard']!.set('step', at);
+    }
   },
 
   sync() {
@@ -457,9 +523,6 @@ export default view(spec, {
 
     if (st.phase !== 'ready') {
       this.showOnly('notice');
-      $.footer.setShowing(false);
-      $.stepText.setContent('');
-      $.fill.setStyle('width:0');
       const unavailable = st.phase === 'unavailable';
       $.noticeTitle.setContent(
         st.phase === 'loading' ? 'One moment…' : unavailable ? 'Setup is not available' : 'Pyxis is already installed'
@@ -476,30 +539,7 @@ export default view(spec, {
       return;
     }
 
-    const pages = pagesFor(st.mode === 'first-boot' ? 'first-boot' : 'live');
-    const at = pages.indexOf(st.page);
-    const walking = at >= 0;
     this.showOnly(st.page);
-    $.stepText.setContent(
-      walking
-        ? `Step ${at + 1} of ${pages.length} · ${PAGE_TITLES[st.page]}`
-        : st.page === 'done'
-          ? 'Done'
-          : PAGE_TITLES[st.page]
-    );
-    const frac = walking ? (at + 1) / pages.length : st.page === 'done' ? 1 : st.progress;
-    $.fill.setStyle(`width:${Math.round(frac * 100)}%`);
-
-    // Footer: Next is on every walked page but the last (the Summary has its own button).
-    const last = walking && at === pages.length - 1;
-    $.footer.setShowing(walking);
-    $.back.setShowing(at > 0);
-    $.next.setShowing(walking && !last);
-    $.next.setContent(st.page === 'welcome' ? 'Get started' : 'Next');
-    const can = walking && canAdvance(st.page, st.form, st.disks);
-    $.next.setDisabled(!can);
-    $.next.setAttributes({ 'data-setup-next': true, 'aria-disabled': !can });
-    $.back.setDisabled(st.running);
 
     const f = st.form;
     const live = st.mode === 'live';
@@ -510,8 +550,7 @@ export default view(spec, {
         break;
       case 'language':
         $.language.set('info', {
-          title: 'Choose your language',
-          lead: 'Pyxis is shown in English for now. Your choice sets the formats for dates and numbers.',
+          listTitle: 'LANGUAGES',
           items: st.languages.map((l) => ({ id: l.id, title: l.name })),
           selectedId: f.language,
           loading: st.languages.length === 0 && st.listsError === '',
@@ -524,8 +563,7 @@ export default view(spec, {
         const q = st.keyboardSearch.toLowerCase();
         const shown = q === '' ? st.keyboards : st.keyboards.filter((k) => `${k.name} ${k.id}`.toLowerCase().includes(q));
         $.keyboard.set('info', {
-          title: 'Choose your keyboard',
-          lead: 'Pick the layout that matches the keys on your keyboard.',
+          listTitle: 'LAYOUTS',
           items: shown.map((k) => ({ id: k.id, title: k.name, subtitle: k.id })),
           selectedId: f.keyboard,
           searchable: true,
@@ -541,8 +579,8 @@ export default view(spec, {
       }
       case 'disk':
         $.disk.set('info', {
-          title: 'Where should Pyxis go?',
-          lead: 'Choose the disk to install on. Everything on it will be erased.',
+          listTitle: 'DISKS',
+          problem: st.tried === 'disk' ? 'Choose a disk to continue.' : '',
           items: st.disks.map((d) => ({
             id: d.id,
             title: diskName(d),
@@ -563,6 +601,7 @@ export default view(spec, {
           passphrase: f.passphrase,
           passphrase2: f.passphrase2,
           problem: encryptionProblem(f),
+          tried: st.tried === 'encryption',
         });
         break;
       case 'account':
@@ -581,8 +620,8 @@ export default view(spec, {
         const ids = filterZones(st.zones, st.zoneSearch);
         const items = ids.map((id) => ({ id, title: zoneCity(id), subtitle: zoneRegion(id) }));
         $.timezone.set('info', {
-          title: 'Where are you?',
-          lead: 'This sets the clock. You can change it later in Settings.',
+          listTitle: 'TIME ZONES',
+          problem: st.tried === 'timezone' ? 'Choose a time zone to continue.' : '',
           items,
           selectedId: f.timezone,
           searchable: true,
@@ -611,6 +650,7 @@ export default view(spec, {
           canGo: live ? confirmMatches(f.confirm, disk) : true,
           busy: st.starting,
           error: st.summaryError,
+          confirmMissed: st.tried === 'summary',
         });
         break;
       }

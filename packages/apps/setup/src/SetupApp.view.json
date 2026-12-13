@@ -1,45 +1,50 @@
 {
   "name": "Setup.App",
   "kind": "pyxis.Control",
-  "classes": "su-app",
+  "style": "width:100%;height:100%;background:var(--mochi-bg);overflow:hidden;min-height:0",
   "published": { "windowId": "" },
   "events": { "onClose": "" },
   "components": [
-    { "kind": "pyxis.Control", "tag": "header", "classes": "su-head", "components": [
-      { "kind": "pyxis.Control", "classes": "su-badge", "components": [
-        { "kind": "pyxis.Icon", "icon": "Droplet", "size": 20 }
-      ] },
-      { "name": "title", "kind": "pyxis.Control", "tag": "h1", "classes": "su-title", "attributes": { "data-setup-title": true } },
-      { "name": "stepText", "kind": "pyxis.Control", "tag": "span", "classes": "su-step-text" }
-    ] },
-    { "kind": "pyxis.Control", "classes": "su-track", "attributes": { "role": "presentation" }, "components": [
-      { "name": "fill", "kind": "pyxis.Control", "classes": "su-fill" }
-    ] },
-    { "kind": "pyxis.Control", "tag": "main", "classes": "su-body", "components": [
-      { "kind": "pyxis.Control", "classes": "su-card", "components": [
-        { "name": "notice", "kind": "pyxis.Control", "classes": "su-page", "showing": false, "attributes": { "data-setup-notice": true }, "components": [
-          { "name": "noticeTitle", "kind": "pyxis.Control", "tag": "h2", "classes": "su-h" },
-          { "name": "noticeText", "kind": "pyxis.Control", "tag": "p", "classes": "su-lead" },
-          { "kind": "pyxis.Control", "components": [
-            { "name": "noticeAction", "kind": "remochi.Button", "variant": "blue", "ontap": "noticeTap" }
-          ] }
-        ] },
-        { "name": "welcome", "kind": "Setup.Welcome", "showing": false, "onTry": "tryPyxis" },
-        { "name": "language", "kind": "Setup.Choice", "showing": false, "onPick": "pickLanguage" },
-        { "name": "keyboard", "kind": "Setup.Choice", "showing": false, "onPick": "pickKeyboard", "onSearch": "searchKeyboard" },
-        { "name": "disk", "kind": "Setup.Choice", "showing": false, "onPick": "pickDisk", "onRetry": "loadDisks" },
-        { "name": "encryption", "kind": "Setup.Encryption", "showing": false, "onToggle": "toggleEncryption", "onText": "fieldText" },
-        { "name": "account", "kind": "Setup.Account", "showing": false, "onText": "fieldText" },
-        { "name": "timezone", "kind": "Setup.Choice", "showing": false, "onPick": "pickTimezone", "onSearch": "searchTimezone" },
-        { "name": "summary", "kind": "Setup.Summary", "showing": false, "onConfirmText": "confirmText", "onGo": "go" },
-        { "name": "progress", "kind": "Setup.Progress", "showing": false, "onBack": "backToSummary" },
-        { "name": "done", "kind": "Setup.Done", "showing": false, "onRestart": "restart" }
+    { "kind": "remochi.Repanel", "components": [
+      { "kind": "pyxis.Control", "style": "flex:1;height:100%;display:flex;flex-direction:column;min-height:0;min-width:0;width:100%;overflow:hidden", "components": [
+        { "name": "title", "kind": "remochi.Header", "style": "flex-shrink:0", "attributes": { "data-setup-title": true } },
+        { "kind": "remochi.Divider", "thickness": 2, "style": "flex-shrink:0" },
+        { "name": "body", "kind": "pyxis.Control", "classes": "su-body", "style": "flex:1;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;padding:16px 32px;display:flex;flex-direction:column", "components": [
+          { "name": "notice", "kind": "pyxis.Control", "showing": false, "style": "display:flex;flex-direction:column;gap:12px;min-width:0;max-width:720px;margin:0 auto;width:100%", "attributes": { "data-setup-notice": true }, "components": [
+            { "name": "noticeTitle", "kind": "remochi.Subheader", "classes": "su-subheader" },
+            { "name": "noticeText", "kind": "pyxis.Control", "style": "font-size:13px;color:var(--mochi-text-muted)" },
+            { "kind": "pyxis.Control", "components": [
+              { "name": "noticeAction", "kind": "remochi.Button", "variant": "normal", "ontap": "noticeTap" }
+            ] }
+          ] },
+          { "name": "welcome", "kind": "Setup.Welcome", "showing": false, "onStart": "start", "onTry": "tryPyxis" },
+          { "name": "wizard", "kind": "remochi.Wizard", "classes": "su-wizard", "showing": false, "showStepNumbers": true, "onStepChange": "stepped", "onCancel": "cancelWizard", "components": [
+            { "name": "languageStep", "kind": "remochi.WizardStep", "label": "Language", "onNext": "guardNext", "components": [
+              { "name": "language", "kind": "Setup.Choice", "onPick": "pickLanguage", "onRetry": "loadLists" }
+            ] },
+            { "name": "keyboardStep", "kind": "remochi.WizardStep", "label": "Keyboard", "onNext": "guardNext", "components": [
+              { "name": "keyboard", "kind": "Setup.Choice", "onPick": "pickKeyboard", "onSearch": "searchKeyboard", "onRetry": "loadLists" }
+            ] },
+            { "name": "diskStep", "kind": "remochi.WizardStep", "label": "Disk", "onNext": "guardNext", "components": [
+              { "name": "disk", "kind": "Setup.Choice", "onPick": "pickDisk", "onRetry": "loadDisks" }
+            ] },
+            { "name": "encryptionStep", "kind": "remochi.WizardStep", "label": "Encryption", "onNext": "guardNext", "components": [
+              { "name": "encryption", "kind": "Setup.Encryption", "onToggle": "toggleEncryption", "onText": "fieldText" }
+            ] },
+            { "name": "accountStep", "kind": "remochi.WizardStep", "label": "Account", "onNext": "guardNext", "components": [
+              { "name": "account", "kind": "Setup.Account", "onText": "fieldText" }
+            ] },
+            { "name": "timezoneStep", "kind": "remochi.WizardStep", "label": "Time zone", "onNext": "guardNext", "components": [
+              { "name": "timezone", "kind": "Setup.Choice", "onPick": "pickTimezone", "onSearch": "searchTimezone" }
+            ] },
+            { "name": "summaryStep", "kind": "remochi.WizardStep", "label": "Review", "onNext": "guardNext", "components": [
+              { "name": "summary", "kind": "Setup.Summary", "onConfirmText": "confirmText" }
+            ] }
+          ] },
+          { "name": "progress", "kind": "Setup.Progress", "showing": false, "onBack": "backToSummary" },
+          { "name": "done", "kind": "Setup.Done", "showing": false, "onRestart": "restart" }
+        ] }
       ] }
-    ] },
-    { "name": "footer", "kind": "pyxis.Control", "tag": "footer", "classes": "su-foot", "components": [
-      { "name": "back", "kind": "remochi.Button", "variant": "normal", "content": "Back", "ontap": "goBack", "attributes": { "data-setup-back": true } },
-      { "kind": "pyxis.Control", "style": "flex:1" },
-      { "name": "next", "kind": "remochi.Button", "variant": "blue", "content": "Next", "ontap": "goNext", "attributes": { "data-setup-next": true } }
     ] }
   ]
 }

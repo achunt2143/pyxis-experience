@@ -3,12 +3,8 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** pyxis.Control */
-  heading: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  lead: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  search: Instance<"pyxis.Control">;
+  /** remochi.Input */
+  search: Instance<"remochi.Input">;
   /** pyxis.Control */
   errorRow: Instance<"pyxis.Control">;
   /** pyxis.Control */
@@ -17,16 +13,18 @@ export type Named = {
   retry: Instance<"remochi.Button">;
   /** pyxis.Control */
   loading: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  list: Instance<"pyxis.Control">;
+  /** remochi.List */
+  list: Instance<"remochi.List">;
+  /** remochi.ListHeader */
+  listHeader: Instance<"remochi.ListHeader">;
   /** pyxis.Repeater */
   rows: Instance<"pyxis.Repeater">;
   /** pyxis.Control */
+  problem: Instance<"pyxis.Control">;
+  /** pyxis.Control */
   empty: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  testBox: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  test: Instance<"pyxis.Control">;
+  /** Setup.Field */
+  test: Instance<"Setup.Field">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

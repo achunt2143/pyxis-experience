@@ -29,11 +29,6 @@ export default view(spec, {
   infoChanged() {
     const info = this.info as Partial<AccountInfo>;
     const $ = this.$;
-    $.lead.setContent(
-      info.mode === 'first-boot'
-        ? 'This is the account you will sign in with on this computer.'
-        : 'This is the account you will sign in with on the installed system.'
-    );
     $.fullName.setText(info.fullName ?? '');
     $.userName.setText(info.userName ?? '');
     $.userName.setInvalid(Boolean(info.userNameInvalid));

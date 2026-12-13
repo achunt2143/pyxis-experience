@@ -13,6 +13,20 @@ HTMLCanvasElement.prototype.getContext = (() => ({
   measureText: (t: string) => ({ width: t.length * 8 }),
 })) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 
+// Remochi's Toggle measures itself.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
+
+// Remochi 0.6's Spinner takes its frame from (rAF time - performance.now() at mount), which
+// jsdom's timer-driven rAF can make negative (a frame that doesn't exist, and a throw). Hand
+// it the real clock, as a browser does.
+window.requestAnimationFrame = ((cb: FrameRequestCallback) =>
+  setTimeout(() => cb(performance.now()), 16) as unknown as number) as typeof window.requestAnimationFrame;
+window.cancelAnimationFrame = ((id: number) => clearTimeout(id)) as typeof window.cancelAnimationFrame;
+
 let app: DuyoApp | undefined;
 let host: HTMLElement;
 
@@ -27,8 +41,26 @@ const press = async (sel: string) => {
   await act(async () => { fireEvent.click(b); });
   await advance(20);
 };
-const next = () => press('[data-setup-next]');
-const nextDisabled = () => q<HTMLButtonElement>('[data-setup-next] button')!.disabled;
+/** One of the remochi.Wizard's own buttons, by its label (the caps' brackets are text). */
+const wizardButton = (label: string) =>
+  [...host.querySelectorAll<HTMLButtonElement>('.mochi-wizard-actions button')].find(
+    (b) => b.textContent?.replace(/[()]/g, '').trim() === label
+  ) ?? null;
+const pressWizard = async (label: string) => {
+  const b = wizardButton(label);
+  expect(b, label).not.toBeNull();
+  await act(async () => { fireEvent.click(b!); });
+  await advance(20);
+};
+/** Welcome's Install / Get started, then the Wizard's Next. */
+const next = () => (page() === 'welcome' ? press('[data-setup-start]') : pressWizard('Next'));
+const finish = () => pressWizard('Finish');
+/** Next leaves the page where it is. */
+const nextStays = async () => {
+  const before = page();
+  await next();
+  return page() === before;
+};
 const type = async (sel: string, value: string) => {
   await act(async () => { fireEvent.change(q(sel)!, { target: { value } }); });
   await advance(10);
@@ -100,11 +132,13 @@ describe('live mode', () => {
     expect(byId('9c02ae5571d3b8f0').textContent).toMatch(/running from this disk/);
     expect(byId('51d7e0c9a3b6f284').disabled).toBe(true);
     expect(byId('51d7e0c9a3b6f284').textContent).toMatch(/Too small/);
-    expect(nextDisabled()).toBe(true);
+    expect(await nextStays()).toBe(true);
+    expect(q('[data-setup-page=disk] [role=alert]')!.textContent).toMatch(/Choose a disk/);
     await press('[data-setup-disk="9c02ae5571d3b8f0"]');
-    expect(nextDisabled()).toBe(true); // a disabled row can't be picked
+    expect(await nextStays()).toBe(true); // a disabled row can't be picked
     await press('[data-setup-disk="3f9a1c07b2d4e611"]');
-    expect(nextDisabled()).toBe(false);
+    await next();
+    expect(page()).toBe('encryption');
   });
 
   it('gates Install on typing the model, then walks the steps from signals to Done', async () => {
@@ -113,34 +147,35 @@ describe('live mode', () => {
     await press('[data-setup-disk="3f9a1c07b2d4e611"]');
     await next();
     expect(page()).toBe('encryption');
-    expect(nextDisabled()).toBe(false); // off by default
-    await next();
+    await next(); // off by default
     expect(page()).toBe('account');
-    expect(nextDisabled()).toBe(true);
+    expect(await nextStays()).toBe(true);
+    expect(q('[data-setup-page=account]')!.textContent).toMatch(/Enter your name/);
     await fillAccount();
     expect(q<HTMLInputElement>('[data-setup-field=userName]')!.value).toBe('ada');
-    expect(nextDisabled()).toBe(false);
     await next();
     expect(page()).toBe('timezone');
     await press('[data-setup-timezone="Europe/London"]');
     await next();
     expect(page()).toBe('summary');
-    expect(q('.su-danger')!.textContent).toMatch(/Everything on Samsung SSD 970 EVO .* will be erased/);
+    expect(q('[data-setup-page=summary]')!.textContent).toMatch(/Everything on Samsung SSD 970 EVO .* will be erased/);
+    expect(wizardButton('Next')).toBeNull(); // the review's button is the Wizard's Finish
 
-    const install = () => q('[data-setup-install] button') as HTMLButtonElement;
-    expect(install().disabled).toBe(true);
-    await type('[data-setup-confirm]', 'samsung ssd 970 evo');
-    expect(install().disabled).toBe(true);
-    await type('[data-setup-confirm]', 'Samsung SSD 970 EVO');
-    expect(install().disabled).toBe(false);
-
-    await press('[data-setup-install]');
+    await finish();
+    expect(page()).toBe('summary');
+    expect(q('[data-setup-page=summary]')!.textContent).toMatch(/Doesn’t match yet/);
+    await type('[data-setup-field=confirm]', 'samsung ssd 970 evo');
+    await finish();
+    expect(page()).toBe('summary');
+    await type('[data-setup-field=confirm]', 'Samsung SSD 970 EVO');
+    await finish();
     expect(page()).toBe('progress');
-    const states = () => visible('[data-setup-step]').map((e) => `${e.dataset.setupStep}:${e.dataset.setupStepState}`);
-    expect(states().map((s) => s.split(':')[0])).toEqual(['checking', 'partitioning', 'writing', 'bootloader', 'account', 'finishing']);
+    // One step at a time: its name as the title, and where it is in the run.
+    const stage = () => q('[data-setup-page=progress] [data-setup-step]') ?? q('[data-setup-step]');
     await advance(MOCK_SETUP_INSTALL_MS / 2);
-    expect(states().some((s) => s.endsWith(':active'))).toBe(true);
-    expect(states()[0]).toBe('checking:done');
+    expect(stage()!.dataset.setupStepState).toBe('active');
+    expect(stage()!.dataset.setupStep).not.toBe('checking');
+    expect(q('[data-setup-page=progress]')!.textContent).toMatch(/Step [2-6] of 6/);
     expect(Number(q('[data-setup-progress]')!.getAttribute('data-setup-progress'))).toBeGreaterThan(20);
     await advance(MOCK_SETUP_INSTALL_MS);
     expect(page()).toBe('done');
@@ -162,8 +197,8 @@ describe('live mode', () => {
     await next();
     await press('[data-setup-timezone="Europe/London"]');
     await next();
-    await type('[data-setup-confirm]', 'Samsung SSD 970 EVO');
-    await press('[data-setup-install]');
+    await type('[data-setup-field=confirm]', 'Samsung SSD 970 EVO');
+    await finish();
     await advance(MOCK_SETUP_INSTALL_MS + 100);
     await press('[data-setup-restart]');
     expect(calls).toContain('power.reboot');
@@ -175,15 +210,19 @@ describe('live mode', () => {
     await press('[data-setup-disk="3f9a1c07b2d4e611"]');
     await next();
     expect(page()).toBe('encryption');
-    await act(async () => { fireEvent.click(q('[data-setup-encrypt]')!); });
+    // Remochi's Toggle takes pointer and keys, not click; Space is what a keyboard user presses.
+    await act(async () => { fireEvent.keyDown(q('[data-setup-encrypt] [role=switch]')!, { key: ' ' }); });
     await advance(10);
-    expect(q('.su-warn')!.textContent).toMatch(/cannot recover/);
-    expect(nextDisabled()).toBe(true);
+    expect(q('[data-setup-encrypt] [role=switch]')!.getAttribute('aria-checked')).toBe('true');
+    expect(q('[data-setup-page=encryption]')!.textContent).toMatch(/cannot be recovered/);
+    expect(await nextStays()).toBe(true);
+    expect(q('[data-setup-page=encryption]')!.textContent).toMatch(/at least 8 characters/);
     await type('[data-setup-field=passphrase]', 'correct horse');
     await type('[data-setup-field=passphrase2]', 'correct hors');
-    expect(nextDisabled()).toBe(true);
+    expect(await nextStays()).toBe(true);
     await type('[data-setup-field=passphrase2]', 'correct horse');
-    expect(nextDisabled()).toBe(false);
+    await next();
+    expect(page()).toBe('account');
   });
 
   it('a refused install returns to the summary and says why in words', async () => {
@@ -199,8 +238,8 @@ describe('live mode', () => {
     await next();
     await press('[data-setup-timezone="Europe/London"]');
     await next();
-    await type('[data-setup-confirm]', 'Samsung SSD 970 EVO');
-    await press('[data-setup-install]');
+    await type('[data-setup-field=confirm]', 'Samsung SSD 970 EVO');
+    await finish();
     expect(page()).toBe('summary');
     expect(q('[data-setup-error]')!.textContent).toContain('the disk went away');
   });
@@ -214,8 +253,8 @@ describe('live mode', () => {
     await next();
     await press('[data-setup-timezone="Europe/London"]');
     await next();
-    await type('[data-setup-confirm]', 'Samsung SSD 970 EVO');
-    await press('[data-setup-install]');
+    await type('[data-setup-field=confirm]', 'Samsung SSD 970 EVO');
+    await finish();
     await act(async () => {
       await echoClient.emitSignal('org.pyxis.setup', 'SetupFinished', { ok: false, error: 'The install medium could not be verified.' });
     });
@@ -244,7 +283,10 @@ describe('first-boot mode', () => {
     await press('[data-setup-timezone="Europe/London"]');
     await next();
     expect(page()).toBe('summary');
-    expect(visible('[data-setup-confirm]')).toHaveLength(0);
+    expect(visible('[data-setup-field=confirm]')).toHaveLength(0);
+    expect(q('[data-setup-page=summary]')!.textContent).toMatch(/restarts when your account is made/);
+    const labels = [...host.querySelectorAll('.mochi-wizard-step-label')].map((e) => e.textContent);
+    expect(labels).toEqual(['Language', 'Keyboard', 'Account', 'Time zone', 'Review']);
   });
 
   it('creates the account, then reboots', async () => {
@@ -265,8 +307,7 @@ describe('first-boot mode', () => {
     await next();
     await press('[data-setup-timezone="Europe/London"]');
     await next();
-    expect(q('[data-setup-install] button')!.textContent).toMatch(/Create account/);
-    await press('[data-setup-install]');
+    await finish();
     await advance(50);
     expect(calls).toContain('setup.createAccount');
     expect(calls.indexOf('power.reboot')).toBeGreaterThan(calls.indexOf('setup.createAccount'));
@@ -281,7 +322,7 @@ describe('first-boot mode', () => {
     await next();
     await press('[data-setup-timezone="Europe/London"]');
     await next();
-    await press('[data-setup-install]');
+    await finish();
     await advance(50);
     expect(page()).toBe('summary');
     expect(q('[data-setup-error]')!.textContent).toContain('the name is taken');
@@ -294,7 +335,7 @@ describe('other modes', () => {
     await mount();
     expect(page()).toBeNull();
     expect(q('[data-setup-notice]')!.textContent).toMatch(/already installed/);
-    expect(visible('[data-setup-next]')).toHaveLength(0);
+    expect(visible('.mochi-wizard')).toHaveLength(0);
   });
 
   it('a setup service that does not answer is said in words, with a retry', async () => {

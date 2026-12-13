@@ -3,6 +3,7 @@ import spec from './Fact.view.json';
 import type { CodeBehind } from './Fact.view.gen';
 
 /** One "label: value" line of the Summary. */
+/** A label and its value: a Remochi compact Item, title the label, the value on the right. */
 export default view(spec, {
   create() {
     this.inherited();
@@ -18,10 +19,8 @@ export default view(spec, {
     this.paint();
   },
   paint() {
-    const { caption, value, detail } = this.$;
-    caption.setContent(this.label);
-    value.setContent(this.text);
-    detail.setContent(this.sub);
-    detail.setShowing(this.sub !== '');
+    const { item } = this.$;
+    item.setTitle(this.label);
+    item.setRightContent(this.sub !== '' ? `${this.text} · ${this.sub}` : this.text);
   },
 } satisfies CodeBehind);

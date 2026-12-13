@@ -45,6 +45,7 @@ export default view(spec, {
     input.addRemoveClass('invalid', this.invalid);
     input.setAttributes({ 'data-setup-field': this.field, 'aria-label': this.label, 'aria-invalid': this.invalid });
     message.setContent(this.hint);
+    message.setStyle(`font-size:0.78rem;overflow-wrap:anywhere;color:var(${this.invalid ? '--mochi-error' : '--mochi-text-muted'})`);
     message.setShowing(this.hint !== '');
   },
 } satisfies CodeBehind);

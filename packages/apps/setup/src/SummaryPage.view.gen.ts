@@ -4,7 +4,17 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
   /** pyxis.Control */
-  lead: Instance<"pyxis.Control">;
+  firstBootNote: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  erase: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  eraseText: Instance<"pyxis.Control">;
+  /** Setup.Field */
+  confirm: Instance<"Setup.Field">;
+  /** pyxis.Control */
+  errorRow: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  errorText: Instance<"pyxis.Control">;
   /** pyxis.Control */
   facts: Instance<"pyxis.Control">;
   /** Setup.Fact */
@@ -20,27 +30,11 @@ export type Named = {
   /** Setup.Fact */
   zone: Instance<"Setup.Fact">;
   /** pyxis.Control */
-  erase: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  eraseText: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  confirmLabel: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  confirm: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  errorRow: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  errorText: Instance<"pyxis.Control">;
-  /** remochi.Button */
-  go: Instance<"remochi.Button">;
-  /** pyxis.Control */
-  goLabel: Instance<"pyxis.Control">;
-  /** pyxis.Control */
   busy: Instance<"pyxis.Control">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'goTap' | 'typedConfirm';
+export type Handlers = 'typedConfirm';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;
