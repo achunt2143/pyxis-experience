@@ -1,0 +1,13 @@
+{
+  "name": "Setup.Fact",
+  "kind": "pyxis.Control",
+  "classes": "su-fact",
+  "published": { "label": "", "text": "", "sub": "" },
+  "components": [
+    { "name": "caption", "kind": "pyxis.Control", "tag": "span", "classes": "su-fact-label" },
+    { "kind": "pyxis.Control", "tag": "span", "style": "display:flex;flex-direction:column;min-width:0;text-align:right", "components": [
+      { "name": "value", "kind": "pyxis.Control", "tag": "span", "classes": "su-fact-value" },
+      { "name": "detail", "kind": "pyxis.Control", "tag": "span", "classes": "su-fact-sub", "showing": false }
+    ] }
+  ]
+}

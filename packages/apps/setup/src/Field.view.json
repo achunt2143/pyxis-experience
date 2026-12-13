@@ -1,0 +1,12 @@
+{
+  "name": "Setup.Field",
+  "kind": "pyxis.Control",
+  "style": "display:flex;flex-direction:column;gap:4px;min-width:0",
+  "published": { "label": "", "text": "", "prompt": "", "inputType": "text", "hint": "", "invalid": false, "field": "" },
+  "events": { "onText": "" },
+  "components": [
+    { "name": "caption", "kind": "pyxis.Control", "tag": "label", "classes": "su-label" },
+    { "name": "input", "kind": "pyxis.Control", "tag": "input", "classes": "su-input", "oninput": "typed" },
+    { "name": "message", "kind": "pyxis.Control", "tag": "span", "classes": "su-hint", "showing": false }
+  ]
+}

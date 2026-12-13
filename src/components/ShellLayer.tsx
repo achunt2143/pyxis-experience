@@ -5,6 +5,7 @@ import { useNotifications } from '../hooks/useNotifications';
 import type { useWindows } from '../hooks/useWindows';
 import { CLOSE_SEARCH_EVENT, FOCUS_SEARCH_EVENT, useGlobalShortcuts } from '../hooks/useGlobalShortcuts';
 import { IN_COMPOSITOR } from '../utils/environment';
+import { useSetupLaunch } from '../setup/useSetupLaunch';
 import { useOverlayAnnouncer } from '../overlay/overlayChannel';
 import { useOverlayKeyboard } from '../overlay/useOverlayKeyboard';
 import { useFullScreenRegion, useShellRegion } from '../overlay/useOverlayRegion';
@@ -168,6 +169,10 @@ export const ShellLayer: React.FC<ShellLayerProps> = ({ windowStore, reporting }
   const handleCloseApp = (appId: string) => {
     appWindows.close(appId).catch(reportAppError(appId));
   };
+
+  // Booted from the install medium, or an installed system with no account yet: the Setup
+  // app opens in front of everything, once. (Bloom knows nothing else of setup.)
+  useSetupLaunch(launchApp);
 
   // Quick settings, notification centre, app drawer, overview and search:
   // one at a time. Opening any of them closes the rest (the centre's toasts

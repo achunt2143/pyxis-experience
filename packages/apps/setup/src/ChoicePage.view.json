@@ -1,0 +1,29 @@
+{
+  "name": "Setup.Choice",
+  "kind": "pyxis.Control",
+  "classes": "su-page",
+  "published": { "info": {} },
+  "events": { "onPick": "", "onSearch": "", "onRetry": "" },
+  "components": [
+    { "name": "heading", "kind": "pyxis.Control", "tag": "h2", "classes": "su-h" },
+    { "name": "lead", "kind": "pyxis.Control", "tag": "p", "classes": "su-lead" },
+    { "name": "search", "kind": "pyxis.Control", "tag": "input", "classes": "su-input", "showing": false, "attributes": { "data-setup-search": true }, "oninput": "typed" },
+    { "name": "errorRow", "kind": "pyxis.Control", "classes": "su-error", "showing": false, "components": [
+      { "kind": "pyxis.Icon", "icon": "TriangleAlert", "size": 16, "style": "flex-shrink:0;margin-top:1px" },
+      { "name": "errorText", "kind": "pyxis.Control", "tag": "span", "style": "min-width:0;flex:1" },
+      { "name": "retry", "kind": "remochi.Button", "variant": "normal", "content": "Try again", "ontap": "retryTap" }
+    ] },
+    { "name": "loading", "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:8px", "showing": false, "components": [
+      { "kind": "remochi.Spinner" },
+      { "kind": "pyxis.Control", "tag": "span", "classes": "su-muted", "content": "Looking…" }
+    ] },
+    { "name": "list", "kind": "pyxis.Control", "classes": "su-list", "attributes": { "role": "radiogroup" }, "components": [
+      { "name": "rows", "kind": "pyxis.Repeater", "itemKind": "Setup.ChoiceRow", "keyField": "id", "style": "display:contents", "itemProps": { "ontap": "pickRow" }, "onSetupItem": "setupRow" }
+    ] },
+    { "name": "empty", "kind": "pyxis.Control", "classes": "su-muted", "showing": false },
+    { "name": "testBox", "kind": "pyxis.Control", "classes": "su-test", "showing": false, "components": [
+      { "kind": "pyxis.Control", "tag": "label", "classes": "su-label", "content": "Type here to check your keys", "attributes": { "title": "A scratch field: nothing typed here is kept" } },
+      { "name": "test", "kind": "pyxis.Control", "tag": "input", "classes": "su-input", "placeholder": "Try your keyboard", "attributes": { "data-setup-keyboard-test": true, "aria-label": "Keyboard test field" } }
+    ] }
+  ]
+}

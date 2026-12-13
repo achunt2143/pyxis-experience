@@ -34,3 +34,4 @@ export * from './AppShell';
 export * from './mountApp';
 export * from './privilege';
 export * from './update';
+export * from './setup';

@@ -1,0 +1,24 @@
+{
+  "name": "Setup.Encryption",
+  "kind": "pyxis.Control",
+  "classes": "su-page",
+  "published": { "info": {} },
+  "events": { "onToggle": "", "onText": "" },
+  "components": [
+    { "kind": "pyxis.Control", "tag": "h2", "classes": "su-h", "content": "Encrypt your files?" },
+    { "kind": "pyxis.Control", "tag": "p", "classes": "su-lead", "content": "Encryption locks your files with a passphrase, so nobody can read them if the computer is lost or stolen. It is off by default." },
+    { "kind": "pyxis.Control", "tag": "label", "classes": "su-switch", "components": [
+      { "name": "toggle", "kind": "pyxis.Control", "tag": "input", "type": "checkbox", "classes": "su-check", "attributes": { "data-setup-encrypt": true }, "oninput": "toggled" },
+      { "kind": "pyxis.Control", "tag": "span", "content": "Encrypt my files with a passphrase" }
+    ] },
+    { "name": "fields", "kind": "pyxis.Control", "style": "display:flex;flex-direction:column;gap:12px", "showing": false, "components": [
+      { "name": "pass", "kind": "Setup.Field", "label": "Passphrase", "field": "passphrase", "inputType": "password", "onText": "relay" },
+      { "name": "pass2", "kind": "Setup.Field", "label": "Passphrase again", "field": "passphrase2", "inputType": "password", "onText": "relay" },
+      { "name": "problem", "kind": "pyxis.Control", "classes": "su-hint", "showing": false },
+      { "kind": "pyxis.Control", "classes": "su-warn", "components": [
+        { "kind": "pyxis.Icon", "icon": "ShieldAlert", "size": 16, "style": "flex-shrink:0;margin-top:1px" },
+        { "kind": "pyxis.Control", "tag": "span", "content": "Pyxis cannot recover this passphrase. If you forget it, your files are gone for good. You will type it every time the computer starts." }
+      ] }
+    ] }
+  ]
+}

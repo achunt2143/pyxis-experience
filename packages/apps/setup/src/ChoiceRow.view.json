@@ -1,0 +1,15 @@
+{
+  "name": "Setup.ChoiceRow",
+  "kind": "pyxis.Row",
+  "tag": "button",
+  "classes": "su-row",
+  "published": { "selected": false, "attrName": "" },
+  "components": [
+    { "kind": "pyxis.Control", "tag": "span", "classes": "su-radio" },
+    { "kind": "pyxis.Control", "tag": "span", "style": "display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;text-align:left", "components": [
+      { "name": "title", "kind": "pyxis.Control", "tag": "span", "classes": "su-row-title" },
+      { "name": "sub", "kind": "pyxis.Control", "tag": "span", "classes": "su-row-sub" },
+      { "name": "note", "kind": "pyxis.Control", "tag": "span", "classes": "su-row-note", "showing": false }
+    ] }
+  ]
+}

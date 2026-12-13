@@ -12,6 +12,7 @@ import {
   resolveAppIcon,
   type PyxisAppDef,
 } from '../apps/registry';
+import { SETUP_APP_ID, setupDecision, useSetupMode } from '../setup/setupMode';
 
 /**
  * One app as the shell renders it: Nova's registry entry, merged with
@@ -297,7 +298,19 @@ export function __resetAppsStore() {
  * like a registry change.
  */
 export function useApps(): AppsState {
-  const { apps, loading, error } = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const { apps: all, loading, error } = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const { mode } = useSetupMode();
+
+  // The Setup app is in the registry always, but it is an app only while there is something
+  // to set up: listed (and named, and pinned) per the mode, otherwise not at all.
+  const apps = useMemo(() => {
+    const decision = setupDecision(mode);
+    return all.flatMap((a): DesktopApp[] => {
+      if (a.id !== SETUP_APP_ID) return [a];
+      if (!decision.listed) return [];
+      return [{ ...a, name: decision.name ?? a.name, pinned: decision.pinned }];
+    });
+  }, [all, mode]);
 
   const byId = useCallback(
     (id: string) => apps.find((a) => a.id === id),
@@ -306,11 +319,12 @@ export function useApps(): AppsState {
 
   const pinned = useMemo(() => {
     // Pin order follows PYXIS_APPS, not Nova's alphabetical list, so the
-    // launcher strip stays where users' muscle memory left it.
+    // launcher strip stays where users' muscle memory left it. An app that
+    // is pinned by a rule rather than the overlay (Install Pyxis) goes last.
     const order = new Map(PYXIS_APPS.map((a, i) => [a.id, i]));
     return apps
       .filter((a) => a.pinned)
-      .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+      .sort((a, b) => (order.get(a.id) ?? 1e6) - (order.get(b.id) ?? 1e6));
   }, [apps]);
 
   return { apps, byId, pinned, loading, error, refresh: fetchApps };
