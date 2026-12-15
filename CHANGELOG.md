@@ -10,6 +10,37 @@ need the matching Evo, Echo and vela bridge entries from that changelog.
 
 ## [Unreleased]
 
+## [0.7.0-alpha7] - 2026-12-13
+
+Alpha 7 ("Install, update, recover"): the installer app, Settings → Updates,
+Files redesigned, and a copy scrub across the shell and apps.
+
+### Installer (Alpha 7)
+
+#### Added
+- `packages/apps/setup` (`org.pyxis.setup`, "Install Pyxis" in a live session,
+  "Welcome to Pyxis" at first boot): Remochi's Wizard through language,
+  keyboard, disk, encryption, account, time zone and a review that asks for the
+  disk's model typed back; welcome, progress and done in the waterdrop
+  FloatingPanel. Bloom opens it by itself when `setup.getMode` is `live` or
+  `first-boot`.
+- `@pyxis/app-sdk` `setup.ts`: the `org.pyxis.setup` client, dev mock and a
+  contract test that reads `setup.rs`.
+
+### Files (Alpha 7)
+
+#### Changed
+- Places and the folder as panes on a `RepanelStack`, commands in Go and View
+  menus at the bottom, one pane at a time when narrow.
+
+### Copy (Alpha 7)
+
+#### Changed
+- Instruction text that explained obvious actions, repeated titles or described
+  internals was cut from the shell, Settings and the apps; the root-access
+  prompt, empty states, lock screen and power dialogs are shorter. The App
+  Installer says a failure once, and its phases match Echo's.
+
 ### System updates (Alpha 7)
 
 #### Added
