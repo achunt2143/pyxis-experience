@@ -15,12 +15,14 @@ export type Named = {
   addressBox: Instance<"pyxis.Control">;
   /** remochi.Input */
   address: Instance<"remochi.Input">;
-  /** pyxis.Control */
-  clear: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  star: Instance<"pyxis.Control">;
+  /** remochi.ToolButton */
+  clear: Instance<"remochi.ToolButton">;
+  /** remochi.ToolButton */
+  star: Instance<"remochi.ToolButton">;
   /** pyxis.Icon */
   starIcon: Instance<"pyxis.Icon">;
+  /** remochi.Button */
+  go: Instance<"remochi.Button">;
   /** pyxis.Control */
   dropdown: Instance<"pyxis.Control">;
   /** pyxis.Repeater */
@@ -37,22 +39,28 @@ export type Named = {
   errorBar: Instance<"pyxis.Control">;
   /** pyxis.Control */
   errorText: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  closeError: Instance<"pyxis.Control">;
+  /** remochi.ToolButton */
+  closeError: Instance<"remochi.ToolButton">;
   /** pyxis.Repeater */
   pills: Instance<"pyxis.Repeater">;
+  /** remochi.Button */
+  addShortcutTile: Instance<"remochi.Button">;
   /** remochi.Button */
   addBookmark: Instance<"remochi.Button">;
   /** remochi.Button */
   clearHistory: Instance<"remochi.Button">;
   /** pyxis.Control */
+  results: Instance<"pyxis.Control">;
+  /** pyxis.Control */
   speedPane: Instance<"pyxis.Control">;
   /** pyxis.Repeater */
   tiles: Instance<"pyxis.Repeater">;
   /** pyxis.Control */
-  addShortcutTile: Instance<"pyxis.Control">;
+  sitesEmpty: Instance<"pyxis.Control">;
   /** pyxis.Control */
   bookmarksPane: Instance<"pyxis.Control">;
+  /** remochi.Collapsable */
+  addDisclosure: Instance<"remochi.Collapsable">;
   /** pyxis.Control */
   addForm: Instance<"pyxis.Control">;
   /** remochi.Input */
@@ -71,14 +79,18 @@ export type Named = {
   historyEmpty: Instance<"pyxis.Control">;
   /** pyxis.Repeater */
   historyRows: Instance<"pyxis.Repeater">;
+  /** remochi.WordDivider */
+  period: Instance<"remochi.WordDivider">;
+  /** pyxis.Repeater */
+  olderRows: Instance<"pyxis.Repeater">;
   /** remochi.Dialog */
   clearHistoryDialog: Instance<"remochi.Dialog">;
-  /** pyxis.Control */
-  clearHistoryCount: Instance<"pyxis.Control">;
+  /** pyxis.Sentence */
+  clearHistoryText: Instance<"pyxis.Sentence">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'addShortcut' | 'addShortcutKeyDown' | 'addressFocus' | 'addressInput' | 'askClearHistory' | 'cancelAdd' | 'clearHistoryConfirmed' | 'clearInput' | 'closeBanner' | 'dismissError' | 'goHome' | 'newUrlInput' | 'openItem' | 'pickTab' | 'removeBookmark' | 'removeHistoryItem' | 'reopen' | 'saveBookmark' | 'setupPill' | 'submitAddress' | 'toggleAdd' | 'toggleStar';
+export type Handlers = 'addShortcut' | 'addressFocus' | 'addressInput' | 'askClearHistory' | 'cancelAdd' | 'clearHistoryConfirmed' | 'clearInput' | 'closeBanner' | 'dismissError' | 'goHome' | 'newUrlInput' | 'openItem' | 'pickTab' | 'removeBookmark' | 'removeHistoryItem' | 'reopen' | 'saveBookmark' | 'setupPill' | 'submitAddress' | 'toggleAdd' | 'toggleStar';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

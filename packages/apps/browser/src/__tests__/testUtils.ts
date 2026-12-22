@@ -63,20 +63,20 @@ export async function mountBrowser(): Promise<Mounted> {
 export const $ = (host: HTMLElement, selector: string) => host.querySelector<HTMLElement>(selector);
 export const $$ = (host: HTMLElement, selector: string) => [...host.querySelectorAll<HTMLElement>(selector)];
 
-export const addressBar = (host: HTMLElement) => $(host, 'input[aria-label="address bar"]') as HTMLInputElement;
+export const addressBar = (host: HTMLElement) => $(host, 'input[aria-label="Address bar"]') as HTMLInputElement;
 export const titled = (host: HTMLElement, title: string) => $(host, `[title="${title}"]`)!;
 export const titledButton = (host: HTMLElement, title: string) => $(host, `[title="${title}"] button`)!;
 /** Hidden things (`showing: false` is display:none) stay in the DOM, so look at what is visible. */
 export function visible(el: HTMLElement | null): boolean {
-  for (let e = el; e; e = e.parentElement) if (e.style.display === 'none') return false;
+  for (let e = el; e; e = e.parentElement) if (e.style.display === 'none' || e.inert) return false;
   return !!el;
 }
-/** The text a user can read: everything under a display:none node is left out. */
+/** The text a user can read: omit hidden views and the closed, inert disclosure. */
 export function shownText(host: HTMLElement): string {
   const walk = (n: Node): string => {
     if (n.nodeType === Node.TEXT_NODE) return n.textContent ?? '';
     const el = n as HTMLElement;
-    if (el.style?.display === 'none') return '';
+    if (el.style?.display === 'none' || el.inert) return '';
     return [...n.childNodes].map(walk).join('');
   };
   return walk(host);

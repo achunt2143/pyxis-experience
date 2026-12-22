@@ -8,136 +8,113 @@
   },
   "events": { "onClose": "" },
   "components": [
-    { "kind": "remochi.Repanel", "components": [
-      { "kind": "pyxis.Control", "style": "flex:1;height:100%;display:flex;flex-direction:column;min-height:0;min-width:0;width:100%;overflow:hidden", "components": [
+    { "kind": "remochi.Repanel", "classes": "px-sheet", "components": [
+      { "kind": "pyxis.Control", "classes": "br-page", "components": [
         { "kind": "remochi.Header", "content": "Browser", "style": "flex-shrink:0", "components": [
-          { "name": "offline", "kind": "remochi.Badge", "content": "offline", "variant": "error", "showing": false, "style": "margin-right:8px;vertical-align:middle" }
-        ] },
-        { "kind": "remochi.Divider", "thickness": 2, "style": "flex-shrink:0" },
-        { "kind": "pyxis.Control", "classes": "br-toolbar", "style": "display:flex;align-items:center;gap:8px;padding:8px 32px;background:var(--mochi-surface);flex-shrink:0;position:relative;z-index:20;min-width:0", "components": [
+          { "name": "offline", "kind": "remochi.Badge", "content": "offline", "variant": "error", "showing": false, "style": "margin-right:8px;vertical-align:middle" },
           { "kind": "pyxis.Control", "tag": "span", "attributes": { "title": "Home" }, "style": "flex-shrink:0", "components": [
-            { "name": "home", "kind": "remochi.Button", "variant": "normal", "ontap": "goHome", "components": [
-              { "kind": "pyxis.Icon", "icon": "Vela", "size": 15, "style": "vertical-align:middle" }
-            ] }
+            { "name": "home", "kind": "remochi.Button", "attributes": { "aria-label": "Home" }, "variant": "normal", "ontap": "goHome", "content": "Home" }
           ] },
           { "name": "reloadWrap", "kind": "pyxis.Control", "tag": "span", "showing": false, "attributes": { "title": "Reload" }, "style": "flex-shrink:0", "components": [
-            { "name": "reload", "kind": "remochi.Button", "variant": "normal", "ontap": "reopen", "components": [
-              { "kind": "pyxis.Icon", "icon": "RotateCw", "size": 14, "style": "vertical-align:middle" }
-            ] }
-          ] },
-          { "name": "addressBox", "kind": "pyxis.Control", "style": "flex:1;position:relative;min-width:0", "components": [
+            { "name": "reload", "kind": "remochi.Button", "attributes": { "aria-label": "Reload" }, "variant": "normal", "ontap": "reopen", "content": "Reload" }
+          ] }
+        ] },
+        { "kind": "pyxis.Control", "classes": "br-search", "components": [
+          { "name": "addressBox", "kind": "pyxis.Control", "classes": "br-address-box", "style": "flex:1;position:relative;min-width:0", "components": [
             { "kind": "pyxis.Control", "tag": "form", "style": "display:flex;width:100%;min-width:0", "onsubmit": "submitAddress", "components": [
               { "kind": "pyxis.Control", "style": "position:relative;width:100%;min-width:0;display:flex;align-items:center", "components": [
                 { "kind": "pyxis.Icon", "icon": "Search", "size": 14, "style": "position:absolute;left:10px;color:var(--mochi-text-muted);pointer-events:none;z-index:1" },
-                { "name": "address", "kind": "remochi.Input", "placeholder": "Search or enter address", "width": "100%", "classes": "br-address", "style": "display:block;width:100%;min-width:0", "attributes": { "aria-label": "address bar" },
+                { "name": "address", "kind": "remochi.Input", "placeholder": "Search or enter address", "width": "100%", "classes": "br-address", "style": "display:block;width:100%;min-width:0", "attributes": { "aria-label": "Address bar" },
                   "oninput": "addressInput", "onfocus": "addressFocus" },
                 { "kind": "pyxis.Control", "style": "position:absolute;right:6px;display:flex;align-items:center;gap:4px;z-index:1", "components": [
-                  { "name": "clear", "kind": "pyxis.Control", "tag": "button", "classes": "br-icon-btn", "showing": false, "style": "color:var(--mochi-text-muted)",
+                  { "name": "clear", "kind": "remochi.ToolButton", "classes": "br-icon-btn", "showing": false, "style": "color:var(--mochi-text-muted)",
                     "attributes": { "title": "Clear", "aria-label": "Clear address bar" }, "ontap": "clearInput", "components": [
                     { "kind": "pyxis.Icon", "icon": "X", "size": 14 }
                   ] },
-                  { "name": "star", "kind": "pyxis.Control", "tag": "button", "classes": "br-icon-btn", "showing": false,
+                  { "name": "star", "kind": "remochi.ToolButton", "classes": "br-icon-btn", "showing": false,
                     "attributes": { "title": "Add to Bookmarks", "aria-label": "Add to Bookmarks" }, "ontap": "toggleStar", "components": [
                     { "name": "starIcon", "kind": "pyxis.Icon", "icon": "Star", "size": 14 }
                   ] }
                 ] }
-              ] }
+              ] },
+              { "kind": "remochi.Button", "variant": "blue", "name": "go", "content": "Go", "htmlType": "submit", "classes": "br-go" }
             ] },
             { "name": "dropdown", "kind": "pyxis.Control", "showing": false,
               "attributes": { "role": "listbox", "aria-label": "Address suggestions" },
-              "style": "position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--mochi-surface);border:1px solid var(--mochi-border);border-radius:var(--mochi-corner-sm, 10px);box-shadow:0 8px 24px rgba(0, 0, 0, 0.2);z-index:50;overflow:hidden", "components": [
+              "classes": "br-suggestions", "components": [
               { "name": "suggestions", "kind": "pyxis.Repeater", "itemKind": "Browser.Suggestion", "keyField": "url", "itemProps": { "onOpenItem": "openItem" } }
             ] }
           ] }
         ] },
-        { "kind": "remochi.Divider", "thickness": 1, "style": "flex-shrink:0" },
-        { "name": "banner", "kind": "pyxis.Control", "classes": "br-toolbar", "showing": false,
-          "style": "display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:8px 32px;background:var(--mochi-primary-soft);border-bottom:1px solid color-mix(in srgb, var(--mochi-primary) 30%, transparent);flex-shrink:0;min-width:0", "components": [
-          { "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:8px;min-width:0;flex:1", "components": [
+        { "name": "banner", "kind": "pyxis.Control", "classes": "br-session", "showing": false,
+          "style": "display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:8px 12px;background:var(--mochi-primary-soft);border-bottom:1px solid color-mix(in srgb, var(--mochi-primary) 30%, transparent);flex-shrink:0;min-width:0", "components": [
+          { "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 12rem", "components": [
             { "name": "bannerLetter", "kind": "pyxis.Control", "style": "width:22px;height:22px;border-radius:var(--mochi-corner-sm, 10px);background:var(--mochi-primary);color:var(--mochi-primary-text, #ffffff);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0" },
             { "kind": "pyxis.Control", "style": "min-width:0;flex:1", "components": [
-              { "name": "bannerUrl", "kind": "pyxis.Control", "style": "font-size:12px;font-weight:600;color:var(--mochi-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" }
+              { "name": "bannerUrl", "kind": "pyxis.Control", "style": "font-size:0.9rem;font-weight:600;color:var(--mochi-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" }
             ] }
           ] },
           { "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:6px;flex-shrink:0", "components": [
-            { "kind": "remochi.Button", "variant": "affirmative", "ontap": "reopen", "components": [
-              { "kind": "pyxis.Icon", "icon": "ExternalLink", "size": 12, "style": "vertical-align:middle;margin-right:4px" },
-              { "kind": "pyxis.Control", "tag": "span", "content": "Show window", "style": "font-size:11px" }
-            ] },
-            { "name": "closeBanner", "kind": "remochi.Button", "variant": "normal", "ontap": "closeBanner", "components": [
-              { "kind": "pyxis.Icon", "icon": "X", "size": 12, "style": "vertical-align:middle" }
-            ] }
+            { "kind": "remochi.Button", "variant": "affirmative", "ontap": "reopen", "content": "Show window" },
+            { "name": "closeBanner", "kind": "remochi.Button", "attributes": { "aria-label": "Dismiss active session" }, "variant": "normal", "ontap": "closeBanner", "content": "Dismiss" }
           ] }
         ] },
         { "name": "errorBar", "kind": "pyxis.Control", "classes": "br-toolbar", "showing": false,
           "attributes": { "role": "alert" },
-          "style": "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 32px;background:color-mix(in srgb, var(--mochi-error) 14%, transparent);color:var(--mochi-error);font-size:12px;font-weight:500;border-bottom:1px solid color-mix(in srgb, var(--mochi-error) 35%, transparent);flex-shrink:0;min-width:0",
+          "style": "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:color-mix(in srgb, var(--mochi-error) 14%, transparent);color:var(--mochi-error);font-size:0.9rem;font-weight:500;border-bottom:1px solid color-mix(in srgb, var(--mochi-error) 35%, transparent);flex-shrink:0;min-width:0",
           "components": [
             { "name": "errorText", "kind": "pyxis.Control", "tag": "span", "style": "flex:1;min-width:0;overflow-wrap:anywhere" },
-            { "name": "closeError", "kind": "pyxis.Control", "tag": "button", "classes": "br-icon-btn br-error-close",
+            { "name": "closeError", "kind": "remochi.ToolButton", "classes": "br-icon-btn br-error-close",
               "attributes": { "title": "Dismiss error", "aria-label": "Dismiss error" }, "ontap": "dismissError", "components": [
               { "kind": "pyxis.Icon", "icon": "X", "size": 14 }
             ] }
           ]
         },
-        { "kind": "pyxis.Control", "classes": "br-toolbar", "style": "display:flex;align-items:center;justify-content:space-between;padding:8px 32px;background:var(--mochi-surface);flex-shrink:0;gap:8px;flex-wrap:wrap;min-width:0", "components": [
-          { "name": "pills", "kind": "pyxis.Repeater", "itemKind": "Browser.Pill", "keyField": "id", "itemProps": { "ontap": "pickTab" }, "onSetupItem": "setupPill", "style": "display:flex;gap:6px;flex-wrap:wrap;min-width:0" },
-          { "name": "addBookmark", "kind": "remochi.Button", "variant": "normal", "showing": false, "ontap": "toggleAdd", "components": [
-            { "kind": "pyxis.Icon", "icon": "Plus", "size": 13, "style": "vertical-align:middle;margin-right:4px" },
-            { "kind": "pyxis.Control", "tag": "span", "content": "Add Bookmark", "style": "font-size:11px" }
-          ] },
-          { "name": "clearHistory", "kind": "remochi.Button", "variant": "warning", "showing": false, "ontap": "askClearHistory", "components": [
-            { "kind": "pyxis.Icon", "icon": "Trash2", "size": 13, "style": "vertical-align:middle;margin-right:4px" },
-            { "kind": "pyxis.Control", "tag": "span", "content": "Clear History", "style": "font-size:11px" }
-          ] }
+        { "kind": "pyxis.Control", "classes": "br-views", "components": [
+          { "name": "pills", "kind": "pyxis.Repeater", "itemKind": "Browser.Pill", "keyField": "id", "itemProps": { "ontap": "pickTab" }, "onSetupItem": "setupPill", "classes": "br-tabs" },
+          { "name": "addShortcutTile", "kind": "remochi.Button", "classes": "br-add-tile", "ontap": "addShortcut", "content": "Add Shortcut" },
+          { "name": "addBookmark", "kind": "remochi.Button", "variant": "normal", "showing": false, "ontap": "toggleAdd", "content": "Add Bookmark" },
+          { "name": "clearHistory", "kind": "remochi.Button", "variant": "warning", "showing": false, "ontap": "askClearHistory", "content": "Clear History" }
         ] },
-        { "kind": "remochi.Divider", "thickness": 2, "style": "flex-shrink:0" },
-        { "kind": "pyxis.Control", "classes": "br-scroll-body", "style": "flex:1;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;padding:16px 32px 24px", "components": [
-          { "name": "speedPane", "kind": "pyxis.Control", "style": "max-width:800px;margin:0 auto;min-width:0", "components": [
-            { "kind": "pyxis.Control", "style": "display:grid;grid-template-columns:repeat(auto-fill, minmax(124px, 1fr));gap:12px;min-width:0", "components": [
-              { "name": "tiles", "kind": "pyxis.Repeater", "itemKind": "Browser.Tile", "keyField": "id", "itemProps": { "onOpenItem": "openItem" }, "style": "display:contents" },
-              { "name": "addShortcutTile", "kind": "pyxis.Control", "classes": "br-add-tile",
-                "attributes": { "role": "button", "tabIndex": 0, "aria-label": "Add Shortcut" },
-                "ontap": "addShortcut", "onkeydown": "addShortcutKeyDown", "components": [
-                { "kind": "pyxis.Control", "style": "width:36px;height:36px;border-radius:50%;background:var(--mochi-hover);color:var(--mochi-text-muted);display:flex;align-items:center;justify-content:center", "components": [
-                  { "kind": "pyxis.Icon", "icon": "Plus", "size": 18 }
-                ] },
-                { "kind": "pyxis.Control", "tag": "span", "content": "Add Shortcut", "style": "font-size:12px;font-weight:600;color:var(--mochi-text-muted)" }
-              ] }
-            ] }
+        { "kind": "remochi.Divider", "style": "flex-shrink:0" },
+        { "kind": "pyxis.Control", "name": "results", "classes": "br-scroll-body", "components": [
+          { "name": "speedPane", "kind": "pyxis.Control", "classes": "px-stage-enter", "components": [
+            { "name": "tiles", "kind": "pyxis.Repeater", "itemKind": "Browser.Tile", "keyField": "id", "itemProps": { "onOpenItem": "openItem" }, "classes": "br-sites" },
+            { "name": "sitesEmpty", "kind": "pyxis.Control", "classes": "br-empty", "content": "Add a shortcut to keep a site here.", "showing": false }
           ] },
-          { "name": "bookmarksPane", "kind": "pyxis.Control", "showing": false, "style": "max-width:800px;margin:0 auto;min-width:0", "components": [
-            { "name": "addForm", "kind": "pyxis.Control", "tag": "form", "showing": false, "onsubmit": "saveBookmark",
-              "style": "background:var(--mochi-surface);border:1px solid var(--mochi-border);border-radius:var(--mochi-corner-sm, 10px);padding:14px;margin-bottom:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 12px rgba(0,0,0,0.08);min-width:0", "components": [
-              { "kind": "pyxis.Control", "content": "New bookmark", "style": "font-size:14px;font-weight:700;color:var(--mochi-text)" },
-              { "kind": "pyxis.Control", "classes": "br-add-grid", "components": [
-                { "name": "newTitle", "kind": "remochi.Input", "placeholder": "Pyxis Docs", "width": "100%", "style": "display:block;min-width:0", "onenter": "saveBookmark" },
-                { "name": "newUrl", "kind": "remochi.Input", "placeholder": "https://example.com", "width": "100%", "style": "display:block;min-width:0", "oninput": "newUrlInput", "onenter": "saveBookmark" }
-              ] },
-              { "name": "addError", "kind": "pyxis.Control", "showing": false, "attributes": { "role": "alert" },
-                "style": "font-size:12px;color:var(--mochi-error);font-weight:500" },
-              { "kind": "pyxis.Control", "style": "display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap", "components": [
-                { "kind": "remochi.Button", "variant": "normal", "content": "Cancel", "ontap": "cancelAdd" },
-                { "kind": "remochi.Button", "variant": "affirmative", "content": "Save", "ontap": "saveBookmark" }
+          { "name": "bookmarksPane", "kind": "pyxis.Control", "classes": "px-stage-enter", "showing": false, "components": [
+            { "name": "addDisclosure", "kind": "remochi.Collapsable", "headerless": true, "components": [
+              { "name": "addForm", "kind": "pyxis.Control", "tag": "form", "onsubmit": "saveBookmark",
+                "classes": "br-add-form", "components": [
+                { "kind": "pyxis.Control", "content": "New bookmark", "classes": "px-accent" },
+                { "kind": "pyxis.Control", "classes": "br-add-grid", "components": [
+                  { "name": "newTitle", "kind": "remochi.Input", "attributes": {"aria-label": "Bookmark name"}, "placeholder": "Pyxis Docs", "width": "100%", "style": "display:block;min-width:0", "onenter": "saveBookmark" },
+                  { "name": "newUrl", "kind": "remochi.Input", "attributes": {"aria-label": "Web address"}, "placeholder": "https://example.com", "width": "100%", "style": "display:block;min-width:0", "oninput": "newUrlInput", "onenter": "saveBookmark" }
+                ] },
+                { "name": "addError", "kind": "pyxis.Control", "showing": false, "attributes": { "role": "alert" },
+                  "style": "font-size:0.9rem;color:var(--mochi-error);font-weight:500" },
+                { "kind": "pyxis.Control", "style": "display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap", "components": [
+                  { "kind": "remochi.Button", "variant": "normal", "content": "Cancel", "ontap": "cancelAdd" },
+                  { "kind": "remochi.Button", "variant": "affirmative", "content": "Save", "ontap": "saveBookmark" }
+                ] }
               ] }
             ] },
-            { "kind": "pyxis.Control", "style": "display:flex;flex-direction:column;gap:8px;margin-top:8px;min-width:0", "components": [
+            { "kind": "pyxis.Control", "components": [
               { "name": "bookmarksEmpty", "kind": "pyxis.Control", "classes": "br-empty", "content": "No bookmarks", "showing": false },
-              { "name": "bookmarkRows", "kind": "pyxis.Repeater", "itemKind": "Browser.BookmarkRow", "keyField": "id", "style": "display:flex;flex-direction:column;gap:8px;min-width:0", "itemProps": { "onOpenItem": "openItem", "onRemoveItem": "removeBookmark" } }
+              { "name": "bookmarkRows", "kind": "pyxis.Repeater", "itemKind": "Browser.BookmarkRow", "keyField": "id", "itemProps": { "onOpenItem": "openItem", "onRemoveItem": "removeBookmark" } }
             ] }
           ] },
-          { "name": "historyPane", "kind": "pyxis.Control", "showing": false, "style": "max-width:800px;margin:0 auto;min-width:0", "components": [
-            { "kind": "pyxis.Control", "style": "display:flex;flex-direction:column;gap:8px;margin-top:8px;min-width:0", "components": [
+          { "name": "historyPane", "kind": "pyxis.Control", "classes": "px-stage-enter", "showing": false, "components": [
+            { "kind": "pyxis.Control", "components": [
               { "name": "historyEmpty", "kind": "pyxis.Control", "classes": "br-empty", "content": "No history", "showing": false },
-              { "name": "historyRows", "kind": "pyxis.Repeater", "itemKind": "Browser.HistoryRow", "keyField": "id", "style": "display:flex;flex-direction:column;gap:8px;min-width:0", "itemProps": { "onOpenItem": "openItem", "onRemoveItem": "removeHistoryItem" } }
+              { "name": "historyRows", "kind": "pyxis.Repeater", "itemKind": "Browser.HistoryRow", "keyField": "id", "itemProps": { "onOpenItem": "openItem", "onRemoveItem": "removeHistoryItem" } },
+              { "name": "period", "kind": "remochi.WordDivider" },
+              { "name": "olderRows", "kind": "pyxis.Repeater", "itemKind": "Browser.HistoryRow", "keyField": "id", "itemProps": { "onOpenItem": "openItem", "onRemoveItem": "removeHistoryItem" } }
             ] }
           ] }
         ] },
         { "name": "clearHistoryDialog", "kind": "remochi.Dialog", "title": "Clear history?", "dialogType": "confirm", "confirmType": "warning", "tone": "warning", "confirmText": "Clear", "cancelText": "Cancel", "onConfirm": "clearHistoryConfirmed", "components": [
-          { "kind": "pyxis.Control", "tag": "p", "style": "margin:0;color:var(--mochi-text);font-size:0.9rem;line-height:1.5", "components": [
-            { "name": "clearHistoryCount", "kind": "pyxis.Control", "tag": "span", "content": "0", "style": "color:var(--mochi-text)" },
-            { "kind": "pyxis.Control", "tag": "span", "content": " entries will be deleted for good.", "style": "color:var(--mochi-text)" }
-          ] }
+          { "name": "clearHistoryText", "kind": "pyxis.Sentence", "style": "margin:0;color:var(--mochi-text);font-size:0.9rem;line-height:1.5" }
         ] }
       ] }
     ] }

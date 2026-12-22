@@ -1,197 +1,131 @@
-/* Browser: what a Duyo `style` string cannot say (:hover, a library's inner elements) and
-   the fixed look of the list rows, whose hover states used to be mouseenter handlers. */
-
-@media (max-width: 640px) {
-  .br-toolbar {
-    padding-left: 16px !important;
-    padding-right: 16px !important;
-  }
-  .br-scroll-body {
-    padding: 12px 16px 20px !important;
-  }
-}
-
-.br-add-grid {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 8px;
-  min-width: 0;
-}
-.br-add-grid > * {
-  min-width: 0;
-}
-@media (max-width: 560px) {
-  .br-add-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* The address field: room for the search icon on the left, the clear and star buttons on the right. */
-input.br-address {
+/* The address, view selector and sites share a single reading width. */
+.br-page {
+  --br-edge: clamp(16px, 5vw, 40px);
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding: clamp(0px, 5vh - 20px, 38px) var(--br-edge) 0;
   width: 100%;
-  padding-left: 32px;
-  padding-right: 64px;
-}
-
-.br-icon-btn {
-  background: none;
-  border: none;
-  padding: 2px;
-  cursor: pointer;
+  max-width: calc(52rem + 2 * var(--br-edge));
+  height: 100%;
+  min-width: 0;
   display: flex;
-  color: var(--mochi-text-muted);
-}
-.br-icon-btn:hover {
+  flex-direction: column;
   color: var(--mochi-text);
 }
-.br-icon-btn:focus-visible,
-.br-tile:focus-visible,
-.br-add-tile:focus-visible,
-.br-suggestion:focus-visible,
-.br-pill:focus-visible {
-  outline: 2px solid var(--mochi-primary);
-  outline-offset: 2px;
+.br-page .mochi-header {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 70px;
+  padding: 0 0 14px;
+  gap: 4px;
 }
-.br-error-close {
-  color: var(--mochi-error);
-  flex-shrink: 0;
+.br-page .mochi-header-controls { margin-left: auto; flex-wrap: wrap; }
+.br-page .mochi-button { font-size: 1rem; white-space: nowrap; }
+.br-search { flex: none; position: relative; z-index: 2; padding: 4px 0 8px; }
+.br-search form { align-items: center; gap: 12px; }
+.br-search input.br-address {
+  height: 46px;
+  margin: 0;
+  border: 1px solid var(--mochi-pane-edge);
+  font-size: 1.06rem;
+  padding-inline: 34px 12px;
 }
-.br-error-close:hover {
-  color: var(--mochi-error);
-  opacity: 0.8;
-}
-
-/* Speed dial tile. `--site` is the tile's own colour (set by the row). */
-.br-tile {
+.br-search input.br-address:not(:placeholder-shown),
+.br-search .has-session input.br-address { padding-inline-end: 40px; }
+.br-search .has-session input.br-address:not(:placeholder-shown) { padding-inline-end: 76px; }
+.br-session { border-radius: var(--px-corner); }
+.br-session > :last-child { margin-left: auto; }
+.br-page .mochi-header-content { overflow-wrap: anywhere; }
+.br-page .mochi-header-controls { max-width: 100%; }
+.br-go { flex: none; }
+.br-icon-btn { color: var(--mochi-text-muted); }
+.br-error-close { color: var(--mochi-error); flex-shrink: 0; }
+.br-suggestions {
+  position: absolute;
+  inset: calc(100% + 6px) 0 auto;
   background: var(--mochi-surface);
   border: 1px solid var(--mochi-border);
-  border-radius: var(--mochi-corner-sm, 10px);
-  padding: 16px 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 8px;
-  cursor: pointer;
-  min-width: 0;
-  box-sizing: border-box;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-  position: relative;
+  border-radius: var(--px-corner);
+  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+  max-height: min(52vh, 26rem);
+  overflow: auto;
 }
-.br-tile:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
-  background: var(--mochi-panel-hover);
-  border-color: var(--site);
-}
-
-.br-add-tile {
-  background: transparent;
-  border: 1px dashed var(--mochi-border);
-  border-radius: var(--mochi-corner-sm, 10px);
-  padding: 16px 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 8px;
-  cursor: pointer;
-  min-height: 120px;
-  min-width: 0;
-  box-sizing: border-box;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-.br-add-tile:hover {
-  border-color: var(--mochi-primary);
-  background: var(--mochi-primary-soft);
-}
-
-/* Section headings aligned with the scrollable pane's 800px inner column. */
-.br-subheader .mochi-subheader {
-  padding: 0;
-  height: auto;
-  min-height: 36px;
-  margin-bottom: 12px;
-  white-space: normal;
-}
-.br-list-header .mochi-list-header {
-  padding-left: 0;
-  padding-right: 0;
-}
-
-/* Bookmark and history rows rendered as Remochi Items. */
-.br-row.mochi-item {
-  display: flex;
-  background: var(--mochi-surface);
-  min-width: 0;
-  overflow: hidden;
-}
-.br-row .mochi-item-body:first-child {
-  margin-top: 0;
-}
-
 .br-suggestion {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--mochi-border);
+  gap: 12px;
+  padding: 10px 16px;
   cursor: pointer;
   min-width: 0;
-  transition: background 0.1s ease;
 }
-.br-suggestion:last-child {
-  border-bottom: none;
-}
-.br-suggestion:hover {
-  background: var(--mochi-hover);
-}
-
-/* View selector pills. */
-.br-pill {
-  display: inline-flex;
+.br-views, .br-tabs {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: var(--mochi-corner-pill, 9999px);
-  border: 1px solid var(--mochi-border);
-  background: var(--mochi-surface);
-  color: var(--mochi-text);
-  font-size: 12px;
-  font-weight: 500;
+  gap: 4px 18px;
+  flex-wrap: wrap;
+}
+.br-views {
+  justify-content: space-between;
+  flex: none;
+  margin-top: 20px;
+  padding: 0 3px 8px;
+}
+.br-scroll-body { scrollbar-gutter: stable; flex: 1; min-height: 0; overflow: auto; padding: 12px 4px 24px; margin-inline: -4px; }
+.br-sites {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(9rem,100%),1fr));
+  gap: 12px;
+  padding-block: 10px;
+}
+.br-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px 6px;
+  border-radius: var(--px-corner);
+  text-align: center;
   cursor: pointer;
-  transition: all 0.15s ease;
 }
-.br-pill:hover {
-  background: var(--mochi-hover);
+.br-tile .px-monogram { font-weight: 400; }
+.br-row.mochi-item {
+  padding: 14px 4px;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  min-width: 0;
 }
-.br-pill.active {
-  border-color: var(--mochi-primary);
-  background: var(--mochi-primary-soft);
-  color: var(--mochi-primary);
-  font-weight: 600;
+.br-row .mochi-item-body:first-child { margin: 0; }
+.br-row .mochi-button { font-size: .94rem; }
+.br-tile:hover, .br-suggestion:hover, .br-row.mochi-item:hover { background: var(--mochi-hover); }
+.br-page :is(.br-tile,.br-suggestion,.br-row [role=button]):focus-visible {
+  outline: 2px solid var(--mochi-focus-ring);
+  outline-offset: 1px;
 }
-.br-pill-count {
-  font-size: 10px;
-  font-weight: 700;
-  background: var(--mochi-hover);
-  color: var(--mochi-text-muted);
-  padding: 1px 6px;
-  border-radius: var(--mochi-corner-pill, 9999px);
-}
-.br-pill.active .br-pill-count {
-  background: color-mix(in srgb, var(--mochi-primary) 18%, transparent);
-  color: var(--mochi-primary);
+.br-scroll-body .remochi-word-divider { margin: 10px 0; }
+.br-empty { padding: 36px 0; color: var(--mochi-panel-text-muted); font: italic 1rem var(--px-font-ui); text-align: center; }
+.br-add-form { display: flex; flex-direction: column; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--mochi-border); }
+.br-add-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr); gap: 12px; }
+.br-add-grid input.mochi-input { font-size: 1rem; padding-inline: 12px; margin: 0; }
+@media (max-width: 560px) {
+  .br-add-grid { grid-template-columns: 1fr; }
+  .br-views { margin-top: 8px; justify-content: flex-end; }
+  .br-tabs { width: 100%; justify-content: space-between; gap: 8px; }
+  .br-pill { font-size: .96rem; gap: 4px; }
+  .br-sites { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .br-tile { padding-block: 12px; }
+  .br-search form { gap: 6px; }
+  .br-page .mochi-header-content { font-size: 1.85rem; }
+  .br-page .mochi-header-controls { gap: 3px; }
+  .br-search input.br-address { font-size: .95rem; }
 }
 
-.br-empty {
-  padding: 32px;
-  text-align: center;
-  background: var(--mochi-surface);
-  border: 1px solid var(--mochi-border);
-  border-radius: var(--mochi-corner-sm, 10px);
-  color: var(--mochi-text-muted);
-  font-size: 13px;
+/* A short window must still be able to reach the rows below a session banner. */
+@media (max-height: 460px) {
+  .br-page { overflow-y: auto; }
+  .br-scroll-body { flex: none; overflow: visible; }
+  .br-page .mochi-header-content { padding-top: 8px; }
+  .br-page .mochi-header { min-height: 48px; padding-bottom: 4px; }
+  .br-views { margin-top: 4px; }
 }

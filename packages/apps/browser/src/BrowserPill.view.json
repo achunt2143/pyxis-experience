@@ -1,13 +1,7 @@
 {
   "name": "Browser.Pill",
-  "kind": "pyxis.Row",
-  "tag": "button",
+  "kind": "remochi.FilterButton",
   "classes": "br-pill",
-  "attributes": { "tabIndex": 0 },
-  "handlers": { "onkeydown": "pillKeyDown" },
-  "published": { "active": false },
-  "components": [
-    { "name": "label", "kind": "pyxis.Control", "tag": "span" },
-    { "name": "count", "kind": "pyxis.Control", "tag": "span", "classes": "br-pill-count" }
-  ]
+  "appearance": "line",
+  "published": { "item": null, "index": 0 }
 }

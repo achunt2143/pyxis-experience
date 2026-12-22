@@ -1,18 +1,7 @@
-import { createElement, forwardRef } from 'react';
-import { view, type Component, type ComponentEvent } from '@duyojs/duyo';
-import { getNetworkStatus, openExternalBrowser } from '@pyxis/app-sdk';
-import { onDestroy, registerIcons } from '@pyxis/app-sdk/duyo';
-import {
-  ExternalLink,
-  Plus,
-  RotateCw,
-  Search,
-  ShieldCheck,
-  Star,
-  Trash2,
-  X,
-  type LucideProps,
-} from 'lucide-react';
+import { type Component, type ComponentEvent } from '@duyojs/duyo';
+import { getNetworkStatus, openExternalBrowser, t, tn, } from '@pyxis/app-sdk';
+import { onDestroy, registerIcons, view } from '@pyxis/app-sdk/duyo';
+import { Search, Star, X } from 'lucide-react';
 import spec from './BrowserApp.view.json';
 import {
   HOME,
@@ -35,60 +24,8 @@ import type { CodeBehind } from './BrowserApp.view.gen';
 import './BrowserPill';
 import './browser.css';
 
-const Vela = forwardRef<SVGSVGElement, LucideProps>(
-  (
-    {
-      size = 24,
-      color = 'currentColor',
-      strokeWidth = 2,
-      absoluteStrokeWidth,
-      className,
-      style,
-      ...props
-    },
-    ref
-  ) => {
-    const resolvedStrokeWidth = absoluteStrokeWidth
-      ? (Number(strokeWidth) * 24) / Number(size)
-      : strokeWidth;
-
-    return createElement(
-      'svg',
-      {
-        ref,
-        xmlns: 'http://www.w3.org/2000/svg',
-        viewBox: '0 0 24 24',
-        width: size,
-        height: size,
-        fill: 'none',
-        stroke: color,
-        strokeWidth: resolvedStrokeWidth,
-        strokeLinecap: 'round',
-        strokeLinejoin: 'round',
-        className: className ? `lucide lucide-vela ${className}` : 'lucide lucide-vela',
-        style,
-        ...props,
-      },
-      createElement('path', {
-        d: 'M11 3.5 C16.5 5.5 19.5 10.5 19 15.5 L11 15.5 Z',
-        fill: 'currentColor',
-        fillOpacity: 0.22,
-      }),
-      createElement('path', { d: 'M9 6.5 C6 9 4.8 12 4.5 15.5 L9 15.5 Z' }),
-      createElement('path', { d: 'M10 3.5 L10 17.5' }),
-      createElement('path', { d: 'M3.5 17.5 L20.5 17.5 L18 20.5 C15.5 21.3 8.5 21.3 6 20.5 Z' }),
-      createElement('path', {
-        d: 'M18.5 2 L19.2 3.8 L21 4.5 L19.2 5.2 L18.5 7 L17.8 5.2 L16 4.5 L17.8 3.8 Z',
-        fill: 'currentColor',
-        stroke: 'none',
-      })
-    );
-  }
-);
-Vela.displayName = 'Vela';
-
 // Every icon the specs name (the React rows import their own from lucide).
-registerIcons({ ExternalLink, Plus, RotateCw, Search, ShieldCheck, Star, Trash2, Vela, X });
+registerIcons({ Search, Star, X });
 
 /** How often the network status is re-read, as the React app did. */
 const NETWORK_POLL_MS = 60_000;
@@ -185,23 +122,13 @@ export default view(spec, {
     this.sync();
   },
 
-  /** remochi.Button takes no aria attributes: label the inner <button> elements once drawn. */
-  rendered() {
-    this.inherited();
-    const labelButton = (comp: Component, label: string) => {
-      const host = document.querySelector(`[data-duyo-id="${comp.id}"]`);
-      host?.querySelector('button')?.setAttribute('aria-label', label);
-    };
-    labelButton(this.$.home, 'Home');
-    labelButton(this.$.reload, 'Reload');
-    labelButton(this.$.closeBanner, 'Dismiss active session');
-  },
-
-  focusInputControl(comp: Component) {
+  focusControl(comp: Component) {
     const applyFocus = () => {
       if (this.destroyed) return;
-      const el = document.querySelector<HTMLInputElement>(`[data-duyo-id="${comp.id}"]`);
-      el?.focus();
+      const host = document.querySelector<HTMLElement>(`[data-duyo-id="${comp.id}"]`);
+      // Duyo inputs forward their id. Capped buttons have a host wrapper.
+      const target = host?.matches('input, button') ? host : host?.querySelector<HTMLElement>('input, button');
+      target?.focus({ preventScroll: true });
     };
     if (this._focusTimer) clearTimeout(this._focusTimer as ReturnType<typeof setTimeout>);
     this._focusTimer = setTimeout(() => {
@@ -239,6 +166,7 @@ export default view(spec, {
     return true;
   },
   goHome() {
+    this.setActiveTab('speedDial');
     this.setLastOpened(null);
     this.setLastSession(null);
     this.setInput('');
@@ -282,7 +210,7 @@ export default view(spec, {
       this.setInputFocused(false);
 
       if (!res || !res.sessionId) {
-        this.setError(`Couldn't open ${url}`);
+        this.setError(t('Could not open {url}', { url }));
         return;
       }
 
@@ -296,8 +224,11 @@ export default view(spec, {
       }
     } catch (err) {
       if (this.destroyed) return;
-      const detail = err instanceof Error && err.message ? ` (${err.message})` : '';
-      this.setError(`Couldn't open ${url}${detail}`);
+      this.setError(
+        err instanceof Error && err.message
+          ? t('Could not open {url}: {reason}', { url, reason: err.message })
+          : t('Could not open {url}', { url }),
+      );
     } finally {
       if (!this.destroyed) {
         this.setOpening(false);
@@ -338,25 +269,17 @@ export default view(spec, {
     this.setShowAdd(next);
     this.setAddError(null);
     this.sync();
-    if (next) this.focusInputControl(this.$.newTitle);
+    if (next) this.focusControl(this.$.newTitle);
     return true;
   },
-  /** The speed dial's "Add Shortcut" tile: switches to Bookmarks, shows the form, and focuses it. */
+  /** Add Shortcut switches to Bookmarks, shows the form, and focuses it. */
   addShortcut() {
     this.setActiveTab('bookmarks');
     this.setShowAdd(true);
     this.setAddError(null);
     this.sync();
-    this.focusInputControl(this.$.newTitle);
+    this.focusControl(this.$.newTitle);
     return true;
-  },
-  addShortcutKeyDown(_sender: Component, event: ComponentEvent) {
-    if (event['key'] === 'Enter' || event['key'] === ' ') {
-      event['preventDefault']?.();
-      this.addShortcut();
-      return true;
-    }
-    return false;
   },
   cancelAdd() {
     this.$.newTitle.setValue('');
@@ -364,6 +287,7 @@ export default view(spec, {
     this.setAddError(null);
     this.setShowAdd(false);
     this.sync();
+    this.focusControl(this.$.addBookmark);
     return true;
   },
   newUrlInput() {
@@ -379,13 +303,13 @@ export default view(spec, {
     const { newTitle, newUrl } = this.$;
     const rawUrl = String(newUrl.value ?? '').trim();
     if (!rawUrl) {
-      this.setAddError('URL is required');
+      this.setAddError(t('URL is required'));
       this.sync();
       return true;
     }
     const url = resolveDirectUrl(rawUrl);
     if (!url) {
-      this.setAddError('Not a valid URL');
+      this.setAddError(t('Not a valid URL'));
       this.sync();
       return true;
     }
@@ -400,11 +324,15 @@ export default view(spec, {
     this.setAddError(null);
     this.setShowAdd(false);
     this.sync();
+    this.focusControl(this.$.addBookmark);
     return true;
   },
   // ---- History ----
   askClearHistory() {
-    this.$.clearHistoryCount.setContent(String((this.history as HistoryItem[]).length));
+    this.$.clearHistoryText.setSentence(tn((this.history as HistoryItem[]).length, {
+      one: '{count} entry will be deleted for good.',
+      other: '{count} entries will be deleted for good.',
+    }));
     this.$.clearHistoryDialog.setOpen(true);
     return true;
   },
@@ -423,6 +351,11 @@ export default view(spec, {
   },
 
   // ---- View selector ----
+  activeTabChanged() {
+    // Start each list at its own beginning, even after scrolling a long history.
+    const area = document.querySelector(`[data-duyo-id="${this.$.results.id}"]`);
+    if (area) area.scrollTop = 0;
+  },
   pickTab(sender: Component) {
     this.setActiveTab((sender['item'] as PillItem).id);
     this.sync();
@@ -446,11 +379,13 @@ export default view(spec, {
     const lastSession = this.lastSession as { sessionId: string; appId: string; url: string } | null;
     const input = this.input as string;
     const starred = !!lastOpened && bookmarks.some((b) => b.url === lastOpened);
-    const starLabel = starred ? 'Remove Bookmark' : 'Add to Bookmarks';
+    const starLabel = starred ? t('Remove Bookmark') : t('Add to Bookmarks');
 
     // Header
     $.reloadWrap.setShowing(!!lastOpened);
     $.reload.setDisabled(this.opening);
+    $.go.setDisabled(this.opening || !input.trim());
+    $.addressBox.addRemoveClass('has-session', !!lastOpened);
     $.clear.setShowing(input.length > 0);
     $.star.setShowing(!!lastOpened);
     $.star.setAttributes({ title: starLabel, 'aria-label': starLabel });
@@ -475,26 +410,37 @@ export default view(spec, {
 
     // View selector
     const pills: PillItem[] = [
-      { id: 'speedDial', label: '⚡ Top Sites', count: bookmarks.length },
-      { id: 'bookmarks', label: '⭐ Bookmarks', count: bookmarks.length },
-      { id: 'history', label: '🕒 History', count: history.length },
+      { id: 'speedDial', label: t('Top Sites'), count: bookmarks.length },
+      { id: 'bookmarks', label: t('Bookmarks'), count: bookmarks.length },
+      { id: 'history', label: t('History'), count: history.length },
     ];
     $.pills.setItems(pills);
     $.pills.refresh();
+    $.addShortcutTile.setShowing(tab === 'speedDial');
+    // At narrow widths the command occupies its own line. Retain that
+    // space while the disclosure opens so the list travels in one direction.
     $.addBookmark.setShowing(tab === 'bookmarks');
+    $.addBookmark.setStyle(this.showAdd ? 'visibility:hidden' : '');
     $.clearHistory.setShowing(tab === 'history' && history.length > 0);
 
     // Views: one list filled at a time.
     $.speedPane.setShowing(tab === 'speedDial');
+    $.sitesEmpty.setShowing(bookmarks.length === 0);
     $.tiles.setItems(tab === 'speedDial' ? bookmarks : []);
     $.bookmarksPane.setShowing(tab === 'bookmarks');
-    $.addForm.setShowing(this.showAdd);
+    $.addDisclosure.setExpanded(this.showAdd);
     $.addError.setShowing(!!this.addError);
     $.addError.setContent(this.addError ?? '');
     $.bookmarksEmpty.setShowing(bookmarks.length === 0);
     $.bookmarkRows.setItems(tab === 'bookmarks' ? bookmarks : []);
     $.historyPane.setShowing(tab === 'history');
     $.historyEmpty.setShowing(history.length === 0);
-    $.historyRows.setItems(tab === 'history' ? history : []);
+    // Visits are newest first. Keep the dated break outside both sets of clickable rows.
+    const visits = tab === 'history' ? history : [];
+    const today = new Date().setHours(0, 0, 0, 0);
+    const split = visits.findIndex(visit => visit.visitedAt < today);
+    $.historyRows.setItems(split > 0 ? visits.slice(0, split) : visits);
+    $.period.setContent(split > 0 ? t('Earlier') : '');
+    $.olderRows.setItems(split > 0 ? visits.slice(split) : []);
   },
 } satisfies CodeBehind);

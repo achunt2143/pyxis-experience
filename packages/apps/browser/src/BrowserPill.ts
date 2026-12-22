@@ -1,4 +1,4 @@
-import { view, type Component, type ComponentEvent } from '@duyojs/duyo';
+import { view } from '@pyxis/app-sdk/duyo';
 import spec from './BrowserPill.view.json';
 import type { CodeBehind } from './BrowserPill.view.gen';
 
@@ -14,24 +14,11 @@ export default view(spec, {
   create() {
     this.inherited();
     this.itemChanged();
-    this.activeChanged();
   },
   itemChanged() {
     const item = this.item as PillItem | null;
     if (!item) return;
-    this.$.label.setContent(item.label);
-    this.$.count.setContent(String(item.count));
-  },
-  activeChanged() {
-    this.addRemoveClass('active', this.active);
-    this.setAttributes({ tabIndex: 0, 'aria-pressed': String(!!this.active) });
-  },
-  pillKeyDown(_sender: Component, event: ComponentEvent) {
-    if (event['key'] === 'Enter' || event['key'] === ' ') {
-      event['preventDefault']?.();
-      this.bubble('ontap', { type: 'tap', originator: this });
-      return true;
-    }
-    return false;
+    this.setContent(item.label);
+    this.set('count', item.count);
   },
 } satisfies CodeBehind);

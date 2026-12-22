@@ -1,10 +1,11 @@
+import { t } from '@pyxis/app-sdk';
 import React from 'react';
-import { Button, Item } from 'remochi';
-import { ArrowUpRight, Clock, ExternalLink, Globe, Search, Star, Trash2 } from 'lucide-react';
+import { monogramFill } from '@pyxis/app-sdk/marks';
+import { Avatar, Button, Item } from 'remochi';
+import { ArrowUpRight, Clock, Globe, Search, Star } from 'lucide-react';
 import {
   extractDomain,
   formatRelativeTime,
-  getSiteColor,
   type Bookmark,
   type HistoryItem,
   type Suggestion,
@@ -33,54 +34,28 @@ const ellipsis: React.CSSProperties = { overflow: 'hidden', textOverflow: 'ellip
 /** The root element's identity (`data-duyo-*`), which `host: 'props'` hands the component. */
 type Rest = Record<string, unknown>;
 
-function onActivateKey(action: () => void) {
-  return (e: React.KeyboardEvent<HTMLElement>) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      action();
-    }
-  };
+function SiteMark({ title, size }: { title: string; size: number }) {
+  return <Avatar size={size} className="px-monogram" initials={Array.from(title.trim())[0]?.toUpperCase()}
+    style={{ background: monogramFill(title) }} />;
 }
 
 export function SpeedDialTile({ item: bm, onOpen, className, style, ...rest }: RowProps<Bookmark> & Rest) {
   if (!bm) return null;
-  const color = getSiteColor(bm.title);
   const domain = extractDomain(bm.url);
   return (
-    <div
+    <Item variant="plain"
       {...rest}
-      role="button"
-      tabIndex={0}
-      aria-label={`Open ${bm.title} (${domain})`}
+      aria-label={t('Open {title} ({domain})', { title: bm.title, domain })}
       className={['br-tile', className].filter(Boolean).join(' ')}
-      style={{ ...style, ['--site' as string]: color }}
+      style={style}
       onClick={onOpen}
-      onKeyDown={onActivateKey(onOpen)}
     >
-      {/* Waterdrop / Squircle Favicon */}
-      <div
-        style={{
-          width: 44,
-          height: 44,
-          borderRadius: '20px 6px 20px 20px',
-          background: color,
-          color: '#fff',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: 18,
-          fontWeight: 800,
-          boxShadow: `0 4px 10px ${color}40`,
-        }}
-      >
-        {bm.title.charAt(0).toUpperCase()}
+      <SiteMark title={bm.title} size={60} />
+      <div style={{ width: '100%', minWidth: 0 }}>
+        <div style={{ font: '1rem/1.35 var(--px-font-accent)', color: 'var(--mochi-text)', ...ellipsis }}>{bm.title}</div>
+        <div style={{ fontSize: '.84rem', color: 'var(--mochi-text-muted)', ...ellipsis }}>{domain}</div>
       </div>
-
-      <div style={{ width: '100%' }}>
-        <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--mochi-text)', ...ellipsis }}>{bm.title}</div>
-        <div style={{ fontSize: 11, color: 'var(--mochi-text-muted)', ...ellipsis }}>{domain}</div>
-      </div>
-    </div>
+    </Item>
   );
 }
 
@@ -89,44 +64,24 @@ export function BookmarkRow({ item: bm, onOpen, onRemove, className, style, ...r
   return (
     <Item {...rest} className={['br-row', className].filter(Boolean).join(' ')} style={style} hoverable>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px 12px', width: '100%', minWidth: 0, flexWrap: 'wrap' }}>
-        <div
-          role="button"
-          tabIndex={0}
-          aria-label={`Open bookmark ${bm.title}`}
+        <Item variant="plain"
+          aria-label={t('Open bookmark {title}', { title: bm.title })}
           onClick={onOpen}
-          onKeyDown={onActivateKey(onOpen)}
-          style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0, cursor: 'pointer' }}
+          style={{ display: 'flex', alignItems: 'center', gap: 12, flex: '1 1 180px', minWidth: 0, cursor: 'pointer' }}
         >
-          <div
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: '10px',
-              background: getSiteColor(bm.title),
-              color: '#fff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 13,
-              fontWeight: 700,
-              flexShrink: 0,
-            }}
-          >
-            {bm.title.charAt(0).toUpperCase()}
-          </div>
+          <SiteMark title={bm.title} size={38} />
           <div style={{ minWidth: 0, flex: 1 }}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--mochi-text)', ...ellipsis }}>{bm.title}</div>
-            <div style={{ fontSize: 11, color: 'var(--mochi-text-muted)', ...ellipsis }}>{bm.url}</div>
+            <div style={{ font: '1.05rem/1.35 var(--px-font-accent)', color: 'var(--mochi-text)', ...ellipsis }}>{bm.title}</div>
+            <div style={{ fontSize: '.84rem', color: 'var(--mochi-text-muted)', ...ellipsis }}>{bm.url}</div>
           </div>
-        </div>
+        </Item>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-          <Button type="normal" onClick={onOpen} aria-label={`Open ${bm.title}`}>
-            <ExternalLink size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} />
-            <span style={{ fontSize: 11 }}>Open</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto', flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: '100%' }}>
+          <Button type="normal" onClick={onOpen} aria-label={t('Open {title}', { title: bm.title })}>
+            {t('Open')}
           </Button>
-          <Button type="normal" onClick={onRemove} aria-label={`Remove bookmark ${bm.title}`}>
-            <Trash2 size={13} style={{ verticalAlign: 'middle' }} />
+          <Button type="normal" onClick={onRemove} aria-label={t('Remove bookmark {title}', { title: bm.title })}>
+            {t('Remove')}
           </Button>
         </div>
       </div>
@@ -140,30 +95,27 @@ export function HistoryRow({ item: h, onOpen, onRemove, className, style, ...res
   return (
     <Item {...rest} className={['br-row', className].filter(Boolean).join(' ')} style={style} hoverable>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px 12px', width: '100%', minWidth: 0, flexWrap: 'wrap' }}>
-        <div
-          role="button"
-          tabIndex={0}
-          aria-label={`Open history entry ${label}`}
+        <Item variant="plain"
+          aria-label={t('Open history entry {label}', { label })}
           onClick={onOpen}
-          onKeyDown={onActivateKey(onOpen)}
-          style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0, cursor: 'pointer' }}
+          style={{ display: 'flex', alignItems: 'center', gap: 12, flex: '1 1 180px', minWidth: 0, cursor: 'pointer' }}
         >
           <Globe size={18} color="var(--mochi-text-muted)" style={{ flexShrink: 0 }} />
           <div style={{ minWidth: 0, flex: 1 }}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--mochi-text)', ...ellipsis }}>
+            <div style={{ font: '1.05rem/1.35 var(--px-font-accent)', color: 'var(--mochi-text)', ...ellipsis }}>
               {label}
             </div>
-            <div style={{ fontSize: 11, color: 'var(--mochi-text-muted)', ...ellipsis }}>{h.url}</div>
+            <div style={{ fontSize: '.84rem', color: 'var(--mochi-text-muted)', ...ellipsis }}>{h.url}</div>
           </div>
-        </div>
+        </Item>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-          <span style={{ fontSize: 11, color: 'var(--mochi-text-muted)' }}>{formatRelativeTime(h.visitedAt)}</span>
-          <Button type="normal" onClick={onOpen} aria-label={`Open ${label}`}>
-            <ExternalLink size={13} style={{ verticalAlign: 'middle' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginLeft: 'auto', flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: '100%' }}>
+          <span style={{ fontSize: '.84rem', color: 'var(--mochi-text-muted)' }}>{formatRelativeTime(h.visitedAt)}</span>
+          <Button type="normal" onClick={onOpen} aria-label={t('Open {label}', { label })}>
+            {t('Open')}
           </Button>
-          <Button type="normal" onClick={onRemove} aria-label={`Remove ${label} from history`}>
-            <Trash2 size={13} style={{ verticalAlign: 'middle' }} />
+          <Button type="normal" onClick={onRemove} aria-label={t('Remove {label} from history', { label })}>
+            {t('Remove')}
           </Button>
         </div>
       </div>
@@ -175,15 +127,13 @@ export function HistoryRow({ item: h, onOpen, onRemove, className, style, ...res
 export function SuggestionRow({ item: s, onOpen, className, style, ...rest }: RowProps<Suggestion> & Rest) {
   if (!s) return null;
   return (
-    <div
+    <Item variant="plain"
       {...rest}
       role="option"
-      tabIndex={0}
       aria-label={s.title}
       className={['br-suggestion', className].filter(Boolean).join(' ')}
       style={style}
       onClick={onOpen}
-      onKeyDown={onActivateKey(onOpen)}
     >
       {s.type === 'search' && <Search size={14} color="var(--mochi-primary)" />}
       {s.type === 'url' && <Globe size={14} color="var(--mochi-success)" />}
@@ -191,12 +141,12 @@ export function SuggestionRow({ item: s, onOpen, className, style, ...rest }: Ro
       {s.type === 'history' && <Clock size={14} color="var(--mochi-text-muted)" />}
 
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--mochi-text)', ...ellipsis }}>{s.title}</div>
+        <div style={{ fontSize: '.96rem', color: 'var(--mochi-text)', ...ellipsis }}>{s.title}</div>
         {s.type !== 'search' && (
-          <div style={{ fontSize: 11, color: 'var(--mochi-text-muted)', ...ellipsis }}>{s.url}</div>
+          <div style={{ fontSize: '.84rem', color: 'var(--mochi-text-muted)', ...ellipsis }}>{s.url}</div>
         )}
       </div>
       <ArrowUpRight size={13} color="var(--mochi-text-muted)" />
-    </div>
+    </Item>
   );
 }

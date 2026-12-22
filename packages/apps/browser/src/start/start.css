@@ -1,0 +1,84 @@
+/* Vela's start page: where things sit, the sky and the clock. The controls,
+   rows, panes and dialog are remochi's, and look as they do anywhere else. */
+html, body, #root { height: 100%; margin: 0; }
+.st.mochi-theme-wrapper {
+  position: relative; height: 100%; min-height: 0; overflow: hidden; background: var(--sky);
+  font-family: "Mochi Medium", sans-serif;
+}
+.st p, .st ul { margin: 0; padding: 0; list-style: none; }
+.st [hidden] { display: none; }
+
+/* The desktop's own wallpaper. */
+.st-sky { position: absolute; inset: 0; }
+
+.st main {
+  position: relative; height: 100%; width: min(1120px, 100%); box-sizing: border-box; margin: 0 auto; padding: 24px 32px 0;
+  display: grid; grid-template: auto minmax(0, 1fr) / 300px minmax(0, 1fr); gap: 20px 0;
+}
+.st-time { padding-left: 32px; white-space: nowrap; color: var(--sky-ink); text-shadow: 0 1px 12px var(--sky-shadow); }
+.st-clock { font: 400 clamp(44px, 10vh, 68px)/1 "Mochi Light", sans-serif; font-variant-numeric: tabular-nums; }
+.st-clock small { font-size: 0.26em; letter-spacing: 0.2em; margin-left: 0.4em; }
+.st-time p { margin-top: 4px; }
+
+/* remochi's Input leaves the face to the page. */
+.st .mochi-input { font-family: inherit; }
+.st-search { position: relative; z-index: 5; align-self: center; }
+.st-search form { display: flex; align-items: center; }
+.st-search .mochi-input { flex: 1; min-width: 0; }
+/* It stands on the sky, not on a pane. */
+.st-search form { --mochi-button-text: var(--sky-ink); }
+.st-suggest {
+  position: absolute; left: 0; right: 0; top: calc(100% + 8px); padding: 6px 0; overflow: hidden;
+  background: var(--mochi-panel-bg); border: 1px solid var(--mochi-border); border-radius: var(--mochi-corner);
+  box-shadow: 0 12px 32px rgb(20 16 34 / 22%);
+}
+
+/* The pane in front overlaps the places, as in a remochi stack. */
+.st-places { grid-area: 2 / 1; margin-right: -45px; height: auto; min-height: 0; }
+.st-places .mochi-panel-body { padding-right: 45px; }
+.st-front { grid-area: 2 / 2; z-index: 1; height: auto; min-height: 0; animation: st-enter var(--mochi-duration-stack, 320ms) var(--mochi-ease-arrive, ease-out); }
+.st-only .st-front { grid-column: 1 / -1; }
+.st-front .mochi-header:focus { outline: none; }
+@keyframes st-enter { from { transform: translateX(36px); opacity: 0; } }
+.st-note { padding: 4px 32px 12px !important; color: var(--mochi-panel-text-muted, var(--mochi-text-muted)); }
+.st-scroll { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; padding-bottom: 16px; }
+.st-front footer { flex: none; display: flex; justify-content: space-between; padding: 8px 20px 12px; border-top: 1px solid var(--mochi-border); }
+.st-front .mochi-label, .st-places .mochi-label { margin-top: 16px; }
+
+.st-link { display: block; color: inherit; text-decoration: none; border-radius: var(--mochi-corner-sm); }
+.st-link:focus-visible { outline: 2px solid var(--mochi-focus-ring); outline-offset: -2px; }
+.st-list .mochi-item { padding-left: 32px; padding-right: 32px; }
+.st-list .mochi-item-icon { font-family: "Mochi Light", sans-serif; width: 28px; justify-content: flex-start; }
+.st-tabs .mochi-item-icon { font-family: inherit; height: 28px; }
+.st-tabs .mochi-item-icon img { width: 18px; height: 18px; object-fit: contain; border-radius: 0; }
+.st-list .mochi-item-right { gap: 12px; }
+.st-list .mochi-item-title, .st-suggest .mochi-item-title { font-style: italic; font-weight: 700; }
+
+.st .st-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 4px 32px 0; }
+.st-tiles li { min-width: 0; }
+.st-tiles .mochi-item { height: 100%; box-sizing: border-box; gap: 10px; }
+.st-tiles .mochi-item-icon { font-family: "Mochi Light", sans-serif; }
+.st-tiles .mochi-item-title, .st-tiles .mochi-item-subtitle { white-space: nowrap; }
+.st-add { border-style: dashed; }
+
+.st-empty { padding: 8px 32px !important; line-height: 1.5; }
+.st-form { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.st-form .st-scroll { display: flex; flex-direction: column; padding: 4px 32px; }
+.st-form label { margin: 8px 0 6px 22px; font-weight: 700; }
+.st-form .mochi-input { max-width: 520px; margin: 0; }
+.st-form p { margin: 8px 22px; }
+.st-error { color: var(--color-error, #c62828); font-weight: 700; }
+.st-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 767px) {
+  .st.mochi-theme-wrapper { overflow: hidden auto; }
+  .st main { display: flex; flex-direction: column; height: auto; min-height: 100%; padding: 20px 0 0; gap: 16px; }
+  .st-time { padding-left: 32px; }
+  .st-search { align-self: stretch; padding: 0 16px; }
+  .st-suggest { left: 16px; right: 16px; }
+  .st-places { margin: 0; flex: none; }
+  .st-places .mochi-panel-body { padding-right: 0; }
+  .st-front { flex: 1 0 auto; }
+  .st .st-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .st-front { animation: none; } }

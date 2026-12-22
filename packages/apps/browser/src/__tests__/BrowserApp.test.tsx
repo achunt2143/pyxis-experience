@@ -137,14 +137,14 @@ describe('Browser: opening a page', () => {
     type(addressBar(m.host), 'https://example.com');
     submit(addressBar(m.host));
     await settle();
-    expect(shownText(m.host)).toContain("Couldn't open https://example.com");
+    expect(shownText(m.host)).toContain("Could not open https://example.com");
     expect(shownText(m.host)).not.toContain('Show window');
     expect(stored<HistoryItem[]>(RECENT_STORAGE_KEY)).toEqual([]);
     // The next attempt clears the message.
     echo.opens = true;
     submit(addressBar(m.host));
     await settle();
-    expect(shownText(m.host)).not.toContain("Couldn't open");
+    expect(shownText(m.host)).not.toContain("Could not open");
   });
 
   it('disables the reload button while the open is in flight', async () => {
@@ -179,7 +179,7 @@ describe('Browser: opening a page', () => {
     expect(h[0].url).toBe('https://brand-new.example');
   });
 
-  it('Show window opens the session url again; its X ends the session but keeps the address', async () => {
+  it('Show window opens the session url again; Dismiss ends the session but keeps the address', async () => {
     m = await mountBrowser();
     type(addressBar(m.host), 'https://example.com');
     submit(addressBar(m.host));
@@ -188,7 +188,7 @@ describe('Browser: opening a page', () => {
     await settle();
     expect(opened()).toEqual(['https://example.com', 'https://example.com']);
     expect(shownText(m.host)).toContain('Show window');
-    click($$(m.host, 'button').find((b) => b.querySelector('.lucide-x') && !b.classList.contains('br-icon-btn'))!);
+    click($(m.host, 'button[aria-label="Dismiss active session"]')!);
     await settle();
     expect(shownText(m.host)).not.toContain('Show window');
     expect(addressBar(m.host).value).toBe('https://example.com');
@@ -304,11 +304,11 @@ describe('Browser: views', () => {
   it('highlights the pill of the view that is showing', async () => {
     m = await mountBrowser();
     const active = () => $$(m!.host, '.br-pill.active').map((p) => p.textContent);
-    expect(active()).toEqual(['⚡ Top Sites5']);
+    expect(active()).toEqual(['Top Sites5']);
     click(pill(m.host, 'Bookmarks'));
-    expect(active()).toEqual(['⭐ Bookmarks5']);
+    expect(active()).toEqual(['Bookmarks5']);
     click(pill(m.host, 'History'));
-    expect(active()).toEqual(['🕒 History0']);
+    expect(active()).toEqual(['History0']);
   });
 
   it('Top Sites tiles open their site; the add tile switches to Bookmarks, shows and focuses the form', async () => {
@@ -316,7 +316,7 @@ describe('Browser: views', () => {
     click(tiles(m.host)[3]);
     await settle();
     expect(opened()).toEqual(['https://github.com']);
-    click($(m.host, '.br-add-tile')!);
+    click($(m.host, '.br-add-tile button')!);
     expect(pill(m.host, 'Bookmarks').classList.contains('active')).toBe(true);
     expect(shownText(m.host)).toContain('New bookmark');
     expect(rows(m.host)).toHaveLength(5);
@@ -386,6 +386,22 @@ describe('Browser: views', () => {
     m = await mountBrowser();
     click(pill(m.host, 'Bookmarks'));
     expect(shownText(m.host)).toContain('No bookmarks');
+  });
+
+  it('keeps Earlier between history groups and removes it when only today remains', async () => {
+    const old = { ...hist(1), visitedAt: Date.now() - 48 * 60 * 60 * 1000 };
+    localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify([hist(0), old]));
+    m = await mountBrowser();
+    click(pill(m.host, 'History'));
+    const divider = '[role="separator"][aria-label="Earlier"]';
+    expect($(m.host, divider)).toBeTruthy();
+    expect(rows(m.host).map(row => row.textContent)).toMatchObject([
+      expect.stringContaining('visited0.example'), expect.stringContaining('visited1.example'),
+    ]);
+    click($$(rows(m.host)[1], 'button')[1]);
+    expect($(m.host, divider)).toBeNull();
+    click(titledButton(m.host, 'Home'));
+    expect(tiles(m.host)).toHaveLength(5);
   });
 
   it('History: lists visits, opens and removes one, and confirms before clearing all with legacy key', async () => {
@@ -514,12 +530,12 @@ describe('Browser: Wave A URL normalization, session recovery & keyboard accessi
     click(titledButton(m.host, 'Reload'));
     await settle();
     expect(titledButton(m.host, 'Reload').hasAttribute('disabled')).toBe(false);
-    expect(shownText(m.host)).toContain("Couldn't open http://localhost:3000");
+    expect(shownText(m.host)).toContain("Could not open http://localhost:3000");
 
     const closeErr = $(m.host, 'button[aria-label="Dismiss error"]')!;
     expect(closeErr).toBeTruthy();
     click(closeErr);
-    expect(shownText(m.host)).not.toContain("Couldn't open");
+    expect(shownText(m.host)).not.toContain("Could not open");
   });
 
   it('generates unique bookmark IDs in same ms and survives storage write failure', async () => {
@@ -584,18 +600,25 @@ describe('Browser: Wave A URL normalization, session recovery & keyboard accessi
     expect($(m.host, 'button[aria-label="Reload"]')).toBeTruthy();
     expect($(m.host, 'button[aria-label="Dismiss active session"]')).toBeTruthy();
 
-    // Keyboard activation on Add Shortcut tile & Bookmarks pill & row buttons
-    const addTile = $(m.host, '.br-add-tile')!;
+    // Native Add Shortcut button and keyboard activation on the Bookmarks pill and rows
+    const addTile = $(m.host, '.br-add-tile button')!;
     expect(addTile.tabIndex).toBe(0);
-    act(() => {
-      fireEvent.keyDown(addTile, { key: ' ' });
-    });
+    expect(addTile.tagName).toBe('BUTTON');
+    click(addTile);
     expect(shownText(m.host)).toContain('New bookmark');
+    const disclosure = $(m.host, '.mochi-disclosure .mochi-collapsable-body')!;
+    expect(disclosure.getAttribute('aria-hidden')).toBe('false');
+    expect(disclosure.inert).toBe(false);
     // Escape closes addForm
     act(() => {
       fireEvent.keyDown(document, { key: 'Escape' });
     });
     expect(shownText(m.host)).not.toContain('New bookmark');
+
+    expect(disclosure.getAttribute('aria-hidden')).toBe('true');
+    expect(disclosure.inert).toBe(true);
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+    expect(document.activeElement).toBe(buttonText(m.host, 'Add Bookmark'));
 
     // Row action buttons have aria-labels
     expect($(m.host, 'button[aria-label="Open DuckDuckGo"]')).toBeTruthy();
@@ -604,9 +627,9 @@ describe('Browser: Wave A URL normalization, session recovery & keyboard accessi
     // Pill keyboard Enter switches back to Top Sites, Space on tile opens it
     const topSitesPill = pill(m.host, 'Top Sites');
     expect(topSitesPill.tabIndex).toBe(0);
-    act(() => {
-      fireEvent.keyDown(topSitesPill, { key: 'Enter' });
-    });
+    // A native button synthesises a click for Enter in the browser.
+    expect(topSitesPill.matches('button.mochi-filter')).toBe(true);
+    click(topSitesPill);
     const firstTile = tiles(m.host)[0]!;
     expect(firstTile.tabIndex).toBe(0);
     act(() => {

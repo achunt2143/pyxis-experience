@@ -2,6 +2,7 @@
 // views are built from. No Duyo and no React here, so it is unit-tested directly.
 // Moved verbatim from the React app; the storage keys and shapes must not change, since
 // they are where an existing user's bookmarks and history live.
+import { t } from '@pyxis/app-sdk';
 
 export interface Bookmark {
   id: string;
@@ -18,11 +19,11 @@ export interface HistoryItem {
 }
 
 export const DEFAULT_BOOKMARKS: Bookmark[] = [
-  { id: 'bm-1', title: 'DuckDuckGo', url: 'https://duckduckgo.com', addedAt: Date.now() - 86400000 },
-  { id: 'bm-2', title: 'Wikipedia', url: 'https://en.wikipedia.org', addedAt: Date.now() - 86400000 },
-  { id: 'bm-3', title: 'webOS Archive', url: 'https://webosarchive.org', addedAt: Date.now() - 86400000 },
-  { id: 'bm-4', title: 'GitHub', url: 'https://github.com', addedAt: Date.now() - 86400000 },
-  { id: 'bm-5', title: 'Pyxis Project', url: 'https://github.com/geckos', addedAt: Date.now() - 86400000 },
+  { id: 'bm-1', title: t('DuckDuckGo'), url: 'https://duckduckgo.com', addedAt: Date.now() - 86400000 },
+  { id: 'bm-2', title: t('Wikipedia'), url: 'https://en.wikipedia.org', addedAt: Date.now() - 86400000 },
+  { id: 'bm-3', title: t('webOS Archive'), url: 'https://webosarchive.org', addedAt: Date.now() - 86400000 },
+  { id: 'bm-4', title: t('GitHub'), url: 'https://github.com', addedAt: Date.now() - 86400000 },
+  { id: 'bm-5', title: t('Pyxis Project'), url: 'https://github.com/geckos', addedAt: Date.now() - 86400000 },
 ];
 
 export const RECENT_STORAGE_KEY = 'pyxis_browser_recent_v2';
@@ -183,22 +184,12 @@ export function formatRelativeTime(ts: number): string {
   const diffHours = Math.floor(diffMins / 60);
   const diffDays = Math.floor(diffHours / 24);
 
-  if (diffMins < 1) return 'Just now';
+  if (diffMins < 1) return t('Just now');
   if (diffMins < 60) return `${diffMins}m ago`;
   if (diffHours < 24) return `${diffHours}h ago`;
   if (diffDays === 1) return 'Yesterday';
   if (diffDays < 7) return `${diffDays}d ago`;
   return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-}
-
-export const SITE_COLORS = ['#3b82f6', '#10b981', '#8b5cf6', '#f59e0b', '#ec4899', '#06b6d4'];
-
-export function getSiteColor(title: string): string {
-  let hash = 0;
-  for (let i = 0; i < title.length; i++) {
-    hash = title.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return SITE_COLORS[Math.abs(hash) % SITE_COLORS.length];
 }
 
 /** One line of the address bar's dropdown. */
@@ -320,7 +311,7 @@ export function buildSuggestions(
   // Search query suggestion
   list.push({
     type: 'search',
-    title: `Search DuckDuckGo for "${q}"`,
+    title: t('Search DuckDuckGo for "{q}"', { q }),
     url: `https://duckduckgo.com/?q=${encodeURIComponent(q)}`,
   });
 
@@ -329,7 +320,7 @@ export function buildSuggestions(
   if (directUrl) {
     list.push({
       type: 'url',
-      title: `Go to ${directUrl}`,
+      title: t('Go to {url}', { url: directUrl }),
       url: directUrl,
     });
   }
