@@ -25,10 +25,6 @@ export type Named = {
   list: Instance<"Contacts.List">;
   /** remochi.Repanel */
   detailPanel: Instance<"remochi.Repanel">;
-  /** remochi.Header */
-  detailHeader: Instance<"remochi.Header">;
-  /** remochi.Subheader */
-  detailSub: Instance<"remochi.Subheader">;
   /** Contacts.Detail */
   detail: Instance<"Contacts.Detail">;
   /** remochi.Dialog */

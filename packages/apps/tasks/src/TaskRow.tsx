@@ -1,6 +1,6 @@
 import { t } from '@pyxis/app-sdk';
 import { adaptIsland } from '@pyxis/app-sdk/duyo';
-import { Checkbox, Item, Label } from 'remochi';
+import { Checkbox, Item, WordDivider } from 'remochi';
 import { captionOf, isOverdue, priorityWord, taskTitle, type Task } from './model';
 import { registerIsland } from './islands';
 
@@ -21,8 +21,8 @@ export function TaskRowView({ task, selected, startsDone, smart, onSelect, onTog
   const level = task.done ? '' : priorityWord(task.priority);
   return (
     <>
-      {/* The row's own tap opens the task; its Label and Checkbox are not that. */}
-      {startsDone && <div onClick={(event) => event.stopPropagation()}><Label>{t('Done')}</Label></div>}
+      {/* The row's own tap opens the task; its divider and Checkbox are not that. */}
+      {startsDone && <div className="px-divider" onClick={(event) => event.stopPropagation()}><WordDivider content={t('Done')} /></div>}
       <div className={selected ? 'px-row tasks-row on' : 'px-row tasks-row'}>
         <div onClick={(event) => event.stopPropagation()}>
           <Checkbox
@@ -42,7 +42,7 @@ export function TaskRowView({ task, selected, startsDone, smart, onSelect, onTog
           }}
         >
           <span className="px-row-text">
-            <span className={task.done ? 'px-row-title tasks-done' : 'px-row-title'}>{title}</span>
+            <span className={task.done ? 'px-row-title px-two-lines tasks-done' : 'px-row-title px-two-lines'}>{title}</span>
             <span className={isOverdue(task) ? 'px-row-caption tasks-overdue' : 'px-row-caption'}>{captionOf(task, smart)}</span>
           </span>
           {level && <span className="px-row-state">{level}</span>}

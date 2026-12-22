@@ -3,12 +3,20 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** pyxis.Control */
-  scroll: Instance<"pyxis.Control">;
   /** remochi.Avatar */
   avatar: Instance<"remochi.Avatar">;
-  /** remochi.Input */
-  nameField: Instance<"remochi.Input">;
+  /** pyxis.Title */
+  title: Instance<"pyxis.Title">;
+  /** remochi.Subheader */
+  about: Instance<"remochi.Subheader">;
+  /** pyxis.Control */
+  scroll: Instance<"pyxis.Control">;
+  /** pyxis.Repeater */
+  facts: Instance<"pyxis.Repeater">;
+  /** pyxis.Control */
+  noFacts: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  editor: Instance<"pyxis.Control">;
   /** remochi.Input */
   emailField: Instance<"remochi.Input">;
   /** remochi.Input */
@@ -21,8 +29,6 @@ export type Named = {
   addressField: Instance<"remochi.Input">;
   /** remochi.Dropdown */
   category: Instance<"remochi.Dropdown">;
-  /** remochi.Toggle */
-  starred: Instance<"remochi.Toggle">;
   /** remochi.DateInput */
   birthday: Instance<"remochi.DateInput">;
   /** remochi.Button */
@@ -32,9 +38,9 @@ export type Named = {
   /** pyxis.SaveAlert */
   alert: Instance<"pyxis.SaveAlert">;
   /** remochi.Button */
-  mail: Instance<"remochi.Button">;
+  editButton: Instance<"remochi.Button">;
   /** remochi.Button */
-  call: Instance<"remochi.Button">;
+  star: Instance<"remochi.Button">;
   /** remochi.Button */
   menuButton: Instance<"remochi.Button">;
   /** pyxis.SaveState */
@@ -44,7 +50,7 @@ export type Named = {
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'birthdayInput' | 'categoryInput' | 'clearBirthday' | 'fieldInput' | 'makeCall' | 'menuAction' | 'notesInput' | 'openMenu' | 'retry' | 'sendMail' | 'starInput';
+export type Handlers = 'birthdayInput' | 'categoryInput' | 'clearBirthday' | 'factAct' | 'fieldInput' | 'menuAction' | 'nameInput' | 'notesInput' | 'openMenu' | 'retry' | 'toggleEdit' | 'toggleStar';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

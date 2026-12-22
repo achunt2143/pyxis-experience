@@ -54,20 +54,23 @@ afterEach(() => {
 // n0 (Personal, newest), n1 Work, n2 Ideas, n3 General, n4 Personal, pinned n4.
 const five = () => [0, 1, 2, 3, 4].map((i) => seedNote(i, i === 4 ? { pinned: true } : {}));
 
-it('names the groups only when the list starts with pinned notes', async () => {
+it('divides pinned notes, today and Earlier, and says nothing over a list that is all one', async () => {
+  const words = () =>
+    $$(m!.host, '.px-divider').filter((e) => !e.closest('[style*="display: none"]') && e.textContent).map((e) => e.textContent);
   m = await mountNotes(five());
-  const groups = () =>
-    $$(m!.host, '.notes-list .mochi-label, .notes-list [data-duyo-kind="remochi.Label"]')
-      .filter((e) => !e.closest('[style*="display: none"]'))
-      .map((e) => e.textContent);
-  expect(new Set(groups())).toEqual(new Set(['Pinned', 'Notes']));
+  expect(new Set(words())).toEqual(new Set(['Pinned', 'Today']));
   click(place(m.host, 'Work'));
-  expect(groups()).toEqual([]);
-  const [a, b] = [seedNote(0, { pinned: true }), seedNote(1)];
-  expect([...groupStarts([a, b], 'All')]).toEqual([[0, 'Pinned'], [1, 'Notes']]);
-  expect([...groupStarts([a], 'All')]).toEqual([[0, 'Pinned']]);
-  expect([...groupStarts([a, b], 'Pinned')]).toEqual([]);
-  expect([...groupStarts([], 'All')]).toEqual([]);
+  expect(words()).toEqual([]);
+  const now = new Date(2030, 0, 2, 9);
+  const at = (id: number, day: number, pinned = false) => seedNote(id, { pinned, updatedAt: new Date(2030, 0, day, 8).getTime() });
+  const starts = (notes: Note[], where = 'All') => [...groupStarts(notes, where, now)];
+  expect(starts([at(0, 1, true), at(1, 2), at(2, 1)])).toEqual([[0, 'Pinned'], [1, 'Today'], [2, 'Earlier']]);
+  expect(starts([at(0, 2, true), at(1, 1)])).toEqual([[0, 'Pinned'], [1, 'Earlier']]);
+  expect(starts([at(0, 2), at(1, 1)])).toEqual([[1, 'Earlier']]);
+  expect(starts([at(0, 1), at(1, 1)])).toEqual([]);
+  expect(starts([at(0, 1, true)])).toEqual([[0, 'Pinned']]);
+  expect(starts([at(0, 2, true), at(1, 1, true)], 'Pinned')).toEqual([[1, 'Earlier']]);
+  expect(starts([])).toEqual([]);
 });
 
 it('says when, how long and how many in words', () => {

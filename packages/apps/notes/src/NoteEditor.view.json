@@ -2,34 +2,141 @@
   "name": "Notes.Editor",
   "kind": "pyxis.Control",
   "classes": "px-pane notes-editor",
-  "published": { "note": null, "saveState": "saved", "feedback": "" },
-  "events": { "onEdit": "", "onAskDelete": "", "onRetrySave": "" },
+  "published": {
+    "note": null,
+    "saveState": "saved",
+    "feedback": ""
+  },
+  "events": {
+    "onEdit": "",
+    "onAskDelete": "",
+    "onRetrySave": ""
+  },
   "components": [
-    { "kind": "pyxis.Control", "classes": "notes-fields", "components": [
-      { "name": "title", "kind": "remochi.Input", "placeholder": "Add a title", "width": "100%", "classes": "notes-title-input", "attributes": { "aria-label": "Note title" }, "oninput": "titleInput" },
-      { "name": "category", "kind": "remochi.Dropdown", "attributes": { "aria-label": "Note category" }, "onChange": "categoryPicked", "options": [
-        { "value": "General", "label": "General" },
-        { "value": "Personal", "label": "Personal" },
-        { "value": "Work", "label": "Work" },
-        { "value": "Ideas", "label": "Ideas" }
-      ] },
-      { "kind": "pyxis.Control", "classes": "px-pair", "components": [
-        { "kind": "pyxis.Control", "tag": "span", "content": "Pinned" },
-        { "name": "pinned", "kind": "remochi.Toggle", "attributes": { "aria-label": "Pinned" }, "onChange": "pinPicked" }
-      ] }
-    ] },
-    { "name": "body", "kind": "remochi.TextArea", "classes": "notes-body", "attributes": { "aria-label": "Note body" }, "placeholder": "Start writing…", "minHeight": 64, "oninput": "bodyInput" },
-    { "kind": "pyxis.Control", "classes": "px-pane-foot", "components": [
-      { "name": "alert", "kind": "pyxis.SaveAlert", "onRetry": "retry" },
-      { "kind": "pyxis.Control", "classes": "px-pane-acts", "components": [
-        { "name": "menuButton", "kind": "remochi.Button", "variant": "dropdown", "content": "Note", "ontap": "openMenu", "attributes": { "aria-label": "Note menu", "aria-haspopup": "menu" } },
-        { "name": "save", "kind": "pyxis.SaveState" }
-      ] }
-    ] },
-    { "name": "menu", "kind": "pyxis.ActionMenu", "anchor": "menuButton", "onPick": "menuAction", "items": [
-      { "label": "Copy", "action": "copy" },
-      { "label": "Export as Markdown", "action": "export" },
-      { "label": "Delete Note…", "action": "delete", "type": "warning" }
-    ] }
+    {
+      "name": "title",
+      "kind": "pyxis.Title",
+      "onRename": "titleInput"
+    },
+    {
+      "kind": "pyxis.Control",
+      "classes": "notes-about",
+      "components": [
+        {
+          "name": "about",
+          "kind": "remochi.Subheader",
+          "content": ""
+        },
+        {
+          "name": "category",
+          "kind": "remochi.Dropdown",
+          "attributes": {
+            "aria-label": "Note category"
+          },
+          "onChange": "categoryPicked",
+          "options": [
+            {
+              "value": "General",
+              "label": "General"
+            },
+            {
+              "value": "Personal",
+              "label": "Personal"
+            },
+            {
+              "value": "Work",
+              "label": "Work"
+            },
+            {
+              "value": "Ideas",
+              "label": "Ideas"
+            }
+          ]
+        },
+        {
+          "kind": "pyxis.Control",
+          "classes": "px-pair",
+          "components": [
+            {
+              "kind": "pyxis.Control",
+              "tag": "span",
+              "content": "Pinned"
+            },
+            {
+              "name": "pinned",
+              "kind": "remochi.Toggle",
+              "attributes": {
+                "aria-label": "Pinned"
+              },
+              "onChange": "pinPicked"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "body",
+      "kind": "remochi.TextArea",
+      "classes": "px-writing notes-body",
+      "attributes": {
+        "aria-label": "Note body"
+      },
+      "placeholder": "Start writing…",
+      "minHeight": 64,
+      "oninput": "bodyInput"
+    },
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-foot",
+      "components": [
+        {
+          "name": "alert",
+          "kind": "pyxis.SaveAlert",
+          "onRetry": "retry"
+        },
+        {
+          "kind": "pyxis.Control",
+          "classes": "px-pane-acts",
+          "components": [
+            {
+              "name": "menuButton",
+              "kind": "remochi.Button",
+              "variant": "dropdown",
+              "content": "Note",
+              "ontap": "openMenu",
+              "attributes": {
+                "aria-label": "Note menu",
+                "aria-haspopup": "menu"
+              }
+            },
+            {
+              "name": "save",
+              "kind": "pyxis.SaveState"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "menu",
+      "kind": "pyxis.ActionMenu",
+      "anchor": "menuButton",
+      "onPick": "menuAction",
+      "items": [
+        {
+          "label": "Copy",
+          "action": "copy"
+        },
+        {
+          "label": "Export as Markdown",
+          "action": "export"
+        },
+        {
+          "label": "Delete Note…",
+          "action": "delete",
+          "type": "warning"
+        }
+      ]
+    }
   ]
 }

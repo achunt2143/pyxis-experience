@@ -3,8 +3,10 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** remochi.Input */
-  title: Instance<"remochi.Input">;
+  /** pyxis.Title */
+  title: Instance<"pyxis.Title">;
+  /** remochi.Subheader */
+  about: Instance<"remochi.Subheader">;
   /** remochi.Dropdown */
   category: Instance<"remochi.Dropdown">;
   /** remochi.Toggle */

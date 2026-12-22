@@ -3,7 +3,9 @@ import { type Component, type ComponentEvent } from '@duyojs/duyo';
 import { formatLocalDate, parseLocalDate, t } from '@pyxis/app-sdk';
 import { focusPanelInput, onDestroy, view } from '@pyxis/app-sdk/duyo';
 import spec from './ContactDetail.view.json';
-import { contactName, exportVCard, type Contact } from './model';
+import { contactName, exportVCard, subline, type Contact } from './model';
+import type { Fact } from './Fact';
+import './Fact';
 import type { MenuAction } from '@pyxis/app-sdk/duyo/panes';
 import type { CodeBehind } from './ContactDetail.view.gen';
 
@@ -13,7 +15,8 @@ const FEEDBACK_MS = 2000;
 const fieldKey = (name: string) => name.replace(/Field$/, '');
 
 /**
- * The open contact, under its Header: every field, always ready to change. The app pushes
+ * The open contact: who they are, then what is known about them, to read and use. Edit turns
+ * the same place into every field; the name can be typed over either way. The app pushes
  * `contact` and `saveState`; the pane raises onEdit {patch}, onAskDelete and onRetrySave.
  * Copying and the vCard are its own business.
  */
@@ -25,13 +28,55 @@ export default view(spec, {
     onDestroy(this, () => {
       if (this._feedbackTimer) clearTimeout(this._feedbackTimer);
     });
+    this.$.title.setPrompt(t('Name'));
+    this.$.title.setLabel(t('Contact name'));
     this.saveStateChanged();
     this.contactChanged();
+    this.editingChanged();
   },
 
-  /** A new contact starts at its name. */
-  focusName() {
-    focusPanelInput(this.$.nameField, true);
+  /** A new contact starts at its name, with its fields open. */
+  startNew() {
+    this.setEditing(true);
+    this.$.title.focusField(true);
+  },
+  toggleEdit() {
+    this.setEditing(!this.editing);
+    this.resetScroll();
+    if (this.editing) focusPanelInput(this.$.emailField);
+    return true;
+  },
+  editingChanged() {
+    const { editor, facts, editButton } = this.$;
+    editor.setShowing(!!this.editing);
+    facts.setShowing(!this.editing);
+    editButton.setContent(this.editing ? t('Done') : t('Edit'));
+    editButton.setVariant(this.editing ? 'blue' : 'normal');
+    this.showFacts();
+  },
+  /** What is known, and only that. */
+  showFacts() {
+    const c = this.contact as Contact | null;
+    if (!c) return;
+    const birthday = parseLocalDate(c.birthday || '')?.toLocaleDateString(undefined, { dateStyle: 'long' });
+    const facts: Fact[] = [
+      { id: 'email', label: t('Email'), value: c.email, open: t('Email'), copy: t('Copy Email') },
+      { id: 'phone', label: t('Phone'), value: c.phone, open: t('Call'), copy: t('Copy Phone') },
+      { id: 'address', label: t('Address'), value: c.address || '', copy: t('Copy Address') },
+      { id: 'birthday', label: t('Birthday'), value: birthday ?? '' },
+      { id: 'notes', label: t('Notes'), value: c.notes },
+    ];
+    const known = facts.filter((fact) => fact.value);
+    this.$.facts.setItems(known);
+    this.$.noFacts.setShowing(!this.editing && !known.length);
+  },
+  factAct(_sender, event) {
+    const c = this.contact as Contact | null;
+    if (!c) return true;
+    const id = event['id'] as Fact['id'];
+    if (event['action'] === 'open') return this.follow(id === 'email' ? 'mailto:' : 'tel:', c[id]);
+    void this.copy(c[id] ?? '', id === 'email' ? t('Email copied') : id === 'phone' ? t('Phone number copied') : t('Address copied'));
+    return true;
   },
   resetScroll() {
     const host = document.querySelector(`[data-duyo-id="${this.$.scroll.id}"]`);
@@ -39,6 +84,10 @@ export default view(spec, {
   },
   retry() {
     this.doRetrySave();
+    return true;
+  },
+  nameInput(_sender, event) {
+    this.doEdit({ patch: { name: event['value'] } });
     return true;
   },
   /** Any of the text fields: the component's name says which one. */
@@ -64,15 +113,10 @@ export default view(spec, {
     this.doEdit({ patch: { birthday: '' } });
     return true;
   },
-  starInput(_sender, event) {
-    this.doEdit({ patch: { starred: !!event['value'] } });
+  toggleStar() {
+    const c = this.contact as Contact | null;
+    if (c) this.doEdit({ patch: { starred: !c.starred } });
     return true;
-  },
-  sendMail() {
-    return this.follow('mailto:', (this.contact as Contact | null)?.email);
-  },
-  makeCall() {
-    return this.follow('tel:', (this.contact as Contact | null)?.phone);
   },
   /** Whatever handles that kind of address takes it from here. */
   follow(scheme: 'mailto:' | 'tel:', to: string | undefined) {
@@ -85,11 +129,7 @@ export default view(spec, {
 
   // The Contact menu.
   openMenu() {
-    const c = this.contact as Contact | null;
-    if (!c) return true;
     this.$.menu.setItems([
-      ...(c.email ? [{ action: 'email', label: t('Copy Email') }] : []),
-      ...(c.phone ? [{ action: 'phone', label: t('Copy Phone') }] : []),
       { action: 'export', label: t('Export vCard') },
       { action: 'delete', label: t('Delete Contact…'), type: 'warning' },
     ] satisfies MenuAction[]);
@@ -100,9 +140,7 @@ export default view(spec, {
     const c = this.contact as Contact | null;
     if (!c) return true;
     if (event['action'] === 'export') exportVCard(c);
-    else if (event['action'] === 'delete') this.doAskDelete();
-    else if (event['action'] === 'email') void this.copy(c.email, t('Email copied'));
-    else void this.copy(c.phone, t('Phone number copied'));
+    else this.doAskDelete();
     return true;
   },
   async copy(text: string, done: string) {
@@ -136,25 +174,27 @@ export default view(spec, {
       this._lastId = c?.id;
       (this._copyToken as number)++;
       this.say('');
+      this.setEditing(false);
       this.resetScroll();
     }
     if (!c) return;
     d.avatar.setStyle(`background:${monogramFill(contactName(c))}`);
     d.avatar.setInitials(initials(c.name));
-    d.nameField.setValue(c.name);
+    d.title.setText(c.name);
+    d.about.setContent(subline(c));
+    d.star.setContent(c.starred ? t('Unstar') : t('Star'));
+    d.star.setVariant(c.starred ? 'blue' : 'normal');
     d.emailField.setValue(c.email);
     d.phoneField.setValue(c.phone);
     d.companyField.setValue(c.company || '');
     d.jobTitleField.setValue(c.jobTitle || '');
     d.addressField.setValue(c.address || '');
     d.category.setValue(c.category || 'Personal');
-    d.starred.setValue(!!c.starred);
     // A Date, not the string: the picker reads a 'YYYY-MM-DD' string as UTC midnight.
     d.birthday.setValue(parseLocalDate(c.birthday || '') ?? '');
     d.clearBirthday.setShowing(!!c.birthday);
     d.notes.setValue(c.notes);
-    d.mail.setShowing(!!c.email);
-    d.call.setShowing(!!c.phone);
+    this.showFacts();
   },
   saveStateChanged() {
     this.$.save.setState(this.saveState);

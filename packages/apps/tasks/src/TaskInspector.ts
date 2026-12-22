@@ -2,17 +2,19 @@ import type { Component } from '@duyojs/duyo';
 import { view } from '@pyxis/app-sdk/duyo';
 import { formatLocalDate, parseLocalDate, t } from '@pyxis/app-sdk';
 import spec from './TaskInspector.view.json';
-import type { Task } from './model';
+import { subline, type Task } from './model';
 import type { CodeBehind } from './TaskInspector.view.gen';
 import './Choices';
 
 /**
- * The open task, under its Header. The app pushes `task` and `saveState`; edits go out as
+ * The open task, under its name. The app pushes `task` and `saveState`; edits go out as
  * onEditTask {patch}, plus onAskDelete (the app owns the dialog) and onRetrySave.
  */
 export default view(spec, {
   create() {
     this.inherited();
+    this.$.title.setPrompt(t('Task name'));
+    this.$.title.setLabel(t('Task name'));
     this.saveStateChanged();
     this.taskChanged();
   },
@@ -27,6 +29,11 @@ export default view(spec, {
   },
   doneToggled(_sender, event) {
     this.doEditTask({ patch: { done: !!event['value'] } });
+    return true;
+  },
+  flipDone() {
+    const task = this.task as Task | null;
+    if (task) this.doEditTask({ patch: { done: !task.done } });
     return true;
   },
   // An emptied name is not saved: the task keeps the last name it had until a new one is typed.
@@ -71,7 +78,10 @@ export default view(spec, {
       if (host) host.scrollTop = 0;
     }
     $.done.setChecked(task.done);
-    $.text.setValue(task.text);
+    $.doneWord.setContent(task.done ? t('Completed') : t('Mark complete'));
+    $.title.setText(task.text);
+    $.title.setDone(task.done);
+    $.about.setContent(subline(task));
     // A Date, not the string: the picker reads a 'YYYY-MM-DD' string as UTC midnight.
     $.due.setValue(parseLocalDate(task.dueDate || '') ?? '');
     $.clearDue.setShowing(!!task.dueDate);

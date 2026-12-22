@@ -67,6 +67,77 @@ view(
   }
 );
 
+type TitleNames = { mirror: Instance<'pyxis.Control'>; field: Instance<'remochi.TextArea'> };
+/** From this many letters on, a title takes the smaller size. */
+const LONG_TITLE = 32;
+/**
+ * The open item's name, where a Header would be: typed straight into, and as many lines as
+ * it needs. A copy of the text gives the field its height, so nothing moves on focus.
+ */
+view(
+  {
+    name: 'pyxis.Title',
+    kind: 'pyxis.Control',
+    classes: 'px-title',
+    published: { text: '', prompt: '', label: '', done: false },
+    events: { onRename: '' },
+    components: [
+      { name: 'mirror', kind: 'pyxis.Control', classes: 'px-title-text', attributes: { 'aria-hidden': 'true' } },
+      { name: 'field', kind: 'remochi.TextArea', rows: 1, minHeight: 0, oninput: 'typed', onchange: 'left' },
+    ],
+  },
+  {
+    create(this: ViewComponent<TitleNames>) {
+      this.inherited();
+      this['labelChanged']();
+      this['promptChanged']();
+      this['doneChanged']();
+      this['textChanged']();
+    },
+    labelChanged(this: ViewComponent<TitleNames>) {
+      this.$.field.set('attributes', { 'aria-label': this['label'] });
+    },
+    promptChanged(this: ViewComponent<TitleNames>) {
+      this.$.field.setPlaceholder(String(this['prompt']));
+      this['draw'](this.$.field.getValue());
+    },
+    doneChanged(this: ViewComponent<TitleNames>) {
+      this.addRemoveClass('done', !!this['done']);
+    },
+    textChanged(this: ViewComponent<TitleNames>) {
+      const text = String(this['text']);
+      if (this.$.field.getValue() !== text) this.$.field.setValue(text);
+      this['draw'](text);
+    },
+    draw(this: ViewComponent<TitleNames>, text: string) {
+      const shown = text || String(this['prompt']);
+      this.$.mirror.setContent(shown);
+      this.addRemoveClass('long', shown.length >= LONG_TITLE);
+    },
+    /** A name is one paragraph: Enter finishes it, and a pasted line break is a space. */
+    typed(this: ViewComponent<TitleNames>, _sender: Component, event: ComponentEvent) {
+      const raw = String(event['value'] ?? '');
+      const entered = raw.replace('\n', '') === String(this['text']);
+      const value = entered ? String(this['text']) : raw.replace(/\s*\n\s*/g, ' ');
+      if (value !== raw) this.$.field.setValue(value);
+      if (entered && raw !== value) document.querySelector<HTMLElement>(`[data-duyo-id="${this.id}"] textarea`)?.blur();
+      else {
+        this['draw'](value);
+        this['doRename']({ value });
+      }
+      return true;
+    },
+    /** A name the app did not take, such as an emptied one, goes back to what it was. */
+    left(this: ViewComponent<TitleNames>) {
+      this['textChanged']();
+      return true;
+    },
+    focusField(this: ViewComponent<TitleNames>, select = false) {
+      focusPanelInput(this.$.field, select);
+    },
+  }
+);
+
 type SearchNames = { field: Instance<'remochi.Input'>; clear: Instance<'pyxis.Control'> };
 view(
   {
@@ -280,6 +351,14 @@ interface PlaceRow extends PyxisRow {
   current: boolean;
   setCurrent: (value: boolean) => void;
 }
+interface Title extends PyxisControl {
+  text: string;
+  setText: (value: string) => void;
+  setPrompt: (value: string) => void;
+  setLabel: (value: string) => void;
+  setDone: (done: boolean) => void;
+  focusField: (select?: boolean) => void;
+}
 interface SearchField extends PyxisControl {
   query: string;
   setQuery: (value: string) => void;
@@ -309,6 +388,7 @@ interface ActionMenu extends PyxisControl {
 declare module '@duyojs/duyo' {
   interface KindTypes {
     'pyxis.PlaceRow': PlaceRow;
+    'pyxis.Title': Title;
     'pyxis.SearchField': SearchField;
     'pyxis.SaveState': SaveStateKind;
     'pyxis.SaveAlert': SaveAlert;

@@ -72,8 +72,8 @@ export const $$ = (host: HTMLElement, selector: string) => [...host.querySelecto
 
 export const rows = (host: HTMLElement) => $$(host, '.notes-row');
 export const rowTitles = (host: HTMLElement) => rows(host).map((r) => $(r, '.notes-title')!.textContent);
-export const titleInput = (host: HTMLElement) => $(host, 'input[aria-label="Note title"]') as HTMLInputElement;
-export const bodyArea = (host: HTMLElement) => $(host, 'textarea') as HTMLTextAreaElement;
+export const titleInput = (host: HTMLElement) => $(host, 'textarea[aria-label="Note title"]') as HTMLTextAreaElement;
+export const bodyArea = (host: HTMLElement) => $(host, 'textarea[aria-label="Note body"]') as HTMLTextAreaElement;
 export const searchInput = (host: HTMLElement) => $(host, 'input[aria-label="Search notes…"]') as HTMLInputElement;
 export const place = (host: HTMLElement, id: string) => $(host, `[data-place="${id}"]`)!;
 export const count = (host: HTMLElement, id: string) => $(place(host, id), '.px-row-count')!.textContent;

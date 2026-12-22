@@ -2,32 +2,132 @@
   "name": "Notes.App",
   "kind": "pyxis.Control",
   "style": "width:100%;height:100%;background:var(--mochi-bg);color:var(--mochi-text);min-height:0;overflow:hidden",
-  "published": { "windowId": "", "notes": [], "selectedId": null, "search": "", "category": "All", "loaded": false, "saveStatus": "saved" },
-  "events": { "onClose": "" },
+  "published": {
+    "windowId": "",
+    "notes": [],
+    "selectedId": null,
+    "search": "",
+    "category": "All",
+    "loaded": false,
+    "saveStatus": "saved"
+  },
+  "events": {
+    "onClose": ""
+  },
   "components": [
-    { "name": "stack", "kind": "remochi.RepanelStack", "keepPast": true, "activeIndex": 1, "peek": 320, "upcoming": "", "onUpcomingOpen": "comeForward", "onActiveIndexChange": "panelMoved", "components": [
-      { "kind": "remochi.Repanel", "components": [
-        { "kind": "remochi.Header", "content": "Notes" },
-        { "name": "total", "kind": "remochi.Subheader", "content": "" },
-        { "kind": "pyxis.Control", "classes": "px-pane-body", "components": [
-          { "name": "places", "kind": "pyxis.Repeater", "itemKind": "pyxis.PlaceRow", "keyField": "id", "itemProps": { "ontap": "pickPlace" }, "onSetupItem": "setupPlace" },
-          { "kind": "remochi.Label", "content": "Categories" },
-          { "name": "categories", "kind": "pyxis.Repeater", "itemKind": "pyxis.PlaceRow", "keyField": "id", "itemProps": { "ontap": "pickPlace" }, "onSetupItem": "setupPlace" }
-        ] }
-      ] },
-      { "kind": "remochi.Repanel", "components": [
-        { "name": "listHeader", "kind": "remochi.Header", "content": "All Notes" },
-        { "name": "listSub", "kind": "remochi.Subheader", "content": "" },
-        { "name": "list", "kind": "Notes.List", "onAddNote": "addNote", "onSelectNote": "selectNote", "onSearchChange": "searchEdited", "onRetrySave": "retrySave" }
-      ] },
-      { "name": "editorPanel", "kind": "remochi.Repanel", "showing": false, "components": [
-        { "name": "noteHeader", "kind": "remochi.Header", "content": "" },
-        { "name": "noteSub", "kind": "remochi.Subheader", "content": "" },
-        { "name": "editor", "kind": "Notes.Editor", "onEdit": "editNote", "onAskDelete": "askDelete", "onRetrySave": "retrySave" }
-      ] }
-    ] },
-    { "name": "deleteDialog", "kind": "remochi.Dialog", "dialogType": "confirm", "confirmType": "warning", "tone": "warning", "confirmText": "Delete Note", "cancelText": "Cancel", "onConfirm": "deleteConfirmed", "components": [
-      { "kind": "pyxis.Control", "tag": "p", "content": "The note is removed from Pyxis storage. You can’t undo this.", "style": "margin:0;font-size:14px;line-height:21px" }
-    ] }
+    {
+      "name": "stack",
+      "kind": "remochi.RepanelStack",
+      "keepPast": true,
+      "activeIndex": 1,
+      "peek": 320,
+      "upcoming": "",
+      "onUpcomingOpen": "comeForward",
+      "onActiveIndexChange": "panelMoved",
+      "components": [
+        {
+          "kind": "remochi.Repanel",
+          "components": [
+            {
+              "kind": "remochi.Header",
+              "content": "Notes"
+            },
+            {
+              "name": "total",
+              "kind": "remochi.Subheader",
+              "content": ""
+            },
+            {
+              "kind": "pyxis.Control",
+              "classes": "px-pane-body",
+              "components": [
+                {
+                  "name": "places",
+                  "kind": "pyxis.Repeater",
+                  "itemKind": "pyxis.PlaceRow",
+                  "keyField": "id",
+                  "itemProps": {
+                    "ontap": "pickPlace"
+                  },
+                  "onSetupItem": "setupPlace"
+                },
+                {
+                  "kind": "remochi.Label",
+                  "content": "Categories"
+                },
+                {
+                  "name": "categories",
+                  "kind": "pyxis.Repeater",
+                  "itemKind": "pyxis.PlaceRow",
+                  "keyField": "id",
+                  "itemProps": {
+                    "ontap": "pickPlace"
+                  },
+                  "onSetupItem": "setupPlace"
+                }
+              ]
+            }
+          ],
+          "classes": "px-far"
+        },
+        {
+          "kind": "remochi.Repanel",
+          "components": [
+            {
+              "name": "listHeader",
+              "kind": "remochi.Header",
+              "content": "All Notes"
+            },
+            {
+              "name": "listSub",
+              "kind": "remochi.Subheader",
+              "content": ""
+            },
+            {
+              "name": "list",
+              "kind": "Notes.List",
+              "onAddNote": "addNote",
+              "onSelectNote": "selectNote",
+              "onSearchChange": "searchEdited",
+              "onRetrySave": "retrySave"
+            }
+          ],
+          "classes": "px-near"
+        },
+        {
+          "name": "editorPanel",
+          "kind": "remochi.Repanel",
+          "showing": false,
+          "components": [
+            {
+              "name": "editor",
+              "kind": "Notes.Editor",
+              "onEdit": "editNote",
+              "onAskDelete": "askDelete",
+              "onRetrySave": "retrySave"
+            }
+          ],
+          "classes": "px-front"
+        }
+      ]
+    },
+    {
+      "name": "deleteDialog",
+      "kind": "remochi.Dialog",
+      "dialogType": "confirm",
+      "confirmType": "warning",
+      "tone": "warning",
+      "confirmText": "Delete Note",
+      "cancelText": "Cancel",
+      "onConfirm": "deleteConfirmed",
+      "components": [
+        {
+          "kind": "pyxis.Control",
+          "tag": "p",
+          "content": "The note is removed from Pyxis storage. You can’t undo this.",
+          "style": "margin:0;font-size:14px;line-height:21px"
+        }
+      ]
+    }
   ]
 }

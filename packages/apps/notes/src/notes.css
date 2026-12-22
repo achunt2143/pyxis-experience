@@ -1,24 +1,18 @@
-/* Notes: what is its own. Panes, rows and the foot are the SDK's panes.css. */
-.notes-fields {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  padding: 12px 24px 0 32px;
-}
-.notes-fields .notes-title-input { flex: 1 1 240px; min-width: 0; width: auto !important; }
-/* As wide as the longest category, so it does not move when one is picked. */
-.notes-fields .mochi-dropdown { min-width: 130px; }
-/* The text fills the pane, and scrolls inside its own field. */
-.notes-body {
-  flex: 1;
-  min-height: 0;
-  margin: 16px 24px 8px 32px;
-}
-.notes-body textarea {
-  box-sizing: border-box;
+/* Notes: what is its own. Panes, rows, the title and the foot are the SDK's panes.css. */
+/* One line: what the note is, then where it is filed. It wraps in a small pane. */
+.notes-about { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 14px 24px 0 32px; }
+.notes-about > :has(> .mochi-subheader), .notes-about > .mochi-subheader { flex: 1 1 260px; min-width: 0; }
+.notes-about .mochi-subheader { height: auto; padding: 0; }
+.notes-about .mochi-subheader-content { padding: 0; }
+.notes-about .mochi-dropdown { min-width: 130px; }
+/* The page: as wide as is good to read, and it scrolls inside its own field. */
+.notes-body { flex: 1; min-height: 0; max-width: 68ch; margin: 20px 24px 8px 32px; font-size: 17px; }
+.notes-body textarea.mochi-textarea {
   height: 100%;
   resize: none;
-  font: 15px/24px var(--px-font-ui);
+  font: 17px/28px var(--px-font-ui);
 }
+/* The date is beside the name; the text under it has the whole width. */
+.notes-line { display: flex; align-items: baseline; gap: 12px; }
+.notes-line .notes-title { flex: 1; min-width: 0; }
+.notes-row { padding-block: 10px; }

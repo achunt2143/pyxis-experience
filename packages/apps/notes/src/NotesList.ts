@@ -15,9 +15,15 @@ export default view(spec, {
     this.inherited();
     this._scrollTimer = null as ReturnType<typeof setTimeout> | null;
     this._starts = new Map<number, string>();
-    // "12m ago" goes stale while the page stays open.
+    // "12m ago" goes stale while the page stays open, and at midnight today's notes are earlier.
+    let day = new Date().toDateString();
     const clock = setInterval(() => {
-      if (!this.destroyed) this.$.rows.rows().forEach((row: Component) => row['updateDate']());
+      if (this.destroyed) return;
+      this.$.rows.rows().forEach((row: Component) => row['updateDate']());
+      const now = new Date().toDateString();
+      if (now === day) return;
+      day = now;
+      this.itemsChanged();
     }, 60_000);
     onDestroy(this, () => {
       clearInterval(clock);

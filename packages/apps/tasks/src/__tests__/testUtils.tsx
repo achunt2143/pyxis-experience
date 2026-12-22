@@ -72,8 +72,8 @@ export const rows = (host: HTMLElement) => $$(host, '.tasks-row');
 export const rowTexts = (host: HTMLElement) => rows(host).map((r) => $(r, '.px-row-title')!.textContent);
 export const draftInput = (host: HTMLElement) =>
   $(host, 'input[aria-label="Add a task"]') as HTMLInputElement;
-export const nameInput = (host: HTMLElement) => $(host, 'input[placeholder="Task name"]') as HTMLInputElement;
-export const notesArea = (host: HTMLElement) => $(host, 'textarea') as HTMLTextAreaElement;
+export const nameInput = (host: HTMLElement) => $(host, 'textarea[aria-label="Task name"]') as HTMLTextAreaElement;
+export const notesArea = (host: HTMLElement) => $(host, 'textarea[aria-label="Notes"]') as HTMLTextAreaElement;
 /** A button by its label; caps Buttons carry their brackets in the text. */
 export const button = (host: HTMLElement, label: string) =>
   $$(host, 'button').filter((b) => b.textContent === label || b.textContent === `(${label})`).at(-1)!;

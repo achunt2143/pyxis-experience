@@ -16,7 +16,6 @@ import {
   nextOpen,
   searchTasks,
   streamSummary,
-  subline,
   taskTitle,
   visibleTasks,
   type ListId,
@@ -337,7 +336,10 @@ export default view(spec, {
       });
       $.views.setItems(SMART_LISTS.map(place));
       $.lists.setItems(CUSTOM_LISTS.map(place));
-      $.total.setContent(counts.all ? t('{count} open', { count: counts.all - counts.done }) : t('Nothing stored yet'));
+      $.total.setContent(new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }));
+      $.progress.setShowing(counts.all > 0);
+      $.progressText.setContent(t('{open} open · {done} done', { open: counts.all - counts.done, done: counts.done }));
+      $.progressBar.setValue(counts.all ? Math.round((counts.done / counts.all) * 100) : 0);
     }
     if (this._placed !== list) {
       this._placed = list;
@@ -358,8 +360,7 @@ export default view(spec, {
     const open = this.selectedTask() as Task | null;
     $.inspector.setTask(open);
     if (open) {
-      $.taskHeader.setContent(taskTitle(open));
-      $.taskSub.setContent(subline(open));
+      $.inspectorPanel.setPeekLabel(taskTitle(open));
     }
     this.syncNext();
     nameWindow(label);

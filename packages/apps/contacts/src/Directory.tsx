@@ -2,7 +2,7 @@ import { t } from '@pyxis/app-sdk';
 import { initials, monogramFill } from '@pyxis/app-sdk/marks';
 import { useLayoutEffect, useRef } from 'react';
 import { adaptIsland } from '@pyxis/app-sdk/duyo';
-import { Avatar, IndexBar, Item, Label } from 'remochi';
+import { Avatar, IndexBar, Item } from 'remochi';
 import { ALPHABET, captionOf, contactName, groupByLetter, type Contact } from './model';
 import { registerIsland } from './islands';
 
@@ -60,7 +60,7 @@ export function DirectoryView({ contacts, selectedId, onSelect }: DirectoryProps
       <div ref={scrollRef} className="contacts-scroll">
         {groups.map(({ letter, contacts: group }) => (
           <div key={letter} id={`letter-group-${letter}`} data-letter={letter}>
-            <Label>{letter}</Label>
+            <div className="contacts-letter">{letter}</div>
             {group.map((c) => (
               <Item
                 key={c.id}

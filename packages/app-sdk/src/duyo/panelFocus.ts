@@ -9,7 +9,7 @@ export function focusPanelInput(field: Component, select = false) {
   const focus = () => {
     if (field.destroyed) return true;
     const host = `[data-duyo-id="${field.id}"]`;
-    const input = document.querySelector<HTMLInputElement>(`input${host}, ${host} input`);
+    const input = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(`input${host}, ${host} input, ${host} textarea`);
     if (!input || input.closest('[inert]')) return false;
     input.focus();
     if (select) input.select();

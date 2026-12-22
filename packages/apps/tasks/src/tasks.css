@@ -10,6 +10,7 @@
   cursor: pointer;
 }
 .tasks-open:focus-visible { outline: 2px solid var(--mochi-focus-ring); outline-offset: 2px; }
+.tasks-row { padding-block: 9px; }
 .tasks-row .tasks-done {
   font-weight: 400;
   text-decoration: line-through;
@@ -26,12 +27,17 @@
 
 /* The open task. */
 .tasks-fields { padding: 12px 24px 8px 32px; }
-.tasks-fields .mochi-label { padding-inline: 0; margin-top: 24px; }
+.tasks-fields .mochi-label { padding-inline: 0; margin-top: 20px; }
+.tasks-fields > .mochi-label:first-child { margin-top: 0; }
 .tasks-fields > .px-pair { max-width: 640px; }
-.tasks-fields > .px-pair > .mochi-checkbox { flex: none; }
 .tasks-fields .mochi-dropdown { width: 200px; }
 .tasks-fields .px-date-field { width: 200px; }
 .tasks-fields .px-date-field > div { width: 100%; }
 .tasks-fields .px-date-field input { width: 100% !important; padding-inline: 16px; font-size: 14px; }
-.tasks-fields textarea { box-sizing: border-box; font: 14px/21px var(--px-font-ui); }
-.px-save.tasks-save { margin-left: 8px; }
+.tasks-notes { max-width: 640px; }
+.tasks-notes textarea.mochi-textarea { font: 16px/26px var(--px-font-ui); field-sizing: content; min-height: 78px !important; resize: none; }
+.tasks-created { display: block; margin-top: 16px; }
+.tasks-complete { padding: 10px 8px; font: italic 700 15px/20px var(--px-font-ui); color: var(--mochi-panel-text-muted); cursor: pointer; }
+.px-pane-acts > .mochi-checkbox { margin-left: 8px; }
+/* What is done, across every list. */
+.tasks-progress { padding-left: 32px; gap: 10px; color: var(--mochi-panel-text-muted); }

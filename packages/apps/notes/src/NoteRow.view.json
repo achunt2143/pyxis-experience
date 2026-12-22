@@ -1,17 +1,55 @@
 {
   "name": "Notes.Row",
   "kind": "pyxis.Row",
-  "published": { "selected": false },
+  "published": {
+    "selected": false
+  },
   "components": [
-    { "name": "group", "kind": "pyxis.Control", "ontap": "tapGroup", "showing": false, "components": [
-      { "name": "groupName", "kind": "remochi.Label" }
-    ] },
-    { "name": "option", "kind": "remochi.Item", "interactive": true, "variant": "plain", "classes": "px-row notes-row", "components": [
-      { "kind": "pyxis.Control", "classes": "px-row-text", "components": [
-        { "name": "title", "kind": "pyxis.Control", "tag": "span", "classes": "px-row-title notes-title" },
-        { "name": "snippet", "kind": "pyxis.Control", "tag": "span", "classes": "px-row-caption" }
-      ] },
-      { "name": "date", "kind": "pyxis.Control", "tag": "span", "classes": "px-row-state notes-stamp" }
-    ] }
+    {
+      "name": "groupName",
+      "kind": "remochi.WordDivider",
+      "classes": "px-divider",
+      "ontap": "tapGroup",
+      "showing": false
+    },
+    {
+      "name": "option",
+      "kind": "remochi.Item",
+      "interactive": true,
+      "variant": "plain",
+      "classes": "px-row notes-row",
+      "components": [
+        {
+          "kind": "pyxis.Control",
+          "classes": "px-row-text",
+          "components": [
+            {
+              "kind": "pyxis.Control",
+              "classes": "notes-line",
+              "components": [
+                {
+                  "name": "title",
+                  "kind": "pyxis.Control",
+                  "tag": "span",
+                  "classes": "px-row-title notes-title"
+                },
+                {
+                  "name": "date",
+                  "kind": "pyxis.Control",
+                  "tag": "span",
+                  "classes": "px-row-state notes-stamp"
+                }
+              ]
+            },
+            {
+              "name": "snippet",
+              "kind": "pyxis.Control",
+              "tag": "span",
+              "classes": "px-row-caption px-two-lines"
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

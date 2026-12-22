@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent } from '@testing-library/react';
+import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Contact } from '../model';
 import { captionOf, listSummary, parseVCards, subline, vcardOf } from '../model';
@@ -147,9 +147,10 @@ describe('Contacts: editing', () => {
     m = await mountContacts(five());
     type(nameInput(m.host), 'Zed');
     expect(letters(m.host)).toEqual(['B', 'C', 'D', 'E', 'Z']);
+    click(button(m.host, 'Edit'));
     type($(m.host, 'input[placeholder="name@example.com"]') as HTMLInputElement, 'zed@x.io');
     type($(m.host, 'input[placeholder="Analytical Engines Ltd"]') as HTMLInputElement, 'Acme');
-    type($(m.host, 'textarea') as HTMLTextAreaElement, 'hi');
+    type($(m.host, 'textarea[aria-label="Notes"]') as HTMLTextAreaElement, 'hi');
     await advance(600);
     const saved = storage.saves.at(-1)!.contacts[0]!;
     expect(saved).toMatchObject({ name: 'Zed', email: 'zed@x.io', company: 'Acme', notes: 'hi' });
@@ -163,7 +164,7 @@ describe('Contacts: editing', () => {
     const d = m.app.root.$['detail']!.$;
     act(() => d['category']!.doChange({ value: 'Family' }));
     act(() => d['birthday']!.doChange({ value: new Date('1990-02-03T12:00:00Z') }));
-    act(() => void fireEvent.keyDown($(m!.host, '[role="switch"]')!, { key: ' ' }));
+    click(button(m.host, 'Star'));
     await advance(600);
     expect(storage.saves.at(-1)!.contacts[0]).toMatchObject({ category: 'Family', birthday: '1990-02-03', starred: true });
     expect(m.host.textContent).toContain('Family · starred');
@@ -173,7 +174,7 @@ describe('Contacts: editing', () => {
     const writeText = vi.fn(async () => {});
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     m = await mountContacts(five());
-    await menu(m.host, 'Copy Email', () => advance(0));
+    click($(m.host, 'button[aria-label="Copy Email"]')!);
     expect(writeText).toHaveBeenCalledWith('p0@example.com');
     await advance(0);
     expect(m.host.textContent).toContain('Email copied');
@@ -190,8 +191,24 @@ describe('Contacts: editing', () => {
     click(button(m.host, 'Email'));
     click(button(m.host, 'Call'));
     expect(followed).toEqual(['mailto:p0@example.com', 'tel:555-0000']);
+    click(button(m.host, 'Edit'));
     type($(m.host, 'input[placeholder="name@example.com"]') as HTMLInputElement, '');
-    expect(m.app.root.$['detail']!.$['mail']!.getShowing()).toBe(false);
+    click(button(m.host, 'Done'));
+    expect(button(m.host, 'Email')).toBeUndefined();
+    expect(button(m.host, 'Call')).toBeDefined();
+  });
+
+  it('opens to read, only what is known; Edit opens the fields, and another contact is to read again', async () => {
+    m = await mountContacts([seedContact(0, { email: '', phone: '', birthday: '1990-02-03' }), seedContact(1, { email: '', phone: '' })]);
+    const facts = () => $$(m!.host, '.contacts-fact-text').map((f) => f.textContent);
+    const field = () => $(m!.host, 'input[placeholder="Analytical Engines Ltd"]')?.closest('[style*="display: none"]');
+    expect(facts()).toEqual(['BirthdayFebruary 3, 1990']);
+    click(button(m.host, 'Edit'));
+    expect(field()).toBeNull();
+    pickRow(m.host, 'Bob Brown');
+    expect(facts()).toEqual([]);
+    expect(m.host.textContent).toContain('Nothing to reach them by yet');
+    expect(button(m.host, 'Edit')).toBeDefined();
   });
 
   it('export vCard builds the old file', () => {

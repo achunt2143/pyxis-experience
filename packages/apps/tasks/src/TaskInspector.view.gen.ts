@@ -3,12 +3,12 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
+  /** pyxis.Title */
+  title: Instance<"pyxis.Title">;
+  /** remochi.Subheader */
+  about: Instance<"remochi.Subheader">;
   /** pyxis.Control */
   scroll: Instance<"pyxis.Control">;
-  /** remochi.Checkbox */
-  done: Instance<"remochi.Checkbox">;
-  /** remochi.Input */
-  text: Instance<"remochi.Input">;
   /** Tasks.Choices */
   level: Instance<"Tasks.Choices">;
   /** remochi.DateInput */
@@ -19,16 +19,20 @@ export type Named = {
   category: Instance<"remochi.Dropdown">;
   /** remochi.TextArea */
   notes: Instance<"remochi.TextArea">;
-  /** pyxis.SaveAlert */
-  alert: Instance<"pyxis.SaveAlert">;
   /** pyxis.Control */
   created: Instance<"pyxis.Control">;
+  /** pyxis.SaveAlert */
+  alert: Instance<"pyxis.SaveAlert">;
+  /** remochi.Checkbox */
+  done: Instance<"remochi.Checkbox">;
+  /** pyxis.Control */
+  doneWord: Instance<"pyxis.Control">;
   /** pyxis.SaveState */
   save: Instance<"pyxis.SaveState">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'askDelete' | 'categoryInput' | 'clearDue' | 'doneToggled' | 'dueInput' | 'levelPicked' | 'notesInput' | 'retry' | 'textInput';
+export type Handlers = 'askDelete' | 'categoryInput' | 'clearDue' | 'doneToggled' | 'dueInput' | 'flipDone' | 'levelPicked' | 'notesInput' | 'retry' | 'textInput';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

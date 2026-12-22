@@ -11,6 +11,12 @@ export type Named = {
   views: Instance<"pyxis.Repeater">;
   /** pyxis.Repeater */
   lists: Instance<"pyxis.Repeater">;
+  /** pyxis.Control */
+  progress: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  progressText: Instance<"pyxis.Control">;
+  /** remochi.ProgressBar */
+  progressBar: Instance<"remochi.ProgressBar">;
   /** remochi.Header */
   streamHeader: Instance<"remochi.Header">;
   /** remochi.Subheader */
@@ -19,10 +25,6 @@ export type Named = {
   stream: Instance<"Tasks.Stream">;
   /** remochi.Repanel */
   inspectorPanel: Instance<"remochi.Repanel">;
-  /** remochi.Header */
-  taskHeader: Instance<"remochi.Header">;
-  /** remochi.Subheader */
-  taskSub: Instance<"remochi.Subheader">;
   /** Tasks.Inspector */
   inspector: Instance<"Tasks.Inspector">;
   /** remochi.Repanel */

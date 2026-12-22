@@ -16,7 +16,6 @@ import {
   listSummary,
   newContact,
   parseVCards,
-  subline,
   type Contact,
   type ContactsDoc,
 } from './model';
@@ -129,7 +128,7 @@ export default view(spec, {
     }
     this.mutate((prev: Contact[]) => [...prev, c]);
     this.open(c.id);
-    this.$.detail.focusName();
+    this.$.detail.startNew();
     return true;
   },
   selectContact(_sender, event) {
@@ -332,8 +331,7 @@ export default view(spec, {
     const open = this.selected() as Contact | null;
     $.detail.setContact(open);
     if (open) {
-      $.detailHeader.setContent(contactName(open));
-      $.detailSub.setContent(subline(open));
+      $.detailPanel.setPeekLabel(contactName(open));
     }
     nameWindow(open?.name);
   },

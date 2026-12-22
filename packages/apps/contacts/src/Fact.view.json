@@ -1,0 +1,41 @@
+{
+  "name": "Contacts.Fact",
+  "kind": "pyxis.Row",
+  "classes": "contacts-fact",
+  "events": {
+    "onAct": ""
+  },
+  "components": [
+    {
+      "kind": "pyxis.Control",
+      "classes": "contacts-fact-text",
+      "components": [
+        {
+          "name": "label",
+          "kind": "pyxis.Control",
+          "tag": "span",
+          "classes": "px-row-title"
+        },
+        {
+          "name": "value",
+          "kind": "pyxis.Control",
+          "tag": "span",
+          "classes": "contacts-value"
+        }
+      ]
+    },
+    {
+      "name": "openButton",
+      "kind": "remochi.Button",
+      "ontap": "openIt",
+      "showing": false
+    },
+    {
+      "name": "copyButton",
+      "kind": "remochi.Button",
+      "content": "Copy",
+      "ontap": "copyIt",
+      "showing": false
+    }
+  ]
+}

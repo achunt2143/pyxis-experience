@@ -15,7 +15,6 @@ import {
   filterNotes,
   listSummary,
   newNote,
-  subline,
   type Note,
   type NotesDoc,
 } from './model';
@@ -145,7 +144,7 @@ export default view(spec, {
     setTimeout(() => {
       if (this.destroyed || this.selectedId !== note.id) return;
       const host = document.querySelector(`[data-duyo-id="${this.$.editor.id}"]`);
-      host?.querySelector<HTMLTextAreaElement>('textarea')?.focus({ preventScroll: true });
+      host?.querySelector<HTMLTextAreaElement>('.notes-body textarea')?.focus({ preventScroll: true });
     }, 0);
     return true;
   },
@@ -313,8 +312,7 @@ export default view(spec, {
     const open = this.selected() as Note | null;
     $.editor.setNote(open);
     if (open) {
-      $.noteHeader.setContent(displayTitle(open));
-      $.noteSub.setContent(subline(open));
+      $.editorPanel.setPeekLabel(displayTitle(open));
     }
     nameWindow(open && displayTitle(open));
   },

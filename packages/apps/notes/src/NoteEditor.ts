@@ -1,13 +1,13 @@
 import { t } from '@pyxis/app-sdk';
 import { onDestroy, view } from '@pyxis/app-sdk/duyo';
 import spec from './NoteEditor.view.json';
-import { exportNote, type Note } from './model';
+import { exportNote, subline, type Note } from './model';
 import type { CodeBehind } from './NoteEditor.view.gen';
 
 const FEEDBACK_MS = 2000;
 
 /**
- * The open note, under its Header. The app pushes `note` and `saveState` in; the pane
+ * The open note: its name, what it is filed under, and the page to write on. The app pushes `note` and `saveState` in; the pane
  * raises onEdit {patch}, onAskDelete and onRetrySave. Copy and export are its own business.
  */
 export default view(spec, {
@@ -19,6 +19,8 @@ export default view(spec, {
     onDestroy(this, () => {
       if (this._feedbackTimer) clearTimeout(this._feedbackTimer);
     });
+    this.$.title.setPrompt(t('Add a title'));
+    this.$.title.setLabel(t('Note title'));
     this.saveStateChanged();
     this.noteChanged();
   },
@@ -92,8 +94,9 @@ export default view(spec, {
       this.say('');
     }
     if (!note) return;
-    const { title, category, body, pinned } = this.$;
-    title.setValue(note.title);
+    const { title, about, category, body, pinned } = this.$;
+    title.setText(note.title);
+    about.setContent(subline(note));
     category.setValue(note.category || 'General');
     body.setValue(note.body);
     pinned.setValue(!!note.pinned);

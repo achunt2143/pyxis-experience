@@ -5,7 +5,8 @@
   "published": {
     "contact": null,
     "saveState": "saved",
-    "feedback": ""
+    "feedback": "",
+    "editing": false
   },
   "events": {
     "onEdit": "",
@@ -14,52 +15,70 @@
   },
   "components": [
     {
+      "kind": "pyxis.Control",
+      "classes": "contacts-head",
+      "components": [
+        {
+          "name": "avatar",
+          "kind": "remochi.Avatar",
+          "size": "xl",
+          "classes": "px-monogram contacts-portrait",
+          "attributes": {
+            "aria-hidden": true
+          }
+        },
+        {
+          "kind": "pyxis.Control",
+          "classes": "contacts-who",
+          "components": [
+            {
+              "name": "title",
+              "kind": "pyxis.Title",
+              "onRename": "nameInput"
+            },
+            {
+              "name": "about",
+              "kind": "remochi.Subheader",
+              "content": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "remochi.NubbinDivider",
+      "classes": "px-point",
+      "orientation": "horizontal",
+      "nubbin": "up",
+      "nubbinOffset": "calc(32px + var(--portrait) / 2)"
+    },
+    {
       "name": "scroll",
       "kind": "pyxis.Control",
       "classes": "px-pane-body",
       "components": [
         {
+          "name": "facts",
+          "kind": "pyxis.Repeater",
+          "classes": "contacts-facts",
+          "itemKind": "Contacts.Fact",
+          "keyField": "id",
+          "itemProps": {
+            "onAct": "factAct"
+          }
+        },
+        {
+          "name": "noFacts",
+          "kind": "pyxis.Control",
+          "tag": "p",
+          "classes": "px-pane-text",
+          "showing": false,
+          "content": "Nothing to reach them by yet. Edit adds an email, a phone number or an address."
+        },
+        {
           "kind": "pyxis.Control",
           "classes": "contacts-card",
           "components": [
-            {
-              "kind": "pyxis.Control",
-              "classes": "contacts-who",
-              "components": [
-                {
-                  "name": "avatar",
-                  "kind": "remochi.Avatar",
-                  "size": "lg",
-                  "classes": "px-monogram",
-                  "attributes": {
-                    "aria-hidden": true
-                  }
-                },
-                {
-                  "kind": "pyxis.Control",
-                  "tag": "label",
-                  "components": [
-                    {
-                      "kind": "pyxis.Control",
-                      "tag": "span",
-                      "classes": "px-field-name",
-                      "content": "Name"
-                    },
-                    {
-                      "name": "nameField",
-                      "kind": "remochi.Input",
-                      "placeholder": "Ada Lovelace",
-                      "width": "100%",
-                      "oninput": "fieldInput",
-                      "attributes": {
-                        "aria-label": "Contact name"
-                      }
-                    }
-                  ],
-                  "classes": "contacts-name"
-                }
-              ]
-            },
             {
               "kind": "pyxis.Control",
               "classes": "contacts-group",
@@ -229,26 +248,6 @@
                     {
                       "kind": "pyxis.Control",
                       "tag": "span",
-                      "content": "Starred"
-                    },
-                    {
-                      "name": "starred",
-                      "kind": "remochi.Toggle",
-                      "attributes": {
-                        "aria-label": "Starred",
-                        "title": "Star Contact"
-                      },
-                      "onChange": "starInput"
-                    }
-                  ]
-                },
-                {
-                  "kind": "pyxis.Control",
-                  "classes": "px-pair",
-                  "components": [
-                    {
-                      "kind": "pyxis.Control",
-                      "tag": "span",
                       "content": "Birthday"
                     },
                     {
@@ -295,7 +294,9 @@
                 }
               ]
             }
-          ]
+          ],
+          "name": "editor",
+          "showing": false
         }
       ]
     },
@@ -313,18 +314,16 @@
           "classes": "px-pane-acts",
           "components": [
             {
-              "name": "mail",
+              "name": "editButton",
               "kind": "remochi.Button",
-              "content": "Email",
-              "ontap": "sendMail",
-              "showing": false
+              "content": "Edit",
+              "ontap": "toggleEdit"
             },
             {
-              "name": "call",
+              "name": "star",
               "kind": "remochi.Button",
-              "content": "Call",
-              "ontap": "makeCall",
-              "showing": false
+              "content": "Star",
+              "ontap": "toggleStar"
             },
             {
               "name": "menuButton",

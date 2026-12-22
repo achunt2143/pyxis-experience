@@ -36,7 +36,7 @@ export default view(spec, {
     if (note) this.$.date.setContent(formatRelativeDate(note.updatedAt));
   },
   place(group: string, category: boolean) {
-    this.$.group.setShowing(group !== '');
+    this.$.groupName.setShowing(group !== '');
     this.$.groupName.setContent(group);
     if (category === this._category) return;
     this._category = category;

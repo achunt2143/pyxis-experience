@@ -2,39 +2,173 @@
   "name": "Contacts.App",
   "kind": "pyxis.Control",
   "style": "width:100%;height:100%;background:var(--mochi-bg);color:var(--mochi-text);overflow:hidden;min-height:0",
-  "published": { "windowId": "", "contacts": [], "selectedId": null, "search": "", "category": "All", "loaded": false, "saveStatus": "saved", "notice": "" },
-  "events": { "onClose": "" },
+  "published": {
+    "windowId": "",
+    "contacts": [],
+    "selectedId": null,
+    "search": "",
+    "category": "All",
+    "loaded": false,
+    "saveStatus": "saved",
+    "notice": ""
+  },
+  "events": {
+    "onClose": ""
+  },
   "components": [
-    { "name": "stack", "kind": "remochi.RepanelStack", "keepPast": true, "activeIndex": 1, "peek": 320, "upcoming": "", "onUpcomingOpen": "comeForward", "onActiveIndexChange": "panelMoved", "components": [
-      { "kind": "remochi.Repanel", "components": [
-        { "kind": "remochi.Header", "content": "Contacts" },
-        { "name": "total", "kind": "remochi.Subheader", "content": "" },
-        { "kind": "pyxis.Control", "classes": "px-pane-body", "components": [
-          { "name": "places", "kind": "pyxis.Repeater", "itemKind": "pyxis.PlaceRow", "keyField": "id", "itemProps": { "ontap": "pickPlace" }, "onSetupItem": "setupPlace" },
-          { "kind": "remochi.Label", "content": "Categories" },
-          { "name": "categories", "kind": "pyxis.Repeater", "itemKind": "pyxis.PlaceRow", "keyField": "id", "itemProps": { "ontap": "pickPlace" }, "onSetupItem": "setupPlace" }
-        ] },
-        { "kind": "pyxis.Control", "classes": "px-pane-foot px-behind", "components": [
-          { "name": "noticeText", "kind": "pyxis.Control", "classes": "px-foot-note", "showing": false, "attributes": { "role": "status" } },
-          { "kind": "pyxis.Control", "classes": "px-pane-acts", "components": [
-            { "name": "importButton", "kind": "remochi.Button", "content": "Import", "ontap": "importPick", "attributes": { "title": "Import contacts (.vcf)" } },
-            { "name": "exportButton", "kind": "remochi.Button", "content": "Export All", "ontap": "exportAll", "showing": false, "attributes": { "title": "Export all contacts (.vcf)" } }
-          ] }
-        ] }
-      ] },
-      { "kind": "remochi.Repanel", "components": [
-        { "name": "listHeader", "kind": "remochi.Header", "content": "All Contacts" },
-        { "name": "listSub", "kind": "remochi.Subheader", "content": "" },
-        { "name": "list", "kind": "Contacts.List", "onAddContact": "addContact", "onSearchChange": "searchEdited", "onSelectContact": "selectContact", "onRetrySave": "retrySave" }
-      ] },
-      { "name": "detailPanel", "kind": "remochi.Repanel", "showing": false, "components": [
-        { "name": "detailHeader", "kind": "remochi.Header", "content": "" },
-        { "name": "detailSub", "kind": "remochi.Subheader", "content": "" },
-        { "name": "detail", "kind": "Contacts.Detail", "onEdit": "editContact", "onAskDelete": "askDelete", "onRetrySave": "retrySave" }
-      ] }
-    ] },
-    { "name": "deleteDialog", "kind": "remochi.Dialog", "dialogType": "confirm", "confirmType": "warning", "tone": "warning", "confirmText": "Delete Contact", "cancelText": "Cancel", "onConfirm": "deleteConfirmed", "components": [
-      { "name": "deleteText", "kind": "pyxis.Control", "tag": "p", "style": "margin:0;font-size:14px;line-height:21px" }
-    ] }
+    {
+      "name": "stack",
+      "kind": "remochi.RepanelStack",
+      "keepPast": true,
+      "activeIndex": 1,
+      "peek": 320,
+      "upcoming": "",
+      "onUpcomingOpen": "comeForward",
+      "onActiveIndexChange": "panelMoved",
+      "components": [
+        {
+          "kind": "remochi.Repanel",
+          "components": [
+            {
+              "kind": "remochi.Header",
+              "content": "Contacts"
+            },
+            {
+              "name": "total",
+              "kind": "remochi.Subheader",
+              "content": ""
+            },
+            {
+              "kind": "pyxis.Control",
+              "classes": "px-pane-body",
+              "components": [
+                {
+                  "name": "places",
+                  "kind": "pyxis.Repeater",
+                  "itemKind": "pyxis.PlaceRow",
+                  "keyField": "id",
+                  "itemProps": {
+                    "ontap": "pickPlace"
+                  },
+                  "onSetupItem": "setupPlace"
+                },
+                {
+                  "kind": "remochi.Label",
+                  "content": "Categories"
+                },
+                {
+                  "name": "categories",
+                  "kind": "pyxis.Repeater",
+                  "itemKind": "pyxis.PlaceRow",
+                  "keyField": "id",
+                  "itemProps": {
+                    "ontap": "pickPlace"
+                  },
+                  "onSetupItem": "setupPlace"
+                }
+              ]
+            },
+            {
+              "kind": "pyxis.Control",
+              "classes": "px-pane-foot px-behind",
+              "components": [
+                {
+                  "name": "noticeText",
+                  "kind": "pyxis.Control",
+                  "classes": "px-foot-note",
+                  "showing": false,
+                  "attributes": {
+                    "role": "status"
+                  }
+                },
+                {
+                  "kind": "pyxis.Control",
+                  "classes": "px-pane-acts",
+                  "components": [
+                    {
+                      "name": "importButton",
+                      "kind": "remochi.Button",
+                      "content": "Import",
+                      "ontap": "importPick",
+                      "attributes": {
+                        "title": "Import contacts (.vcf)"
+                      }
+                    },
+                    {
+                      "name": "exportButton",
+                      "kind": "remochi.Button",
+                      "content": "Export All",
+                      "ontap": "exportAll",
+                      "showing": false,
+                      "attributes": {
+                        "title": "Export all contacts (.vcf)"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "classes": "px-far"
+        },
+        {
+          "kind": "remochi.Repanel",
+          "components": [
+            {
+              "name": "listHeader",
+              "kind": "remochi.Header",
+              "content": "All Contacts"
+            },
+            {
+              "name": "listSub",
+              "kind": "remochi.Subheader",
+              "content": ""
+            },
+            {
+              "name": "list",
+              "kind": "Contacts.List",
+              "onAddContact": "addContact",
+              "onSearchChange": "searchEdited",
+              "onSelectContact": "selectContact",
+              "onRetrySave": "retrySave"
+            }
+          ],
+          "classes": "px-near"
+        },
+        {
+          "name": "detailPanel",
+          "kind": "remochi.Repanel",
+          "showing": false,
+          "components": [
+            {
+              "name": "detail",
+              "kind": "Contacts.Detail",
+              "onEdit": "editContact",
+              "onAskDelete": "askDelete",
+              "onRetrySave": "retrySave"
+            }
+          ],
+          "classes": "px-front"
+        }
+      ]
+    },
+    {
+      "name": "deleteDialog",
+      "kind": "remochi.Dialog",
+      "dialogType": "confirm",
+      "confirmType": "warning",
+      "tone": "warning",
+      "confirmText": "Delete Contact",
+      "cancelText": "Cancel",
+      "onConfirm": "deleteConfirmed",
+      "components": [
+        {
+          "name": "deleteText",
+          "kind": "pyxis.Control",
+          "tag": "p",
+          "style": "margin:0;font-size:14px;line-height:21px"
+        }
+      ]
+    }
   ]
 }

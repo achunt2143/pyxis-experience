@@ -19,10 +19,6 @@ export type Named = {
   list: Instance<"Notes.List">;
   /** remochi.Repanel */
   editorPanel: Instance<"remochi.Repanel">;
-  /** remochi.Header */
-  noteHeader: Instance<"remochi.Header">;
-  /** remochi.Subheader */
-  noteSub: Instance<"remochi.Subheader">;
   /** Notes.Editor */
   editor: Instance<"Notes.Editor">;
   /** remochi.Dialog */

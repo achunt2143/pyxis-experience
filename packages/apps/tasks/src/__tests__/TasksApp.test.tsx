@@ -378,6 +378,21 @@ describe('Tasks: Wave B fixes', () => {
     expect(rowTexts(m.host)).toEqual(['Task number 0']);
   });
 
+  it('the title is one paragraph: Enter finishes it, a pasted break is a space, an emptied one comes back', async () => {
+    m = await mountTasks([seedTask(0)]);
+    open(m.host, 'Task number 0');
+    act(() => nameInput(m!.host).focus());
+    type(nameInput(m.host), 'Task number 0\n');
+    expect(document.activeElement).not.toBe(nameInput(m.host));
+    expect(nameInput(m.host).value).toBe('Task number 0');
+    type(nameInput(m.host), 'Buy milk\nand bread');
+    expect(rowTexts(m.host)).toEqual(['Buy milk and bread']);
+    act(() => nameInput(m!.host).focus());
+    type(nameInput(m.host), '');
+    act(() => nameInput(m!.host).blur());
+    expect(nameInput(m.host).value).toBe('Buy milk and bread');
+  });
+
   it('a failed save never says Saved: it shows the error, and Retry writes again', async () => {
     m = await mountTasks([seedTask(0)]);
     open(m.host, 'Task number 0');

@@ -43,13 +43,21 @@ export function categoryName(id: string): string {
   }
 }
 
-/** Where a group's name goes: the row it starts at. Only a list with pinned notes in it has groups. */
-export function groupStarts(notes: readonly Note[], category: string): Map<number, string> {
+/**
+ * Where a divider goes, and its word: pinned notes, then today's, then the earlier ones.
+ * The first notes in the list need a word only when they are the pinned ones. Local
+ * midnight is the line, so it holds across time zones and daylight saving.
+ */
+export function groupStarts(notes: readonly Note[], category: string, now = new Date()): Map<number, string> {
   const starts = new Map<number, string>();
-  if (category === 'Pinned' || !notes[0]?.pinned) return starts;
-  starts.set(0, t('Pinned'));
-  const rest = notes.findIndex((note) => !note.pinned);
-  if (rest > 0) starts.set(rest, t('Notes'));
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const loose = category === 'Pinned' ? 0 : notes.findIndex((note) => !note.pinned);
+  if (category !== 'Pinned' && notes[0]?.pinned) {
+    starts.set(0, t('Pinned'));
+    if (loose > 0 && notes[loose]!.updatedAt >= midnight) starts.set(loose, t('Today'));
+  }
+  const earlier = notes.findIndex((note, i) => loose >= 0 && i >= loose && note.updatedAt < midnight);
+  if (earlier > 0) starts.set(earlier, t('Earlier'));
   return starts;
 }
 

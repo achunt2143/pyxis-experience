@@ -67,8 +67,32 @@
                   "onSetupItem": "setupPlace"
                 }
               ]
+            },
+            {
+              "kind": "pyxis.Control",
+              "classes": "px-pane-foot px-behind tasks-progress",
+              "name": "progress",
+              "showing": false,
+              "components": [
+                {
+                  "name": "progressText",
+                  "kind": "pyxis.Control",
+                  "tag": "span",
+                  "classes": "px-row-title"
+                },
+                {
+                  "name": "progressBar",
+                  "kind": "remochi.ProgressBar",
+                  "color": "blue",
+                  "height": "3px",
+                  "attributes": {
+                    "aria-label": "Tasks done"
+                  }
+                }
+              ]
             }
-          ]
+          ],
+          "classes": "px-far"
         },
         {
           "kind": "remochi.Repanel",
@@ -94,7 +118,8 @@
               "onSearchChange": "searchEdited",
               "onRetrySave": "retrySave"
             }
-          ]
+          ],
+          "classes": "px-near"
         },
         {
           "name": "inspectorPanel",
@@ -102,28 +127,20 @@
           "showing": false,
           "components": [
             {
-              "name": "taskHeader",
-              "kind": "remochi.Header",
-              "content": ""
-            },
-            {
-              "name": "taskSub",
-              "kind": "remochi.Subheader",
-              "content": ""
-            },
-            {
               "name": "inspector",
               "kind": "Tasks.Inspector",
               "onEditTask": "editTask",
               "onAskDelete": "askDelete",
               "onRetrySave": "retrySave"
             }
-          ]
+          ],
+          "classes": "px-front"
         },
         {
           "name": "nextPanel",
           "kind": "remochi.Repanel",
-          "showing": false
+          "showing": false,
+          "classes": "px-front"
         }
       ]
     },

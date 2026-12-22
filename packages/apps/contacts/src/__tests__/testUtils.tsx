@@ -76,7 +76,7 @@ export const $ = (host: HTMLElement, selector: string) => host.querySelector<HTM
 export const $$ = (host: HTMLElement, selector: string) => [...host.querySelectorAll<HTMLElement>(selector)];
 
 export const searchInput = (host: HTMLElement) => $(host, 'input[aria-label="Search contacts…"]') as HTMLInputElement;
-export const nameInput = (host: HTMLElement) => $(host, 'input[aria-label="Contact name"]') as HTMLInputElement;
+export const nameInput = (host: HTMLElement) => $(host, 'textarea[aria-label="Contact name"]') as HTMLTextAreaElement;
 export const place = (host: HTMLElement, id: string) => $(host, `[data-place="${id}"]`)!;
 /** A button by its label; caps Buttons carry their brackets in the text. */
 export const button = (host: HTMLElement, label: string) =>

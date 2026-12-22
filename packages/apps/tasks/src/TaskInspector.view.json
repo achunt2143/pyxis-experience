@@ -13,34 +13,27 @@
   },
   "components": [
     {
+      "name": "title",
+      "kind": "pyxis.Title",
+      "onRename": "textInput"
+    },
+    {
+      "name": "about",
+      "kind": "remochi.Subheader",
+      "content": ""
+    },
+    {
+      "kind": "remochi.NubbinDivider",
+      "classes": "px-point",
+      "orientation": "horizontal",
+      "nubbin": "up",
+      "nubbinOffset": "67px"
+    },
+    {
       "name": "scroll",
       "kind": "pyxis.Control",
       "classes": "px-pane-body tasks-fields",
       "components": [
-        {
-          "kind": "pyxis.Control",
-          "classes": "px-pair",
-          "components": [
-            {
-              "name": "done",
-              "kind": "remochi.Checkbox",
-              "attributes": {
-                "aria-label": "Task complete"
-              },
-              "onChange": "doneToggled"
-            },
-            {
-              "name": "text",
-              "kind": "remochi.Input",
-              "placeholder": "Task name",
-              "width": "100%",
-              "oninput": "textInput",
-              "attributes": {
-                "aria-label": "Task name"
-              }
-            }
-          ]
-        },
         {
           "kind": "remochi.Label",
           "content": "Priority"
@@ -142,7 +135,15 @@
             "aria-label": "Notes"
           },
           "rows": 5,
-          "oninput": "notesInput"
+          "oninput": "notesInput",
+          "classes": "px-writing tasks-notes",
+          "placeholder": "Add notes…"
+        },
+        {
+          "name": "created",
+          "kind": "pyxis.Control",
+          "tag": "span",
+          "classes": "px-row-state tasks-created"
         }
       ]
     },
@@ -160,21 +161,29 @@
           "classes": "px-pane-acts",
           "components": [
             {
+              "name": "done",
+              "kind": "remochi.Checkbox",
+              "attributes": {
+                "aria-label": "Task complete"
+              },
+              "onChange": "doneToggled"
+            },
+            {
+              "name": "doneWord",
+              "kind": "pyxis.Control",
+              "tag": "span",
+              "classes": "tasks-complete",
+              "ontap": "flipDone"
+            },
+            {
+              "name": "save",
+              "kind": "pyxis.SaveState"
+            },
+            {
               "kind": "remochi.Button",
               "variant": "warning",
               "content": "Delete Task",
               "ontap": "askDelete"
-            },
-            {
-              "name": "created",
-              "kind": "pyxis.Control",
-              "tag": "span",
-              "classes": "px-row-state px-end"
-            },
-            {
-              "name": "save",
-              "kind": "pyxis.SaveState",
-              "classes": "px-save tasks-save"
             }
           ]
         }

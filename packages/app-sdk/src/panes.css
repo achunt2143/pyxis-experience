@@ -8,6 +8,44 @@
 [data-mochi-theme] { --px-error-ink: var(--mochi-error); }
 [data-mochi-theme='dark'] { --px-error-ink: #ff8a85; }
 
+/* Each pane is a shade nearer the page: places, the list, then the open item. */
+.mochi-panel.px-far { --mochi-panel-bg: color-mix(in srgb, var(--mochi-surface) 12%, var(--mochi-bg)); }
+.mochi-panel.px-near { --mochi-panel-bg: color-mix(in srgb, var(--mochi-surface) 54%, var(--mochi-bg)); }
+.mochi-panel.px-front { --mochi-panel-bg: var(--mochi-surface); }
+
+/* ---- The open item's name: a Header's place and type, typed straight into ---- */
+.px-title { flex: none; display: grid; min-width: 0; padding: 26px 32px 0; }
+.px-title > * { grid-area: 1 / 1; min-width: 0; }
+.px-title .px-title-text, .px-title textarea.mochi-textarea {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font: 400 36px/40px var(--px-font-display);
+  letter-spacing: var(--mochi-header-tracking, normal);
+  text-transform: uppercase;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.px-title.long :is(.px-title-text, textarea.mochi-textarea) { font-size: 28px; line-height: 34px; }
+.px-title-text { visibility: hidden; min-height: 1lh; }
+.px-title textarea.mochi-textarea { display: block; height: 100%; overflow: hidden; resize: none; }
+.px-title.done textarea.mochi-textarea { text-decoration: line-through; color: var(--mochi-panel-text-muted); }
+
+/* ---- Text on the page itself, with no box. A bar at its edge says it has the keyboard. ---- */
+:is(.px-title, .px-writing) textarea.mochi-textarea {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--mochi-text);
+  font-style: normal;
+  transition: box-shadow var(--mochi-duration-focus, 120ms) var(--mochi-ease-arrive, ease);
+}
+:is(.px-title, .px-writing) textarea.mochi-textarea:focus {
+  outline: 0;
+  box-shadow: -10px 0 var(--mochi-panel-bg), -12px 0 var(--mochi-primary);
+}
+.px-writing textarea.mochi-textarea { box-sizing: border-box; padding: 0; }
+
 /* ---- A pane: Header and Subheader, the body, the foot ---- */
 .px-pane {
   flex: 1;
@@ -72,9 +110,17 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.px-row-title { font: italic 700 14px/20px var(--px-font-ui); }
+.px-row-title { font: italic 700 15px/20px var(--px-font-ui); }
+/* Two lines of it, then an ellipsis. */
+.px-row .px-two-lines {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .px-row-caption, .px-row-state {
-  font: 12px/16px var(--px-font-ui);
+  font: 13px/18px var(--px-font-ui);
   color: var(--mochi-panel-text-muted);
 }
 .px-row-state { flex: none; }
@@ -84,6 +130,9 @@
   text-align: right;
   font: 300 22px/24px var(--px-font-display);
 }
+
+/* A word between the groups of a list, on a dotted line: "Earlier". */
+.px-divider { box-sizing: border-box; padding: 12px 24px 12px 32px; cursor: default; }
 
 /* ---- Fields ---- */
 .px-field-name {

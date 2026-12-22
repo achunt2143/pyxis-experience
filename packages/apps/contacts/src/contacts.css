@@ -5,7 +5,20 @@
 .contacts-star { flex: none; fill: var(--mochi-selected); }
 
 /* Two columns when the pane has room for them, else one. */
-.contacts-detail { container: contact / inline-size; }
+.contacts-detail { container: contact / inline-size; --portrait: 96px; }
+/* Who they are; the divider points at them. */
+.contacts-head { flex: none; display: flex; align-items: center; gap: 24px; padding: 26px 32px 14px; }
+.contacts-portrait.mochi-avatar { flex: none; width: var(--portrait) !important; height: var(--portrait) !important; font-size: calc(var(--portrait) * .38) !important; }
+.contacts-who { flex: 1; min-width: 0; }
+.contacts-who .px-title { padding: 0; }
+.contacts-who .mochi-subheader { height: auto; padding: 0; }
+.contacts-who .mochi-subheader-content { padding-top: 4px; }
+/* What is known, to read. */
+.contacts-facts { max-width: 640px; padding: 0 24px 0 32px; }
+.contacts-fact { display: flex; align-items: center; gap: 4px; min-height: 60px; }
+.contacts-fact-text { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-block: 8px; }
+.contacts-fact .px-row-title { color: var(--mochi-panel-text-muted); }
+.contacts-value { font: 17px/26px var(--px-font-ui); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .contacts-card {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -13,8 +26,6 @@
   max-width: 900px;
   padding: 0 24px 8px 32px;
 }
-.contacts-who { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; }
-.contacts-name { flex: 1; min-width: 0; }
 .contacts-group { min-width: 0; }
 .contacts-card .contacts-group .mochi-label { padding-inline: 0; }
 .contacts-group > label { display: block; margin-bottom: 12px; }
@@ -24,6 +35,10 @@
 .contacts-group .px-date-field > div { width: 100%; }
 .contacts-group .px-date-field input { width: 100% !important; padding-inline: 16px; font-size: 14px; }
 .contacts-group textarea { box-sizing: border-box; font: 14px/21px var(--px-font-ui); }
+/* A letter of the directory, the way a book has them. */
+.contacts-letter { padding: 12px 32px 2px; font: 26px/32px var(--px-font-display); color: var(--mochi-panel-text-muted); }
 @container contact (max-width: 520px) {
+  .contacts-head, .contacts-detail > .px-point { --portrait: 64px; }
+  .contacts-head { gap: 16px; }
   .contacts-card { grid-template-columns: minmax(0, 1fr); }
 }
