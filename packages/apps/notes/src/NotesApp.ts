@@ -1,16 +1,21 @@
 
-import { loadAppData, saveAppData } from '@pyxis/app-sdk';
-import { nameWindow, onDestroy, registerIcons, view } from '@pyxis/app-sdk/duyo';
-import { AlertCircle, CircleCheck, Pin, Search, X } from 'lucide-react';
-import { DocumentGlyph as FileText } from '@pyxis/app-sdk/glyphs';
+import { loadAppData, saveAppData, t, tn } from '@pyxis/app-sdk';
+import type { Component } from '@duyojs/duyo';
+import { nameWindow, onDestroy, view } from '@pyxis/app-sdk/duyo';
+import { columnWidth, isNarrow, placePane, type Place, type SaveState } from '@pyxis/app-sdk/duyo/panes';
 import spec from './NotesApp.view.json';
 import {
   AUTOSAVE_MS,
+  CATEGORIES,
+  PLACES,
   STORE,
   categoryCounts,
+  categoryName,
   displayTitle,
   filterNotes,
+  listSummary,
   newNote,
+  subline,
   type Note,
   type NotesDoc,
 } from './model';
@@ -19,8 +24,9 @@ import './NotesList';
 import './NoteEditor';
 import './notes.css';
 
-// Every icon the Notes views name (specs, and NoteEditor's Copy/Check swap).
-registerIcons({ AlertCircle, CircleCheck, FileText, Pin, Search, X });
+/** The stack's panes, in order (places is 0). The editor is there while a note is open. */
+const LIST = 1;
+const EDITOR = 2;
 
 function hasOpenModalOrPopup(): boolean {
   return Boolean(
@@ -31,12 +37,11 @@ function hasOpenModalOrPopup(): boolean {
 }
 
 /**
- * Notes: Palm webOS Mochi-styled memo and note taking, with card previews, category pill
- * filtering, a silent auto-save indicator and non-blocking direct actions.
+ * Notes on Remochi's time line: places, the notes in one, the open note in front.
  *
  * This kind owns the data (the notes, the selection, the filters) and the persistence; the
- * two panels are views of it. A change goes: handler -> `mutate` (new array, autosave
- * scheduled) -> `sync` (push what the panels show). Nothing else writes to the panels.
+ * panes are views of it. A change goes: handler -> `mutate` (new array, autosave
+ * scheduled) -> `sync` (push what the panes show). Nothing else writes to the panes.
  */
 export default view(spec, {
   create() {
@@ -47,6 +52,9 @@ export default view(spec, {
     this._dirty = false;
     this._draftIds = new Set<string>();
     this._countsKey = '';
+
+    const fitColumns = () => this.$.stack.setPeek(columnWidth(window.innerWidth));
+    fitColumns();
 
     // Save what is pending when the page goes (a closing window) or the app is destroyed.
     const flush = () => {
@@ -65,10 +73,12 @@ export default view(spec, {
     window.addEventListener('beforeunload', flush);
     window.addEventListener('pagehide', flush);
     document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', fitColumns);
     onDestroy(this, () => {
       window.removeEventListener('beforeunload', flush);
       window.removeEventListener('pagehide', flush);
       document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', fitColumns);
       flush();
     });
 
@@ -76,10 +86,8 @@ export default view(spec, {
       if (this.destroyed) return;
       const first = doc.notes[0];
       this.setNotes(doc.notes);
-      this.setSelectedId(first?.id ?? null);
       this.setLoaded(true);
-      this.$.stack.setActiveIndex(first ? 1 : 0);
-      this.sync();
+      this.open(first?.id ?? null);
     });
     this.sync();
   },
@@ -88,6 +96,7 @@ export default view(spec, {
     const target = e.target as HTMLElement | null;
     if (
       this.$.deleteDialog.getOpen() ||
+      this.$.editor.$['menu']?.get('open') ||
       hasOpenModalOrPopup() ||
       target?.closest?.('.mochi-dialog-overlay, .mochi-contextual-popup')
     ) {
@@ -103,11 +112,7 @@ export default view(spec, {
     }
     if (mod && !e.altKey && key.toLowerCase() === 'f') {
       e.preventDefault();
-      const stackHost = document.querySelector(`[data-duyo-id="${this.$.stack.id}"]`);
-      const isNarrow = Boolean(stackHost?.querySelector('.repanel[data-narrow="true"]')) || window.innerWidth <= 768;
-      if (isNarrow && this.$.stack.getActiveIndex() !== 0) {
-        this.$.stack.setActiveIndex(0);
-      }
+      if (isNarrow(this.$.stack)) this.showList();
       this.$.list.focusSearch();
       return;
     }
@@ -118,7 +123,7 @@ export default view(spec, {
     }
   },
 
-  // Handlers for the panels' events.
+  // Handlers for the panes' events.
   addNote() {
     if (!this.loaded) return true;
     // Replace only untouched, in-memory drafts. A user-cleared saved note stays.
@@ -148,26 +153,48 @@ export default view(spec, {
     this.select(event['id']);
     return true;
   },
-  backToList() {
-    this.$.stack.setActiveIndex(0);
+  /** The stack moved. Behind the list, the open note waits at the right edge. */
+  panelMoved(_sender, event) {
+    if ((event['index'] as number) < EDITOR) this.showList(event['index'] as number);
+    this.pushSaveStatus();
+    return true;
+  },
+  comeForward() {
+    placePane(this.$.stack, this.$.editorPanel, EDITOR, 'front');
+    this.pushSaveStatus();
+    return true;
+  },
+  showList(index = LIST) {
+    placePane(this.$.stack, this.$.editorPanel, EDITOR, this.selected() ? 'waiting' : 'gone');
+    this.$.stack.setActiveIndex(index);
+  },
+  pickPlace(sender: Component) {
+    this.setCategory((sender['item'] as Place).id);
+    // The open note stays beside the list; one pane at a time shows what was picked.
+    if (!this.selected() || isNarrow(this.$.stack)) this.showList();
+    this.sync();
+    return true;
+  },
+  setupPlace(_sender, event) {
+    event['component'].setCurrent(event['item'].id === this.category);
     return true;
   },
   askDelete() {
     const note = this.selected() as Note | null;
     if (!note) return true;
-    this.$.deleteText.setNames({ name: displayTitle(note) });
+    this.$.deleteDialog.setTitle(t('Delete “{name}”?', { name: displayTitle(note).slice(0, 60) }));
     this.$.deleteDialog.setOpen(true);
     return true;
   },
   deleteConfirmed() {
     const note = this.selected() as Note | null;
     if (!note) return true;
+    // The next note down takes its place, as in any list; one pane at a time goes back to the list.
+    const shown = filterNotes(this.notes, this.search, this.category);
+    const at = shown.findIndex((n) => n.id === note.id);
+    const next = isNarrow(this.$.stack) ? null : (shown[at + 1] ?? shown[at - 1] ?? null);
     this.mutate((prev: Note[]) => prev.filter((n) => n.id !== note.id));
-    if (this.selectedId === note.id) {
-      this.setSelectedId(null);
-      this.$.stack.setActiveIndex(0);
-    }
-    this.sync();
+    this.open(next?.id ?? null);
     return true;
   },
   editNote(_sender, event) {
@@ -181,11 +208,6 @@ export default view(spec, {
   },
   searchEdited(_sender, event) {
     this.setSearch(String(event['value'] ?? ''));
-    this.sync();
-    return true;
-  },
-  categoryPicked(_sender, event) {
-    this.setCategory(event['category']);
     this.sync();
     return true;
   },
@@ -205,15 +227,20 @@ export default view(spec, {
     return (this.notes as Note[]).find((n) => n.id === this.selectedId) ?? null;
   },
 
-  /** Selecting brings the editor panel forward. */
+  /** Puts a note in front, or nothing: then the list is. */
+  open(id: string | null) {
+    this.setSelectedId(id);
+    placePane(this.$.stack, this.$.editorPanel, EDITOR, id === null ? 'gone' : 'front');
+    this.sync();
+  },
+
+  /** Selecting brings the note forward. */
   select(id: string) {
     const previous = this.selectedId;
     if (id !== previous && this._draftIds.delete(previous)) {
       this.setNotes((this.notes as Note[]).filter(n => n.id !== previous));
     }
-    this.setSelectedId(id);
-    this.$.stack.setActiveIndex(1);
-    this.sync();
+    this.open(id);
   },
 
   async persist(seq: number) {
@@ -243,16 +270,20 @@ export default view(spec, {
     }, AUTOSAVE_MS);
   },
 
-  /** The footer's words. An untouched draft is not stored, so it must not read "Saved". */
+  /** An untouched draft is not stored, so it must not read "Saved". One pane says a save failed. */
   pushSaveStatus() {
+    const { list, editor, stack } = this.$;
     const draft = (this._draftIds as Set<string>).has(this.selectedId);
-    this.$.editor.setSaveStatus(draft ? 'draft' : this.saveStatus);
+    const failed = this.saveStatus === 'error';
+    const editing = stack.getActiveIndex() === EDITOR;
+    editor.setSaveState((failed ? (editing ? 'error' : 'unsaved') : draft ? 'unsaved' : this.saveStatus) as SaveState);
+    list.setFailed(failed && !editing);
   },
 
-  /** Pushes what the panels show. Setting a value a panel already has changes nothing. */
+  /** Pushes what the panes show. Setting a value a pane already has changes nothing. */
   sync() {
     this.pushSaveStatus();
-    const { list, editor } = this.$;
+    const $ = this.$;
     const notes = this.notes as Note[];
     const items = filterNotes(notes, this.search, this.category);
 
@@ -261,25 +292,34 @@ export default view(spec, {
     const countsKey = JSON.stringify(counts);
     if (countsKey !== this._countsKey) {
       this._countsKey = countsKey;
-      list.setCounts(counts);
+      const place = (id: string): Place => ({ id, label: categoryName(id), count: counts[id] ?? 0 });
+      $.places.setItems(PLACES.map(place));
+      $.categories.setItems(CATEGORIES.map(place));
+      $.total.setContent(notes.length ? tn(notes.length, { one: '{count} note', other: '{count} notes' }) : t('Nothing stored yet'));
     }
-    list.setCategory(this.category);
-    list.setSearch(this.search);
-    list.setSelectedId(this.selectedId);
-    list.setSearching(this.search.trim() !== '');
-    list.setLoaded(this.loaded);
-    list.setItems(items);
+    if (this._placed !== this.category) {
+      this._placed = this.category;
+      $.places.refresh();
+      $.categories.refresh();
+      $.listHeader.setContent(categoryName(this.category));
+    }
+    $.listSub.setContent(this.loaded ? listSummary(items.length, counts['Pinned'] ?? 0, this.category, this.search) : '');
+    $.list.setCategory(this.category);
+    $.list.setSearch(this.search);
+    $.list.setSelectedId(this.selectedId);
+    $.list.setLoaded(this.loaded);
+    $.list.setItems(items);
 
-    editor.setLoaded(this.loaded);
-    const open = this.selected();
-    editor.setNote(open);
+    const open = this.selected() as Note | null;
+    $.editor.setNote(open);
+    if (open) {
+      $.noteHeader.setContent(displayTitle(open));
+      $.noteSub.setContent(subline(open));
+    }
     nameWindow(open && displayTitle(open));
   },
 
   saveStatusChanged() {
-    const isError = this.saveStatus === 'error';
-    this.$.saveErrorBanner.setAttributes(isError ? { role: 'alert' } : {});
-    this.$.saveErrorBanner.setShowing(isError);
     this.pushSaveStatus();
   },
 } satisfies CodeBehind);

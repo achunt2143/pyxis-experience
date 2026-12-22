@@ -1,0 +1,153 @@
+/*
+ * An app on Remochi's time line: places, a list, the item in front. Every size
+ * and colour is Remochi's; this only says where things sit. The kinds in
+ * duyo/panes.ts bring it in. An app adds what is its own in its own file.
+ */
+
+/* Error text on the dark panel: --mochi-error is 3.4:1 there, this is 5:1. */
+[data-mochi-theme] { --px-error-ink: var(--mochi-error); }
+[data-mochi-theme='dark'] { --px-error-ink: #ff8a85; }
+
+/* ---- A pane: Header and Subheader, the body, the foot ---- */
+.px-pane {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.px-pane-body {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 16px 0;
+}
+.px-pane-text {
+  margin: 0 0 8px;
+  padding: 0 32px;
+  font: 14px/21px var(--px-font-ui);
+  color: var(--mochi-panel-text-muted);
+}
+/* Actions stand on the 32px edge at the bottom; a cap Button brings 8 of it. */
+.px-pane-foot {
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 24px 16px;
+}
+.px-pane-acts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 40px;
+}
+.px-pane-acts > .px-end { margin-left: auto; }
+/* The next pane's grabber reaches into this corner. */
+.repanel:not([data-narrow='true']) .px-pane-foot.px-behind { padding-right: 40px; }
+
+/* ---- Rows: flat; the open one is a tint ---- */
+.px-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  padding: 6px 24px 6px 32px;
+  border-radius: var(--mochi-corner-xs, 4px);
+  color: var(--mochi-text);
+  cursor: pointer;
+  user-select: none;
+}
+.px-row:hover { background: var(--mochi-hover); }
+.px-row.on { background: var(--mochi-primary-soft); }
+.px-row:focus-visible { outline: 2px solid var(--mochi-focus-ring); outline-offset: -2px; }
+.px-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.px-row-title, .px-row-caption {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.px-row-title { font: italic 700 14px/20px var(--px-font-ui); }
+.px-row-caption, .px-row-state {
+  font: 12px/16px var(--px-font-ui);
+  color: var(--mochi-panel-text-muted);
+}
+.px-row-state { flex: none; }
+.px-row-count {
+  flex: none;
+  min-width: 28px;
+  text-align: right;
+  font: 300 22px/24px var(--px-font-display);
+}
+
+/* ---- Fields ---- */
+.px-field-name {
+  display: block;
+  margin-bottom: 4px;
+  font: 12px/16px var(--px-font-ui);
+  color: var(--mochi-panel-text-muted);
+}
+.px-pair { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 12px/16px var(--px-font-ui); }
+
+/* ---- Search ---- */
+.px-search { position: relative; flex: none; margin: 12px 24px 0 32px; }
+.px-search input { width: 100%; padding-right: 44px; }
+.px-search-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mochi-panel-text-muted);
+  font: 20px/32px var(--px-font-ui);
+  cursor: pointer;
+}
+.px-search-clear:hover { background: var(--mochi-hover); color: var(--mochi-text); }
+
+/* ---- Saving: a word in the foot; a failure is Remochi's error line ---- */
+.px-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font: 12px/16px var(--px-font-ui);
+  color: var(--mochi-panel-text-muted);
+  white-space: nowrap;
+}
+.px-save-spinner, .px-save-spinner svg { width: 20px; height: 20px; }
+.px-save-spinner { overflow: hidden; }
+.px-save-alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 -24px;
+  padding: 10px 24px 0 32px;
+  border-top: 2px solid var(--mochi-error);
+}
+.px-save-alert > :first-child { flex: 1; min-width: 0; font: 12px/16px var(--px-font-ui); color: var(--mochi-panel-text-muted); }
+.px-save-alert strong { display: block; color: var(--px-error-ink); }
+
+/* ---- The menu a pane's button opens: rows, in Remochi's popup ---- */
+.px-menu > div:has(> [role='menu']) { padding: 12px 0; min-width: 220px; }
+.px-menu-row {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 32px;
+  font: italic 700 14px/20px var(--px-font-ui);
+  cursor: pointer;
+}
+.px-menu-row:hover { background: var(--mochi-hover); }
+.px-menu-row:focus-visible { outline: 2px solid var(--mochi-focus-ring); outline-offset: -2px; }
+.px-menu-row.warning { color: var(--px-error-ink); }

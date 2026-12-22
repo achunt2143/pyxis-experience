@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./duyo": "./src/duyo/index.ts",
+    "./duyo/panes": "./src/duyo/panes.ts",
     "./marks": "./src/marks.ts",
     "./glyphs": "./src/glyphs.tsx",
     "./words": "./src/words.ts",

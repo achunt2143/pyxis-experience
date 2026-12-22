@@ -1,17 +1,17 @@
 {
   "name": "Notes.Row",
   "kind": "pyxis.Row",
-  "classes": "notes-entry",
-  "published": {"selected": false},
+  "published": { "selected": false },
   "components": [
-    { "kind": "remochi.WordDivider", "name": "period", "ontap": "skipDivider" },
-    { "kind": "remochi.Item", "name": "option", "interactive": true, "variant": "plain", "classes": "notes-row", "components": [
-      { "kind": "pyxis.Control", "classes": "notes-line", "components": [
-        { "name": "title", "kind": "pyxis.Control", "tag": "span", "classes": "notes-title" },
-        { "name": "pin", "kind": "pyxis.Icon", "icon": "Pin", "size": 12, "color": "var(--mochi-selected)", "style": "fill:var(--mochi-selected);flex-shrink:0", "showing": false },
-        { "name": "date", "kind": "pyxis.Control", "tag": "span", "classes": "notes-stamp" }
+    { "name": "group", "kind": "pyxis.Control", "ontap": "tapGroup", "showing": false, "components": [
+      { "name": "groupName", "kind": "remochi.Label" }
+    ] },
+    { "name": "option", "kind": "remochi.Item", "interactive": true, "variant": "plain", "classes": "px-row notes-row", "components": [
+      { "kind": "pyxis.Control", "classes": "px-row-text", "components": [
+        { "name": "title", "kind": "pyxis.Control", "tag": "span", "classes": "px-row-title notes-title" },
+        { "name": "snippet", "kind": "pyxis.Control", "tag": "span", "classes": "px-row-caption" }
       ] },
-      { "name": "snippet", "kind": "pyxis.Control", "classes": "notes-snippet" }
+      { "name": "date", "kind": "pyxis.Control", "tag": "span", "classes": "px-row-state notes-stamp" }
     ] }
   ]
 }

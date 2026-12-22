@@ -1,99 +1,24 @@
-.notes-search-clear {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--mochi-text-muted);
-}
-.notes-row:hover { background: var(--mochi-hover); }
-.px-search-bar input.notes-search { padding-inline: 30px 34px; }
-.notes-empty { padding: 36px var(--px-gutter); font-size: 1.15rem; color: var(--mochi-panel-text-muted); }
-.notes-entry .remochi-word-divider {
-  box-sizing: border-box;
-  padding: 10px var(--px-gutter);
-  cursor: default;
-}
-.notes-row {
-  padding: 14px var(--px-gutter);
-  cursor: pointer;
-  transition: background-color var(--mochi-duration-control) var(--mochi-ease-forward);
-}
-.notes-row:focus-visible { outline: 2px solid var(--mochi-focus-ring); outline-offset: -3px; }
-.notes-row[aria-pressed=true] { background: var(--mochi-primary-soft); }
-.notes-line { display: flex; align-items: baseline; gap: 8px; }
-.notes-title {
-  font: 1.1rem/1.35 var(--px-font-accent);
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.notes-stamp { font-size: .82rem; font-style: italic; color: var(--mochi-panel-text-muted); }
-.notes-snippet {
-  margin-top: 4px;
-  font: .95rem/1.38 var(--px-font-ui);
-  color: var(--mochi-panel-text-muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-.notes-snippet.empty { font-style: italic; }
-.notes-actions { gap: 4px; }
-.notes-actions .mochi-button { font-size: .96rem; }
-.notes-editor { container: editor / inline-size; }
-.notes-date, .notes-writing, .notes-status { --px-gutter: clamp(22px, 7cqi, 40px); }
-.notes-date {
+/* Notes: what is its own. Panes, rows and the foot are the SDK's panes.css. */
+.notes-fields {
+  flex: none;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--mochi-panel-text-muted);
-  font: 1.04rem/1.4 var(--px-font-accent);
-  margin: 28px var(--px-gutter) 6px;
+  gap: 8px 16px;
+  padding: 12px 24px 0 32px;
 }
-.notes-category { font-family: var(--px-font-ui); }
-.notes-writing {
+.notes-fields .notes-title-input { flex: 1 1 240px; min-width: 0; width: auto !important; }
+/* As wide as the longest category, so it does not move when one is picked. */
+.notes-fields .mochi-dropdown { min-width: 130px; }
+/* The text fills the pane, and scrolls inside its own field. */
+.notes-body {
   flex: 1;
   min-height: 0;
-  overflow: auto;
-  padding: 20px var(--px-gutter);
+  margin: 16px 24px 8px 32px;
 }
-.pyxis-notes-body, .pyxis-notes-body > *, .pyxis-notes-body textarea { width: 100%; height: 100%; }
-.pyxis-notes-body { max-width: 64ch; }
-.notes-editor input.notes-title-input,
-.pyxis-notes-body textarea, .pyxis-notes-body textarea:focus {
+.notes-body textarea {
   box-sizing: border-box;
-  background: transparent;
-  border: 0;
-  padding: 0;
-  border-radius: 0;
-  color: var(--mochi-text);
-  box-shadow: none;
-}
-.notes-editor input.notes-title-input {
-  --edge: clamp(22px, 7cqi, 40px);
-  margin-inline: var(--edge);
-  width: calc(100% - 2 * var(--edge));
-  height: 1.32em;
-  font: 400 clamp(1.65rem, 6cqi, 2.2rem)/1.1 var(--px-font-display);
-  letter-spacing: -.025em;
-  text-transform: uppercase;
-  text-overflow: ellipsis;
-}
-.notes-editor input.notes-title-input::placeholder { color: var(--mochi-panel-text-muted); opacity: 1; font-style: normal; }
-.pyxis-notes-body textarea { font: 1.125rem/1.68 var(--px-font-ui); resize: none; }
-.notes-editor input.notes-title-input:focus, .notes-editor .pyxis-notes-body textarea:focus {
-  outline: none;
-  box-shadow: -8px 0 var(--mochi-surface), -10px 0 var(--mochi-primary);
-}
-.notes-status { font-size: .8rem; color: var(--mochi-panel-text-muted); }
-.notes-metadata { display: grid; gap: 3px; }
-@container editor (max-width: 570px) {
-  .notes-date { margin-top: 6px; }
-  .notes-status .px-text-actions { flex: 1 0 100%; justify-content: space-between; gap: 0; }
-  .notes-status .mochi-button { font-size: .87rem; }
-  .notes-metadata { justify-items: end; }
-  .pyxis-notes-body textarea { font-size: 1.04rem; }
+  height: 100%;
+  resize: none;
+  font: 15px/24px var(--px-font-ui);
 }

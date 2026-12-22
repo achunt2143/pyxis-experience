@@ -18,28 +18,39 @@ export interface NotesDoc {
 export const STORE = 'notes';
 export const AUTOSAVE_MS = 500;
 
-export const CATEGORIES = ['All', 'Pinned', 'Personal', 'Work', 'Ideas', 'General'] as const;
-export type CategoryFilter = (typeof CATEGORIES)[number];
+/** The first pane: where to look, then what notes are filed under. */
+export const PLACES = ['All', 'Pinned'] as const;
+export const CATEGORIES = ['Personal', 'Work', 'Ideas', 'General'] as const;
+export type CategoryFilter = (typeof PLACES)[number] | (typeof CATEGORIES)[number];
 
-/** What a note can be filed under (the editor's dropdown). */
-export const NOTE_CATEGORIES = ['General', 'Personal', 'Work', 'Ideas'] as const;
-
-// The divider belongs to the visible sequence, after pins and today's notes.
-// Use local midnight so the boundary survives time zones and daylight saving.
-export function earlierIndex(notes: readonly Note[], now = new Date()): number {
-  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const first = notes.findIndex(note => !note.pinned && note.updatedAt < midnight);
-  return first > 0 ? first : -1;
+/** The words for a place or a category. Its id is what is stored. */
+export function categoryName(id: string): string {
+  switch (id) {
+    case 'All':
+      return t('All Notes');
+    case 'Pinned':
+      return t('Pinned');
+    case 'Personal':
+      return t('Personal');
+    case 'Work':
+      return t('Work');
+    case 'Ideas':
+      return t('Ideas');
+    case 'General':
+      return t('General');
+    default:
+      return id;
+  }
 }
 
-// Reuse the formatters while the user types and the list refreshes.
-const noteTime = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
-const noteDay = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
-
-export function formatNoteStamp(ts: number): string {
-  const date = new Date(ts);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toDateString() === new Date().toDateString() ? noteTime.format(date) : noteDay.format(date);
+/** Where a group's name goes: the row it starts at. Only a list with pinned notes in it has groups. */
+export function groupStarts(notes: readonly Note[], category: string): Map<number, string> {
+  const starts = new Map<number, string>();
+  if (category === 'Pinned' || !notes[0]?.pinned) return starts;
+  starts.set(0, t('Pinned'));
+  const rest = notes.findIndex((note) => !note.pinned);
+  if (rest > 0) starts.set(rest, t('Notes'));
+  return starts;
 }
 
 export function newNote(category: string = 'General'): Note {
@@ -53,18 +64,35 @@ export function newNote(category: string = 'General'): Note {
   };
 }
 
-export function formatRelativeDate(ts: number): string {
-  const diffMs = Date.now() - ts;
-  const diffMins = Math.floor(diffMs / 60000);
-  const diffHours = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHours / 24);
+const day = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
 
-  if (diffMins < 1) return t('Just now');
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays === 1) return 'Yesterday';
-  if (diffDays < 7) return `${diffDays}d ago`;
-  return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+/** When, in a row: "12m ago". */
+export function formatRelativeDate(ts: number, now = Date.now()): string {
+  const minutes = Math.floor((now - ts) / 60_000);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  if (minutes < 1) return t('Just now');
+  if (minutes < 60) return t('{count}m ago', { count: minutes });
+  if (hours < 24) return t('{count}h ago', { count: hours });
+  if (days === 1) return t('Yesterday');
+  if (days < 7) return t('{count}d ago', { count: days });
+  return day.format(new Date(ts));
+}
+
+/** The note's Subheader: "Work · edited 12m ago · 312 words". */
+export function subline(note: Note, now = Date.now()): string {
+  const words = note.body.trim() ? note.body.trim().split(/\s+/).length : 0;
+  const when = now - note.updatedAt < 60_000 ? t('edited just now') : t('edited {when}', { when: formatRelativeDate(note.updatedAt, now) });
+  return [categoryName(note.category || 'General'), when, tn(words, { one: '{count} word', other: '{count} words' })].join(' · ');
+}
+
+/** The list's Subheader. */
+export function listSummary(shown: number, pinned: number, category: string, search: string): string {
+  const query = search.trim();
+  if (query) return shown ? tn(shown, { one: '{count} note matches “{query}”', other: '{count} notes match “{query}”' }, { query }) : t('Nothing matches “{query}”', { query });
+  if (!shown) return t('No notes yet');
+  const count = tn(shown, { one: '{count} note', other: '{count} notes' });
+  return category === 'All' && pinned ? t('{notes}, {count} pinned', { notes: count, count: pinned }) : count;
 }
 
 export function exportNote(note: Note) {
@@ -78,17 +106,13 @@ export function exportNote(note: Note) {
   URL.revokeObjectURL(url);
 }
 
-/** Note counts per filter pill. */
+/** How many notes each place holds. */
 export function categoryCounts(notes: readonly Note[]): Record<string, number> {
   const counts: Record<string, number> = {
     All: notes.length,
     Pinned: notes.filter((n) => n.pinned).length,
   };
-  for (const cat of CATEGORIES) {
-    if (cat !== 'All' && cat !== 'Pinned') {
-      counts[cat] = notes.filter((n) => (n.category || 'General') === cat).length;
-    }
-  }
+  for (const cat of CATEGORIES) counts[cat] = notes.filter((n) => (n.category || 'General') === cat).length;
   return counts;
 }
 
@@ -124,10 +148,7 @@ export function displayTitle(note: Note): string {
   return note.body.split(/\r?\n/).map((line) => line.trim()).find(Boolean) || t('New note');
 }
 
-export function bodyStats(body: string): string {
-  const words = body ? body.trim().split(/\s+/).filter(Boolean).length : 0;
-  return [
-    tn(words, { one: '{count} word', other: '{count} words' }),
-    tn(body ? body.length : 0, { one: '{count} character', other: '{count} characters' }),
-  ].join(' · ');
+/** What is left for the snippet once the first line has stood in for a missing title. */
+export function bodyBelowTitle(note: Note): string {
+  return note.title.trim() ? note.body : note.body.trimStart().replace(/^[^\n]*\n?/, '');
 }

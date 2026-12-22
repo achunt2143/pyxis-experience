@@ -3,52 +3,26 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** remochi.Button */
-  backButton: Instance<"remochi.Button">;
-  /** pyxis.Control */
-  copyErrorBar: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  empty: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  emptyText: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  pane: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  header: Instance<"pyxis.Control">;
-  /** remochi.Dropdown */
-  category: Instance<"remochi.Dropdown">;
   /** remochi.Input */
   title: Instance<"remochi.Input">;
+  /** remochi.Dropdown */
+  category: Instance<"remochi.Dropdown">;
+  /** remochi.Toggle */
+  pinned: Instance<"remochi.Toggle">;
   /** remochi.TextArea */
   body: Instance<"remochi.TextArea">;
-  /** pyxis.Control */
-  saving: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  saved: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  saveErrorFooter: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  edited: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  stats: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  headerActions: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  pinWrap: Instance<"pyxis.Control">;
+  /** pyxis.SaveAlert */
+  alert: Instance<"pyxis.SaveAlert">;
   /** remochi.Button */
-  pinButton: Instance<"remochi.Button">;
-  /** remochi.Button */
-  copyButton: Instance<"remochi.Button">;
-  /** remochi.Button */
-  exportButton: Instance<"remochi.Button">;
-  /** pyxis.Control */
-  trashWrap: Instance<"pyxis.Control">;
-  /** remochi.Button */
-  deleteButton: Instance<"remochi.Button">;
+  menuButton: Instance<"remochi.Button">;
+  /** pyxis.SaveState */
+  save: Instance<"pyxis.SaveState">;
+  /** pyxis.ActionMenu */
+  menu: Instance<"pyxis.ActionMenu">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'askDelete' | 'back' | 'bodyInput' | 'categoryPicked' | 'copy' | 'exportIt' | 'titleInput' | 'togglePin';
+export type Handlers = 'bodyInput' | 'categoryPicked' | 'menuAction' | 'openMenu' | 'pinPicked' | 'retry' | 'titleInput';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

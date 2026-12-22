@@ -4,50 +4,119 @@
     {
       "name": "bloom-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 5173
     },
     {
       "name": "bloom-dev-debug",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["vite", "--port", "5174", "--strictPort"],
+      "runtimeArgs": [
+        "vite",
+        "--port",
+        "5174",
+        "--strictPort"
+      ],
       "port": 5174
     },
     {
       "name": "bloom-dev-all",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:all"],
+      "runtimeArgs": [
+        "run",
+        "dev:all"
+      ],
       "port": 5173
     },
     {
       "name": "terminal-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "-w", "packages/apps/terminal"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "packages/apps/terminal"
+      ],
       "port": 5180
     },
     {
       "name": "installer-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "-w", "packages/apps/installer"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "packages/apps/installer"
+      ],
       "port": 5187
     },
     {
       "name": "setup-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "-w", "packages/apps/setup"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "packages/apps/setup"
+      ],
       "port": 5188
     },
     {
       "name": "settings-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "-w", "packages/apps/settings"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "packages/apps/settings"
+      ],
       "port": 5186
     },
     {
       "name": "files-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "-w", "packages/apps/files"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "packages/apps/files"
+      ],
       "port": 5182
+    },
+    {
+      "name": "notes-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "packages/apps/notes"
+      ],
+      "port": 5183
+    },
+    {
+      "name": "contacts-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "packages/apps/contacts"
+      ],
+      "port": 5184
+    },
+    {
+      "name": "tasks-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "packages/apps/tasks"
+      ],
+      "port": 5185
     }
   ]
 }

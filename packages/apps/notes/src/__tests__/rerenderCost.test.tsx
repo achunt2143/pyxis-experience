@@ -18,7 +18,7 @@ import { createRuntime, type Component } from '@duyojs/duyo';
 import { RuntimeView, createRenderer, type BindingProps, type KindPack } from '@duyojs/duyo/react';
 import { createPyxisPacks, installPyxisPacks } from '@pyxis/app-sdk/duyo';
 import type { Note } from '../model';
-import { bodyArea, seedNote, storage, stubCanvas, titled, type } from './testUtils';
+import { $, bodyArea, seedNote, storage, stubCanvas, type } from './testUtils';
 
 vi.mock('../../../../app-sdk/src/appStorage', () => ({
   loadAppData: async () => structuredClone(storage.doc),
@@ -121,14 +121,14 @@ describe.skipIf(!enabled).each([50, 200])('Notes re-render cost, %i notes', (n) 
     });
 
     measure(`${n} notes, pin toggle`, m, () => {
-      const pin = titled(host, 'Pin') ?? titled(host, 'Unpin');
+      const pin = $(host, '[role="switch"]')!;
       act(() => {
-        fireEvent.click(pin);
+        fireEvent.keyDown(pin, { key: ' ' });
       });
     });
 
     // The cheapest possible change: one string on one leaf, as a ticking clock would make.
-    const edited = m.root.$['editor']!.$['edited']!;
+    const edited = m.root.$['noteSub']!;
     measure(`${n} notes, one leaf setContent (a clock tick)`, m, (i) => {
       act(() => {
         edited.setContent(`tick ${i}`);

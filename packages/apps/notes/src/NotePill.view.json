@@ -1,6 +1,0 @@
-{
-  "name": "Notes.Pill",
-  "kind": "remochi.FilterButton",
-  "classes": "notes-pill",
-  "published": { "item": null, "index": 0 }
-}

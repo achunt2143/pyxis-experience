@@ -3,24 +3,34 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** pyxis.Control */
-  saveErrorBanner: Instance<"pyxis.Control">;
-  /** remochi.Button */
-  retrySaveBtn: Instance<"remochi.Button">;
   /** remochi.RepanelStack */
   stack: Instance<"remochi.RepanelStack">;
+  /** remochi.Subheader */
+  total: Instance<"remochi.Subheader">;
+  /** pyxis.Repeater */
+  places: Instance<"pyxis.Repeater">;
+  /** pyxis.Repeater */
+  categories: Instance<"pyxis.Repeater">;
+  /** remochi.Header */
+  listHeader: Instance<"remochi.Header">;
+  /** remochi.Subheader */
+  listSub: Instance<"remochi.Subheader">;
   /** Notes.List */
   list: Instance<"Notes.List">;
+  /** remochi.Repanel */
+  editorPanel: Instance<"remochi.Repanel">;
+  /** remochi.Header */
+  noteHeader: Instance<"remochi.Header">;
+  /** remochi.Subheader */
+  noteSub: Instance<"remochi.Subheader">;
   /** Notes.Editor */
   editor: Instance<"Notes.Editor">;
   /** remochi.Dialog */
   deleteDialog: Instance<"remochi.Dialog">;
-  /** pyxis.Sentence */
-  deleteText: Instance<"pyxis.Sentence">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'addNote' | 'askDelete' | 'backToList' | 'categoryPicked' | 'deleteConfirmed' | 'editNote' | 'retrySave' | 'searchEdited' | 'selectNote';
+export type Handlers = 'addNote' | 'askDelete' | 'comeForward' | 'deleteConfirmed' | 'editNote' | 'panelMoved' | 'pickPlace' | 'retrySave' | 'searchEdited' | 'selectNote' | 'setupPlace';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

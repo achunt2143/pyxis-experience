@@ -12,6 +12,11 @@ export function stubCanvas() {
   })) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 }
 
+/** jsdom lays out nothing, and a 0 px stack is the narrow, one-pane layout. */
+export function stubWidth(width = 1280) {
+  HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, width, 800);
+}
+
 export const storage = {
   /** What `loadAppData` answers: a notes document (the shape on disk). */
   doc: { notes: [] as Note[] },
@@ -69,12 +74,19 @@ export const rows = (host: HTMLElement) => $$(host, '.notes-row');
 export const rowTitles = (host: HTMLElement) => rows(host).map((r) => $(r, '.notes-title')!.textContent);
 export const titleInput = (host: HTMLElement) => $(host, 'input[aria-label="Note title"]') as HTMLInputElement;
 export const bodyArea = (host: HTMLElement) => $(host, 'textarea') as HTMLTextAreaElement;
-export const searchInput = (host: HTMLElement) => $(host, 'input[placeholder="Search"]') as HTMLInputElement;
-export const pill = (host: HTMLElement, label: string) =>
-  $$(host, '.notes-pill').find((p) => p.textContent?.startsWith(label))!;
-export const titled = (host: HTMLElement, title: string) => $(host, `[title="${title}"] button`)!;
-export const buttonText = (host: HTMLElement, text: string) =>
-  $$(host, 'button').find((b) => b.textContent?.includes(text))!;
+export const searchInput = (host: HTMLElement) => $(host, 'input[aria-label="Search notes…"]') as HTMLInputElement;
+export const place = (host: HTMLElement, id: string) => $(host, `[data-place="${id}"]`)!;
+export const count = (host: HTMLElement, id: string) => $(place(host, id), '.px-row-count')!.textContent;
+export const openRow = (host: HTMLElement) => rows(host).find((r) => r.getAttribute('aria-current') === 'true');
+/** A button by its label; caps Buttons carry their brackets in the text. */
+export const button = (host: HTMLElement, label: string) =>
+  $$(host, 'button').filter((b) => b.textContent === label || b.textContent === `(${label})`).at(-1)!;
+/** Opens the Note menu and picks a row. Timers must be fake, or `settle` wait for one. */
+export async function menu(host: HTMLElement, label: string, settle: () => Promise<void>) {
+  click(button(host, 'Note'));
+  await settle();
+  click($$(document.body, '[role="menuitem"]').find((row) => row.textContent === label)!);
+}
 
 export const type = (el: HTMLInputElement | HTMLTextAreaElement, value: string) =>
   act(() => {
