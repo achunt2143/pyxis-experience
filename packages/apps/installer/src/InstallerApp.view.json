@@ -1,54 +1,86 @@
 {
   "name": "Installer.App",
   "kind": "pyxis.Control",
-  "style": "width:100%;height:100%;background:var(--mochi-bg);overflow:hidden;min-height:0",
-  "published": { "windowId": "", "installer": null, "mode": "wizard", "selected": null, "launched": false, "launching": false, "launchError": "", "launchingPackage": null, "removing": null, "installedError": "" },
+  "classes": "inst-app",
+  "published": { "windowId": "", "installer": null, "query": "", "selectedPath": null, "launching": false, "launched": false, "removing": false, "installing": false, "error": "" },
   "events": { "onClose": "" },
   "components": [
-    { "kind": "remochi.Repanel", "components": [
-      { "kind": "pyxis.Control", "style": "flex:1;height:100%;display:flex;flex-direction:column;min-height:0;min-width:0;width:100%;overflow:hidden", "components": [
-        { "kind": "remochi.Header", "content": "App Installer", "style": "flex-shrink:0", "components": [
-          { "name": "rescan", "kind": "remochi.Button", "variant": "normal", "showing": false, "ontap": "rescan", "components": [
-            { "kind": "pyxis.Icon", "icon": "RefreshCw", "size": 13, "style": "vertical-align:middle;margin-right:4px" },
-            { "kind": "pyxis.Control", "tag": "span", "content": "Rescan", "style": "font-size:11px" }
-          ] }
-        ] },
-        { "kind": "remochi.Divider", "thickness": 2, "style": "flex-shrink:0" },
-        { "kind": "pyxis.Control", "classes": "inst-toolbar", "style": "display:flex;align-items:center;gap:8px;padding:8px 32px;background:var(--mochi-surface);flex-shrink:0;flex-wrap:wrap;min-width:0", "components": [
-          { "name": "tabWizard", "kind": "remochi.Button", "variant": "blue", "classes": "inst-tab active", "ontap": "tapWizard", "components": [
-            { "kind": "pyxis.Control", "tag": "span", "style": "display:inline-flex;align-items:center;gap:6px", "components": [
-              { "kind": "pyxis.Icon", "icon": "Package", "size": 13 },
-              { "kind": "pyxis.Control", "tag": "span", "content": "Install" }
-            ] }
+    { "name": "stack", "kind": "remochi.RepanelStack", "activeIndex": 0, "peek": 320, "keepPast": true, "upcoming": "",
+      "onUpcomingOpen": "installTap", "onActiveIndexChange": "panelMoved", "components": [
+
+      { "name": "packagesPanel", "kind": "remochi.Repanel", "components": [
+        { "kind": "remochi.Header", "content": "Packages" },
+        { "name": "summary", "kind": "remochi.Subheader", "content": "" },
+        { "name": "packagesBody", "kind": "pyxis.Control", "classes": "inst-body", "components": [
+          { "kind": "pyxis.Control", "classes": "inst-pad", "components": [
+            { "name": "search", "kind": "remochi.Input", "placeholder": "Search", "width": "100%", "style": "display:block", "attributes": { "aria-label": "Search" }, "oninput": "searchInput" }
           ] },
-          { "name": "tabInstalled", "kind": "remochi.Button", "variant": "normal", "classes": "inst-tab", "ontap": "tapInstalled", "components": [
-            { "kind": "pyxis.Control", "tag": "span", "style": "display:inline-flex;align-items:center;gap:6px", "components": [
-              { "kind": "pyxis.Control", "tag": "span", "content": "Installed" },
-              { "name": "installedCount", "kind": "pyxis.Control", "tag": "span", "classes": "inst-tab-count", "content": "0" }
-            ] }
-          ] }
+          { "name": "note", "kind": "pyxis.Control", "tag": "p", "classes": "inst-text inst-pad", "showing": false },
+          { "name": "availableLabel", "kind": "remochi.Label", "content": "Available" },
+          { "name": "available", "kind": "pyxis.Repeater", "itemKind": "Installer.PackageRow", "keyField": "path", "itemProps": { "ontap": "pickRow" }, "onSetupItem": "setupRow" },
+          { "name": "installedLabel", "kind": "remochi.Label", "content": "Installed" },
+          { "name": "installed", "kind": "pyxis.Repeater", "itemKind": "Installer.PackageRow", "keyField": "path", "itemProps": { "ontap": "pickRow" }, "onSetupItem": "setupRow" }
         ] },
-        { "kind": "remochi.Divider", "thickness": 1, "style": "flex-shrink:0" },
-        { "name": "wizardBody", "kind": "pyxis.Control", "classes": "inst-scroll-body", "style": "flex:1;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;padding:16px 32px", "components": [
-          { "name": "wizard", "kind": "remochi.Wizard", "showStepNumbers": true, "onComplete": "closeApp", "onCancel": "closeApp", "onStepChange": "wizardStepped", "components": [
-            { "kind": "remochi.WizardStep", "label": "Choose", "title": "Package", "onNext": "guardNext", "components": [
-              { "name": "choose", "kind": "Installer.Choose", "onRescan": "rescan", "onPick": "pickPackage" }
-            ] },
-            { "kind": "remochi.WizardStep", "label": "Review", "title": "Details", "onNext": "guardNext", "components": [
-              { "name": "review", "kind": "Installer.Review" }
-            ] },
-            { "kind": "remochi.WizardStep", "label": "Install", "title": "Installing", "onNext": "guardNext", "components": [
-              { "name": "install", "kind": "Installer.Install", "onRetry": "retryInstall" }
-            ] },
-            { "kind": "remochi.WizardStep", "label": "Done", "title": "Installed", "components": [
-              { "name": "done", "kind": "Installer.Done", "onOpen": "launchFromDone", "onAgain": "startOver" }
-            ] }
-          ] }
+        { "name": "packagesFoot", "kind": "pyxis.Control", "classes": "inst-foot", "components": [
+          { "name": "rescan", "kind": "remochi.Button", "content": "Rescan", "ontap": "rescanTap" }
+        ] }
+      ] },
+
+      { "name": "packagePanel", "kind": "remochi.Repanel", "showing": false, "components": [
+        { "name": "packageHeader", "kind": "remochi.Header", "content": "" },
+        { "name": "packageSub", "kind": "remochi.Subheader", "content": "" },
+        { "name": "packageBody", "kind": "pyxis.Control", "classes": "inst-body", "components": [
+          { "name": "packageError", "kind": "pyxis.Control", "tag": "p", "classes": "inst-text inst-pad inst-error", "attributes": { "role": "alert", "data-package-error": true }, "showing": false },
+          { "name": "description", "kind": "pyxis.Control", "tag": "p", "classes": "inst-text inst-pad" },
+          { "name": "older", "kind": "pyxis.Control", "tag": "p", "classes": "inst-text inst-pad inst-error", "showing": false,
+            "content": "This is older than the version you have. Its data may not open." },
+          { "kind": "remochi.Label", "content": "Permissions" },
+          { "name": "noPermissions", "kind": "pyxis.Control", "tag": "p", "classes": "inst-text inst-pad", "content": "None" },
+          { "name": "permissions", "kind": "pyxis.Repeater", "itemKind": "Installer.FactRow", "keyField": "name", "attributes": { "role": "list" } },
+          { "kind": "remochi.Label", "content": "Details" },
+          { "name": "facts", "kind": "pyxis.Repeater", "itemKind": "Installer.FactRow", "keyField": "name", "attributes": { "role": "list" } }
         ] },
-        { "name": "installedBody", "kind": "pyxis.Control", "classes": "inst-scroll-body", "showing": false, "style": "flex:1;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;padding:16px 32px", "components": [
-          { "name": "installedPane", "kind": "Installer.Installed", "onLaunch": "launchInstalled", "onRemove": "removePackage" }
+        { "name": "packageFoot", "kind": "pyxis.Control", "classes": "inst-foot", "components": [
+          { "name": "remove", "kind": "remochi.Button", "variant": "warning", "content": "Remove", "ontap": "askRemove", "showing": false },
+          { "name": "open", "kind": "remochi.Button", "content": "Open", "ontap": "openTap", "showing": false },
+          { "name": "install", "kind": "remochi.Button", "variant": "blue", "content": "Install", "attributes": { "data-install": true }, "ontap": "installTap" }
+        ] }
+      ] },
+
+      { "name": "installPanel", "kind": "remochi.Repanel", "showing": false, "components": [
+        { "name": "installHeader", "kind": "remochi.Header", "content": "Install" },
+        { "name": "installSub", "kind": "remochi.Subheader", "content": "" },
+        { "kind": "pyxis.Control", "classes": "inst-body", "components": [
+          { "kind": "pyxis.Control", "classes": "inst-pad", "components": [
+            { "name": "bar", "kind": "remochi.ProgressBar", "value": 0, "color": "blue" }
+          ] },
+          { "name": "steps", "kind": "pyxis.Repeater", "itemKind": "Installer.StepRow", "keyField": "phase", "attributes": { "role": "list", "aria-live": "polite" } },
+          { "name": "installError", "kind": "pyxis.Control", "tag": "p", "classes": "inst-text inst-pad inst-error", "attributes": { "role": "alert", "data-install-error": true }, "showing": false }
+        ] },
+        { "kind": "pyxis.Control", "classes": "inst-foot", "components": [
+          { "name": "retry", "kind": "remochi.Button", "variant": "blue", "content": "Retry", "attributes": { "data-install-retry": true }, "ontap": "installTap", "showing": false }
+        ] }
+      ] },
+
+      { "name": "donePanel", "kind": "remochi.Repanel", "showing": false, "components": [
+        { "kind": "remochi.Header", "content": "Done" },
+        { "name": "doneSub", "kind": "remochi.Subheader", "content": "" },
+        { "kind": "pyxis.Control", "classes": "inst-body", "components": [
+          { "name": "launchError", "kind": "pyxis.Control", "tag": "p", "classes": "inst-text inst-pad inst-error", "attributes": { "role": "alert", "data-launch-error": true }, "showing": false },
+          { "name": "doneText", "kind": "pyxis.Control", "tag": "p", "classes": "inst-text inst-pad" },
+          { "name": "logLabel", "kind": "remochi.Label", "content": "Log" },
+          { "name": "log", "kind": "pyxis.Control", "tag": "pre", "classes": "inst-log" }
+        ] },
+        { "kind": "pyxis.Control", "classes": "inst-foot", "components": [
+          { "name": "again", "kind": "remochi.Button", "content": "Install another", "ontap": "startOver" },
+          { "name": "openDone", "kind": "remochi.Button", "variant": "blue", "ontap": "openTap", "content": "Open" }
         ] }
       ] }
+    ] },
+
+    { "name": "removeDialog", "kind": "remochi.Dialog", "dialogType": "confirm", "confirmType": "warning", "tone": "warning",
+      "title": "Remove this app?", "confirmText": "Remove", "cancelText": "Cancel", "onConfirm": "removeConfirmed", "components": [
+      { "name": "removeText", "kind": "pyxis.Sentence", "sentence": "{name} and its data will be deleted for good.", "classes": "inst-text" }
     ] }
   ]
 }

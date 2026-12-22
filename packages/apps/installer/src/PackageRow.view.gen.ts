@@ -4,15 +4,13 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
   /** pyxis.Control */
+  num: Instance<"pyxis.Control">;
+  /** pyxis.Control */
   title: Instance<"pyxis.Control">;
   /** pyxis.Control */
-  version: Instance<"pyxis.Control">;
+  caption: Instance<"pyxis.Control">;
   /** pyxis.Control */
-  description: Instance<"pyxis.Control">;
-  /** remochi.Badge */
-  arch: Instance<"remochi.Badge">;
-  /** remochi.Badge */
-  installed: Instance<"remochi.Badge">;
+  state: Instance<"pyxis.Control">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

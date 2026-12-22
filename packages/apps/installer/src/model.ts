@@ -1,23 +1,50 @@
 // Pure helpers for the Installer: no Duyo here, so they unit-test and every view can share them.
-import type { InstallPhase, PackageInfo } from '@pyxis/app-sdk';
+import { t, tn, type InstallPhase, type InstallProgress, type PackageInfo } from '@pyxis/app-sdk';
 
-/** Ordered install phases, used to drive the progress bar. */
-export const PHASE_ORDER: InstallPhase[] = ['verifying', 'installing', 'registering', 'done'];
-
-export const PHASE_LABEL: Record<InstallPhase, string> = {
-  idle: 'Ready',
-  verifying: 'Verifying',
-  installing: 'Installing',
-  registering: 'Registering',
-  done: 'Installed',
-  failed: 'Failed',
-};
-
-/** Permissions that grant real capability at the bridge today. */
-export const ENFORCED_PERMISSIONS = new Set(['filesystem:read', 'filesystem:write', 'notifications']);
+/** The steps of an install, in order, as the Install panel lists them. */
+export const STEPS = ['verifying', 'installing', 'registering'] as const;
+export type Step = (typeof STEPS)[number];
 
 export function isInstallingPhase(phase: InstallPhase | undefined): boolean {
-  return phase === 'verifying' || phase === 'installing' || phase === 'registering';
+  return (STEPS as readonly (InstallPhase | undefined)[]).includes(phase);
+}
+
+export type StepState = 'done' | 'running' | 'waiting' | 'failed';
+export interface StepRow {
+  phase: Step;
+  state: StepState;
+  message: string;
+}
+
+/**
+ * Where each step of the install stands. `seen` is the message each phase came with: the SDK
+ * keeps only the latest, and a failure doesn't say which step it stopped, so the furthest step
+ * seen is the one that failed.
+ */
+export function stepRows(progress: InstallProgress, seen: ReadonlyMap<InstallPhase, string>): StepRow[] {
+  const reached = STEPS.reduce((far, step, i) => (seen.has(step) || progress.phase === step ? i : far), 0);
+  return STEPS.map((phase, i) => {
+    let state: StepState = 'waiting';
+    if (progress.phase === 'done' || i < reached) state = 'done';
+    else if (i === reached && progress.phase === 'failed') state = 'failed';
+    else if (i === reached && isInstallingPhase(progress.phase)) state = 'running';
+    return { phase, state, message: seen.get(phase) ?? '' };
+  });
+}
+
+export function stepName(step: Step): string {
+  return { verifying: t('Check'), installing: t('Install'), registering: t('Add to the launcher') }[step];
+}
+
+export function stepWord(state: StepState): string {
+  return { done: t('Done'), running: t('Running'), waiting: t('Waiting'), failed: t('Failed') }[state];
+}
+
+/** Progress bar fill: a finished step is a third. A failure keeps the fill it had reached. */
+export function percentOf(rows: StepRow[]): number {
+  const done = rows.filter((r) => r.state === 'done').length;
+  const running = rows.some((r) => r.state === 'running') ? 0.5 : 0;
+  return Math.round(((done + running) / rows.length) * 100);
 }
 
 export function formatSize(bytes: number): string {
@@ -49,26 +76,110 @@ export function upgradeKindOf(selected: PackageInfo | null): UpgradeKind | null 
   return 'reinstall';
 }
 
-/** Progress bar fill for a phase: failed fills the bar (red), unknown phases are empty. */
-export function phasePercent(phase: InstallPhase): number {
-  if (phase === 'failed') return 100;
-  const i = PHASE_ORDER.indexOf(phase);
-  return i < 0 ? 0 : ((i + 1) / PHASE_ORDER.length) * 100;
+/** What the install button says. */
+export function actionWord(pkg: PackageInfo | null): string {
+  switch (upgradeKindOf(pkg)) {
+    case 'upgrade':
+      return t('Update');
+    case 'downgrade':
+      return t('Install older');
+    case 'reinstall':
+      return t('Reinstall');
+    default:
+      return t('Install');
+  }
 }
 
-export function installedOf(packages: PackageInfo[]): PackageInfo[] {
-  return packages.filter((p) => p.installed || Boolean(p.installedVersion));
+export function nameOf(pkg: PackageInfo): string {
+  return pkg.title ?? pkg.package;
 }
 
-export function filterInstalled(installed: PackageInfo[], search: string): PackageInfo[] {
-  const q = search.trim().toLowerCase();
-  if (!q) return installed;
-  return installed.filter(
-    (p) =>
-      (p.title && p.title.toLowerCase().includes(q)) ||
-      p.package.toLowerCase().includes(q) ||
-      (p.description && p.description.toLowerCase().includes(q)),
-  );
+/** Who made it: the vendor, or the maintainer without the email address. */
+export function makerOf(pkg: PackageInfo): string {
+  return pkg.vendor ?? pkg.maintainer.replace(/\s*<[^>]*>\s*$/, '');
 }
 
-export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const isInstalled = (p: PackageInfo) => p.installed || Boolean(p.installedVersion);
+
+/** The Packages panel's two lists, both narrowed by the search. */
+export function listSections(packages: PackageInfo[], query: string): { available: PackageInfo[]; installed: PackageInfo[] } {
+  const q = query.trim().toLowerCase();
+  const found = q
+    ? packages.filter((p) => [p.package, p.title, p.vendor, p.description].some((s) => s?.toLowerCase().includes(q)))
+    : packages;
+  return { available: found.filter((p) => !isInstalled(p)), installed: found.filter(isInstalled) };
+}
+
+export function summary(packages: PackageInfo[]): string {
+  const found = tn(packages.length, { one: '{count} package', other: '{count} packages' });
+  const installed = packages.filter(isInstalled).length;
+  return installed ? `${found} · ${t('{count} installed', { count: installed })}` : found;
+}
+
+/** "1.0.0 · Example Corp": the version that is there now, for an installed one. */
+export function rowCaption(pkg: PackageInfo): string {
+  return [pkg.installedVersion ?? pkg.version, makerOf(pkg)].filter(Boolean).join(' · ');
+}
+
+/** What the file offers over the installed copy, or nothing. */
+export function rowState(pkg: PackageInfo): string {
+  switch (upgradeKindOf(pkg)) {
+    case 'upgrade':
+      return t('Update {version}', { version: pkg.version });
+    case 'downgrade':
+      return t('Older {version}', { version: pkg.version });
+    default:
+      return '';
+  }
+}
+
+export interface PermissionLine {
+  name: string;
+  allowed: boolean;
+}
+
+/**
+ * A permission a package asks for, in words, and whether it gets it. This follows
+ * `appinfo_permission_to_capability` in nova.rs: an installed package is given the ordinary
+ * permissions; the ones kept for the system's own apps, and those nothing enforces yet, are not.
+ */
+export function permissionLine(permission: string): PermissionLine {
+  const id = permission.replace(':', '.');
+  const given: Record<string, string> = {
+    'filesystem.read': t('Read its own files'),
+    'filesystem.write': t('Save its own files'),
+    notifications: t('Show notifications'),
+    power: t('Sleep, restart and shut down'),
+    audio: t('Change the volume'),
+    network: t('See network connections'),
+    'network.read': t('See network connections'),
+    browser: t('Open web pages in Vela'),
+  };
+  if (given[id]) return { name: given[id], allowed: true };
+  const withheld: Record<string, string> = {
+    'network.manage': t('Change network connections'),
+    'notifications.manage': t('Read every notification'),
+    'appmanager.install': t('Install apps'),
+    'appmanager.manage': t('Manage apps'),
+    'settings.write': t('Change settings'),
+    'windows.manage': t('Control windows'),
+    terminal: t('Run commands'),
+    'filesystem.user': t('Read and change your files'),
+    'filesystem.system': t('Read system files'),
+    'filesystem.apps': t('Read other apps’ files'),
+    'system.update': t('Update Pyxis'),
+    'system.setup': t('Install Pyxis'),
+    camera: t('Use the camera'),
+    microphone: t('Use the microphone'),
+    location: t('Know your location'),
+    bluetooth: t('Use Bluetooth'),
+    background: t('Run in the background'),
+    ipc: t('Talk to system services'),
+  };
+  return { name: withheld[id] ?? permission, allowed: false };
+}
+
+/** "01": how the rows are numbered, as the Terminal's are. */
+export function sequenceNumber(index: number): string {
+  return String(index + 1).padStart(2, '0');
+}

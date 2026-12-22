@@ -1,0 +1,10 @@
+{
+  "name": "Installer.FactRow",
+  "kind": "pyxis.Row",
+  "classes": "inst-fact",
+  "attributes": { "role": "listitem" },
+  "components": [
+    { "name": "name", "kind": "pyxis.Control", "tag": "span", "classes": "inst-fact-name" },
+    { "name": "value", "kind": "pyxis.Control", "tag": "span", "classes": "inst-fact-value" }
+  ]
+}

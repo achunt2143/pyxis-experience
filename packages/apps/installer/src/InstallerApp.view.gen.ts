@@ -3,34 +3,96 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
+  /** remochi.RepanelStack */
+  stack: Instance<"remochi.RepanelStack">;
+  /** remochi.Repanel */
+  packagesPanel: Instance<"remochi.Repanel">;
+  /** remochi.Subheader */
+  summary: Instance<"remochi.Subheader">;
+  /** pyxis.Control */
+  packagesBody: Instance<"pyxis.Control">;
+  /** remochi.Input */
+  search: Instance<"remochi.Input">;
+  /** pyxis.Control */
+  note: Instance<"pyxis.Control">;
+  /** remochi.Label */
+  availableLabel: Instance<"remochi.Label">;
+  /** pyxis.Repeater */
+  available: Instance<"pyxis.Repeater">;
+  /** remochi.Label */
+  installedLabel: Instance<"remochi.Label">;
+  /** pyxis.Repeater */
+  installed: Instance<"pyxis.Repeater">;
+  /** pyxis.Control */
+  packagesFoot: Instance<"pyxis.Control">;
   /** remochi.Button */
   rescan: Instance<"remochi.Button">;
+  /** remochi.Repanel */
+  packagePanel: Instance<"remochi.Repanel">;
+  /** remochi.Header */
+  packageHeader: Instance<"remochi.Header">;
+  /** remochi.Subheader */
+  packageSub: Instance<"remochi.Subheader">;
+  /** pyxis.Control */
+  packageBody: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  packageError: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  description: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  older: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  noPermissions: Instance<"pyxis.Control">;
+  /** pyxis.Repeater */
+  permissions: Instance<"pyxis.Repeater">;
+  /** pyxis.Repeater */
+  facts: Instance<"pyxis.Repeater">;
+  /** pyxis.Control */
+  packageFoot: Instance<"pyxis.Control">;
   /** remochi.Button */
-  tabWizard: Instance<"remochi.Button">;
+  remove: Instance<"remochi.Button">;
   /** remochi.Button */
-  tabInstalled: Instance<"remochi.Button">;
+  open: Instance<"remochi.Button">;
+  /** remochi.Button */
+  install: Instance<"remochi.Button">;
+  /** remochi.Repanel */
+  installPanel: Instance<"remochi.Repanel">;
+  /** remochi.Header */
+  installHeader: Instance<"remochi.Header">;
+  /** remochi.Subheader */
+  installSub: Instance<"remochi.Subheader">;
+  /** remochi.ProgressBar */
+  bar: Instance<"remochi.ProgressBar">;
+  /** pyxis.Repeater */
+  steps: Instance<"pyxis.Repeater">;
   /** pyxis.Control */
-  installedCount: Instance<"pyxis.Control">;
+  installError: Instance<"pyxis.Control">;
+  /** remochi.Button */
+  retry: Instance<"remochi.Button">;
+  /** remochi.Repanel */
+  donePanel: Instance<"remochi.Repanel">;
+  /** remochi.Subheader */
+  doneSub: Instance<"remochi.Subheader">;
   /** pyxis.Control */
-  wizardBody: Instance<"pyxis.Control">;
-  /** remochi.Wizard */
-  wizard: Instance<"remochi.Wizard">;
-  /** Installer.Choose */
-  choose: Instance<"Installer.Choose">;
-  /** Installer.Review */
-  review: Instance<"Installer.Review">;
-  /** Installer.Install */
-  install: Instance<"Installer.Install">;
-  /** Installer.Done */
-  done: Instance<"Installer.Done">;
+  launchError: Instance<"pyxis.Control">;
   /** pyxis.Control */
-  installedBody: Instance<"pyxis.Control">;
-  /** Installer.Installed */
-  installedPane: Instance<"Installer.Installed">;
+  doneText: Instance<"pyxis.Control">;
+  /** remochi.Label */
+  logLabel: Instance<"remochi.Label">;
+  /** pyxis.Control */
+  log: Instance<"pyxis.Control">;
+  /** remochi.Button */
+  again: Instance<"remochi.Button">;
+  /** remochi.Button */
+  openDone: Instance<"remochi.Button">;
+  /** remochi.Dialog */
+  removeDialog: Instance<"remochi.Dialog">;
+  /** pyxis.Sentence */
+  removeText: Instance<"pyxis.Sentence">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'closeApp' | 'guardNext' | 'launchFromDone' | 'launchInstalled' | 'pickPackage' | 'removePackage' | 'rescan' | 'retryInstall' | 'startOver' | 'tapInstalled' | 'tapWizard' | 'wizardStepped';
+export type Handlers = 'askRemove' | 'installTap' | 'openTap' | 'panelMoved' | 'pickRow' | 'removeConfirmed' | 'rescanTap' | 'searchInput' | 'setupRow' | 'startOver';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

@@ -1,117 +1,155 @@
-/* Installer: what a Duyo `style` string cannot say (hover/selected states, a library's
-   inner elements) and the fixed look of rows whose dynamic look is set from code. */
-
-@media (max-width: 640px) {
-  .inst-toolbar {
-    padding: 8px 16px !important;
-  }
-  .inst-scroll-body {
-    padding: 12px 16px !important;
-  }
+/* Installer: the look of its panels and rows. Rows match the Terminal's sessions. */
+.inst-app {
+  width: 100%;
+  height: 100%;
+  background: var(--mochi-bg);
+  color: var(--mochi-text);
+  overflow: hidden;
+  /* Errors are text in this colour, never tinted boxes: 4.5:1 on the panel in both themes. */
+  --inst-error: #c62828;
+}
+[data-mochi-theme='dark'] .inst-app {
+  --inst-error: #ff8a85;
 }
 
-.inst-subheader .mochi-subheader {
-  padding: 0;
-  height: auto;
-  min-height: 36px;
-  white-space: normal;
+/* ---- Panels ---- */
+.inst-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 0;
+}
+.inst-foot {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 32px;
+  padding: 8px 24px 16px;
+}
+.inst-pad {
+  padding: 0 24px 12px 32px;
+}
+.inst-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.inst-error {
+  color: var(--inst-error);
+}
+.inst-locked {
+  opacity: 0.55;
 }
 
-.inst-pkg-list .mochi-list-container,
-.inst-pkg-list .mochi-list {
-  height: auto;
-}
-
-.inst-tab .mochi-button {
-  padding: 5px 12px;
-  font-size: 12px;
-  font-weight: 500;
-  border-radius: var(--mochi-corner-pill, 9999px);
-  transition: all 0.15s ease;
-}
-.inst-tab.active .mochi-button {
-  background: var(--mochi-primary-soft);
-  font-weight: 600;
-}
-.inst-tab-count {
-  font-size: 10px;
-  font-weight: 700;
-  background: var(--mochi-hover);
-  color: var(--mochi-text-muted);
-  padding: 1px 6px;
-  border-radius: var(--mochi-corner-pill, 9999px);
-}
-.inst-tab.active .inst-tab-count {
-  background: color-mix(in srgb, var(--mochi-primary) 18%, transparent);
-  color: var(--mochi-primary);
-}
-
-.inst-card {
-  background: var(--mochi-surface);
-  border: 1px solid var(--mochi-border);
-  border-radius: var(--mochi-corner-sm, 10px);
-  min-width: 0;
-  max-width: 100%;
+/* ---- Rows ---- */
+.inst-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 0 24px 0 32px;
   box-sizing: border-box;
+  border-radius: var(--mochi-corner-xs, 4px);
+  color: var(--mochi-text);
 }
-
-/* Remove Item's default top margin when used as a flex-row wrapper without title/subtitle. */
-.inst-item .mochi-item {
-  background: var(--mochi-surface);
+.inst-package {
+  cursor: pointer;
+  user-select: none;
+}
+.inst-package:hover {
+  background: var(--mochi-hover);
+}
+.inst-package.on {
+  background: var(--mochi-primary-soft);
+}
+.inst-package:focus-visible {
+  outline: 2px solid var(--mochi-focus-ring);
+  outline-offset: -2px;
+}
+.inst-row-num {
+  width: 30px;
+  flex-shrink: 0;
+  font-family: var(--mochi-font-display, 'Mochi Light', 'Lato', sans-serif);
+  font-weight: 300;
+  font-size: 22px;
+  line-height: 24px;
+}
+.inst-row-text {
+  flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.inst-row-title {
+  font-family: 'Mochi Medium', 'Lato', sans-serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 20px;
+}
+.inst-row-caption {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--mochi-panel-text-muted, var(--mochi-text-muted));
+}
+.inst-row-title,
+.inst-row-caption {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.inst-row-state {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--mochi-panel-text-muted, var(--mochi-text-muted));
+}
+.inst-row.failed .inst-row-state {
+  color: var(--inst-error);
+}
+.inst-row-spinner,
+.inst-row-spinner svg {
+  width: 20px;
+  height: 20px;
   overflow: hidden;
 }
-.inst-item .mochi-item-body:first-child {
-  margin-top: 0;
-}
 
-/* A package in the chooser. */
-.inst-row {
-  margin-bottom: 6px;
-  cursor: pointer;
-  min-width: 0;
-  max-width: 100%;
-}
-.inst-row.selected .mochi-item {
-  background: var(--mochi-primary-soft);
-  border-color: var(--mochi-primary);
-}
-.inst-row-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--mochi-corner-sm, 10px);
-  background: var(--mochi-hover);
-  color: var(--mochi-text-muted);
+/* ---- Names and values ---- */
+.inst-fact {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.inst-row.selected .inst-row-icon {
-  background: var(--mochi-primary);
-  color: var(--mochi-primary-text, #ffffff);
-}
-
-/* The review step's spec rows: separated by remochi.Divider components. */
-.inst-spec-row {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
-  flex-wrap: wrap;
-  padding: 10px 14px;
+  gap: 4px 16px;
+  padding: 6px 24px 6px 32px;
   font-size: 13px;
+  line-height: 20px;
+}
+.inst-fact-name {
+  flex-shrink: 0;
+  max-width: 70%;
+}
+.inst-fact-value {
   min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+  color: var(--mochi-panel-text-muted, var(--mochi-text-muted));
 }
-
-/* The search icon sits over the field's left edge. */
-input.inst-search {
-  padding-left: 30px;
-}
-
-/* Prevent step-bar jumps while an install is actively running. */
-.inst-wizard-locked .mochi-wizard-step.clickable {
-  pointer-events: none;
-  opacity: 0.55;
-  cursor: not-allowed;
+.inst-log {
+  margin: 0 24px 0 32px;
+  padding: 12px;
+  border-radius: var(--mochi-corner-sm, 10px);
+  background: var(--mochi-surface);
+  font-family: ui-monospace, 'DejaVu Sans Mono', monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

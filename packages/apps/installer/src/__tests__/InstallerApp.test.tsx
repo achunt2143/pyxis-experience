@@ -16,25 +16,34 @@ let app: DuyoApp | undefined;
 let host: HTMLElement;
 
 const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
-const $$ = (sel: string) => [...host.querySelectorAll<HTMLElement>(sel)];
-// Hidden pieces stay in the DOM (display:none), so read only what a user can see.
+// A dialog is drawn outside the app's own element.
+const $$ = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)].filter((el) => !el.closest('[style*="display: none"]'));
 function visibleText(el: Node): string {
   if (el.nodeType === Node.TEXT_NODE) return el.textContent ?? '';
   if (el instanceof HTMLElement && el.style.display === 'none') return '';
   return [...el.childNodes].map(visibleText).join(' ');
 }
-const text = () => visibleText(host);
-const button = (label: string) =>
-  $$('button').find((b) => visibleText(b).includes(label) && !b.closest('[style*="display: none"]'))!;
-const click = (el: Element) => act(() => { fireEvent.click(el); });
-
-const trash = () => $$('button').filter((b) => !b.closest('[style*="display: none"]')).at(-1)!;
+const text = () => visibleText(document.body).replace(/\s+/g, ' ');
+// A closed dialog's buttons are still in the page: those are looked up in the dialog.
+const button = (label: string) => $$('button').find((b) => !b.closest('.mochi-dialog') && b.textContent!.replace(/[()]/g, '').trim() === label) as HTMLButtonElement;
+const click = async (el: Element) => { act(() => { fireEvent.click(el); }); await advance(20); };
+const row = (name: string) => $$('.inst-package').find((r) => r.getAttribute('aria-label')!.startsWith(name))!;
+const search = () => host.querySelector<HTMLInputElement>('input[aria-label="Search"]')!;
+const key = (k: string, more = {}) => act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, ...more })); });
+const steps = () => $$('.inst-step').map((s) => visibleText(s).replace(/\s+/g, ' ').trim().split(' ').at(-1));
 
 async function mount() {
   host = document.createElement('div');
   document.body.appendChild(host);
   await act(async () => { app = mountDuyoApp('Installer.App', { element: host }); });
   await advance(50);
+}
+/** Echo with some calls answered by the test. */
+function echo(answers: Record<string, (args: unknown) => unknown> = {}) {
+  const real = echoClient.callMethod.bind(echoClient);
+  const spy = vi.spyOn(echoClient, 'callMethod').mockImplementation(async (service, iface, method, args) =>
+    method in answers ? answers[method](args) : real(service, iface, method, args));
+  return { count: (method: string) => spy.mock.calls.filter((c) => c[2] === method).length, spy };
 }
 
 beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] }));
@@ -47,211 +56,132 @@ afterEach(() => {
 });
 
 describe('Installer', () => {
-  it('lists packages found and carries the window id', async () => {
+  it('lists what was found in two sections and carries the window id', async () => {
     await mount();
     expect(host.querySelector('[data-window-id]')).not.toBeNull();
-    expect(text()).toContain('3 packages found');
-    expect($$('.inst-row')).toHaveLength(3);
-    expect(text()).toContain('installed v0.1.0'); // notes is seeded as installed
+    expect(text()).toContain('3 packages · 1 installed');
+    expect($$('.inst-package')).toHaveLength(3);
+    expect(row('Notes').getAttribute('aria-label')).toBe('Notes, 0.1.0 · Pyxis Project, Installed, Update 0.2.0');
+    expect(row('Weather').getAttribute('aria-label')).toBe('Weather, 1.0.0 · Example Corp, Available');
+    expect(button('Install')).toBeUndefined();
   });
 
-  it('blocks Next until a package is picked, then reviews it', async () => {
+  it('opens a package with its permissions in words and Install at both places', async () => {
     await mount();
-    await click(button('Next'));
-    await advance(10);
-    expect(text()).toContain('Package');
-    await click($$('.inst-row')[1]);
-    expect($$('.inst-row.selected')).toHaveLength(1);
-    await click(button('Next'));
-    await advance(10);
-    expect(text()).toContain('Details');
-    expect(text()).toContain('Identifier');
-    expect(text()).toContain('Example Corp');
+    await click(row('Weather'));
+    expect(row('Weather').getAttribute('aria-current')).toBe('true');
+    expect(text()).toMatch(/See network connections\s+Allowed/);
+    expect(text()).toMatch(/Know your location\s+Not allowed/);
+    expect($$('button[aria-label^="Open Install, Weather 1.0.0"]')).toHaveLength(1);
+    expect(button('Remove')).toBeUndefined();
+    await click(row('Notes'));
+    expect(button('Update')).toBeDefined();
+    expect(button('Remove')).toBeDefined();
+    expect(button('Open')).toBeDefined();
   });
 
-  it('installs through the phases and ends on Done', async () => {
+  it('installs step by step and arrives at Done by itself', async () => {
     await mount();
-    await click($$('.inst-row')[1]); // weather
-    await click(button('Next'));
-    await click(button('Next')); // -> Install, which starts at once
-    await advance(10);
-    expect(text()).toContain('Verifying');
-    // Next stays blocked until the install is done.
-    await click(button('Next'));
-    expect(text()).toContain('Installing');
-    expect(text()).not.toContain('Open Weather');
+    const { count } = echo();
+    await click(row('Weather'));
+    await click(button('Install'));
+    expect(steps()).toEqual(['Running', 'Waiting', 'Waiting']);
     await advance(700);
-    expect(text()).toContain('Installing');
+    expect(steps()).toEqual(['Done', 'Running', 'Waiting']);
     await advance(1200);
     expect(text()).toContain('Weather 1.0.0 installed');
-    await click(button('Next'));
-    await advance(10);
-    expect(text()).toContain('Weather installed');
-    expect(text()).toContain('Open Weather');
-    expect(text()).toContain('Log');
-
+    expect(text()).toContain('It is in the launcher.');
+    expect(text()).toContain('Configuring weather');
+    expect(count('Install')).toBe(1);
+    const scans = count('ListAvailable');
     await click(button('Install another'));
-    await advance(10);
-    expect(text()).toContain('Package');
+    expect(count('ListAvailable')).toBeGreaterThan(scans);
+    expect(text()).toContain('2 installed');
+    expect($$('.inst-step')).toHaveLength(0);
   });
 
-  it('shows the installed list, searches it and removes with confirmation', async () => {
+  it('installs from the panel waiting at the edge, and keeps everything behind it locked', async () => {
     await mount();
-    await click(button('Installed'));
-    expect(text()).toContain('Notes');
-    const search = host.querySelector<HTMLInputElement>('input[placeholder="Search"]')!;
-    await act(async () => { fireEvent.change(search, { target: { value: 'zzz' } }); });
-    expect(text()).toContain('No matches');
-    await act(async () => { fireEvent.change(search, { target: { value: '' } }); });
-    const spy = vi.spyOn(echoClient, 'callMethod');
-    const before = host.querySelectorAll('.inst-card').length;
-    // First press asks, second confirms.
-    await click(trash());
-    expect(text()).toContain('Remove');
-    await click(button('Cancel'));
-    expect(text()).not.toContain('Remove');
-    await click(trash());
-    await click(button('Remove'));
-    await advance(50);
-    // (the mock's installed set is shared with the previous test, which added weather)
-    expect(spy).toHaveBeenCalledWith('installer', 'org.pyxis.installer', 'Remove', expect.objectContaining({ package: expect.any(String) }));
-    expect(host.querySelectorAll('.inst-card').length).toBeLessThan(before);
-  });
-
-  it('locks Back and step jumps during active install so concurrent installs cannot start', async () => {
-    await mount();
-    const spy = vi.spyOn(echoClient, 'callMethod');
-    await click($$('.inst-row')[1]); // weather
-    await click(button('Next'));
-    await click(button('Next')); // -> Install starts
-    await advance(50);
-
-    const installCallsBefore = spy.mock.calls.filter((c) => c[2] === 'Install').length;
-    expect(installCallsBefore).toBe(1);
-    const backBtn = button('Back') as HTMLButtonElement;
-    expect(backBtn.disabled).toBe(true);
-    expect(host.querySelector('.inst-wizard-locked')).not.toBeNull();
-
-    // Clicking Back or an earlier step header stays on Install and never fires a second Install.
-    await click(backBtn);
-    await click($$('.mochi-wizard-step')[0]);
-    await advance(50);
-    expect(spy.mock.calls.filter((c) => c[2] === 'Install').length).toBe(1);
-    expect(text()).toContain('Installing');
-
+    const { count } = echo();
+    await click(row('System Monitor'));
+    await click($$('button[aria-label^="Open Install"]')[0]);
+    expect(steps()[0]).toBe('Running');
+    expect(host.querySelectorAll('.inst-locked').length).toBe(4);
+    await click(row('Notes'));
+    for (const back of $$('button[aria-label^="Back to"]')) await click(back);
+    await key('f', { ctrlKey: true });
+    expect(document.activeElement).not.toBe(search());
+    expect(steps()[0]).toBe('Running');
+    expect(count('Install')).toBe(1);
     await advance(2000);
-    expect(text()).toContain('Weather 1.0.0 installed');
-    expect((button('Back') as HTMLButtonElement).disabled).toBe(false);
+    expect(text()).toContain('System Monitor 0.4.1 installed');
+    expect(host.querySelectorAll('.inst-locked').length).toBe(0);
   });
 
-  it('offers Retry on InstallStep failure, resets & rescans when returning to Choose, and prevents duplicate launches', async () => {
-    let failInstall = true;
-    let releaseLaunch!: (v: unknown) => void;
-    const orig = echoClient.callMethod.bind(echoClient);
-    const spy = vi.spyOn(echoClient, 'callMethod').mockImplementation(async (service, iface, method, args) => {
-      if (service === 'installer' && method === 'Install' && failInstall) {
-        return { error: 'disk full' };
-      }
-      if (service === 'nova' && method === 'Launch') {
-        return new Promise((r) => {
-          releaseLaunch = r;
-        });
-      }
-      return orig(service, iface, method, args);
-    });
-
+  it('says why an install failed, once, and Retry finishes it', async () => {
+    let fail = true;
+    const real = echoClient.callMethod.bind(echoClient);
+    echo({ Install: (args) => (fail ? { error: 'disk full' } : real('installer', 'org.pyxis.installer', 'Install', args as never)) });
     await mount();
-    await click($$('.inst-row')[1]);
-    await click(button('Next'));
-    await click(button('Next'));
-    await advance(50);
-
-    const alert = host.querySelector<HTMLElement>('[data-install-error][role="alert"]');
-    expect(alert).not.toBeNull();
-    expect(alert!.textContent).toContain('disk full');
-
-    // Retry succeeds cleanly once issue is fixed.
-    failInstall = false;
+    await click(row('Notes'));
+    await click(button('Update'));
+    const alerts = $$('[role="alert"]');
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0].matches('[data-install-error]')).toBe(true);
+    expect(alerts[0].textContent).toContain('disk full');
+    expect(steps()).toEqual(['Failed', 'Waiting', 'Waiting']);
+    fail = false;
     await click(host.querySelector('[data-install-retry]')!);
     await advance(2000);
-    expect(text()).toContain('Weather 1.0.0 installed');
-
-    await click(button('Next'));
-    await advance(10);
-
-    // Double-click Open before Launch resolves -> only one nova.Launch call.
-    const openBtn = button('Open Weather') as HTMLButtonElement;
-    await click(openBtn);
-    expect(openBtn.disabled).toBe(true);
-    await click(openBtn);
-    expect(spy.mock.calls.filter((c) => c[2] === 'Launch')).toHaveLength(1);
-
-    await act(async () => {
-      releaseLaunch(null);
-    });
-    await advance(10);
-    expect(host.querySelector('[data-launch-error][role="alert"]')!.textContent).toContain('Could not launch');
-
-    // Returning to Choose resets error state and rescans.
-    const listCallsBefore = spy.mock.calls.filter((c) => c[2] === 'ListAvailable').length;
-    await click($$('.mochi-wizard-step')[0]);
-    await advance(50);
-    expect(spy.mock.calls.filter((c) => c[2] === 'ListAvailable').length).toBeGreaterThan(listCallsBefore);
-    expect(text()).toContain('Package');
+    expect(text()).toContain('Notes 0.2.0 installed');
   });
 
-  it('supports Ctrl+F/Escape in Installed tab, aria-label on trash, and displays remove/launch errors', async () => {
-    const orig = echoClient.callMethod.bind(echoClient);
-    vi.spyOn(echoClient, 'callMethod').mockImplementation(async (service, iface, method, args) => {
-      if (service === 'installer' && method === 'Remove') {
-        return { error: 'package locked' };
-      }
-      if (service === 'nova' && method === 'Launch') {
-        return null;
-      }
-      return orig(service, iface, method, args);
-    });
-
+  it('opens an app once however often it is pressed, and says when it could not', async () => {
+    let answer!: (v: unknown) => void;
+    const { count } = echo({ Launch: () => new Promise((r) => { answer = r; }) });
     await mount();
-    await click(button('Installed'));
-    await advance(10);
-
-    const trashBtn = host.querySelector('button[aria-label^="Remove "]');
-    expect(trashBtn).not.toBeNull();
-
-    // Ctrl+F focuses search input.
-    const search = host.querySelector<HTMLInputElement>('input[placeholder="Search"]')!;
-    await act(async () => {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', ctrlKey: true, bubbles: true }));
-    });
-    expect(document.activeElement).toBe(search);
-
-    // Type search, open inline confirm, Escape cancels confirm first, second Escape clears search.
-    await act(async () => {
-      fireEvent.change(search, { target: { value: 'Notes' } });
-    });
-    await click(trash());
-    expect(text()).toContain('Remove');
-    await act(async () => {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    });
-    expect(text()).not.toContain('Remove');
-    expect(search.value).toBe('Notes');
-
-    await act(async () => {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    });
-    expect(search.value).toBe('');
-
-    // Launch failure shows error banner.
-    await click(button('Launch'));
+    await click(row('Notes'));
+    await click(button('Open'));
+    expect(button('Open').disabled).toBe(true);
+    await click(button('Open'));
+    expect(count('Launch')).toBe(1);
+    await act(async () => { answer(null); });
     await advance(20);
-    expect(host.querySelector('[data-installed-error][role="alert"]')!.textContent).toContain('Could not launch');
+    expect($$('[data-package-error]')[0].textContent).toBe('Could not open Notes.');
+  });
 
-    // Remove failure shows error banner.
-    await click(trash());
+  it('searches both sections, with Ctrl+F and Escape', async () => {
+    await mount();
+    await key('f', { ctrlKey: true });
+    expect(document.activeElement).toBe(search());
+    await act(async () => { fireEvent.change(search(), { target: { value: 'example' } }); });
+    expect($$('.inst-package')).toHaveLength(2);
+    await act(async () => { fireEvent.change(search(), { target: { value: 'zzz' } }); });
+    expect(text()).toContain('No matches');
+    await key('Escape');
+    expect(search().value).toBe('');
+    expect($$('.inst-package')).toHaveLength(3);
+  });
+
+  it('asks before removing, says when it could not, and goes back to the list when it did', async () => {
+    let fail = true;
+    const { count } = echo({ Remove: () => (fail ? { error: 'package locked' } : { package: 'notes' }) });
+    await mount();
+    await click(row('Notes'));
     await click(button('Remove'));
+    const dialog = () => document.querySelector<HTMLElement>('.mochi-dialog')!;
+    const inDialog = (label: string) => [...dialog().querySelectorAll('button')].find((b) => b.textContent!.includes(label))!;
+    expect(visibleText(dialog())).toContain('and its data will be deleted for good.');
+    await click(inDialog('Cancel'));
+    expect(count('Remove')).toBe(0);
+    await click(button('Remove'));
+    await click(inDialog('Remove'));
+    expect($$('[role="alert"]').map((a) => a.textContent)).toEqual(['Could not remove Notes.']);
+    fail = false;
+    await click(button('Remove'));
+    await click(inDialog('Remove'));
     await advance(50);
-    expect(host.querySelector('[data-installed-error][role="alert"]')!.textContent).toContain('Could not remove');
+    expect(count('Remove')).toBe(2);
+    expect(button('Remove')).toBeUndefined();
   });
 });

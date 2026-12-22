@@ -1,0 +1,17 @@
+{
+  "name": "Installer.StepRow",
+  "kind": "pyxis.Row",
+  "classes": "inst-row inst-step",
+  "attributes": { "role": "listitem" },
+  "components": [
+    { "name": "num", "kind": "pyxis.Control", "tag": "span", "classes": "inst-row-num" },
+    { "kind": "pyxis.Control", "classes": "inst-row-text", "components": [
+      { "name": "title", "kind": "pyxis.Control", "tag": "span", "classes": "inst-row-title" },
+      { "name": "message", "kind": "pyxis.Control", "tag": "span", "classes": "inst-row-caption" }
+    ] },
+    { "kind": "pyxis.Control", "tag": "span", "classes": "inst-row-state", "components": [
+      { "name": "spinner", "kind": "remochi.Spinner", "styleType": "light", "size": "normal", "alt": "Running", "classes": "inst-row-spinner", "showing": false },
+      { "name": "state", "kind": "pyxis.Control", "tag": "span" }
+    ] }
+  ]
+}

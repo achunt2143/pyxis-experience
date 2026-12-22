@@ -1,28 +1,41 @@
-import { view } from '@duyojs/duyo';
+import { t } from '@pyxis/app-sdk';
+import { view } from '@pyxis/app-sdk/duyo';
 import type { PackageInfo } from '@pyxis/app-sdk';
 import spec from './PackageRow.view.json';
+import { nameOf, rowCaption, rowState, sequenceNumber } from './model';
 import type { CodeBehind } from './PackageRow.view.gen';
 
-/** One available package in the chooser. `item` is the PackageInfo; `selected` is set by the list. */
+/** One package in the list. `item` is the PackageInfo; `index` and `current` are set by the app. */
 export default view(spec, {
   create() {
     this.inherited();
-    this.itemChanged();
+    this.draw();
+  },
+  itemChanged() {
+    this.draw();
+  },
+  indexChanged() {
+    this.draw();
+  },
+  currentChanged() {
+    this.draw();
   },
 
-  itemChanged() {
+  draw() {
     const pkg = this.item as PackageInfo | null;
     if (!pkg) return;
-    const { title, version, description, arch, installed } = this.$;
-    title.setContent(pkg.title ?? pkg.package);
-    version.setContent(`v${pkg.version}`);
-    description.setContent(pkg.description || pkg.package);
-    arch.setContent(pkg.architecture);
-    installed.setShowing(Boolean(pkg.installed));
-    installed.setContent(`installed v${pkg.installedVersion ?? ''}`);
-  },
-
-  selectedChanged() {
-    this.addRemoveClass('selected', this.selected);
+    const { num, title, caption, state } = this.$;
+    num.setContent(sequenceNumber(this.index as number));
+    title.setContent(nameOf(pkg));
+    caption.setContent(rowCaption(pkg));
+    state.setContent(rowState(pkg));
+    this.set('selected', !!this.current);
+    this.addRemoveClass('on', !!this.current);
+    this.setAttributes({
+      'aria-current': this.current ? 'true' : 'false',
+      'aria-label': [nameOf(pkg), rowCaption(pkg), pkg.installedVersion ? t('Installed') : t('Available'), rowState(pkg)]
+        .filter(Boolean)
+        .join(', '),
+    });
   },
 } satisfies CodeBehind);
