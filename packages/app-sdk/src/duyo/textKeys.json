@@ -1,0 +1,4 @@
+{
+  "properties": ["content", "label", "title", "subtitle", "heading", "placeholder", "prompt", "alt", "description", "message", "ariaLabel", "cancelText", "confirmText", "sentence"],
+  "attributes": ["aria-label", "aria-description", "aria-valuetext", "title", "alt", "placeholder"]
+}

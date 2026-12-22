@@ -10,6 +10,7 @@
  * per-mount `alive` guards); `binders.installer.test.tsx` runs both against
  * the same mock and compares.
  */
+import { t } from '../../words';
 import { echoClient } from '../../EchoClient';
 import {
   INSTALLER_IFACE,
@@ -79,7 +80,7 @@ export const installerStore = createStore<InstallerState>(
       patch({
         installError: null,
         result: null,
-        progress: { phase: 'verifying', message: 'Starting…', package: pkg.package },
+        progress: { phase: 'verifying', message: t('Starting…'), package: pkg.package },
       });
       try {
         const res = (await echoClient.callMethod(INSTALLER_SERVICE, INSTALLER_IFACE, 'Install', {
@@ -90,8 +91,8 @@ export const installerStore = createStore<InstallerState>(
         terminal = true;
         if (err || !res) {
           patch({
-            installError: err ?? 'Installation failed',
-            progress: { phase: 'failed', message: err ?? 'Installation failed', package: pkg.package },
+            installError: err ?? t('Installation failed'),
+            progress: { phase: 'failed', message: err ?? t('Installation failed'), package: pkg.package },
           });
           return null;
         }
@@ -99,7 +100,7 @@ export const installerStore = createStore<InstallerState>(
           result: res,
           progress: {
             phase: 'done',
-            message: `${res.title ?? res.package} ${res.version} installed`,
+            message: t('{name} {version} installed', { name: res.title ?? res.package, version: res.version }),
             package: res.package,
           },
           packages: data.packages.map((p) =>
@@ -123,7 +124,7 @@ export const installerStore = createStore<InstallerState>(
         })) as { package?: string; error?: string } | undefined;
         const err = errorOf(res);
         if (err !== null || !res) {
-          patch({ error: err && err.trim() ? err : "Couldn't remove the package" });
+          patch({ error: err && err.trim() ? err : t('Could not remove the package') });
           return false;
         }
         patch({
@@ -134,7 +135,7 @@ export const installerStore = createStore<InstallerState>(
         });
         return true;
       } catch (e) {
-        const msg = e instanceof Error && e.message.trim() ? e.message : "Couldn't remove the package";
+        const msg = e instanceof Error && e.message.trim() ? e.message : t('Could not remove the package');
         patch({ error: msg });
         return false;
       }
@@ -163,7 +164,7 @@ export const installerStore = createStore<InstallerState>(
         const d = (d0 ?? {}) as { error?: string; package?: string };
         if (terminal) return;
         terminal = true;
-        const msg = typeof d.error === 'string' && d.error.trim() ? d.error : 'Installation failed';
+        const msg = typeof d.error === 'string' && d.error.trim() ? d.error : t('Installation failed');
         patch({
           installError: data.installError ?? msg,
           progress: { phase: 'failed', message: msg, package: d.package ?? null },

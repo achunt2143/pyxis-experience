@@ -17,6 +17,7 @@
  * Secrets: the account password and the disk passphrase pass through `install`
  * and `createAccount` only. Never log them, here or in an error message.
  */
+import { t } from './words';
 import { echoClient } from './EchoClient';
 import { installErrorText } from './useInstaller';
 
@@ -124,7 +125,7 @@ export function isSetupStep(v: unknown): v is SetupStep {
 export function setupErrorText(err: unknown): string {
   const raw = err instanceof Error ? err.message : typeof err === 'string' ? err : '';
   const text = installErrorText(raw);
-  return text.replace(/^Method failed:\s*/, '').trim() || 'Installation failed.';
+  return text.replace(/^Method failed:\s*/, '').trim() || t('Installation failed.');
 }
 
 async function call(method: string, args: Record<string, unknown> = {}): Promise<unknown> {

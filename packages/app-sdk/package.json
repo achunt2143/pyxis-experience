@@ -9,16 +9,21 @@
   "exports": {
     ".": "./src/index.ts",
     "./duyo": "./src/duyo/index.ts",
+    "./marks": "./src/marks.ts",
+    "./glyphs": "./src/glyphs.tsx",
+    "./words": "./src/words.ts",
+    "./wallpaper": "./src/wallpaper/index.ts",
+    "./identity": "./src/identity.ts",
     "./identity.css": "./src/identity.css"
   },
   "dependencies": {
     "lucide-react": "^0.562.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "remochi": "^0.6.0"
+    "remochi": "^0.7.0"
   },
   "peerDependencies": {
-    "@duyojs/duyo": "^1.2.0"
+    "@duyojs/duyo": "^1.4.0"
   },
   "peerDependenciesMeta": {
     "@duyojs/duyo": {
@@ -26,6 +31,6 @@
     }
   },
   "devDependencies": {
-    "@duyojs/duyo": "^1.2.0"
+    "@duyojs/duyo": "^1.4.0"
   }
 }

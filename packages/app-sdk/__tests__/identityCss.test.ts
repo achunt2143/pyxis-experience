@@ -40,4 +40,11 @@ describe('identity.css tokens and accessibility rules', () => {
     expect(css).toContain("width='48' height='48'");
     expect(css).toContain('data:image/svg+xml');
   });
+
+  it('carries the logo as geckos/brand draws it', () => {
+    for (const name of ['pyxis-symbol.svg', 'pyxis-wordmark.svg']) {
+      const ours = readFileSync(resolve(__dirname, '../src/brand', name), 'utf8');
+      expect(ours).toBe(readFileSync(resolve(__dirname, '../../../../geckos/brand', name), 'utf8'));
+    }
+  });
 });

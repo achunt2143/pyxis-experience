@@ -9,6 +9,7 @@
  * Only the shell overlay calls `authenticatePrivilege` and
  * `dismissPrivilegePrompt`.
  */
+import { t } from './words';
 import { useEffect, useState } from 'react';
 import { echoClient } from './EchoClient';
 
@@ -359,14 +360,14 @@ export async function authenticatePrivilege(
       reason,
       error:
         reason === 'no-password'
-          ? 'Set a password in Settings → Users & Lock first.'
+          ? t('Set a password in Settings → Users & Lock first.')
           : typeof res?.error === 'string' && res.error
           ? res.error
           : reason === 'wrong'
-            ? 'Incorrect password'
+            ? t('Incorrect password')
             : reason === 'wait'
-              ? 'Too many attempts'
-              : "Couldn't check the password",
+              ? t('Too many attempts')
+              : t('Could not check the password'),
       ...(typeof rawAttemptsLeft === 'number' ? { attempts_left: rawAttemptsLeft } : {}),
       ...(typeof rawRetryAtMs === 'number' || rawRetryAtMs === null
         ? { retry_at_ms: rawRetryAtMs as number | null }
@@ -376,7 +377,7 @@ export async function authenticatePrivilege(
     return {
       ok: false,
       reason: 'error',
-      error: err instanceof Error ? err.message : "Couldn't check the password",
+      error: err instanceof Error ? err.message : t('Could not check the password'),
     };
   }
 }

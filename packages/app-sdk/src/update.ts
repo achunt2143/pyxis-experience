@@ -16,6 +16,7 @@
  *
  * Restart is not here: it is the existing `powerCall('reboot')`.
  */
+import { t } from './words';
 import { echoClient } from './EchoClient';
 import { installErrorText } from './useInstaller';
 
@@ -138,7 +139,7 @@ export function updateErrorText(err: unknown): string {
   const raw = err instanceof Error ? err.message : typeof err === 'string' ? err : '';
   const text = installErrorText(raw);
   // The bridge wraps the service's error as `Method failed: <text>`.
-  return text.replace(/^Method failed:\s*/, '').trim() || 'Update failed.';
+  return text.replace(/^Method failed:\s*/, '').trim() || t('Update failed.');
 }
 
 /** The service's answer to a call that must succeed: `{ok: true}`, else it throws the service's error text. */

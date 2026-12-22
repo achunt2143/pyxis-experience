@@ -30,6 +30,7 @@ export {
   type DaylightClock,
   type GeoPoint,
   type SunState,
+  localMinutes,
 } from './daylight';
 export {
   PHASE_HEX,

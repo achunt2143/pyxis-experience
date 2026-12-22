@@ -136,6 +136,10 @@ export const SETTING_KEYS = {
   showBatteryPercent: 'pyxis.showBatteryPercent', // boolean, top-bar readout
   volume: 'pyxis.volume', // number 0..100
   brightness: 'pyxis.brightness', // number 0..100
+  alertVolume: 'pyxis.sound.alertVolume',
+  startupSound: 'pyxis.sound.startupSound',
+  windowSounds: 'pyxis.sound.windowSounds',
+  visualAlerts: 'pyxis.sound.visualAlerts',
   dnd: 'pyxis.dnd', // boolean
   animations: 'pyxis.animations', // 'full' | 'reduced' | 'off', see animations.ts
   launchBarPosition: 'pyxis.launchBar.position', // 'bottom' | 'left' (the rail), see Bloom's LaunchBar

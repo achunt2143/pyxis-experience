@@ -246,6 +246,25 @@ export async function setLockOrigin(x: number, y: number): Promise<boolean> {
   }
 }
 
+/** The two halves of the shell, each a window of its own. */
+export type ShellSurface = 'desktop' | 'overlay';
+
+/**
+ * Tell Evo that this half of the shell has painted what it means to show. At
+ * start-up Evo holds the splash's picture until both have said so, then opens
+ * it into the desktop (evo/src/shell/reveal.rs). Later calls change nothing.
+ */
+export async function shellReady(surface: ShellSurface): Promise<boolean> {
+  try {
+    const res = (await echoClient.callMethod('evo', EVO_IFACE, 'ShellReady', { surface })) as
+      | { ok?: boolean }
+      | undefined;
+    return res?.ok ?? false;
+  } catch {
+    return false;
+  }
+}
+
 /** What Evo says the overlay has right now. */
 export interface OverlayState {
   keyboard: boolean;

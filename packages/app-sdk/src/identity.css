@@ -23,6 +23,8 @@
   --px-corner-40: 12px 3px 12px 12px;
   --px-corner-20: 7px 2px 7px 7px;
 
+  --px-tile-shadow: inset 0 0 0 1px rgb(255 255 255 / 10%), 0 1px 2px rgb(0 0 0 / 10%);
+
   /* The remochi spinner's colours: the window controls, the busy mark. */
   --px-spinner-red: #ff4a4a;
   --px-spinner-red-outline: #a12c2c;
@@ -99,10 +101,65 @@
   font-style: var(--px-font-accent-style);
 }
 
+/* A form control doesn't take its page's font by itself: without this, what
+   people type is in the browser's Arial. */
+:where(input, textarea, select) {
+  font-family: var(--px-font-ui);
+}
+
+/* Whatever takes the keyboard shows it in the same colour. A component with a
+   ring of its own keeps it: this only replaces the browser's. */
+:where(:focus-visible) {
+  outline: 2px solid var(--mochi-focus-ring, #357099);
+}
+:where(.mochi-item:focus-visible) {
+  outline-offset: -2px;
+}
+
+/* Let a pane title and its actions share a baseline while they fit.
+   Give the actions their own line before the title collapses to one letter. */
+.repanel .mochi-header:has(.px-wrap-title) {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 64px;
+  row-gap: 0;
+}
+.repanel .mochi-header .px-wrap-title {
+  flex-basis: max-content;
+}
+.repanel .mochi-header:has(.px-wrap-title) .mochi-header-controls {
+  margin-left: auto;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.px-text-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 100%;
+}
+.px-text-actions .mochi-button { font-size: 15px; white-space: nowrap; }
+
+/* Keep the date beside Clear in compact inspector columns. The calendar
+   opens in a portal and keeps its natural width. */
+.px-date-field {
+  min-width: 0;
+  max-width: 100%;
+}
+.px-date-field > div {
+  max-width: 100%;
+}
+.px-date-field input {
+  min-width: 0 !important;
+  max-width: 100%;
+}
+
+/* Peer sections keep the reading surface visible. Deeper navigation
+   belongs to the stack and the directional wizard transitions. */
 @keyframes px-stage-enter {
   from {
-    opacity: 0;
-    transform: translateY(4px);
+    opacity: .46;
+    transform: translateY(2px);
   }
   to {
     opacity: 1;
@@ -112,7 +169,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion='reduced']):not([data-motion='off']):not([data-motion='none']) .px-stage-enter {
-    animation: px-stage-enter 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: px-stage-enter var(--mochi-duration-control, 200ms) var(--mochi-ease-arrive, ease) backwards;
   }
 }
 
@@ -243,4 +300,105 @@
 :root[data-cursor-size='xlarge'] [role='button']:not([aria-disabled='true']),
 :root[data-cursor-size='xlarge'] [role='switch']:not([aria-disabled='true']) {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M4 2v17l4.5-4.2L11.8 22l2.4-1.1-3.3-7.2H17z' fill='%23111111' stroke='%23ffffff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 8 4, pointer;
+}
+
+.mochi-avatar.px-monogram {
+  color: white;
+  --mochi-avatar-ring: var(--px-tile-shadow);
+}
+.mochi-item-icon:has(> .px-monogram) {
+  background: transparent;
+  border-color: transparent;
+}
+
+.px-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+  gap: 4px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--mochi-border);
+}
+
+/* A place, its list, and the open item. Set the panel token so the handle
+   always picks up the same matte colour as the page it belongs to. */
+.mochi-panel.px-rail {
+  --mochi-panel-bg: color-mix(in srgb, var(--mochi-surface) 12%, var(--mochi-bg));
+  --px-gutter: 26px;
+}
+.mochi-panel.px-stream {
+  --mochi-panel-bg: color-mix(in srgb, var(--mochi-surface) 54%, var(--mochi-bg));
+  --px-gutter: 22px;
+}
+.mochi-panel.px-sheet {
+  --mochi-panel-bg: var(--mochi-surface);
+  --px-gutter: 32px;
+}
+:is(.px-rail, .px-stream) .mochi-header {
+  min-height: 78px;
+  padding: 0 var(--px-gutter) 10px;
+  gap: 6px;
+}
+.px-search-bar { margin: 8px var(--px-gutter) 12px; min-width: 0; }
+.px-search-bar input.mochi-input {
+  background: transparent;
+  border: 1px solid var(--mochi-pane-edge);
+  font-size: .96rem;
+  height: 36px;
+}
+.px-panel-back { display: none !important; }
+.repanel[data-narrow=true] .px-panel-back {
+  display: flex !important;
+  justify-content: flex-end;
+  padding: 12px 22px 0;
+}
+.px-ledge {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  min-height: 62px;
+  gap: 6px 12px;
+  padding: 8px var(--px-gutter, 24px);
+  border-top: 1px solid var(--mochi-border);
+}
+.px-ledge .mochi-button, .px-panel-back .mochi-button { font-size: 1rem; white-space: nowrap; }
+.px-ledge .px-text-actions { display: flex; align-items: center; gap: 6px; }
+.px-ledge .px-text-actions .mochi-button { font-size: .94rem; }
+/* The next pane's grabber reaches 44px into this corner. */
+.repanel:not([data-narrow]) :is(.px-rail,.px-stream) .px-ledge { padding-inline-end: 52px; }
+
+/*
+ * The logo: the shapes over PYXIS (geckos/brand; the two SVGs are copies, and
+ * identityCss.test.ts compares them). Put it on an empty element with
+ * role="img" and aria-label="Pyxis". `--px-brand-width` sizes it; the letters
+ * take the text colour.
+ */
+.px-brand {
+  --px-brand-width: 260px;
+  display: grid;
+  justify-items: center;
+  width: var(--px-brand-width);
+  max-width: 100%;
+  color: var(--mochi-text, currentColor);
+}
+.px-brand::before {
+  content: '';
+  width: 100%;
+  aspect-ratio: 398 / 120.5;
+  background: url('./brand/pyxis-symbol.svg') center / contain no-repeat;
+}
+.px-brand::after {
+  content: '';
+  /* In the logo's own px: 398 wide, the letters' file 155.65 x 48.6, their
+     centre 128 under the shapes'. */
+  width: calc(155.65 / 398 * 100%);
+  aspect-ratio: 155.65 / 48.6;
+  margin-top: calc(43.45 / 398 * 100%);
+  background: currentColor;
+  mask: url('./brand/pyxis-wordmark.svg') center / contain no-repeat;
+}
+@media (forced-colors: active) {
+  .px-brand::after { background: CanvasText; }
 }

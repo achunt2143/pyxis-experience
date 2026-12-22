@@ -17,6 +17,7 @@
  * on the result reflects whether Nova actually picked it up).
  */
 
+import { t } from './words';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { echoClient } from './EchoClient';
 
@@ -96,13 +97,13 @@ const IDLE: InstallProgress = { phase: 'idle', message: '', package: null };
  */
 export function installErrorText(raw: string): string {
   const reason = /"reason"\s*:\s*"([a-z-]+)"/.exec(raw)?.[1];
-  if (reason === 'unsigned') return "This package isn't signed by a trusted publisher.";
-  if (reason === 'bad-signature') return "This package's signature doesn't match. It may have been altered.";
+  if (reason === 'unsigned') return t('This package isn\'t signed by a trusted publisher.');
+  if (reason === 'bad-signature') return t('This package\'s signature doesn\'t match. It may have been altered.');
   // Held calls (installer, nova, network, accounts) wait for the root-access
   // dialog; these are the three ways that wait can end without a change.
   if (reason === 'denied') return 'Cancelled.';
-  if (reason === 'timeout') return 'No answer in time, so nothing was changed.';
-  if (reason === 'no-password') return 'Set a password in Settings → Users & Lock first.';
+  if (reason === 'timeout') return t('No answer in time, so nothing was changed.');
+  if (reason === 'no-password') return t('Set a password in Settings → Users & Lock first.');
   return raw;
 }
 
@@ -188,7 +189,7 @@ export function useInstaller(): InstallerState {
         const d = (data ?? {}) as { error?: string; package?: string };
         if (!alive.current || terminal.current) return;
         terminal.current = true;
-        const msg = typeof d.error === 'string' && d.error.trim() ? d.error : 'Installation failed';
+        const msg = typeof d.error === 'string' && d.error.trim() ? d.error : t('Installation failed');
         setInstallError((prev) => prev ?? msg);
         setProgress({
           phase: 'failed',
@@ -205,7 +206,7 @@ export function useInstaller(): InstallerState {
       setInstallError(null);
       setResult(null);
       terminal.current = false;
-      setProgress({ phase: 'verifying', message: 'Starting…', package: pkg.package });
+      setProgress({ phase: 'verifying', message: t('Starting…'), package: pkg.package });
       try {
         const res = (await echoClient.callMethod(
           INSTALLER_SERVICE,
@@ -218,10 +219,10 @@ export function useInstaller(): InstallerState {
         if (err || !res) {
           terminal.current = true;
           if (alive.current) {
-            setInstallError(err ?? 'Installation failed');
+            setInstallError(err ?? t('Installation failed'));
             setProgress({
               phase: 'failed',
-              message: err ?? 'Installation failed',
+              message: err ?? t('Installation failed'),
               package: pkg.package,
             });
           }
@@ -232,7 +233,7 @@ export function useInstaller(): InstallerState {
           setResult(res);
           setProgress({
             phase: 'done',
-            message: `${res.title ?? res.package} ${res.version} installed`,
+            message: t('{name} {version} installed', { name: res.title ?? res.package, version: res.version }),
             package: res.package,
           });
           // Reflect the new state in the package list without a round trip.
@@ -269,7 +270,7 @@ export function useInstaller(): InstallerState {
       )) as { package?: string; error?: string } | undefined;
       const err = errorOf(res);
       if (err !== null || !res) {
-        if (alive.current) setError(err && err.trim() ? err : "Couldn't remove the package");
+        if (alive.current) setError(err && err.trim() ? err : t('Could not remove the package'));
         return false;
       }
       if (alive.current) {
@@ -284,7 +285,7 @@ export function useInstaller(): InstallerState {
       }
       return true;
     } catch (e) {
-      const msg = e instanceof Error && e.message.trim() ? e.message : "Couldn't remove the package";
+      const msg = e instanceof Error && e.message.trim() ? e.message : t('Could not remove the package');
       if (alive.current) setError(msg);
       return false;
     }

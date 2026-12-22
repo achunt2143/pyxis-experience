@@ -76,6 +76,30 @@ const click = (label: string) =>
   fireEvent.click([...host.querySelectorAll('button')].find((b) => b.textContent?.includes(label))!);
 
 describe('mountDuyoApp', () => {
+  it.each(['', 'An open document'])('publishes the app name after paint and preserves a live title (%s)', async title => {
+    const meta = document.createElement('meta');
+    meta.name = 'application-name';
+    meta.content = 'Files';
+    document.head.appendChild(meta);
+    host.id = 'root';
+    const original = document.title;
+    document.title = '';
+    vi.useFakeTimers();
+    try {
+      await act(async () => { app = mountDuyoApp('MountTest.Bare'); });
+      expect(host.textContent).toContain('bare');
+      vi.advanceTimersToNextFrame();
+      expect(document.title).toBe('');
+      if (title) document.title = title;
+      vi.advanceTimersToNextFrame();
+      expect(document.title).toBe(title || 'Files');
+    } finally {
+      vi.useRealTimers();
+      meta.remove();
+      document.title = original;
+    }
+  });
+
   it('renders the kind through the packs, in a full-viewport column inside the theme wrapper', async () => {
     await mount('MountTest.App');
     // remochi's Button draws its "( )" caps as text.

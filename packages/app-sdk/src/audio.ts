@@ -25,7 +25,13 @@ export const AUDIO_SIGNALS = {
 } as const;
 
 /** The sounds the image ships, by the names `playSystemSound` takes. */
-export type SystemSound = 'boot' | 'shutdown' | 'notification' | 'error';
+export type SystemSound =
+  | 'boot' | 'shutdown' | 'sign-out' | 'screen-lock' | 'screen-unlock'
+  | 'notification' | 'error' | 'success' | 'warning' | 'email' | 'task' | 'im-text'
+  | 'click' | 'swipe' | 'screen-capture' | 'timer' | 'horizon-alarm' | 'spark' | 'core-mnemonic'
+  | 'low-battery' | 'very-low-battery' | 'battery-charging' | 'battery-not-charging' | 'battery-done'
+  | 'hw-connected' | 'hw-disconnected' | 'hw-safe-remove' | 'hw-error'
+  | 'window-minimize' | 'window-restore' | 'window-maximize' | 'window-unmaximize' | 'window-close';
 
 export interface VolumeState {
   /** 0–100 */

@@ -1,0 +1,15 @@
+{
+  "Could not check the password": "Could not check the password",
+  "Could not remove the package": "Could not remove the package",
+  "Incorrect password": "Incorrect password",
+  "Installation failed": "Installation failed",
+  "Installation failed.": "Installation failed.",
+  "No answer in time, so nothing was changed.": "No answer in time, so nothing was changed.",
+  "Set a password in Settings → Users & Lock first.": "Set a password in Settings → Users & Lock first.",
+  "Starting…": "Starting…",
+  "This package isn't signed by a trusted publisher.": "This package isn't signed by a trusted publisher.",
+  "This package's signature doesn't match. It may have been altered.": "This package's signature doesn't match. It may have been altered.",
+  "Too many attempts": "Too many attempts",
+  "Update failed.": "Update failed.",
+  "{name} {version} installed": "{name} {version} installed"
+}

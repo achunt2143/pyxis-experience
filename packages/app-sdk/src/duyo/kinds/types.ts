@@ -98,6 +98,16 @@ export interface PyxisIcon extends PyxisControl {
   setStrokeWidth: (value: number) => void;
 }
 
+/** pyxis.Sentence */
+export interface PyxisSentence extends PyxisControl {
+  sentence: string;
+  getSentence: () => string;
+  setSentence: (value: string) => void;
+  names: Record<string, unknown>;
+  getNames: () => Record<string, unknown>;
+  setNames: (value: Record<string, unknown>) => void;
+}
+
 /** pyxis.Wallpaper */
 export interface PyxisWallpaper extends PyxisControl {
   wallpaper: string;
@@ -144,6 +154,7 @@ declare module '@duyojs/duyo' {
     'pyxis.Row': PyxisRow;
     'pyxis.Repeater': PyxisRepeater;
     'pyxis.Icon': PyxisIcon;
+    'pyxis.Sentence': PyxisSentence;
     'pyxis.Wallpaper': PyxisWallpaper;
   }
 }

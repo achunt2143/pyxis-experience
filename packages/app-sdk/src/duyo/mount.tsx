@@ -12,6 +12,7 @@ import {
 import { RuntimeView, createRenderer, type KindPack } from '@duyojs/duyo/react';
 import type { PyxisTheme } from '../usePyxisTheme';
 import { resolveAppAccent } from '../identity';
+import { publishWindowName } from './windowName';
 import { createPyxisPacks, installPyxisPacks } from './packs';
 
 export interface MountDuyoOptions {
@@ -92,11 +93,27 @@ export function mountDuyoApp(
   }
   const renderer = createRenderer(packs);
   const component = runtime.create(definition);
-  const Viewport = ({ children }: { children: ReactNode }) => (
-    <div style={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      {children}
-    </div>
-  );
+  const Viewport = ({ children }: { children: ReactNode }) => {
+    // The first real document title also tells Evo the mounted view can
+    // replace Vela's empty surface. Never overwrite a client-supplied title.
+    React.useEffect(() => {
+      const name = document.querySelector<HTMLMetaElement>('meta[name="application-name"]')?.content;
+      if (!name || document.title || opts.element) return;
+      // A callback runs before paint. Give the first view a paint
+      // opportunity before publishing readiness to the compositor.
+      let frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          publishWindowName();
+        });
+      });
+      return () => cancelAnimationFrame(frame);
+    }, []);
+    return (
+      <div style={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        {children}
+      </div>
+    );
+  };
   const reactRoot = ReactDOM.createRoot(opts.element ?? document.getElementById('root')!);
   reactRoot.render(
     <React.StrictMode>

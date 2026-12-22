@@ -1039,7 +1039,7 @@ function mockResponse(
           title: pkg.title,
           appType: pkg.appType,
           registeredApps: MOCK_APPS.length + mockInstalled.size + 1,
-          launchable: pkg.appType === 'web',
+          launchable: pkg.appType !== null,
           log: `Installing ${pkg.package} (${pkg.version})\nConfiguring ${pkg.package}.`,
         };
         // Resolve only after the phases have played out. The real service
@@ -1556,6 +1556,9 @@ function mockResponse(
   if (iface === 'org.pyxis.evo' && method === 'GetAnimationState') {
     const zero = { open: 0, close: 0, minimize: 0, restore: 0, geometry: 0 };
     return { ...mockAnimation, active: 0, started: { ...zero }, completed: { ...zero } };
+  }
+  if (iface === 'org.pyxis.evo' && method === 'ShellReady') {
+    return { ok: args.surface === 'desktop' || args.surface === 'overlay' };
   }
   if (iface === 'org.pyxis.evo' && method === 'SetOverlayRegion') {
     // No compositor in the browser. Accept the region, as Evo does, so the
@@ -2084,6 +2087,10 @@ export class EchoClient {
     if (ready && b) {
       const shortService = service.replace(/^org\.pyxis\./, '');
       return b.callService(shortService, method, args);
+    }
+    // On a device the bridge can be late or gone. Nothing was done, so say so.
+    if (typeof location !== 'undefined' && location.protocol === 'pyxis:') {
+      throw new Error(`${service}.${method}: the system did not answer`);
     }
     const fanOutIface = iface.endsWith('nova') ? 'org.pyxis.appHost' : iface;
     return Promise.resolve(mockResponse(iface, method, args, this.mockFanOut(fanOutIface)));

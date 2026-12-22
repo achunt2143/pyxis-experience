@@ -22,6 +22,7 @@ export * from './thumbnails';
 export * from './animations';
 export * from './useInstaller';
 export * from './settingsBus';
+export * from './words';
 export * from './appStorage';
 export * from './localDate';
 export * from './usePyxisTheme';
