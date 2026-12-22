@@ -1,7 +1,9 @@
+import { ToolButton } from 'remochi';
 import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bell, CheckCircle2, Trash2, X } from 'lucide-react';
-import { type NotificationEntry } from '@pyxis/app-sdk';
+import { Bell, CheckCircle2, X } from 'lucide-react';
+import { type NotificationEntry, t } from '@pyxis/app-sdk';
+import { ShellPill } from './ShellDialog';
 import { useMotion } from '../useMotion';
 import { PANEL_ENTER, PANEL_REST, SCRIM_IN, SCRIM_OUT, TRANSITION } from '../motion';
 import { AppDropIcon } from './AppDropIcon';
@@ -21,7 +23,7 @@ interface NotificationCenterProps {
 
 function formatRelativeTime(timestamp: number): string {
   const diffSec = Math.floor((Date.now() - timestamp) / 1000);
-  if (diffSec < 60) return 'Just now';
+  if (diffSec < 60) return t('Just now');
   const diffMin = Math.floor(diffSec / 60);
   if (diffMin < 60) return `${diffMin}m ago`;
   const diffHours = Math.floor(diffMin / 60);
@@ -146,7 +148,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
             ref={panelRef}
             role="dialog"
             aria-modal="true"
-            aria-label="Notifications"
+            aria-label={t('Notifications')}
             tabIndex={-1}
             data-notification-centre={rail ? 'rail' : 'bar'}
             initial={to(RISE_FROM)}
@@ -164,7 +166,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
               zIndex: 1300,
               pointerEvents: isOpen ? 'auto' : 'none',
               transformOrigin: anchor.origin,
-              padding: 16,
+              padding: '18px 20px',
               borderRadius: 'var(--px-corner)',
               background: 'var(--px-material-strong)',
               color: 'var(--px-material-ink)',
@@ -178,7 +180,11 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                marginBottom: 12,
+                gap: 8,
+                flexWrap: 'wrap',
+                marginBottom: 10,
+                paddingBottom: 12,
+                borderBottom: '1px solid color-mix(in srgb, var(--px-material-ink) 13%, transparent)',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
@@ -188,12 +194,12 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                     margin: 0,
                     fontFamily: 'var(--px-font-display)',
                     fontWeight: 300,
-                    fontSize: 14,
-                    letterSpacing: '0.16em',
+                    fontSize: 18,
+                    letterSpacing: '0.12em',
                     textTransform: 'uppercase',
                   }}
                 >
-                  Notifications
+                  {t('Notifications')}
                 </h2>
                 {notifications.length > 0 && (
                   <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--px-material-ink-quiet)' }}>
@@ -203,26 +209,9 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
               </div>
 
               {notifications.length > 0 && (
-                <button
-                  type="button"
-                  onClick={onClearAll}
-                  style={{
-                    background: 'color-mix(in srgb, var(--px-material-ink) 7%, transparent)',
-                    border: 'none',
-                    borderRadius: 'var(--px-corner-20)',
-                    color: 'var(--px-material-ink-quiet)',
-                    cursor: 'pointer',
-                    font: 'inherit',
-                    fontSize: 12,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 5,
-                    padding: '4px 9px',
-                  }}
-                >
-                  <Trash2 size={12} />
-                  <span>Clear all</span>
-                </button>
+                <ShellPill onClick={onClearAll} style={{ fontSize: 15, whiteSpace: 'nowrap' }}>
+                  {t('Clear all')}
+                </ShellPill>
               )}
             </div>
 
@@ -258,7 +247,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                     fontSize: 15,
                   }}
                 >
-                  No notifications
+                  {t('No notifications')}
                 </div>
               </div>
             ) : (
@@ -298,11 +287,11 @@ const NotificationRow: React.FC<{ notification: NotificationEntry; onDismiss: (i
       <AppDropIcon appId={notification.appId} critical={critical} fallback={Bell} />
 
       <div style={{ flex: 1, minWidth: 0, paddingRight: 16 }}>
-        <div style={{ fontFamily: "'Mochi Bold', var(--px-font-ui)", fontWeight: 700, fontSize: 13, lineHeight: 1.3, overflowWrap: 'anywhere' }}>
+        <div style={{ fontFamily: "'Mochi Bold', var(--px-font-ui)", fontWeight: 700, fontSize: 15, lineHeight: 1.3, overflowWrap: 'anywhere' }}>
           {notification.title}
         </div>
         {notification.body && (
-          <div style={{ fontSize: 12.5, lineHeight: 1.35, overflowWrap: 'anywhere', marginTop: 1 }}>
+          <div style={{ fontSize: 14, lineHeight: 1.35, overflowWrap: 'anywhere', marginTop: 1 }}>
             {notification.body}
           </div>
         )}
@@ -311,36 +300,19 @@ const NotificationRow: React.FC<{ notification: NotificationEntry; onDismiss: (i
         </div>
       </div>
 
-      <button
-        type="button"
+      <ToolButton size={26}
         onClick={() => onDismiss(notification.id)}
-        title="Dismiss notification"
-        aria-label={`Dismiss ${notification.title}`}
+        title={t('Dismiss notification')}
+        aria-label={t('Dismiss {title}', { title: notification.title })}
         style={{
           position: 'absolute',
           top: 6,
           right: 6,
-          background: 'transparent',
-          border: 'none',
-          cursor: 'pointer',
           color: 'var(--px-material-ink-quiet)',
-          padding: 3,
-          borderRadius: 'var(--px-corner-20)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          opacity: 0.7,
-          transition: 'opacity 0.12s ease',
-        }}
-        onMouseEnter={(e) => {
-          (e.currentTarget as HTMLElement).style.opacity = '1';
-        }}
-        onMouseLeave={(e) => {
-          (e.currentTarget as HTMLElement).style.opacity = '0.7';
         }}
       >
         <X size={13} />
-      </button>
+      </ToolButton>
     </div>
   );
 };

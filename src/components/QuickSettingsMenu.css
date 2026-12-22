@@ -1,60 +1,100 @@
-/* Quick settings' sliders keep remochi's own circular thumb and drag bubble;
-   only the inactive track blends with the panel material and keeps compact row
-   spacing (remochi leaves 42 px above and 36 below by default for the value
-   bubble shown while dragging, which draws over whatever is above). */
-.px-qs-sliders {
-  overflow: visible;
+.px-quick-panel {
+  --qs-line: color-mix(in srgb, var(--px-material-ink) 13%, transparent);
+  --qs-tint: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }
-
-.px-qs-sliders [role='slider'] > div {
-  background: color-mix(in srgb, var(--px-material-ink) 16%, transparent) !important;
-  margin: 10px 0 8px !important;
+/* Keep the heading and Settings shortcut visible as Power expands. */
+.px-qs-header, .px-qs-body > * { flex-shrink: 0; }
+.px-qs-body {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  margin-inline: -20px;
+  padding: 0 20px 18px;
+  min-height: 0;
+  overflow-y: auto;
+  scroll-padding-bottom: 18px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
-
-/* Toggle tiles: quiet ink when off; on, the Pyxis accent deepened toward
-   the dark base so white text reads (>= 4.5:1 for the light theme's accent,
-   which is mid blue, and the dark theme's, which is light). */
-.px-qs-tile {
+.px-qs-header, .px-qs-network, .px-qs-switch, .px-qs-battery {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.px-qs-header > div { flex: 1; min-width: 0; }
+.px-qs-header h2 { margin: 0; font-size: 18px; letter-spacing: 0.12em; line-height: 1.25; }
+.px-qs-header [data-qs-date] { margin-top: 3px; color: var(--px-material-ink-quiet); font-size: 13px; }
+.px-qs-battery { gap: 6px; font-size: 13px; }
+.px-quick-panel .px-qs-icon {
+  border-radius: var(--px-corner-40);
   background: color-mix(in srgb, var(--px-material-ink) 7%, transparent);
-  --px-qs-switch-off: color-mix(in srgb, var(--px-material-ink) 58%, transparent);
 }
-
-[data-px-tint='dark'] .px-qs-tile,
-[data-mochi-theme='dark']:not([data-px-tint]) .px-qs-tile {
-  --px-qs-switch-off: color-mix(in srgb, var(--px-material-ink) 32%, transparent);
+.px-qs-network {
+  border-block: 1px solid var(--qs-line);
+  padding: 12px 0;
 }
-
-.px-qs-tile .mochi-toggle-button {
-  --mochi-toggle-knob: #ffffff;
+.px-qs-network > svg, .px-qs-switch > svg, .px-qs-level > svg { color: var(--px-material-ink-quiet); }
+.px-qs-network[data-connected=true] > svg, .px-qs-switch[data-on=true] > svg { color: var(--color-primary); }
+.px-qs-network strong {
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
 }
-
-.px-qs-tile .mochi-toggle-content-on {
-  color: #ffffff;
+.px-qs-network > span { flex-shrink: 0; }
+.px-qs-sliders { display: grid; gap: 15px; }
+.px-qs-level {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  align-items: center;
+  gap: 4px 11px;
 }
-
-.px-qs-tile[data-on='true'] {
-  background: color-mix(in srgb, var(--color-primary, #21808d) 85%, #10132a);
-}
-
-[data-px-tint='dark'] .px-qs-tile[data-on='true'],
-[data-mochi-theme='dark'] .px-qs-tile[data-on='true'] {
-  background: color-mix(in srgb, var(--color-primary, #21808d) 62%, #10132a);
-}
-
-.px-qs-mute {
+.px-quick-panel .px-qs-mute {
   color: var(--px-material-ink-quiet);
+  padding: 7px;
+  margin: -7px;
+  display: flex;
 }
-
-.px-qs-mute[data-muted='true'] {
-  color: color-mix(in srgb, var(--px-spinner-red) 45%, var(--px-spinner-red-outline));
+.px-quick-panel .px-qs-mute[data-muted='true'] { color: var(--px-spinner-red-outline); }
+.px-qs-value { font-size: 14px; font-weight: 700; }
+.px-qs-level [data-qs-slider] { grid-column: 1 / -1; padding: 0 12px; }
+.px-qs-sliders {
+  --mochi-slider-track: color-mix(in srgb, var(--px-material-ink) 16%, transparent);
 }
-
-[data-px-tint='dark'] .px-qs-mute[data-muted='true'],
-[data-mochi-theme='dark']:not([data-px-tint]) .px-qs-mute[data-muted='true'] {
-  color: var(--px-spinner-red);
+.px-qs-switches { border-block: 1px solid var(--qs-line); padding: 5px 0; }
+.px-qs-switch {
+  min-height: 42px;
+  --mochi-toggle-knob: #ffffff;
+  --mochi-on-selected-ink: #ffffff;
+  --qs-switch-on: color-mix(in srgb, var(--color-primary) 60%, #10132a);
 }
+[data-px-tint='dark'] .px-quick-panel .px-qs-mute[data-muted='true'] { color: var(--px-spinner-red); }
+.px-qs-switch > span { flex: 1; }
+.px-qs-session, .px-qs-options:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+@media (max-height: 700px) {
+  .px-qs-network { padding-block: 8px; }
+  .px-qs-sliders { gap: 8px; }
+  .px-qs-session, .px-qs-options:not([hidden]) { row-gap: 6px; }
+}
+.px-qs-session .mochi-button {
+  min-height: 38px;
+  font-size: 16px;
+  --mochi-button-text: var(--px-material-ink);
+}
+.px-qs-session .mochi-button[aria-expanded=true] { --mochi-button-text: var(--color-primary); }
+.px-qs-options { grid-column: 1 / -1; }
+.px-quick-panel .px-qs-icon:hover { background: var(--qs-tint); }
 
-.px-qs-power:focus-visible {
-  outline: 2px solid var(--color-primary, #4a8bc2);
-  outline-offset: 2px;
+.px-quick-panel .mochi-filter[data-qs-user] > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }

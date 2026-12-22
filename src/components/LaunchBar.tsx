@@ -1,18 +1,22 @@
+import './LaunchBar.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Badge } from 'remochi';
+import { Item, TileButton, ToolButton, Badge } from 'remochi';
 import { motion } from 'framer-motion';
-import { Globe, X, AlertTriangle, Grid3x3, Layers } from 'lucide-react';
-import { useAppHost, waterdrop } from '@pyxis/app-sdk';
+import { Globe, X, AlertTriangle } from 'lucide-react';
+import { useAppHost, waterdrop, t } from '@pyxis/app-sdk';
 import type { DesktopWindowType } from '../types';
 import { appHue } from '../apps/registry';
 import { useApps, type DesktopApp } from '../hooks/useApps';
 import { useAppWindows } from '../hooks/useAppWindows';
+import { useHorizontalWheel } from '../hooks/useHorizontalWheel';
 import { useDockLandings } from '../hooks/useDockLandings';
 import { useMotion } from '../useMotion';
 import { PULSE, TRANSITION } from '../motion';
 import { LandingDip, LandingRipple } from './DockLanding';
-import { AppDropIcon } from './AppDropIcon';
+import { AppTile } from './AppDropIcon';
+import { AppsGlyph, CardsGlyph } from '@pyxis/app-sdk/glyphs';
+
 import {
   LAUNCH_BAR_HEIGHT,
   LAUNCH_RAIL_TOP,
@@ -22,6 +26,7 @@ import {
   type RunLine,
 } from './launchBarState';
 
+const MotionTileButton = motion.create(TileButton);
 const ICON = 40;
 const ICON_GAP = 12;
 /** Icon centre to icon centre, along the bar or down the rail. */
@@ -93,26 +98,17 @@ const SystemButton: React.FC<{
 }> = ({ title, active, onClick, icon, name }) => {
   const { to } = useMotion();
   return (
-    <motion.button
-      type="button"
+    <MotionTileButton size={ICON}
       title={title}
       aria-label={title}
       aria-pressed={active}
       data-launch-bar-button={name}
       onClick={onClick}
-      whileHover={to({ scale: 1.06 })}
-      whileTap={to({ scale: 0.92 })}
+      whileTap={to({ scale: 0.96 })}
       style={{
-        width: ICON,
-        height: ICON,
         padding: 0,
         flexShrink: 0,
-        borderRadius: waterdrop(ICON),
         border: 'none',
-        background: 'color-mix(in srgb, var(--px-edge-material-strong) 85%, transparent)',
-        boxShadow: active
-          ? 'inset 0 0 0 1.5px var(--px-glow), 0 0 10px color-mix(in srgb, var(--px-glow) 45%, transparent)'
-          : 'inset 0 0 0 1px color-mix(in srgb, var(--px-edge-ink) 14%, transparent)',
         color: 'var(--px-edge-ink)',
         display: 'flex',
         alignItems: 'center',
@@ -122,7 +118,7 @@ const SystemButton: React.FC<{
       }}
     >
       {icon}
-    </motion.button>
+    </MotionTileButton>
   );
 };
 
@@ -194,7 +190,7 @@ const WindowsPopover: React.FC<{
     <motion.div
       ref={ref}
       role="menu"
-      aria-label={`${name} windows`}
+      aria-label={t('{name} windows', { name })}
       data-shell-region=""
       data-shell-popup=""
       data-popover-side={rail ? 'right' : 'top'}
@@ -236,25 +232,13 @@ const WindowsPopover: React.FC<{
       {windows.map((win) => (
         <div
           key={win.id}
-          role="menuitem"
-          tabIndex={0}
-          data-window-row={win.id}
-          aria-current={win.focused ? 'true' : undefined}
-          onClick={() => onSelect(win.id)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onSelect(win.id);
-            }
-          }}
           onMouseEnter={() => setHovered(win.id)}
           onMouseLeave={() => setHovered(null)}
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 6,
-            padding: '6px 8px',
+            paddingRight: onClose ? 8 : 0,
             borderRadius: waterdrop(28),
             background:
               hovered === win.id || win.focused
@@ -265,29 +249,29 @@ const WindowsPopover: React.FC<{
             fontSize: 12,
           }}
         >
-          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
+          <Item
+            variant="plain"
+            role="menuitem"
+            data-window-row={win.id}
+            aria-current={win.focused ? 'true' : undefined}
+            onClick={() => onSelect(win.id)}
+            hoverable={false}
+            style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, padding: '10px 8px' }}
+          >
             {win.title}
-            {win.minimized ? ' (Minimized)' : ''}
-          </span>
+            {win.minimized ? t(' (Minimized)') : ''}
+          </Item>
           {onClose && (
-            <button
-              type="button"
-              aria-label={`Close ${win.title}`}
+            <ToolButton size={24}
+              aria-label={t('Close {title}', { title: win.title })}
               onClick={(e) => {
                 e.stopPropagation();
                 onClose(win.id);
               }}
-              style={{
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                padding: 2,
-                color: 'var(--px-material-ink-quiet)',
-                display: 'flex',
-              }}
+              style={{ color: 'var(--px-material-ink-quiet)' }}
             >
               <X size={12} />
-            </button>
+            </ToolButton>
           )}
         </div>
       ))}
@@ -362,6 +346,7 @@ export const LaunchBar: React.FC<LaunchBarProps> = ({
   const { tr, to } = useMotion();
   const position = useLaunchBarPosition();
   const rail = position === 'left';
+  const appsRowRef = useHorizontalWheel(!rail);
   const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
   const buttons = useRef<Record<string, HTMLButtonElement | null>>({});
   const { stateForApp, sessions } = useAppHost();
@@ -449,6 +434,9 @@ export const LaunchBar: React.FC<LaunchBarProps> = ({
     const evoWindows = appWindows.length === 0 ? evoWindowsFor(appId) : [];
     const windowCount = appWindows.length || evoWindows.length;
     const hasMultiple = windowCount > 1;
+    const stateLabel = { none: '', crashed: t('Stopped unexpectedly'), starting: 'Starting',
+      focused: 'Active', minimized: 'Minimized', running: 'Running' }[line];
+    const detail = [app?.originLabel, stateLabel, hasMultiple ? `${windowCount} windows` : ''].filter(Boolean).join(' · ');
     const popoverWindows: PopoverWindow[] =
       appWindows.length > 0
         ? appWindows.map((w) => ({
@@ -496,35 +484,31 @@ export const LaunchBar: React.FC<LaunchBarProps> = ({
           />
         )}
 
-        <motion.button
-          type="button"
+        <MotionTileButton size={ICON}
           ref={(el) => {
             buttons.current[appId] = el;
           }}
           aria-haspopup={hasMultiple ? 'menu' : undefined}
           aria-expanded={hasMultiple ? expandedGroup === appId : undefined}
-          title={`${name}${minimized ? ' (Minimized)' : running ? ' (Running)' : ''}`}
+          title={detail ? `${name} · ${detail}` : name}
+          aria-description={detail || undefined}
           aria-label={name}
           onClick={() => handleAppClick(appId, name)}
           data-app={appId}
           data-focused={focused ? 'true' : 'false'}
           data-minimized={minimized ? 'true' : 'false'}
           data-state={lifecycleState ?? 'stopped'}
-          whileHover={to(rail ? { x: 3 } : { y: -3 })}
-          whileTap={to({ scale: 0.92 })}
+          whileTap={to({ scale: 0.96 })}
           style={{
             position: 'relative',
-            width: ICON,
-            height: ICON,
             padding: 0,
             border: 'none',
             background: 'none',
-            borderRadius: waterdrop(ICON),
             cursor: 'pointer',
           }}
         >
           <LandingDip landing={landings[appId]}>
-            <AppDropIcon appId={appId} size={ICON} fallback={Globe} />
+            <AppTile app={app} appId={appId} size={ICON} fallback={app ? undefined : Globe} />
           </LandingDip>
           <LandingRipple landing={landings[appId]} color={appHue(appId) ?? 'var(--px-glow)'} radius={waterdrop(ICON)} />
 
@@ -558,9 +542,9 @@ export const LaunchBar: React.FC<LaunchBarProps> = ({
               <AlertTriangle size={8} color="#fff" />
             </span>
           )}
-        </motion.button>
+        </MotionTileButton>
 
-        <RunningLine line={line} color="var(--px-edge-ink)" rail={rail} />
+        <RunningLine line={line} color={appHue(appId, app?.accent) ?? 'var(--px-edge-ink)'} rail={rail} />
       </div>
     );
   };
@@ -579,17 +563,17 @@ export const LaunchBar: React.FC<LaunchBarProps> = ({
     <>
       <SystemButton
         name="apps"
-        title="Apps"
+        title={t('Apps')}
         active={appDrawerOpen}
         onClick={onToggleAppDrawer}
-        icon={<Grid3x3 size={20} />}
+        icon={<AppsGlyph size={22} />}
       />
       <SystemButton
         name="cards"
-        title="Cards"
+        title={t('Cards')}
         active={overviewOpen}
         onClick={onToggleOverview}
-        icon={<Layers size={20} />}
+        icon={<CardsGlyph size={22} />}
       />
     </>
   );
@@ -685,7 +669,7 @@ export const LaunchBar: React.FC<LaunchBarProps> = ({
         display: 'grid',
         // The ends keep their width; the middle is centred and, when the apps
         // outgrow it, shrinks and scrolls sideways rather than pushing the ends off.
-        gridTemplateColumns: 'minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr)',
+        gridTemplateColumns: 'minmax(90px, 1fr) minmax(0, auto) minmax(90px, 1fr)',
         alignItems: 'center',
         columnGap: ICON_GAP,
         background:
@@ -694,11 +678,12 @@ export const LaunchBar: React.FC<LaunchBarProps> = ({
         userSelect: 'none',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>{systemButtons}</div>
+      <div className="px-dock-tools">{systemButtons}</div>
 
       <div
         data-launch-bar-apps=""
-        className="px-launch-scroll"
+        ref={appsRowRef}
+        className="px-launch-scroll px-dock-apps"
         style={{
           display: 'flex',
           alignItems: 'center',

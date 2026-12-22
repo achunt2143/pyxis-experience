@@ -26,6 +26,8 @@ import { SETUP_APP_ID, setupDecision, useSetupMode } from '../setup/setupMode';
 export interface DesktopApp {
   id: string;
   name: string;
+  /** Human-readable source, only for apps with a shared name. */
+  originLabel?: string;
   /** Nova's projection — tier, permissions, removability, version. */
   info: NovaAppInfo;
   /** Presentation overlay, when this app is a built-in. */
@@ -96,7 +98,9 @@ function normalizeCategory(raw: string | null | undefined): string {
 }
 
 function merge(info: NovaAppInfo): DesktopApp {
-  const def = appById(info.id);
+  // A separately installed package can share a legacy id with a built-in.
+  // It must not inherit the built-in's pin or replace its display name.
+  const def = info.tier === 'opkg' ? undefined : appById(info.id);
   const accent = appHue(info.id, info.accent);
   const rawIconUrl = def?.iconUrl ?? iconUrlFrom(info);
   const cachedDataUrl = rawIconUrl && isCrossOriginPyxisUrl(rawIconUrl) ? getCachedAppIcon(info.id, rawIconUrl) : undefined;
@@ -119,7 +123,7 @@ function merge(info: NovaAppInfo): DesktopApp {
 }
 
 export interface AppsState {
-  /** Every installed app, id-sorted. Nova's list is the source of truth. */
+  /** Every installed app, sorted by display name. Nova's list is the source of truth. */
   apps: DesktopApp[];
   byId: (id: string) => DesktopApp | undefined;
   /** Apps pinned to the launch bar. */
@@ -305,10 +309,22 @@ export function useApps(): AppsState {
   // to set up: listed (and named, and pinned) per the mode, otherwise not at all.
   const apps = useMemo(() => {
     const decision = setupDecision(mode);
-    return all.flatMap((a): DesktopApp[] => {
+    const listed = all.flatMap((a): DesktopApp[] => {
       if (a.id !== SETUP_APP_ID) return [a];
       if (!decision.listed) return [];
       return [{ ...a, name: decision.name ?? a.name, pinned: decision.pinned }];
+    });
+    const counts = new Map<string, number>();
+    for (const app of listed) {
+      const key = app.name.toLocaleLowerCase();
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    const ordered = listed.slice().sort((a, b) =>
+      a.name.localeCompare(b.name) || Number(b.info.tier === 'system') - Number(a.info.tier === 'system'));
+    return ordered.map(app => {
+      if (counts.get(app.name.toLocaleLowerCase()) === 1) return app;
+      const originLabel = app.info.tier === 'system' ? 'Built-in' : 'Installed';
+      return { ...app, originLabel };
     });
   }, [all, mode]);
 

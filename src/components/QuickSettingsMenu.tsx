@@ -1,15 +1,11 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { Slider, Toggle } from 'remochi';
+import { Avatar, FilterButton, ToolButton, Slider, Toggle } from 'remochi';
 import {
   Battery,
   BatteryCharging,
   BatteryLow,
   BellOff,
-  Lock,
-  LogOut,
   Moon,
-  Power,
-  RotateCcw,
   Settings,
   SunMedium,
   Volume2,
@@ -39,14 +35,15 @@ import {
   getSessionState,
   switchUser,
   type Account,
+  t,
 } from '@pyxis/app-sdk';
 import { useMotion } from '../useMotion';
 import { PANEL_ENTER, PANEL_REST, SCRIM_IN, SCRIM_OUT, TRANSITION } from '../motion';
 import { STATUS_STRIP_HEIGHT } from './TopSystemBar';
-import { ShellDialog } from './ShellDialog';
+import { ShellDialog, ShellPill } from './ShellDialog';
 import './QuickSettingsMenu.css';
 
-/** The Pyxis accent: the sliders' track (an "on" tile's fill is in QuickSettingsMenu.css). */
+/** Shared track colour for sliders and switches. */
 const ACCENT = 'var(--color-primary, #21808d)';
 
 /**
@@ -59,78 +56,20 @@ const PANEL_RIGHT = 14;
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [role="switch"]:not([aria-disabled="true"]), [role="slider"]:not([aria-disabled="true"]), [tabindex]:not([tabindex="-1"])';
 
-/**
- * One quick setting as a waterdrop tile, filled with the Pyxis accent while
- * on. `control` (a Switch) is the tile's only interactive part.
- */
-const Tile: React.FC<{
-  id: string;
-  on: boolean;
-  icon: React.ReactNode;
-  label: string;
-  detail: string;
-  control?: React.ReactNode;
-}> = ({ id, on, icon, label, detail, control }) => (
-  <div
-    data-qs-tile={id}
-    data-on={on ? 'true' : 'false'}
-    // The fill is the stylesheet's: it deepens the accent by theme so white
-    // text keeps its contrast.
-    className="px-qs-tile"
-    style={{
-      minHeight: 64,
-      padding: '9px 10px 8px 11px',
-      borderRadius: 'var(--px-corner-40)',
-      color: on ? '#ffffff' : 'var(--px-material-ink)',
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'space-between',
-      gap: 6,
-      transition: 'background 0.18s ease, color 0.18s ease',
-    }}
-  >
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 24 }}>
-      <span style={{ display: 'flex', opacity: on ? 1 : 0.8 }}>{icon}</span>
-      {control}
-    </div>
-    <div style={{ minWidth: 0 }}>
-      <div style={{ fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</div>
-      <div
-        style={{
-          fontSize: 11.5,
-          opacity: on ? 0.85 : 1,
-          color: on ? undefined : 'var(--px-material-ink-quiet)',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-        }}
-      >
-        {detail}
-      </div>
-    </div>
-  </div>
-);
-
-/** A Toggle drawn to sit on a tile: light on the accent, quiet ink when off. */
-const TileSwitch: React.FC<{
+function QuickSwitch({ label, value, icon, onChange }: {
   label: string;
   value: boolean;
-  onChange: (next: { value: boolean }) => void;
-}> = ({ label, value, onChange }) => (
-  <Toggle
-    aria-label={label}
-    value={value}
-    onChange={onChange}
-    colorActive="rgba(8, 10, 24, 0.3)"
-    colorInactive="var(--px-qs-switch-off)"
-    style={{ '--mochi-toggle-knob': '#ffffff' } as React.CSSProperties}
-  />
-);
-
-/** A sentence-case label over a group, in the material's quiet ink. */
-const Caption: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ fontSize: 12, color: 'var(--px-material-ink-quiet)', margin: '2px 0 -2px' }}>{children}</div>
-);
+  icon: React.ReactNode;
+  onChange: () => void;
+}) {
+  return (
+    <div className="px-qs-switch" data-on={value}>
+      {icon}
+      <span>{label}</span>
+      <Toggle aria-label={label} value={value} onChange={onChange} colorActive="var(--qs-switch-on)" />
+    </div>
+  );
+}
 
 interface QuickSettingsMenuProps {
   isOpen: boolean;
@@ -141,15 +80,6 @@ interface QuickSettingsMenuProps {
   onConfirmOpenChange?: (open: boolean) => void;
 }
 
-/**
- * QuickSettingsMenu — Mochi Quick Settings & System Dashboard.
- *
- * Implements Palm webOS system tray & Enyo Mochi design principles:
- * - Device & Battery identity card with live status
- * - Display & Sound Groupbox with tactile PipeWire sliders
- * - Connectivity & Services Groupbox with native Mochi toggles
- * - Power & Session Tiles with inline confirmation
- */
 export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
   isOpen,
   onOpenChange,
@@ -164,26 +94,10 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
   const battery = useBatteryStatus();
   const network = useNetworkStatus();
   const clock = useClock();
-  const showBatteryPercent = useSetting(SETTING_KEYS.showBatteryPercent, true, asBoolean);
-  const [osLabel, setOsLabel] = useState<string>('Pyxis');
   const headingId = useId();
-
-  useEffect(() => {
-    let mounted = true;
-    void echoClient
-      .callMethod('system', 'org.pyxis.system', 'getInfo', {})
-      .then((res) => {
-        if (!mounted || !res || typeof res !== 'object') return;
-        const os = (res as { os?: { name?: string; version?: string; pretty_name?: string } | null }).os;
-        if (!os) return;
-        const label = os.pretty_name?.trim() || [os.name, os.version].filter(Boolean).join(' ').trim();
-        if (label) setOsLabel(label);
-      })
-      .catch(() => {});
-    return () => {
-      mounted = false;
-    };
-  }, []);
+  const powerId = useId();
+  const powerButton = useRef<HTMLButtonElement>(null);
+  const [powerOpen, setPowerOpen] = useState(false);
 
   const localPanelRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -220,6 +134,7 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
   const [wasOpen, setWasOpen] = useState(isOpen);
   if (wasOpen !== isOpen) {
     setWasOpen(isOpen);
+    if (!isOpen) setPowerOpen(false);
     if (!isOpen && confirmAction !== null) {
       setConfirmActionState(null);
     }
@@ -280,6 +195,10 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (powerOpen) document.getElementById(powerId)?.scrollIntoView?.({ block: 'nearest' });
+  }, [powerOpen, powerId]);
+
   // Close on Escape key & trap Tab focus inside the panel (while confirm dialog is not active).
   useEffect(() => {
     if (!isOpen || confirmOpen) return;
@@ -287,14 +206,19 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
-        onOpenChange(false);
+        if (powerOpen) {
+          setPowerOpen(false);
+          powerButton.current?.focus();
+        } else {
+          onOpenChange(false);
+        }
         return;
       }
       if (e.key === 'Tab') {
         const panel = localPanelRef.current;
         if (!panel) return;
         const focusables = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
-          (el) => el.offsetParent !== null || el === document.activeElement
+          (el) => !el.closest('[inert], [hidden]') && (el.offsetParent !== null || el === document.activeElement)
         );
         if (focusables.length === 0) {
           e.preventDefault();
@@ -317,7 +241,7 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, confirmOpen, onOpenChange]);
+  }, [isOpen, confirmOpen, powerOpen, onOpenChange]);
 
   const handleBrightnessChange = (b: number) => {
     void setSetting(SETTING_KEYS.brightness, b).catch(() => {});
@@ -416,37 +340,6 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
     timeZone: 'UTC',
   });
 
-  const valueStyle: React.CSSProperties = {
-    fontSize: 11.5,
-    minWidth: 36,
-    textAlign: 'right',
-    color: 'var(--px-material-ink-quiet)',
-  };
-  const powerButton = (danger = false): React.CSSProperties => ({
-    // Five actions share the row (Lock, Sleep, Log Out, Restart, Shut Down);
-    // allow wrapping cleanly so labels never clip or collide in the 360px panel.
-    flex: '1 1 auto',
-    minWidth: 'fit-content',
-    height: 34,
-    padding: '0 10px',
-    whiteSpace: 'nowrap',
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-    borderRadius: waterdrop(34),
-    border: danger
-      ? '1px solid color-mix(in srgb, var(--px-spinner-red) 55%, transparent)'
-      : '1px solid color-mix(in srgb, var(--px-material-ink) 14%, transparent)',
-    background: danger
-      ? 'color-mix(in srgb, var(--px-spinner-red) 14%, transparent)'
-      : 'color-mix(in srgb, var(--px-material-ink) 5%, transparent)',
-    color: 'var(--px-material-ink)',
-    fontFamily: 'var(--px-font-ui)',
-    fontSize: 12,
-    cursor: 'pointer',
-  });
-
   return (
     <>
       {/* Click-outside backdrop */}
@@ -479,7 +372,7 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
             aria-labelledby={headingId}
             tabIndex={-1}
             data-quick-settings
-            className="px-ui"
+            className="px-ui px-quick-panel"
             initial={to({ ...PANEL_ENTER, y: -8 })}
             animate={{ ...to(PANEL_REST), transition: tr(TRANSITION.open) }}
             exit={{ ...to({ ...PANEL_ENTER, y: -8 }), transition: tr(TRANSITION.close) }}
@@ -490,8 +383,7 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
               width: 360,
               maxWidth: `calc(100vw - ${2 * PANEL_RIGHT}px)`,
               maxHeight: `calc(100vh - ${STATUS_STRIP_HEIGHT + PANEL_GAP + 72}px)`,
-              overflowY: 'auto',
-              overflowX: 'visible',
+              overflow: 'hidden',
               zIndex: 1300,
               pointerEvents: isOpen ? 'auto' : 'none',
               transformOrigin: 'top right',
@@ -500,321 +392,146 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
               color: 'var(--px-material-ink)',
               boxShadow:
                 '0 20px 50px rgba(0, 0, 0, 0.3), inset 0 0 0 1px color-mix(in srgb, var(--px-material-ink) 10%, transparent)',
-              padding: 16,
+              padding: '18px 20px 0',
               display: 'flex',
               flexDirection: 'column',
-              gap: 12,
+              gap: 'clamp(8px, 10vh - 58px, 16px)',
             }}
           >
-            {/* 1. Head: the title in display type, battery and Settings */}
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
-              <div style={{ minWidth: 0 }}>
-                <h2
-                  id={headingId}
-                  data-qs-heading
-                  className="px-display"
-                  style={{ margin: 0, fontSize: 14, letterSpacing: '0.16em', lineHeight: '20px' }}
-                >
-                  Quick settings
-                </h2>
-                <div data-qs-date="" style={{ fontSize: 11.5, color: 'var(--px-material-ink-quiet)', marginTop: 2 }}>
-                  {osLabel} · {formattedDate}
+            <header className="px-qs-header">
+              <div>
+                <h2 id={headingId} data-qs-heading className="px-display">{t('Quick settings')}</h2>
+                <div data-qs-date="">{formattedDate}</div>
+              </div>
+              <span className="px-qs-battery" title={isCharging ? t('Charging') : undefined}>
+                <BatteryGlyph size={18} />
+                {hasBattery ? `${battery!.level}%` : t('AC')}
+              </span>
+              {onLaunchApp && (
+                <ToolButton size={36} className="px-qs-icon" title={t('Open System Settings')} aria-label={t('Open System Settings')}
+                  onClick={() => {
+                    onOpenChange(false);
+                    onLaunchApp('org.pyxis.settings');
+                  }}>
+                  <Settings size={18} />
+                </ToolButton>
+              )}
+            </header>
+
+            <div className="px-qs-body">
+              <div className="px-qs-network" data-connected={network?.connected}>
+                {network?.connected ? <Wifi size={19} /> : <WifiOff size={19} />}
+                <span>{t('Wi-Fi')}</span>
+                <strong>{network?.connected ? network.ssid || t('Connected') : t('Offline')}</strong>
+              </div>
+
+              <div className="px-qs-sliders">
+                <div className="px-qs-level">
+                  <ToolButton size={32} className="px-qs-mute" data-muted={muted} onClick={toggleMute}
+                    disabled={volume === null}
+                    title={volume === null ? t('No audio output') : muted ? t('Unmute') : t('Mute')}
+                    aria-label={volume === null ? t('No audio output') : muted ? t('Unmute') : t('Mute')}>
+                    {muted || volume === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
+                  </ToolButton>
+                  <span>{t('Volume')}</span>
+                  <span className="px-qs-value">{volume === null ? t('Unavailable') : muted ? t('Muted') : `${volume}%`}</span>
+                  <div data-qs-slider="volume" inert={volume === null} style={{ opacity: volume === null ? 0.4 : 1 }}>
+                    <Slider compact aria-label={t('Volume')} value={volume ?? 0} min={0} max={100} width="100%"
+                      color={ACCENT} onChange={changeVolume} />
+                  </div>
+                </div>
+                <div className="px-qs-level">
+                  <SunMedium size={18} />
+                  <span>{t('Brightness')}</span>
+                  <span className="px-qs-value">{brightness}%</span>
+                  <div data-qs-slider="brightness">
+                    <Slider compact aria-label={t('Brightness')} value={brightness} min={10} max={100} width="100%"
+                      color={ACCENT} onChange={handleBrightnessChange} />
+                  </div>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                {/* Battery Pill */}
+              <div className="px-qs-switches">
+                <QuickSwitch label={t('Do Not Disturb')} icon={<BellOff size={17} />} value={dnd} onChange={handleDndToggle} />
+                <QuickSwitch label={t('Dark Theme')} icon={<Moon size={17} />} value={darkMode}
+                  onChange={() => void setSetting(SETTING_KEYS.theme, darkMode ? 'light' : 'dark').catch(() => {})} />
+              </div>
+
+              <div className="px-qs-session">
+                <ShellPill data-qs-action="lock" onClick={handleLock}>{t('Lock')}</ShellPill>
+                <ShellPill ref={powerButton} data-qs-action="power" aria-expanded={powerOpen}
+                  aria-controls={powerId} onClick={() => setPowerOpen(!powerOpen)}>{t('Power')}</ShellPill>
+                <div className="px-qs-options" id={powerId} role="group" aria-label={t('Power options')} hidden={!powerOpen}>
+                  <ShellPill onClick={handleSleep}>{t('Sleep')}</ShellPill>
+                  <ShellPill data-qs-action="logout" onClick={handleLogout}>{t('Log Out')}</ShellPill>
+                  <ShellPill onClick={() => setConfirmAction('reboot')}>{t('Restart')}</ShellPill>
+                  <ShellPill kind="destructive" onClick={() => setConfirmAction('shutdown')}>{t('Shut Down')}</ShellPill>
+                </div>
+              </div>
+
+              {accounts.length > 1 && (
                 <div
+                  data-qs-users=""
                   style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 5,
-                    fontSize: 12,
-                    height: 26,
-                    padding: '0 9px',
-                    borderRadius: 'var(--px-corner-20)',
-                    background: isCharging
-                      ? 'rgba(76, 175, 80, 0.16)'
-                      : 'color-mix(in srgb, var(--px-material-ink) 7%, transparent)',
-                    color: isCharging
-                      ? 'color-mix(in srgb, var(--color-success, #4caf50) 68%, var(--px-material-ink))'
-                      : 'var(--px-material-ink)',
-                  }}
-                >
-                  <BatteryGlyph size={14} />
-                  <span>{hasBattery ? `${battery!.level}%` : 'AC'}</span>
-                </div>
-
-                {/* Settings Launcher */}
-                {onLaunchApp && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onOpenChange(false);
-                      onLaunchApp('settings');
-                    }}
-                    title="Open System Settings"
-                    aria-label="Open System Settings"
-                    style={{
-                      background: 'color-mix(in srgb, var(--px-material-ink) 7%, transparent)',
-                      border: 'none',
-                      borderRadius: waterdrop(28),
-                      width: 28,
-                      height: 28,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      cursor: 'pointer',
-                      color: 'var(--px-material-ink)',
-                      transition: 'background 0.12s ease',
-                    }}
-                  >
-                    <Settings size={15} />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* 2. Toggles as waterdrop tiles. Do Not Disturb is in the right
-                column, so its switch sits at the panel's right edge. */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-              <Tile
-                id="wifi"
-                on={network?.connected === true}
-                icon={network?.connected ? <Wifi size={16} /> : <WifiOff size={16} />}
-                label="Wi-Fi"
-                detail={network?.connected ? network.ssid || 'Connected' : 'Offline'}
-              />
-              <Tile
-                id="dnd"
-                on={dnd}
-                icon={<BellOff size={16} />}
-                label="Do Not Disturb"
-                detail={dnd ? 'On' : 'Off'}
-                control={<TileSwitch label="Do Not Disturb" value={dnd} onChange={handleDndToggle} />}
-              />
-              <Tile
-                id="theme"
-                on={darkMode}
-                icon={<Moon size={16} />}
-                label="Dark Theme"
-                detail={darkMode ? 'On' : 'Off'}
-                control={
-                  <TileSwitch
-                    label="Dark Theme"
-                    value={darkMode}
-                    onChange={({ value }) => void setSetting(SETTING_KEYS.theme, value ? 'dark' : 'light').catch(() => {})}
-                  />
-                }
-              />
-              <Tile
-                id="battery-percent"
-                on={showBatteryPercent}
-                icon={<BatteryGlyph size={16} />}
-                label="Battery percent"
-                detail={showBatteryPercent ? 'On' : 'Off'}
-                control={
-                  <TileSwitch
-                    label="Battery percent"
-                    value={showBatteryPercent}
-                    onChange={({ value }) => void setSetting(SETTING_KEYS.showBatteryPercent, value).catch(() => {})}
-                  />
-                }
-              />
-            </div>
-
-            {/* 3. Sound and display: the sliders */}
-            <div
-              className="px-qs-sliders"
-              style={{ display: 'flex', flexDirection: 'column', gap: 10, overflow: 'visible', overflowX: 'visible' }}
-            >
-              <Caption>Volume</Caption>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, overflow: 'visible', overflowX: 'visible' }}>
-                <button
-                  type="button"
-                  className="px-qs-mute"
-                  data-muted={muted ? 'true' : 'false'}
-                  onClick={toggleMute}
-                  disabled={volume === null}
-                  title={volume === null ? 'No audio output' : muted ? 'Unmute' : 'Mute'}
-                  aria-label={volume === null ? 'No audio output' : muted ? 'Unmute' : 'Mute'}
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    padding: 0,
-                    cursor: volume === null ? 'default' : 'pointer',
                     display: 'flex',
                     alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                    paddingTop: 8,
+                    borderTop: '1px solid color-mix(in srgb, var(--px-material-ink) 10%, transparent)',
                   }}
                 >
-                  {muted || volume === 0 ? <VolumeX size={16} /> : <Volume2 size={16} />}
-                </button>
-                <div
-                  data-qs-slider="volume"
-                  style={{
-                    flex: 1,
-                    overflow: 'visible',
-                    overflowX: 'visible',
-                    opacity: volume === null ? 0.4 : 1,
-                    pointerEvents: volume === null ? 'none' : undefined,
-                  }}
-                >
-                  <Slider
-                    aria-label="Volume"
-                    value={volume ?? 0}
-                    min={0}
-                    max={100}
-                    width="100%"
-                    color={ACCENT}
-                    onChange={changeVolume}
-                  />
-                </div>
-                <span style={valueStyle}>{volume === null ? '—' : muted ? 'Muted' : `${volume}%`}</span>
-              </div>
-
-              <Caption>Brightness</Caption>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, overflow: 'visible', overflowX: 'visible' }}>
-                <span style={{ display: 'flex', alignItems: 'center', color: 'var(--px-material-ink-quiet)' }}>
-                  <SunMedium size={16} />
-                </span>
-                <div data-qs-slider="brightness" style={{ flex: 1, overflow: 'visible', overflowX: 'visible' }}>
-                  <Slider
-                    aria-label="Brightness"
-                    value={brightness}
-                    min={10}
-                    max={100}
-                    width="100%"
-                    color={ACCENT}
-                    onChange={handleBrightnessChange}
-                  />
-                </div>
-                <span style={valueStyle}>{brightness}%</span>
-              </div>
-            </div>
-
-            {/* 4. Power & Session */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 2 }}>
-              <button
-                type="button"
-                className="px-qs-power"
-                data-qs-action="lock"
-                style={powerButton()}
-                onClick={handleLock}
-              >
-                <Lock size={14} /> Lock
-              </button>
-              <button type="button" className="px-qs-power" style={powerButton()} onClick={handleSleep}>
-                <Moon size={14} /> Sleep
-              </button>
-              <button
-                type="button"
-                className="px-qs-power"
-                data-qs-action="logout"
-                style={powerButton()}
-                onClick={handleLogout}
-              >
-                <LogOut size={14} /> Log Out
-              </button>
-              <button
-                type="button"
-                className="px-qs-power"
-                style={powerButton()}
-                onClick={() => setConfirmAction('reboot')}
-              >
-                <RotateCcw size={14} /> Restart
-              </button>
-              <button
-                type="button"
-                className="px-qs-power"
-                data-danger="true"
-                style={powerButton(true)}
-                onClick={() => setConfirmAction('shutdown')}
-              >
-                <Power size={14} /> Shut Down
-              </button>
-            </div>
-
-            {accounts.length > 1 && (
-              <div
-                data-qs-users=""
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 8,
-                  paddingTop: 8,
-                  borderTop: '1px solid color-mix(in srgb, var(--px-material-ink) 10%, transparent)',
-                }}
-              >
-                <span style={{ fontSize: 12, color: 'var(--px-material-ink-quiet)', flexShrink: 0 }}>
-                  Switch user
-                </span>
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end', minWidth: 0 }}>
-                  {accounts.map((acct) => {
-                    const isCurrent = acct.user === activeUser;
-                    const label = acct.display_name || acct.user;
-                    const initial = [...label][0]?.toUpperCase() ?? '';
-                    return (
-                      <button
-                        key={acct.user}
-                        type="button"
-                        data-qs-user={acct.user}
-                        data-active={isCurrent ? 'true' : 'false'}
-                        disabled={isCurrent}
-                        title={label}
-                        onClick={() => void handleSwitchUser(acct.user)}
-                        style={{
-                          height: 28,
-                          maxWidth: 150,
-                          minWidth: 0,
-                          padding: '0 10px 0 4px',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          borderRadius: waterdrop(28),
-                          border: isCurrent
-                            ? '1px solid color-mix(in srgb, var(--color-primary, #21808d) 55%, transparent)'
-                            : '1px solid color-mix(in srgb, var(--px-material-ink) 14%, transparent)',
-                          background: isCurrent
-                            ? 'color-mix(in srgb, var(--color-primary, #21808d) 16%, transparent)'
-                            : 'color-mix(in srgb, var(--px-material-ink) 5%, transparent)',
-                          color: 'var(--px-material-ink)',
-                          fontFamily: 'var(--px-font-ui)',
-                          fontSize: 12,
-                          cursor: isCurrent ? 'default' : 'pointer',
-                        }}
-                      >
-                        <span
+                  <span style={{ fontSize: 12, color: 'var(--px-material-ink-quiet)', flexShrink: 0 }}>
+                    {t('Switch user')}
+                  </span>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end', minWidth: 0 }}>
+                    {accounts.map((acct) => {
+                      const isCurrent = acct.user === activeUser;
+                      const label = acct.display_name || acct.user;
+                      const initial = [...label][0]?.toUpperCase() ?? '';
+                      return (
+                        <FilterButton active={isCurrent}
+                          key={acct.user}
+                          data-qs-user={acct.user}
+                          data-active={isCurrent ? 'true' : 'false'}
+                          disabled={isCurrent}
+                          title={label}
+                          onClick={() => void handleSwitchUser(acct.user)}
                           style={{
-                            width: 20,
-                            height: 20,
-                            flexShrink: 0,
-                            borderRadius: waterdrop(20),
-                            background: acct.accent || '#7c6cf0',
-                            color: '#fff',
-                            fontSize: 11,
-                            display: 'grid',
-                            placeItems: 'center',
-                          }}
-                        >
-                          {initial}
-                        </span>
-                        <span
-                          style={{
+                            height: 28,
+                            maxWidth: 150,
                             minWidth: 0,
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
+                            padding: '0 10px 0 4px',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            borderRadius: waterdrop(28),
+                            opacity: 1,
+                            color: 'var(--px-material-ink)',
+                            fontFamily: 'var(--px-font-ui)',
+                            fontSize: 12,
+                            cursor: isCurrent ? 'default' : 'pointer',
                           }}
                         >
-                          {label}
-                        </span>
-                      </button>
-                    );
-                  })}
+                          <Avatar size={20} initials={initial}
+                            style={{ background: acct.accent || '#7c6cf0', color: '#fff', fontSize: 11 }} />
+                          <span
+                            style={{
+                              minWidth: 0,
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {label}
+                          </span>
+                        </FilterButton>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -822,14 +539,14 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
       <ShellDialog
         open={confirmAction !== null}
         id={shownAction === 'shutdown' ? 'shutdown' : 'restart'}
-        title={shownAction === 'shutdown' ? 'Shut down Pyxis?' : 'Restart Pyxis?'}
-        confirmLabel={shownAction === 'shutdown' ? 'Shut down' : 'Restart'}
+        title={shownAction === 'shutdown' ? t('Shut down Pyxis?') : t('Restart Pyxis?')}
+        confirmLabel={shownAction === 'shutdown' ? t('Shut down') : 'Restart'}
         confirmKind="destructive"
         cancelLabel="Cancel"
         onConfirm={handleConfirmPower}
         onCancel={() => setConfirmAction(null)}
       >
-        Open apps will close.
+        {t('Open apps will close.')}
       </ShellDialog>
     </>
   );

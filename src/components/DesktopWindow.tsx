@@ -1,9 +1,9 @@
 import React from 'react';
 import { Button } from 'remochi';
 import { motion, type PanInfo } from 'framer-motion';
-import { AlertTriangle, RotateCcw, X } from 'lucide-react';
+import { AlertTriangle, X } from 'lucide-react';
 import { type DesktopWindowType, type AppLifecycleState } from '../types';
-import { useAppHost } from '@pyxis/app-sdk';
+import { useAppHost, t } from '@pyxis/app-sdk';
 import { IN_COMPOSITOR } from '../utils/environment';
 import { useMotion } from '../useMotion';
 import { useAppName } from '../hooks/useAppName';
@@ -92,7 +92,7 @@ const CrashOverlay: React.FC<{ appId: string }> = ({ appId }) => {
         <AlertTriangle size={26} color="#FF5252" />
       </div>
       <div style={{ fontWeight: 600, fontSize: '1.25rem' }}>
-        {name} stopped
+        {t('{name} stopped', { name })}
       </div>
       <div style={{ marginTop: '8px' }}>
         <Button
@@ -101,8 +101,7 @@ const CrashOverlay: React.FC<{ appId: string }> = ({ appId }) => {
           onClick={onRelaunch}
           style={{ '--mochi-error': '#ff6b6b' } as React.CSSProperties}
         >
-          <RotateCcw size={16} style={{ marginRight: '6px', verticalAlign: 'middle' }} />
-          {busy ? 'Relaunching…' : 'Relaunch'}
+          {busy ? t('Relaunching…') : t('Relaunch')}
         </Button>
       </div>
     </div>
@@ -183,10 +182,12 @@ const WindowContent: React.FC<{
           {win.title}
         </div>
         <div style={{ fontSize: '0.875rem' }}>
+          {/* eslint-disable pyxis/words -- the dev server's, never on a device */}
           No app component is registered for <code>{win.appId}</code>.
         </div>
         <div style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>
           Register one in <code>src/hooks/useWindows.ts</code>.
+          {/* eslint-enable pyxis/words */}
         </div>
       </div>
       {crashed ? (
@@ -241,7 +242,7 @@ const SurfaceIndicator: React.FC<{ appId: string }> = ({ appId }) => {
         <span
           style={{ fontSize: '0.7rem', color: 'var(--color-text)', lineHeight: 1 }}
         >
-          {surfaces.length}× surface
+          {t('{count}× surface', { count: surfaces.length })}
         </span>
       ) : null}
       {state === 'crashed' ? (
@@ -532,7 +533,7 @@ export const DesktopWindow = React.forwardRef<HTMLDivElement, DesktopWindowProps
                   transition: 'background-color 0.15s ease, border-color 0.15s ease',
                   boxSizing: 'border-box',
                 }}
-                title="Minimize"
+                title={t('Minimize')}
               >
                 <div
                   style={{
@@ -576,7 +577,7 @@ export const DesktopWindow = React.forwardRef<HTMLDivElement, DesktopWindowProps
                   transition: 'background-color 0.15s ease, border-color 0.15s ease',
                   boxSizing: 'border-box',
                 }}
-                title="Maximize"
+                title={t('Maximize')}
               >
                 <div
                   style={{
@@ -622,7 +623,7 @@ export const DesktopWindow = React.forwardRef<HTMLDivElement, DesktopWindowProps
                   transition: 'background-color 0.15s ease, border-color 0.15s ease',
                   boxSizing: 'border-box',
                 }}
-                title="Close"
+                title={t('Close')}
               >
                 <X
                   size={12}

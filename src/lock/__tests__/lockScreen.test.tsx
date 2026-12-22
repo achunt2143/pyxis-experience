@@ -570,7 +570,7 @@ describe('unlock grace timeout verification', () => {
     });
     // Must stay interactive instead of faking 'unlocking' while locked.
     expect(state(container)).toBe('awake');
-    expect(container.querySelector('[data-lock-message]')?.textContent).toContain("Couldn't unlock");
+    expect(container.querySelector('[data-lock-message]')?.textContent).toContain("Could not unlock");
   });
 
   it('transitions to unlocking after grace timeout if getSessionState confirms unlocked', async () => {

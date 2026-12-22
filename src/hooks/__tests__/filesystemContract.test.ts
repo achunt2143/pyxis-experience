@@ -97,13 +97,10 @@ describe.skipIf(!haveBridge)('the bridge stamps every filesystem call with its s
   };
 
   // The module imports nothing: it only reads Gecko globals. So its source
-  // runs as a function body, with those globals as parameters and its one
-  // export returned. (Vitest won't import a file outside this project.)
+  // runs as a function body, with those globals as parameters and its
+  // actor class returned. (Vitest won't import a file outside this project.)
   function loadBridge(): new () => Bridge {
-    const source = readFileSync(BRIDGE, 'utf8').replace(
-      'export class PyxisBridgeParent',
-      'class PyxisBridgeParent'
-    );
+    const source = readFileSync(BRIDGE, 'utf8').replace(/^export (?=class|const)/gm, '');
     const stubs = { ChromeUtils: { defineLazyGetter: () => {} }, JSWindowActorParent: class {} };
     const body = `${source}\nreturn PyxisBridgeParent;`;
     return new Function(...Object.keys(stubs), body)(...Object.values(stubs));

@@ -88,3 +88,56 @@
   background: color-mix(in srgb, #4caf50 20%, var(--px-material-strong));
   color: #81c784;
 }
+
+.px-overview-action.px-close-all {
+  font-size: 15px;
+  white-space: nowrap;
+  --mochi-button-text: #e6e8ee;
+}
+.px-close-all:hover, .px-close-all:focus-visible { --mochi-button-text: #ffacac; }
+@media (max-width: 480px) {
+  [data-overview-header] { grid-template-columns: auto 1fr !important; }
+  [data-overview-header] > span { display: none; }
+  [data-overview-heading] { font-size: 20px !important; }
+}
+
+/* Highlight inside the fixed target, so neither edge moves under the mouse. */
+.px-overview-card:hover .px-card-button {
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 78%);
+  background: rgb(255 255 255 / 5%);
+}
+.px-overview-card[data-selected=true] .px-card-button:focus-visible { outline: none; }
+[data-overview-carousel] {
+  overscroll-behavior-x: contain;
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 30%) transparent;
+}
+[data-overview-carousel][data-dragging] { cursor: grabbing; }
+[data-overview-carousel][data-dragging] * { cursor: grabbing !important; }
+.px-card-paging {
+  position: absolute;
+  bottom: clamp(70px, 13vh, 120px);
+  align-self: center;
+  display: flex;
+  gap: 16px;
+}
+.px-card-paging button {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--px-corner-40);
+  border: 1px solid rgb(255 255 255 / 20%);
+  color: white;
+  background: rgb(255 255 255 / 9%);
+  cursor: pointer;
+}
+.px-card-paging button:disabled { opacity: .38; cursor: default; }
+.px-card-paging button:enabled:hover { background: rgb(255 255 255 / 20%); }
+@media (max-height: 520px) {
+  .px-card-paging { bottom: 10px; }
+}
+@media (max-height: 410px) {
+  .px-card-paging { top: 8px; bottom: auto; left: 12px; }
+}

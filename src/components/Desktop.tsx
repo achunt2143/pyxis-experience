@@ -6,6 +6,7 @@ import { useCompositorWindows } from '../hooks/useAppWindows';
 import { useMotion } from '../useMotion';
 import { LUMEN } from '../motion';
 import { IN_COMPOSITOR } from '../utils/environment';
+import { useShellReady } from '../overlay/useShellReady';
 import { useOverlayPresence } from '../overlay/overlayChannel';
 import { useForwardJustType } from '../overlay/useForwardJustType';
 import ShellLayer from './ShellLayer';
@@ -250,6 +251,8 @@ export const Desktop: React.FC = () => {
   const receded = useWallpaperDrift();
   const { mode, tr } = useMotion();
   const drift = mode === 'full' && receded ? LUMEN.wallpaper.scale : 1;
+
+  useShellReady('desktop', IN_COMPOSITOR);
 
   // `unknown` is the overlay's startup: draw nothing of the shell yet, so it
   // does not flash up here and vanish when the overlay arrives.

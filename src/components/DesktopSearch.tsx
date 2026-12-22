@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { Avatar, Input, Item, ToolButton } from 'remochi';
+import React, { useEffect, useId, useMemo, useRef, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { useMotion } from '../useMotion';
@@ -6,15 +7,14 @@ import { TRANSITION } from '../motion';
 import {
   Search,
   Globe,
-  FileText,
-  CheckSquare,
-  Terminal,
   X,
   CornerDownLeft,
 } from 'lucide-react';
+import { initials, monogramFill } from '@pyxis/app-sdk/marks';
+import { DoneGlyph, NotesGlyph, TasksGlyph, TerminalGlyph } from '@pyxis/app-sdk/glyphs';
 import { useApps } from '../hooks/useApps';
 import { AppDropIcon } from './AppDropIcon';
-import { useEcho, loadAppData, saveAppData } from '@pyxis/app-sdk';
+import { useEcho, loadAppData, saveAppData, t } from '@pyxis/app-sdk';
 import { CLOSE_SEARCH_EVENT, FOCUS_SEARCH_EVENT } from '../hooks/useGlobalShortcuts';
 import { getActiveLockPhase } from '../lock/lockUi';
 
@@ -80,9 +80,8 @@ export interface SearchResultItem {
   title: string;
   subtitle?: string;
   badge?: string;
-  badgeColor?: string;
   icon: React.ReactNode;
-  onSelect: () => void;
+  onSelect: () => void | Promise<void>;
 }
 
 /**
@@ -91,11 +90,14 @@ export interface SearchResultItem {
  * Implements Palm's hallmark universal interface:
  * 1. Global Keystroke Capture: typing anywhere on desktop auto-focuses search.
  * 2. Instant App Launching: top application hit launches on Enter.
- * 3. Quick Actions: "Take a note", "Add task", "Search web", "Run in terminal".
+ * 3. Create a note or task, search the web, or open a terminal.
  * 4. PIM Deep Search: live querying across saved contacts, notes, and tasks.
  */
 export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActiveChange }) => {
   const { tr, to } = useMotion();
+  const resultsId = useId();
+  const [actionError, setActionError] = useState('');
+  const [pending, setPending] = useState(false);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -137,6 +139,7 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
   }, [open]);
 
   const closeSearch = useCallback(() => {
+    setActionError('');
     setQuery('');
     setOpen(false);
     setActiveIndex(0);
@@ -147,6 +150,7 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
   }, []);
 
   const updateQuery = (next: string) => {
+    setActionError('');
     setQuery(next);
     setActiveIndex(0);
     if (!open && next.trim().length > 0) {
@@ -174,9 +178,9 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
       type: 'app',
       section: 'apps',
       title: app.name,
-      subtitle: app.category ? app.category.toUpperCase() : undefined,
-      badge: 'App',
-      badgeColor: 'var(--px-material-ink-quiet)',
+      subtitle: app.originLabel,
+      badge: 'Open',
+
       icon: <AppDropIcon appId={app.id} size={24} />,
       onSelect: () => {
         onLaunch(app.id, app.name);
@@ -191,14 +195,16 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
         id: 'action-note',
         type: 'action',
         section: 'actions',
-        title: `Take a note: "${rawQ}"`,
-        badge: 'Note',
-        badgeColor: '#f59e0b',
-        icon: <FileText size={18} style={{ color: '#f59e0b' }} />,
+        title: t('Create note'),
+        badge: 'Create',
+        icon: <NotesGlyph size={18} />,
         onSelect: async () => {
           const newN = buildQuickNote(rawQ);
-          await saveAppData('notes', { notes: [newN, ...notes] }, { app: 'notes' });
-          onLaunch('notes', 'Notes');
+          const latest = await loadAppData('notes', { notes }, { app: 'notes' });
+          if (!await saveAppData('notes', { ...latest, notes: [newN, ...latest.notes] }, { app: 'notes' })) {
+            throw new Error('Could not save the note');
+          }
+          onLaunch('org.pyxis.notes', 'Notes');
           closeSearch();
         },
       },
@@ -206,14 +212,16 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
         id: 'action-task',
         type: 'action',
         section: 'actions',
-        title: `Add task: "${rawQ}"`,
-        badge: 'Task',
-        badgeColor: '#10b981',
-        icon: <CheckSquare size={18} style={{ color: '#10b981' }} />,
+        title: t('Create task'),
+        badge: 'Create',
+        icon: <TasksGlyph size={18} />,
         onSelect: async () => {
           const newT = buildQuickTask(rawQ);
-          await saveAppData('tasks', { tasks: [newT, ...tasks] }, { app: 'tasks' });
-          onLaunch('tasks', 'Tasks');
+          const latest = await loadAppData('tasks', { tasks }, { app: 'tasks' });
+          if (!await saveAppData('tasks', { ...latest, tasks: [newT, ...latest.tasks] }, { app: 'tasks' })) {
+            throw new Error('Could not save the task');
+          }
+          onLaunch('org.pyxis.tasks', 'Tasks');
           closeSearch();
         },
       },
@@ -221,16 +229,14 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
         id: 'action-web',
         type: 'action',
         section: 'actions',
-        title: /^https?:\/\//i.test(rawQ) ? `Open "${rawQ}" in Browser` : `Search the web for "${rawQ}"`,
-        subtitle: /^https?:\/\//i.test(rawQ) ? undefined : 'DuckDuckGo',
-        badge: 'Web',
-        badgeColor: '#0ea5e9',
-        icon: <Globe size={18} style={{ color: '#0ea5e9' }} />,
-        onSelect: () => {
+        title: /^https?:\/\//i.test(rawQ) ? t('Open in Vela') : t('Search DuckDuckGo'),
+        badge: /^https?:\/\//i.test(rawQ) ? 'Open' : 'Search',
+        icon: <Globe size={18} />,
+        onSelect: async () => {
           const url = /^https?:\/\//i.test(rawQ)
             ? rawQ
             : `https://duckduckgo.com/?q=${encodeURIComponent(rawQ)}`;
-          echo.openExternalBrowser(url).catch(() => {});
+          if (!await echo.openExternalBrowser(url)) throw new Error('Could not open Vela');
           closeSearch();
         },
       },
@@ -238,12 +244,13 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
         id: 'action-terminal',
         type: 'action',
         section: 'actions',
-        title: `Run in Terminal: "${rawQ}"`,
-        badge: 'Terminal',
-        badgeColor: '#6366f1',
-        icon: <Terminal size={18} style={{ color: '#6366f1' }} />,
+        title: t('Open Terminal'),
+        subtitle: t('No command will run'),
+        badge: 'Open',
+
+        icon: <TerminalGlyph size={18} />,
         onSelect: () => {
-          onLaunch('terminal', 'Terminal');
+          onLaunch('org.pyxis.terminal', 'Terminal');
           closeSearch();
         },
       },
@@ -266,27 +273,13 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
         title: c.name,
         subtitle: [c.phone, c.email, c.company].filter(Boolean).join(' · '),
         badge: 'Contact',
-        badgeColor: '#8b5cf6',
+
         icon: (
-          <div
-            style={{
-              width: 20,
-              height: 20,
-              borderRadius: '9px 2px 9px 9px',
-              background: 'linear-gradient(135deg, #a78bfa, #7c3aed)',
-              color: '#ffffff',
-              fontSize: '10px',
-              fontWeight: 700,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {c.name.charAt(0).toUpperCase()}
-          </div>
+          <Avatar size={24} className="px-monogram" initials={initials(c.name)}
+            style={{ background: monogramFill(c.name) }} />
         ),
         onSelect: () => {
-          onLaunch('contacts', 'Contacts');
+          onLaunch('org.pyxis.contacts', 'Contacts');
           closeSearch();
         },
       }));
@@ -298,56 +291,70 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
         id: `note-${n.id}`,
         type: 'note' as const,
         section: 'pim' as const,
-        title: n.title || 'Untitled',
+        title: n.title || t('Untitled'),
         subtitle: n.body ? n.body.slice(0, 45) : n.category,
         badge: 'Note',
-        badgeColor: '#f59e0b',
-        icon: <FileText size={18} style={{ color: '#f59e0b' }} />,
+
+        icon: <NotesGlyph size={18} />,
         onSelect: () => {
-          onLaunch('notes', 'Notes');
+          onLaunch('org.pyxis.notes', 'Notes');
           closeSearch();
         },
       }));
 
     const matchingTasks = tasks
-      .filter((t) => t.text.toLowerCase().includes(q))
+      .filter((task) => task.text.toLowerCase().includes(q))
       .slice(0, 3)
-      .map((t) => ({
-        id: `task-${t.id}`,
+      .map((task) => ({
+        id: `task-${task.id}`,
         type: 'task' as const,
         section: 'pim' as const,
-        title: t.text,
-        subtitle: t.done ? 'Done' : t.priority ? `${t.priority} priority` : undefined,
+        title: task.text,
+        subtitle: task.done ? t('Done') : task.priority ? t('{priority} priority', { priority: task.priority }) : undefined,
         badge: 'Task',
-        badgeColor: '#10b981',
-        icon: <CheckSquare size={18} style={{ color: t.done ? '#9ca3af' : '#10b981' }} />,
+
+        icon: task.done ? <DoneGlyph size={18} /> : <TasksGlyph size={18} />,
         onSelect: () => {
-          onLaunch('tasks', 'Tasks');
+          onLaunch('org.pyxis.tasks', 'Tasks');
           closeSearch();
         },
       }));
 
     const pimItems = [...matchingContacts, ...matchingNotes, ...matchingTasks];
 
-    const flat = [...appItems, ...actionItems, ...pimItems];
-
     const secList: Array<{ id: string; label: string; items: SearchResultItem[] }> = [];
     if (appItems.length > 0) {
-      secList.push({ id: 'apps', label: 'Apps', items: appItems });
+      secList.push({ id: 'apps', label: t('Apps'), items: appItems });
     }
-    secList.push({ id: 'actions', label: 'Actions', items: actionItems });
+    secList.push({ id: 'actions', label: t('Actions'), items: actionItems.slice(0, 3) });
     if (pimItems.length > 0) {
-      secList.push({ id: 'pim', label: 'Personal data', items: pimItems });
+      secList.push({ id: 'pim', label: t('Personal'), items: pimItems });
     }
 
-    return { flatResults: flat, sections: secList };
+    secList.push({ id: 'terminal', label: t('Tools'), items: actionItems.slice(3) });
+    return { flatResults: secList.flatMap(group => group.items), sections: secList };
   }, [apps, contacts, notes, tasks, query, onLaunch, closeSearch, echo]);
+
+  const selectedIndex = Math.min(activeIndex, Math.max(0, flatResults.length - 1));
+  const choose = async (item: SearchResultItem) => {
+    if (pending) return;
+    setPending(true);
+    setActionError('');
+    try {
+      await item.onSelect();
+    } catch {
+      setActionError(t('Could not complete this action. Try again.'));
+    } finally {
+      setPending(false);
+    }
+  };
 
   const showDropdown = open && query.trim().length > 0;
 
   // Global keystroke listener: typing anywhere on desktop triggers Just Type
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       // Ignore if focus is in an input, textarea, or editable element
       const target = e.target as HTMLElement | null;
       if (
@@ -448,6 +455,7 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
   }, [showDropdown]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing) return;
     if (e.key === 'Escape') {
       closeSearch();
       return;
@@ -455,14 +463,14 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
     if (!flatResults.length) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setActiveIndex((i) => (i + 1) % flatResults.length);
+      setActiveIndex((selectedIndex + 1) % flatResults.length);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setActiveIndex((i) => (i - 1 + flatResults.length) % flatResults.length);
+      setActiveIndex((selectedIndex - 1 + flatResults.length) % flatResults.length);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      const target = flatResults[activeIndex] ?? flatResults[0];
-      target?.onSelect();
+      const target = flatResults[selectedIndex];
+      if (target && !e.repeat) void choose(target);
     }
   };
 
@@ -470,10 +478,10 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
   useEffect(() => {
     if (!resultsListRef.current) return;
     const activeEl = resultsListRef.current.querySelector(
-      `[data-item-index="${activeIndex}"]`
+      `[data-item-index="${selectedIndex}"]`
     ) as HTMLElement | null;
-    activeEl?.scrollIntoView({ block: 'nearest' });
-  }, [activeIndex]);
+    activeEl?.scrollIntoView?.({ block: 'nearest' });
+  }, [selectedIndex]);
 
   return (
     <div ref={containerRef} style={{ position: 'relative', width: '100%' }}>
@@ -509,10 +517,15 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
         }}
       >
         <Search size={15} aria-hidden="true" style={{ flexShrink: 0, filter: 'drop-shadow(0 1px 3px var(--px-ink-shadow))' }} />
-        <input
+        <Input
+          data-appearance="inline"
           type="text"
-          aria-label="Search"
-          placeholder="Just type"
+          aria-label={t('Search')}
+          aria-controls={showDropdown ? resultsId : undefined}
+          aria-activedescendant={showDropdown && flatResults.length ? `${resultsId}-${selectedIndex}` : undefined}
+          aria-autocomplete="list"
+          readOnly={pending}
+          placeholder={t('Just type')}
           autoComplete="off"
           spellCheck={false}
           value={query}
@@ -543,24 +556,15 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
           }}
         />
         {query ? (
-          <button
-            type="button"
+          <ToolButton
+            size={22}
             onClick={() => updateQuery('')}
-            style={{
-              border: 'none',
-              background: 'transparent',
-              cursor: 'pointer',
-              padding: 2,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--px-ink-quiet)',
-            }}
-            title="Clear search"
-            aria-label="Clear search"
+            style={{ color: 'var(--px-ink-quiet)' }}
+            title={t('Clear search')}
+            aria-label={t('Clear search')}
           >
             <X size={14} />
-          </button>
+          </ToolButton>
         ) : null}
       </div>
 
@@ -569,9 +573,10 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
         createPortal(
           <motion.div
             ref={resultsListRef}
+            id={resultsId}
             data-search-panel=""
             role="listbox"
-            aria-label="Search results"
+            aria-label={t('Search results')}
             initial={to({ opacity: 0, y: -6, scale: 0.98 })}
             animate={{ ...to({ opacity: 1, y: 0, scale: 1 }), transition: tr(TRANSITION.popupIn) }}
             style={{
@@ -594,6 +599,7 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
                 '0 20px 50px rgba(0, 0, 0, 0.28), inset 0 0 0 1px color-mix(in srgb, var(--px-material-ink) 10%, transparent)',
             }}
           >
+            {actionError && <div className="px-search-error" role="alert">{actionError}</div>}
             {flatResults.length === 0 ? (
               <div
                 style={{
@@ -603,7 +609,7 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
                   color: 'var(--px-material-ink-quiet)',
                 }}
               >
-                No results
+                {t('No results')}
               </div>
             ) : (
               sections.map((section) => (
@@ -612,8 +618,8 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
                     data-search-head=""
                     style={{
                       fontFamily: 'var(--px-font-display)',
-                      fontWeight: 300,
-                      fontSize: 11,
+                      fontWeight: 600,
+                      fontSize: 12,
                       textTransform: 'uppercase',
                       letterSpacing: 'var(--px-font-display-tracking)',
                       color: 'var(--px-material-ink-quiet)',
@@ -624,35 +630,25 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
                   </div>
                   {section.items.map((item) => {
                     const itemIndex = flatResults.indexOf(item);
-                    const isActive = itemIndex === activeIndex;
+                    const isActive = itemIndex === selectedIndex;
 
                     return (
-                      <div
+                      <Item variant="plain" tabIndex={-1}
                         key={item.id}
+                        id={`${resultsId}-${itemIndex}`}
                         className="px-search-row"
                         role="option"
-                        aria-selected={isActive}
+                        selected={isActive}
                         data-active={isActive ? 'true' : 'false'}
                         data-item-index={itemIndex}
-                        onMouseEnter={() => setActiveIndex(itemIndex)}
-                        onMouseDown={(e) => {
-                          e.preventDefault();
-                          item.onSelect();
-                        }}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 10,
-                          padding: '7px 12px',
-                          margin: '1px 8px',
-                          borderRadius: 'var(--px-corner-40)',
-                          cursor: 'pointer',
-                          transition: 'background 0.12s ease',
-                        }}
+                        onMouseMove={() => setActiveIndex(itemIndex)}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => void choose(item)}
                       >
                         <div
                           style={{
                             flexShrink: 0,
+                            color: 'var(--px-material-ink-quiet)',
                             width: 24,
                             height: 24,
                             display: 'flex',
@@ -662,70 +658,17 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
                         >
                           {item.icon}
                         </div>
-                        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                          <div
-                            style={{
-                              fontSize: 13,
-                              fontWeight: isActive ? 700 : 400,
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                            }}
-                          >
-                            {item.title}
+                        <div className="px-search-text">
+                          <div className="px-search-name">
+                            <span>{item.title}</span>
+                            <span className="px-search-verb">
+                              {isActive ? (item.type === 'action' ? item.badge : t('Open')) : item.section === 'pim' ? item.badge : null}
+                              {isActive && <CornerDownLeft size={13} aria-hidden="true" />}
+                            </span>
                           </div>
-                          {item.subtitle && (
-                            <div
-                              style={{
-                                fontSize: 11,
-                                color: 'var(--px-material-ink-quiet)',
-                                whiteSpace: 'nowrap',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                              }}
-                            >
-                              {item.subtitle}
-                            </div>
-                          )}
+                          {item.subtitle && <div className="px-search-subtitle">{item.subtitle}</div>}
                         </div>
-
-                        {isActive ? (
-                          <div
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 3,
-                              fontSize: 10,
-                              fontWeight: 700,
-                              padding: '2px 7px',
-                              borderRadius: 'var(--px-corner-20)',
-                              background: 'color-mix(in srgb, var(--px-material-ink) 10%, transparent)',
-                              flexShrink: 0,
-                            }}
-                          >
-                            <span>Launch</span>
-                            <CornerDownLeft size={11} />
-                          </div>
-                        ) : item.badge ? (
-                          <span
-                            style={{
-                              fontSize: 9,
-                              fontWeight: 700,
-                              textTransform: 'uppercase',
-                              letterSpacing: '0.06em',
-                              padding: '2px 6px',
-                              borderRadius: 'var(--px-corner-20)',
-                              background: 'color-mix(in srgb, var(--px-material-ink) 6%, transparent)',
-                              color: item.badgeColor
-                                ? `color-mix(in srgb, ${item.badgeColor} 55%, var(--px-material-ink))`
-                                : 'var(--px-material-ink-quiet)',
-                              flexShrink: 0,
-                            }}
-                          >
-                            {item.badge}
-                          </span>
-                        ) : null}
-                      </div>
+                      </Item>
                     );
                   })}
                 </div>

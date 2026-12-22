@@ -5,6 +5,7 @@ import { getAppIcon, setAppIdentity, useShellTint, type AppIdentity } from '@pyx
 import { useApps, type DesktopApp } from '../hooks/useApps';
 import {
   appHue,
+  getAppAccent,
   isCrossOriginPyxisUrl,
   pyxisAppIdFromUrl,
   resolveAppIcon,
@@ -16,8 +17,9 @@ import {
  * accent as its seam (evo/src/shell/identity.rs, frost.rs). Bloom knows the
  * names, accents and icons, so it sends them (`setAppIdentity`) whenever the
  * app list or the theme changes, with the shell's material for each theme
- * (the flat bar Evo falls back to when it has nothing to frost). The icon is drawn as the drawer draws it, accent fill, white
- * glyph, waterdrop corner, rasterized to a 40 px PNG on a canvas.
+ * (the flat bar Evo falls back to when it has nothing to frost). The icon
+ * uses the drawer's matte palette, rasterized to a 40 px waterdrop PNG.
+ * The seam and motion effects keep the original accent.
  */
 
 /** The icon's size, px, and its corners (top-left, top-right, bottom-right, bottom-left). */
@@ -55,10 +57,16 @@ export function waterdropPath(ctx: CanvasRenderingContext2D, size: number, corne
   ctx.closePath();
 }
 
-/** A Lucide glyph as standalone SVG markup, white. */
-export function glyphSvg(Glyph: LucideIcon): string {
+/** Standalone SVG needs its own namespace and ink for currentColor fills. */
+export function glyphSvg(Glyph: LucideIcon, color = '#ffffff'): string {
   return renderToStaticMarkup(
-    React.createElement(Glyph, { size: GLYPH_SIZE, color: '#ffffff', strokeWidth: GLYPH_STROKE })
+    React.createElement(Glyph, {
+      xmlns: 'http://www.w3.org/2000/svg',
+      size: GLYPH_SIZE,
+      color,
+      style: { color },
+      strokeWidth: GLYPH_STROKE,
+    })
   );
 }
 
@@ -78,7 +86,8 @@ function loadImage(src: string): Promise<HTMLImageElement> {
  */
 export async function rasterizeAppIcon(
   app: Pick<DesktopApp, 'icon' | 'iconUrl'> & { id?: string },
-  fill: string
+  fill: string,
+  ink = '#ffffff'
 ): Promise<string | undefined> {
   const canvas = document.createElement('canvas');
   canvas.width = ICON_SIZE;
@@ -102,7 +111,7 @@ export async function rasterizeAppIcon(
     return canvas.toDataURL('image/png');
   };
   const svg = (glyph: LucideIcon) => () =>
-    loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(glyphSvg(glyph))}`);
+    loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(glyphSvg(glyph, ink))}`);
   const glyphInset = (ICON_SIZE - GLYPH_SIZE) / 2;
 
   try {
@@ -143,8 +152,8 @@ export async function rasterizeAppIcon(
 /** Icons already drawn, by app, glyph and fill: the table is resent often, icons rarely change. */
 const iconCache = new Map<string, Promise<string | undefined>>();
 
-function iconKey(app: Pick<DesktopApp, 'id' | 'icon' | 'iconUrl'>, fill: string): string {
-  return `${app.id}|${app.icon?.displayName ?? ''}|${app.iconUrl ?? ''}|${fill}`;
+function iconKey(app: Pick<DesktopApp, 'id' | 'icon' | 'iconUrl'>, fill: string, ink: string): string {
+  return `${app.id}|${app.icon?.displayName ?? ''}|${app.iconUrl ?? ''}|${fill}|${ink}`;
 }
 
 /** Each app's identity with its icon, drawn once per app and fill. */
@@ -157,11 +166,14 @@ export async function buildIdentities(
   return Promise.all(
     entries.map(async (entry, i) => {
       const app = apps[i];
-      const fill = entry.accent ?? NEUTRAL_FILL;
-      const key = iconKey(app, fill);
+      const palette = getAppAccent(entry.appId, entry.accent);
+      // An unbranded tile uses theme variables in the DOM. Canvas needs literal colours.
+      const fill = palette.hue ? palette.bg : NEUTRAL_FILL;
+      const ink = palette.hue ? palette.iconColor : '#ffffff';
+      const key = iconKey(app, fill, ink);
       let icon = iconCache.get(key);
       if (!icon) {
-        icon = rasterize(app, fill).then(
+        icon = rasterize(app, fill, ink).then(
           (url) => {
             if (!url) iconCache.delete(key);
             return url;

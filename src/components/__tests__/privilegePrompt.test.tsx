@@ -299,7 +299,7 @@ describe('PrivilegePromptDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => {
       const err = document.body.querySelector('[data-privilege-error]');
-      expect(err?.textContent).toContain("Couldn't close the prompt");
+      expect(err?.textContent).toContain("Could not close the prompt");
     });
     expect(onDismiss).not.toHaveBeenCalled();
     expect((screen.getByRole('button', { name: 'Cancel' }) as HTMLButtonElement).disabled).toBe(false);
@@ -452,6 +452,18 @@ describe('PrivilegePromptDialog actions', () => {
       { package: 'weather' },
       'Install software',
       'Files wants to install weather.',
+    ],
+    [
+      'system.update',
+      { operation: 'download' },
+      'Download Pyxis update',
+      'Files wants to download and prepare a Pyxis update. It takes effect on restart.',
+    ],
+    [
+      'system.update',
+      { operation: 'setChannel', channel: 'beta' },
+      'Change update channel',
+      'Files wants to change the Pyxis update channel to beta.',
     ],
     ['package.remove', { package: 'notes' }, 'Remove software', 'Files wants to remove notes.'],
     [

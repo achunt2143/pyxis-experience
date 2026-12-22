@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ToolButton } from 'remochi';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bell, X } from 'lucide-react';
 import {
@@ -9,6 +10,7 @@ import {
   asBoolean,
   SETTING_KEYS,
   type NotificationEntry,
+  t,
 } from '@pyxis/app-sdk';
 import { useOverlayRegion } from '../overlay/useOverlayRegion';
 import { useMotion } from '../useMotion';
@@ -53,13 +55,15 @@ export { DASHBOARD_ANCHOR, RAIL_ANCHOR } from './launchBarState';
  */
 export const NotificationToasts: React.FC<{
   reportRegion?: boolean;
+  onVisibility?: (id: string, visible: boolean) => void;
   /** Keep active alerts mounted (pausing timers & hiding visually) while an unrelated overlay like Quick Settings is open. */
   hidden?: boolean;
   /** Clear active toasts when Notification Center itself opens so seen alerts don't pop back up on close. */
   clearOnHidden?: boolean;
-}> = ({ reportRegion = false, hidden = false, clearOnHidden = false }) => {
+}> = ({ reportRegion = false, onVisibility, hidden = false, clearOnHidden = false }) => {
   const [toasts, setToasts] = useState<NotificationEntry[]>([]);
   const dnd = useSetting(SETTING_KEYS.dnd, false, asBoolean);
+  const visualAlerts = useSetting(SETTING_KEYS.visualAlerts, false, asBoolean);
   const rail = useLaunchBarPosition() === 'left';
   const anchor = notificationAnchor(rail);
   const stackRef = useRef<HTMLDivElement>(null);
@@ -88,7 +92,7 @@ export const NotificationToasts: React.FC<{
     const offShown = onNotificationShown((notification) => {
       if (clearOnHiddenRef.current) return;
       if (dndRef.current && notification.urgency !== 'critical') return;
-      setToasts((prev) => [notification, ...prev].slice(0, MAX_TOASTS));
+      setToasts((prev) => [notification, ...prev.filter(t => t.id !== notification.id)].slice(0, MAX_TOASTS));
     });
     const offClosed = onNotificationClosed((id) =>
       setToasts((prev) => prev.filter((toast) => toast.id !== id))
@@ -133,7 +137,7 @@ export const NotificationToasts: React.FC<{
     >
       <AnimatePresence initial={false}>
         {toasts.map((toast) => (
-          <Toast key={toast.id} notification={toast} onHide={hide} rail={rail} hidden={hidden} />
+          <Toast key={toast.id} onVisibility={onVisibility} notification={toast} onHide={hide} visualAlerts={visualAlerts} rail={rail} hidden={hidden} />
         ))}
       </AnimatePresence>
     </div>
@@ -142,14 +146,24 @@ export const NotificationToasts: React.FC<{
 
 const Toast: React.FC<{
   notification: NotificationEntry;
+  onVisibility?: (id: string, visible: boolean) => void;
   onHide: (id: string) => void;
+  visualAlerts: boolean;
   rail: boolean;
   hidden: boolean;
-}> = ({ notification, onHide, rail, hidden }) => {
-  const { tr, to } = useMotion();
+}> = ({ notification, onVisibility, onHide, visualAlerts, rail, hidden }) => {
+  const { tr, to, mode } = useMotion();
   const appName = useAppName(notification.appId);
   const critical = notification.urgency === 'critical';
   const { id, timeout } = notification;
+
+  // AnimatePresence keeps this child mounted until its exit finishes.
+  // Release the dashboard slot only once the toast has actually gone.
+  useLayoutEffect(() => {
+    if (!onVisibility || hidden) return;
+    onVisibility(id, true);
+    return () => onVisibility(id, false);
+  }, [id, hidden, onVisibility]);
 
   // A timeout of 0 (and every critical notification) means stay until
   // dismissed. The store already caps the rest at 60 s. `onHide` is stable
@@ -163,7 +177,7 @@ const Toast: React.FC<{
 
   return (
     <motion.div
-      layout
+      layout={mode === 'full'}
       // Rises out of the dashboard, and sinks back into it (slides out of
       // the rail, and back, when the bar is one).
       initial={to({ opacity: 0, ...(rail ? { x: -28 } : { y: 28 }), scale: 0.96 })}
@@ -186,6 +200,10 @@ const Toast: React.FC<{
         background: 'var(--px-material-strong)',
         color: 'var(--px-material-ink)',
         fontFamily: 'var(--px-font-ui)',
+        // Keep the cue still, even at full motion. Critical alerts retain red.
+        borderInlineStart: visualAlerts
+          ? `6px solid var(--px-spinner-${critical ? 'red' : 'blue'})`
+          : undefined,
         boxShadow: critical
           ? '0 14px 34px rgba(0, 0, 0, 0.24), inset 0 0 0 2px var(--px-spinner-red)'
           : '0 14px 34px rgba(0, 0, 0, 0.22), inset 0 0 0 1px color-mix(in srgb, var(--px-material-ink) 10%, transparent)',
@@ -237,9 +255,8 @@ const Toast: React.FC<{
         )}
       </div>
 
-      <button
-        type="button"
-        aria-label="Dismiss notification"
+      <ToolButton size={26}
+        aria-label={t('Dismiss notification')}
         onClick={(event) => {
           event.stopPropagation();
           void dismissNotification(id);
@@ -249,27 +266,11 @@ const Toast: React.FC<{
           position: 'absolute',
           top: 8,
           right: 8,
-          background: 'transparent',
-          border: 'none',
-          cursor: 'pointer',
           color: 'var(--px-material-ink-quiet)',
-          padding: 4,
-          borderRadius: 'var(--px-corner-20)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          opacity: 0.7,
-          transition: 'opacity 0.12s ease',
-        }}
-        onMouseEnter={(e) => {
-          (e.currentTarget as HTMLElement).style.opacity = '1';
-        }}
-        onMouseLeave={(e) => {
-          (e.currentTarget as HTMLElement).style.opacity = '0.7';
         }}
       >
         <X size={13} />
-      </button>
+      </ToolButton>
     </motion.div>
   );
 };

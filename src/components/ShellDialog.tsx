@@ -1,10 +1,12 @@
-import React, { useEffect, useId, useImperativeHandle, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useIsPresent } from 'framer-motion';
-import { Button, Divider } from 'remochi';
+import { Button, DialogSurface } from 'remochi';
 import { useMotion } from '../useMotion';
 import { PANEL_ENTER, PANEL_REST, SCRIM_IN, SCRIM_OUT, TRANSITION } from '../motion';
 import './ShellDialog.css';
+
+const MotionSurface = motion.create(DialogSurface);
 
 export const SHELL_DIALOG_Z_INDEX = 1400;
 
@@ -70,8 +72,6 @@ const PILL_VARIANT: Record<ShellPillKind, 'blue' | 'warning' | 'normal'> = {
  * prompt's and anything else in the overlay that needs a plain button, so the
  * shell's dialogs use the same control as the apps.
  * `kind` picks remochi's variant (primary = blue, destructive = warning).
- * The ref is the rendered `<button>` (remochi's Button takes no ref itself),
- * which is what the dialogs focus.
  */
 export const ShellPill = React.forwardRef<
   HTMLButtonElement,
@@ -80,21 +80,15 @@ export const ShellPill = React.forwardRef<
     type?: 'button' | 'submit' | 'reset';
   }
 >(function ShellPill({ kind = 'secondary', type = 'button', ...rest }, ref) {
-  const hostRef = useRef<HTMLSpanElement>(null);
-  // Read once mounted, when the button exists.
-  useImperativeHandle(ref, () => hostRef.current?.querySelector('button') as HTMLButtonElement, []);
   return (
-    <span ref={hostRef} style={{ display: 'contents' }}>
-      <Button
-        type={PILL_VARIANT[kind]}
-        htmlType={type}
-        data-kind={kind}
-        // The caps' brackets are text, so the button's name would be "(OK)":
-        // a plain label reads as the word alone.
-        aria-label={typeof rest.children === 'string' ? rest.children : undefined}
-        {...rest}
-      />
-    </span>
+    <Button
+      ref={ref}
+      type={PILL_VARIANT[kind]}
+      htmlType={type}
+      data-kind={kind}
+      aria-label={typeof rest.children === 'string' ? rest.children : undefined}
+      {...rest}
+    />
   );
 });
 
@@ -202,41 +196,22 @@ function ShellDialogScrim({
         pointerEvents: isPresent ? 'auto' : 'none',
       }}
     >
-      {/* remochi's dialog card (header, divider, content, actions), inside
-          the shell's own scrim: the scrim is what takes the overlay's clicks
-          and keyboard, which remochi's own Dialog overlay can't. The card is
-          shown by remochi only inside its open overlay (opacity 0
-          otherwise), so the resting pose is set here. */}
-      <motion.div
+      {/* Bloom keeps the modal layer, the shared card owns its anatomy. */}
+      <MotionSurface
         ref={panelRef}
         role={cancelLabel ? 'dialog' : 'alertdialog'}
-        aria-modal="true"
-        aria-labelledby={titleId}
         aria-describedby={children ? bodyId : undefined}
         data-shell-dialog={id ?? ''}
-        className={`mochi-dialog mochi-dialog-small${tone === 'error' ? ' mochi-dialog--error' : ''}`}
+        title={title}
+        titleProps={{ id: titleId, 'data-shell-dialog-title': true }}
+        contentProps={{ id: bodyId, 'data-shell-dialog-body': true, style: { overflowWrap: 'anywhere' } }}
+        size="small"
+        tone={tone === 'error' ? 'error' : 'normal'}
         initial={to(PANEL_ENTER)}
         animate={{ ...to(PANEL_REST), transition: tr(TRANSITION.open) }}
         exit={{ ...to(PANEL_ENTER), transition: tr(TRANSITION.close) }}
-        style={{ opacity: 1, y: 0, scale: 1, width: 400 }}
-      >
-        <div className="mochi-dialog-header">
-          <h2 id={titleId} data-shell-dialog-title className="mochi-dialog-title">
-            {title}
-          </h2>
-        </div>
-        <Divider />
-        {children && (
-          <div
-            id={bodyId}
-            data-shell-dialog-body
-            className="mochi-dialog-content"
-            style={{ overflowWrap: 'anywhere' }}
-          >
-            {children}
-          </div>
-        )}
-        <div className="mochi-dialog-actions">
+        style={{ width: 400 }}
+        actions={<>
           {cancelLabel && (
             <ShellPill ref={safeRef} kind="secondary" data-dialog-action="cancel" onClick={cancel}>
               {cancelLabel}
@@ -250,8 +225,10 @@ function ShellDialogScrim({
           >
             {confirmLabel}
           </ShellPill>
-        </div>
-      </motion.div>
+        </>}
+      >
+        {children}
+      </MotionSurface>
     </motion.div>
   );
 }

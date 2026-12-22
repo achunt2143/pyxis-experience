@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MotionProvider } from '../../MotionProvider';
-import { getAppAccent } from '../../apps/registry';
+import { APP_ACCENTS, getAppAccent } from '../../apps/registry';
 import type { DesktopApp } from '../../hooks/useApps';
 import type { DesktopWindowType } from '../../types';
 import { QuickSettingsMenu } from '../QuickSettingsMenu';
@@ -145,6 +145,20 @@ describe('Theme and Remochi 0.6 consistency across Bloom shell', () => {
     expect(document.documentElement.dataset.motion).toBe('none');
   });
 
+  it('uses a single matte fill across icon sizes without changing the motion hue', () => {
+    for (const [id, accent] of Object.entries(APP_ACCENTS)) {
+      expect(accent.bg, id).toMatch(/^#[0-9a-f]{6}$/);
+      expect(getAppAccent(id, accent.hue?.toUpperCase()), id).toEqual(accent);
+    }
+    render(<><LaunchBar windows={[]} /><AppDrawer isOpen onClose={() => {}} /></>);
+    const files = '[data-app-drop="org.pyxis.files"]';
+    for (const surface of ['[data-launch-bar-apps]', '.px-drawer-app']) {
+      const tile = document.querySelector<HTMLElement>(`${surface} ${files}`);
+      expect(tile?.style.backgroundColor).toBe('rgb(180, 107, 50)');
+      expect(tile?.style.backgroundImage).not.toContain('gradient');
+    }
+  });
+
   it('uses opaque fallback surface tokens for unknown app accents', () => {
     const accent = getAppAccent('non-existent-app');
     expect(accent.bg).toContain('--mochi-panel-bg');
@@ -152,28 +166,19 @@ describe('Theme and Remochi 0.6 consistency across Bloom shell', () => {
     expect(accent.bg).not.toContain('--mochi-surface');
   });
 
-  it('QuickSettingsMenu fixes TileSwitch dark contrast, wraps power actions cleanly, and styles mute in light/dark mode', () => {
+  it('keeps switch and mute contrast and reveals session actions only on demand', () => {
     const qsCss = srcFile('components/QuickSettingsMenu.css');
     expect(qsCss).toContain('--mochi-toggle-knob: #ffffff;');
-    expect(qsCss).toContain('--px-qs-switch-off:');
-    expect(qsCss).toContain("[data-mochi-theme='dark'] .px-qs-tile[data-on='true']");
-    expect(qsCss).toContain(".px-qs-mute[data-muted='true']");
+    expect(qsCss).toContain('--mochi-on-selected-ink: #ffffff;');
+    expect(qsCss).toContain("[data-px-tint='dark'] .px-quick-panel .px-qs-mute[data-muted='true']");
 
     render(<QuickSettingsMenu isOpen={true} onOpenChange={() => {}} />);
-
-    const toggleTrack = document.querySelector<HTMLElement>('.px-qs-tile .mochi-toggle-button');
-    expect(toggleTrack).not.toBeNull();
-    expect(toggleTrack!.style.getPropertyValue('--mochi-toggle-knob')).toBe('#ffffff');
-
-    const powerButtons = document.querySelectorAll<HTMLElement>('.px-qs-power');
-    expect(powerButtons.length).toBe(5);
-    const powerRow = powerButtons[0].parentElement!;
-    expect(powerRow.style.flexWrap).toBe('wrap');
-    expect(powerButtons[0].style.flex).toContain('1 1 auto');
-
-    const muteButton = document.querySelector<HTMLElement>('.px-qs-mute');
-    expect(muteButton).not.toBeNull();
-    expect(muteButton!.hasAttribute('data-muted')).toBe(true);
+    expect(screen.getAllByRole('switch')).toHaveLength(2);
+    expect(document.querySelector('.px-qs-mute[data-muted]')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Restart' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Power' }));
+    const options = screen.getByRole('group', { name: 'Power options' });
+    expect(options.querySelectorAll('button')).toHaveLength(4);
   });
 
   it('CardOverview delegates close hover contrast and status pill readability to CardOverview.css', () => {

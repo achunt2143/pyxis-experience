@@ -82,12 +82,16 @@ export function dashboardChips(
   notifications: readonly NotificationEntry[],
   seen: ReadonlySet<string>,
   dnd: boolean
-): NotificationEntry[] {
-  return notifications
-    .filter((n) => !seen.has(n.id))
-    .filter((n) => !dnd || n.urgency === 'critical')
-    .sort((a, b) => b.timestamp - a.timestamp)
-    .slice(0, DASHBOARD_CHIPS);
+): Array<NotificationEntry & { unreadCount: number }> {
+  const sources = new Map<string, NotificationEntry & { unreadCount: number }>();
+  for (const n of notifications) {
+    if (seen.has(n.id) || (dnd && n.urgency !== 'critical')) continue;
+    const key = n.appId || '';
+    const previous = sources.get(key);
+    const newest = previous && previous.timestamp > n.timestamp ? previous : n;
+    sources.set(key, { ...newest, unreadCount: (previous?.unreadCount ?? 0) + 1 });
+  }
+  return [...sources.values()].sort((a, b) => b.timestamp - a.timestamp).slice(0, DASHBOARD_CHIPS);
 }
 
 /**

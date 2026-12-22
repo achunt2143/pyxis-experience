@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowBigUpDash, Battery, BatteryCharging, BatteryLow, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react';
-import { Button } from 'remochi';
+import { Avatar, TileButton, Button } from 'remochi';
 import {
   DEFAULT_WALLPAPER_ID,
   DynamicWallpaper,
@@ -23,10 +23,10 @@ import {
   useNetworkStatus,
   useOutputVolume,
   useSetting,
-  waterdrop,
   type Account,
   type NotificationEntry,
   type SessionState,
+  t,
 } from '@pyxis/app-sdk';
 import { AppDropIcon } from '../components/AppDropIcon';
 import { useAppName } from '../hooks/useAppName';
@@ -485,11 +485,11 @@ export const LockScreen: React.FC<LockScreenProps> = ({ session, notifications, 
   const wrong = phase === 'wrong';
   const message =
     phase === 'wait' && model.retryAtMs !== null
-      ? `Try again in ${formatWait(waitSecondsLeft(model.retryAtMs, shownNow))}`
+      ? t('Try again in {time}', { time: formatWait(waitSecondsLeft(model.retryAtMs, shownNow)) })
       : model.notQuite
-        ? 'Wrong password'
+        ? t('Wrong password')
         : model.unconfirmed
-          ? "Couldn't unlock"
+          ? t('Could not unlock')
           : '';
 
   const submit = () => send({ type: 'key', key: 'Enter', now: Date.now() });
@@ -544,15 +544,15 @@ export const LockScreen: React.FC<LockScreenProps> = ({ session, notifications, 
         <div className="lock-orb" aria-hidden="true" />
         {name === 'no-password' ? (
           <>
-            <div>Press Enter</div>
+            <div>{t('Press Enter')}</div>
             {model.unconfirmed ? (
               <div className="lock-hint-sub lock-hint-warn" role="status" aria-live="polite" data-lock-message="">
-                Couldn&apos;t unlock
+                {t('Could not unlock')}
               </div>
             ) : null}
           </>
         ) : (
-          <div>Just type</div>
+          <div>{t('Just type')}</div>
         )}
       </div>
 
@@ -567,9 +567,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ session, notifications, 
                 return (
                   <div key={acct.user} className="lock-user" data-lock-user={acct.user} data-selected="true">
                     <div className="lock-halo" data-waiting={waiting ? 'true' : 'false'}>
-                      <div className="lock-avatar" style={{ borderRadius: waterdrop(108) }}>
-                        {acctInitial}
-                      </div>
+                      <Avatar className="lock-avatar" size={108} initials={acctInitial} style={{ fontSize: 108 / 2 }} />
                       {waiting && <WaitRing fraction={waitLeft} />}
                     </div>
                     <div className="lock-name" title={acctName}>{acctName}</div>
@@ -577,9 +575,8 @@ export const LockScreen: React.FC<LockScreenProps> = ({ session, notifications, 
                 );
               }
               return (
-                <button
+                <TileButton
                   key={acct.user}
-                  type="button"
                   tabIndex={-1}
                   className="lock-user"
                   data-lock-user={acct.user}
@@ -588,20 +585,16 @@ export const LockScreen: React.FC<LockScreenProps> = ({ session, notifications, 
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={() => selectAccount(acct)}
                 >
-                  <div className="lock-avatar lock-avatar-peer" style={{ borderRadius: waterdrop(56) }}>
-                    {acctInitial}
-                  </div>
+                  <Avatar className="lock-avatar lock-avatar-peer" size={56} initials={acctInitial} style={{ fontSize: 56 / 2 }} />
                   <span title={acctName}>{acctName}</span>
-                </button>
+                </TileButton>
               );
             })}
           </div>
         ) : (
           <>
             <div className="lock-halo" data-waiting={waiting ? 'true' : 'false'}>
-              <div className="lock-avatar" style={{ borderRadius: waterdrop(108) }}>
-                {initial}
-              </div>
+              <Avatar className="lock-avatar" size={108} initials={initial} style={{ fontSize: 108 / 2 }} />
               {waiting && <WaitRing fraction={waitLeft} />}
             </div>
             <div className="lock-name" title={displayName}>{displayName}</div>
@@ -614,9 +607,9 @@ export const LockScreen: React.FC<LockScreenProps> = ({ session, notifications, 
           data-wrong={wrong ? 'true' : 'false'}
           data-busy={phase === 'verify' ? 'true' : 'false'}
           role="group"
-          aria-label="Password"
+          aria-label={t('Password')}
         >
-          {chars.length === 0 && <span className="lock-ph">Password</span>}
+          {chars.length === 0 && <span className="lock-ph">{t('Password')}</span>}
           {chars.slice(firstDot).map((_, i) => (
             <i key={firstDot + i} className="lock-dot" data-bad={wrong ? 'true' : undefined} />
           ))}
@@ -631,12 +624,12 @@ export const LockScreen: React.FC<LockScreenProps> = ({ session, notifications, 
           htmlType="button"
           className="lock-login"
           data-busy={phase === 'verify' ? 'true' : 'false'}
-          aria-label={phase === 'verify' ? 'Checking' : 'Login'}
+          aria-label={phase === 'verify' ? t('Checking') : t('Login')}
           disabled={phase === 'verify' || waiting}
           tabIndex={-1}
           onClick={submit}
         >
-          Login
+          {t('Login')}
         </Button>
         <div className="lock-msg" role="status" aria-live="polite" data-lock-message={fieldOn ? '' : undefined}>
           {message}
@@ -644,15 +637,13 @@ export const LockScreen: React.FC<LockScreenProps> = ({ session, notifications, 
         {capsLock && interactive && (
           <div className="lock-caps" role="status" aria-live="polite" data-lock-caps="">
             <ArrowBigUpDash size={14} aria-hidden="true" />
-            <span>Caps Lock is on</span>
+            <span>{t('Caps Lock is on')}</span>
           </div>
         )}
       </div>
 
       <div className="lock-mini" aria-hidden={fieldOn || ambient}>
-        <div className="lock-avatar lock-avatar-mini" style={{ borderRadius: waterdrop(30) }}>
-          {initial}
-        </div>
+        <Avatar className="lock-avatar lock-avatar-mini" size={30} initials={initial} style={{ fontSize: 30 / 2 }} />
         <span className="lock-mini-name">{displayName}</span>
       </div>
 
@@ -775,7 +766,7 @@ const LockNotes: React.FC<{
           </div>
         ))}
         {notifications.length > shown.length && (
-          <div className="lock-more">+{notifications.length - shown.length} more</div>
+          <div className="lock-more">{t('+{count} more', { count: notifications.length - shown.length })}</div>
         )}
       </div>
     );
@@ -786,7 +777,7 @@ const LockNotes: React.FC<{
       {groups.slice(0, MAX_COUNT_CHIPS).map((g) => (
         <CountChip key={g.appId} appId={g.appId || null} count={g.list.length} critical={g.list.some((n) => n.urgency === 'critical')} />
       ))}
-      {groups.length > MAX_COUNT_CHIPS && <div className="lock-more">+{groups.length - MAX_COUNT_CHIPS} more</div>}
+      {groups.length > MAX_COUNT_CHIPS && <div className="lock-more">{t('+{count} more', { count: groups.length - MAX_COUNT_CHIPS })}</div>}
     </div>
   );
 };
@@ -797,7 +788,7 @@ const CountChip: React.FC<{ appId: string | null; count: number; critical: boole
     <div className="lock-chip lock-glass" data-lock-note={appId ?? 'system'} data-count={count}>
       <AppDropIcon appId={appId} size={28} critical={critical} />
       <span>
-        <b>{name}</b> <i>{count} new</i>
+        <b>{name}</b> <i>{t('{count} new', { count })}</i>
       </span>
     </div>
   );

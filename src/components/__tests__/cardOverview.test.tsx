@@ -195,15 +195,47 @@ describe('CardOverview UX, accent propagation, focus and dead zones', () => {
     expect(track.style.maxWidth).toBe('');
   });
 
-  it('supports initial focus, Tab focus trap, focus restoration, scrollIntoView, and never hijacks Enter on buttons', () => {
+  it('routes vertical mouse wheels to overflowing cards and leaves zoom and horizontal gestures alone', () => {
+    render(<MotionProvider>
+      <CardOverview isOpen onClose={vi.fn()} onSelectWindow={vi.fn()} onCloseWindow={vi.fn()}
+        windows={[makeWin('1', 'weather', 'Weather'), makeWin('2', 'files', 'Files')]} />
+    </MotionProvider>);
+    const row = document.querySelector<HTMLElement>('[data-overview-carousel]')!;
+    Object.defineProperties(row, { clientWidth: { value: 320 }, scrollWidth: { value: 620 } });
+    row.scrollLeft = 0;
+    fireEvent.wheel(row, { deltaY: 60 });
+    expect(row.scrollLeft).toBe(60);
+    fireEvent.wheel(row, { deltaY: 60, ctrlKey: true });
+    fireEvent.wheel(row, { deltaX: 80, deltaY: 6 });
+    expect(row.scrollLeft).toBe(60);
+    fireEvent.wheel(row, { deltaY: -1, deltaMode: 1 });
+    expect(row.scrollLeft).toBe(28);
+  });
+
+  it('keeps keyboard selection on the same window when an earlier card closes', () => {
+    const windows = [makeWin('1', 'weather', 'Weather'), makeWin('2', 'files', 'Files'), makeWin('3', 'files', 'Inbox')];
+    const draw = (list: DesktopWindowType[]) => <MotionProvider>
+      <CardOverview isOpen onClose={vi.fn()} onSelectWindow={vi.fn()} onCloseWindow={vi.fn()} windows={list} />
+    </MotionProvider>;
+    const view = render(draw(windows));
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    view.rerender(draw(windows.slice(1)));
+    const selected = screen.getByRole('button', { name: 'Switch to Files' });
+    expect(document.activeElement).toBe(selected);
+    expect(selected.getAttribute('aria-current')).toBe('true');
+    fireEvent.keyDown(window, { key: 'End' });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Switch to Inbox' }));
+    fireEvent.keyDown(window, { key: 'Home' });
+    expect(document.activeElement).toBe(selected);
+  });
+
+  it('supports initial focus, Tab focus trap, focus restoration, stable scrolling, and never hijacks Enter on buttons', () => {
     const trigger = document.createElement('button');
     trigger.textContent = 'Trigger';
     document.body.appendChild(trigger);
     trigger.focus();
     expect(document.activeElement).toBe(trigger);
 
-    const scrollSpy = vi.fn();
-    Element.prototype.scrollIntoView = scrollSpy;
 
     const onClose = vi.fn();
     const onSelectWindow = vi.fn();
@@ -230,15 +262,19 @@ describe('CardOverview UX, accent propagation, focus and dead zones', () => {
       expect(btn.querySelector('button')).toBeNull();
     }
 
-    // scrollIntoView runs in Overview mode with nearest/nearest
-    expect(scrollSpy).toHaveBeenCalledWith({ inline: 'nearest', block: 'nearest' });
+    // Measure untransformed destinations, even during window flights.
+    const row = document.querySelector<HTMLElement>('[data-overview-carousel]')!;
+    Object.defineProperties(row, { clientWidth: { value: 320 }, scrollWidth: { value: 620 } });
+    Object.defineProperties(cardButtons[1].parentElement!.parentElement!, {
+      offsetLeft: { value: 350 }, offsetWidth: { value: 250 },
+    });
 
     // ArrowRight moves selection and focus to card 2 and scrolls it into view
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     });
     expect(document.activeElement).toBe(cardButtons[1]);
-    expect(scrollSpy).toHaveBeenLastCalledWith({ inline: 'nearest', block: 'nearest' });
+    expect(row.scrollLeft).toBeGreaterThan(0);
 
     // Tab wraps cleanly inside the dialog (Close All -> Exit -> Card 1 -> Card 1 X -> Card 2 -> Card 2 X -> Close All)
     const closeAllBtn = screen.getByRole('button', { name: /Close All/i });

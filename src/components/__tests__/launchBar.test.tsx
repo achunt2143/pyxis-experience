@@ -199,11 +199,20 @@ describe('the launch bar keeps the overlay contracts', () => {
     expect(targets.every((t) => t.width === 40 && t.height === 40)).toBe(true);
   });
 
+  it('scrolls crowded dock icons by wheel without moving the whole bar', () => {
+    const { container } = render(<LaunchBar windows={[]} />);
+    const row = container.querySelector<HTMLElement>('[data-launch-bar-apps]')!;
+    Object.defineProperties(row, { clientWidth: { value: 180 }, scrollWidth: { value: 240 } });
+    fireEvent.wheel(row, { deltaY: 52 });
+    expect(row.scrollLeft).toBe(52);
+    expect(row.parentElement!.scrollLeft).toBe(0);
+  });
+
   it('centres its apps by layout, never by a transform offsetLeft cannot see', () => {
     const source = readFileSync(resolve(__dirname, '../LaunchBar.tsx'), 'utf8');
     // Equal flexible ends either side of the middle, which shrinks (and scrolls) when crowded.
     expect(source).toMatch(
-      /gridTemplateColumns: 'minmax\(max-content, 1fr\) minmax\(0, auto\) minmax\(max-content, 1fr\)'/
+      /gridTemplateColumns: 'minmax\(90px, 1fr\) minmax\(0, auto\) minmax\(90px, 1fr\)'/
     );
     expect(source).not.toMatch(/translateX\(-50%\)/);
   });
@@ -225,7 +234,7 @@ describe('the launch bar keeps the overlay contracts', () => {
 
 describe('the notification dashboard', () => {
   it('chips are the newest unread ones, at most two', () => {
-    const list = [notification('a', 1), notification('b', 3), notification('c', 2)];
+    const list = [notification('a', 1), notification('b', 3, { appId: 'notes' }), notification('c', 2, { appId: 'files' })];
     expect(dashboardChips(list, new Set(), false).map((n) => n.id)).toEqual(['b', 'c']);
     expect(DASHBOARD_CHIPS).toBe(2);
     expect(dashboardChips(list, new Set(['b']), false).map((n) => n.id)).toEqual(['c', 'a']);
@@ -239,7 +248,7 @@ describe('the notification dashboard', () => {
   it('draws chips and the count, and either opens the centre', () => {
     fake.apps = [app('tasks')];
     const onToggleCentre = vi.fn();
-    const list = [notification('a', 1), notification('b', 2), notification('c', 3)];
+    const list = [notification('a', 1, { appId: 'notes' }), notification('b', 2, { appId: 'files' }), notification('c', 3)];
     const { container } = render(
       <NotificationDashboard notifications={list} centreOpen={false} onToggleCentre={onToggleCentre} />
     );
@@ -255,6 +264,17 @@ describe('the notification dashboard', () => {
     fireEvent.click(chips[1]);
     fireEvent.click(count);
     expect(onToggleCentre).toHaveBeenCalledTimes(2);
+  });
+
+  it('groups unread messages by source and hands the title over only after the toast exits', () => {
+    const list = [notification('old', 1), notification('new', 2)];
+    const props = { notifications: list, centreOpen: false, onToggleCentre: () => {} };
+    const view = render(<NotificationDashboard {...props} toastIds={new Set(['new'])} />);
+    expect(view.container.querySelector('[data-dashboard-chip]')).toBeNull();
+    expect(view.container.querySelector('[data-dashboard-count]')?.textContent).toBe('2');
+    view.rerender(<NotificationDashboard {...props} />);
+    expect(view.container.querySelectorAll('[data-dashboard-chip]')).toHaveLength(1);
+    expect(view.container.querySelector('[data-dashboard-chip]')?.textContent).toContain('Title new +1');
   });
 
   it('caps the count at 9+, and shows nothing with no notifications', async () => {
@@ -478,7 +498,7 @@ describe('the launch bar as a rail down the left (pyxis.launchBar.position = lef
   it('the dashboard on the rail is the count alone, with no chips', () => {
     fake.position = 'left';
     const { container } = render(
-      <LaunchBar windows={[]} dashboard={dashboard([notification('a', 1), notification('b', 2), notification('c', 3)])} />
+      <LaunchBar windows={[]} dashboard={dashboard([notification('a', 1, { appId: 'notes' }), notification('b', 2, { appId: 'files' }), notification('c', 3)])} />
     );
     expect(container.querySelector('[data-dashboard-chip]')).toBeNull();
     expect(container.querySelector<HTMLElement>('[data-dashboard]')?.dataset.dashboard).toBe('rail');

@@ -1,10 +1,10 @@
+import { FilterButton, Input, TileButton, ToolButton } from 'remochi';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, Package, AlertTriangle } from 'lucide-react';
-import { useAppHost, waterdrop } from '@pyxis/app-sdk';
-import { getAppAccent } from '../apps/registry';
+import { Search, X, Package, AlertTriangle } from 'lucide-react';
+import { useAppHost, t } from '@pyxis/app-sdk';
 import { useApps, type DesktopApp } from '../hooks/useApps';
-import { AppIcon } from './AppIcon';
+import { AppTile } from './AppDropIcon';
 import { ShellPill } from './ShellDialog';
 import { useMotion } from '../useMotion';
 import { PANEL_ENTER, PANEL_REST, SCRIM_IN, SCRIM_OUT, TRANSITION } from '../motion';
@@ -15,6 +15,8 @@ import {
   useLaunchBarPosition,
 } from './launchBarState';
 import './AppDrawer.css';
+
+const MotionTileButton = motion.create(TileButton);
 
 export interface AppDrawerProps {
   isOpen: boolean;
@@ -114,10 +116,10 @@ const AppDrawerContent: React.FC<AppDrawerContentProps> = ({
 
   const categoryItems: { content: string; value: CategoryFilter }[] = useMemo(
     () => [
-      { content: 'All', value: 'all' },
-      { content: 'PIM', value: 'pim' },
-      { content: 'Utilities', value: 'utility' },
-      { content: 'System', value: 'system' },
+      { content: t('All'), value: 'all' },
+      { content: t('Personal'), value: 'pim' },
+      { content: t('Utilities'), value: 'utility' },
+      { content: t('System'), value: 'system' },
     ],
     []
   );
@@ -134,6 +136,7 @@ const AppDrawerContent: React.FC<AppDrawerContentProps> = ({
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
@@ -206,7 +209,8 @@ const AppDrawerContent: React.FC<AppDrawerContentProps> = ({
 
       if (filteredApps.length === 0) return;
 
-      const columns = 4;
+      const grid = appRefs.current[0]?.parentElement;
+      const columns = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 4;
       if (e.key === 'ArrowRight') {
         e.preventDefault();
         moveSelection((safeSelectedIndex + 1) % filteredApps.length, !inSearchInput);
@@ -264,7 +268,7 @@ const AppDrawerContent: React.FC<AppDrawerContentProps> = ({
       {/* Header: Title bar & Search input */}
       <div
         style={{
-          padding: '20px 22px 14px 22px',
+          padding: '20px 22px 0',
           display: 'flex',
           flexDirection: 'column',
           gap: 12,
@@ -282,64 +286,51 @@ const AppDrawerContent: React.FC<AppDrawerContentProps> = ({
             id={headingId}
             data-drawer-heading
             className="px-display"
-            style={{ margin: 0, fontSize: 22, letterSpacing: '0.2em', lineHeight: 1.2 }}
+            style={{ margin: 0, fontSize: 21, letterSpacing: '0.14em', lineHeight: 1.2 }}
           >
-            Applications
+            {t('Applications')}
           </h2>
 
-          <button
-            type="button"
+          <ToolButton size={28}
             onClick={onClose}
-            title="Close launcher (Esc)"
-            aria-label="Close launcher"
-            style={{
-              background: 'transparent',
-              border: 'none',
-              cursor: 'pointer',
-              width: 28,
-              height: 28,
-              padding: 0,
-              borderRadius: waterdrop(28),
-              color: 'var(--px-material-ink-quiet)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+            title={t('Close launcher (Esc)')}
+            aria-label={t('Close launcher')}
+            style={{ color: 'var(--px-material-ink-quiet)' }}
           >
             <X size={16} />
-          </button>
+          </ToolButton>
         </div>
 
-        {/* Search pill */}
-        <input
-          ref={searchInputRef}
-          type="search"
-          className="px-drawer-search"
-          placeholder="Search apps"
-          aria-label="Search applications"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setSelectedIndex(0);
-          }}
-          autoFocus
-        />
+        <div className="px-drawer-field">
+          <Search size={16} aria-hidden="true" />
+          <Input
+            ref={searchInputRef}
+            type="search"
+            className="px-drawer-search"
+            placeholder={t('Search apps')}
+            aria-label={t('Search applications')}
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setSelectedIndex(0);
+            }}
+          />
+        </div>
 
         {/* Category tabs */}
         <div
           role="tablist"
-          aria-label="Application categories"
-          style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 2 }}
+          aria-label={t('Application categories')}
+          className="px-drawer-tabs"
         >
           {categoryItems.map((item, idx) => (
-            <button
+            <FilterButton appearance="line"
               key={item.value}
               ref={(el) => {
                 tabRefs.current[idx] = el;
               }}
-              type="button"
               role="tab"
-              aria-selected={category === item.value}
+              active={category === item.value}
               className="px-drawer-chip"
               onClick={() => {
                 setCategory(item.value);
@@ -347,7 +338,7 @@ const AppDrawerContent: React.FC<AppDrawerContentProps> = ({
               }}
             >
               {item.content}
-            </button>
+            </FilterButton>
           ))}
         </div>
       </div>
@@ -357,8 +348,9 @@ const AppDrawerContent: React.FC<AppDrawerContentProps> = ({
         style={{
           flex: 1,
           overflowY: 'auto',
-          padding: '18px 16px',
-          minHeight: 160,
+          padding: '14px 16px 18px',
+          containerType: 'inline-size',
+          minHeight: 0,
         }}
       >
         {filteredApps.length === 0 ? (
@@ -385,122 +377,83 @@ const AppDrawerContent: React.FC<AppDrawerContentProps> = ({
             )}
             <div style={{ fontSize: '0.86rem', fontWeight: 500 }}>
               {error
-                ? "Couldn't load apps"
+                ? t('Could not load apps')
                 : loading
-                  ? 'Loading…'
-                  : 'No apps'}
+                  ? t('Loading…')
+                  : t('No apps')}
             </div>
             {error && <div style={{ fontSize: '0.75rem', opacity: 0.7 }}>{error}</div>}
             {!error && !loading && search && (
               <div style={{ marginTop: 8 }}>
                 <ShellPill kind="secondary" onClick={() => setSearch('')}>
-                  Clear
+                  {t('Clear')}
                 </ShellPill>
               </div>
             )}
           </div>
         ) : (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-              gap: '18px 8px',
-            }}
-          >
+          <div className="px-drawer-grid">
             {filteredApps.map((app, index) => {
               const isSelected = index === safeSelectedIndex;
-              const accent = getAppAccent(app.id, app.accent);
               const lifecycleState = stateForApp(app.id);
               const isRunning =
                 lifecycleState === 'running' || lifecycleState === 'starting';
 
               return (
-                <motion.button
+                <MotionTileButton
                   key={app.id}
                   ref={(el) => {
                     appRefs.current[index] = el;
                   }}
-                  type="button"
-                  className="px-drawer-app"
+                      className="px-drawer-app"
+                  data-selected={isSelected}
                   onClick={() => handleLaunch(app)}
                   onFocus={() => setSelectedIndex(index)}
                   onMouseEnter={() => setSelectedIndex(index)}
-                  whileHover={to({ scale: 1.05 })}
                   whileTap={to({ scale: 0.94 })}
                   style={{
-                    background: isSelected
-                      ? 'color-mix(in srgb, var(--px-material-ink) 7%, transparent)'
-                      : 'transparent',
-                    border: isSelected
-                      ? '1px solid color-mix(in srgb, var(--px-material-ink) 16%, transparent)'
-                      : '1px solid transparent',
                     borderRadius: 'var(--px-corner)',
                     padding: '10px 4px 8px 4px',
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
-                    justifyContent: 'center',
+                    justifyContent: 'flex-start',
                     cursor: 'pointer',
                     transition: 'background 0.15s ease, border-color 0.15s ease',
                   }}
                 >
-                  {/* Waterdrop Shaped Icon Tile */}
-                  <div
-                    style={{
-                      width: 56,
-                      height: 56,
-                      borderRadius: waterdrop(56),
-                      background: accent.bg,
-                      border: `1.5px solid ${accent.border}`,
-                      boxShadow: `0 4px 12px ${accent.shadow}`,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      position: 'relative',
-                      color: accent.iconColor,
-                      flexShrink: 0,
-                    }}
-                  >
-                    <AppIcon app={app} size={26} />
-
-                    {/* Running Indicator Dot at the sharp top-right corner */}
+                  <AppTile app={app} size={56}>
                     {isRunning && (
-                      <div
-                        title={`${app.name} is running`}
-                        style={{
-                          position: 'absolute',
-                          top: 2,
-                          right: 2,
-                          width: 8,
-                          height: 8,
-                          borderRadius: '50%',
-                          background:
-                            lifecycleState === 'starting' ? '#FFB74D' : '#4CAF50',
-                          border: '1.5px solid white',
-                          boxShadow: '0 0 6px rgba(76, 175, 80, 0.8)',
-                        }}
-                      />
+                      <span title={t('{name} is running', { name: app.name })} style={{
+                        position: 'absolute', top: -2, right: -2, width: 9, height: 9,
+                        borderRadius: '50%', border: '1.5px solid var(--px-material-strong)',
+                        background: lifecycleState === 'starting' ? 'var(--px-spinner-yellow)' : 'var(--px-spinner-blue)',
+                      }} />
                     )}
-                  </div>
+                  </AppTile>
 
                   {/* App Title */}
                   <div
                     style={{
-                      marginTop: 6,
-                      fontSize: 12.5,
+                      marginTop: 9,
+                      fontSize: 14,
                       color: 'var(--px-material-ink)',
                       textAlign: 'center',
                       width: '100%',
                       overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
+                      overflowWrap: 'anywhere',
+                      display: '-webkit-box',
+                      WebkitBoxOrient: 'vertical',
+                      WebkitLineClamp: 2,
+                      lineHeight: 1.25,
                       padding: '0 4px',
                     }}
                     title={app.name}
                   >
                     {app.name}
                   </div>
-                </motion.button>
+                  {app.originLabel && <span className="px-app-source">{app.originLabel}</span>}
+                </MotionTileButton>
               );
             })}
           </div>

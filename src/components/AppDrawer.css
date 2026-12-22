@@ -1,67 +1,73 @@
-/* The app drawer's search pill and category chips, in the identity's type
-   (geckos/docs/internal/pyxis-visual-identity-plan.md, lane C). */
-.px-drawer-search {
-  width: 100%;
-  height: 34px;
+.px-drawer-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.px-drawer-field svg {
+  position: absolute;
+  left: 14px;
+  color: var(--px-material-ink-quiet);
+  pointer-events: none;
+}
+.px-drawer-field .px-drawer-search {
   margin: 0;
-  padding: 0 14px;
-  border-radius: 17px;
-  border: 1.5px solid color-mix(in srgb, var(--px-material-ink) 22%, transparent);
-  background: color-mix(in srgb, var(--px-material-ink) 4%, transparent);
+  width: 100%;
+  height: 38px;
+  padding: 0 14px 0 39px;
+  border-radius: 19px;
+  border: 1px solid color-mix(in srgb, var(--px-material-ink) 19%, transparent);
+  background: color-mix(in srgb, var(--px-material-ink) 3%, transparent);
   color: var(--px-material-ink);
-  font-family: var(--px-font-ui);
-  font-weight: var(--px-font-ui-weight);
-  font-size: 15px;
-  outline: none;
+  font: 15px var(--px-font-ui);
   transition: border-color 0.15s ease;
 }
-
-.px-drawer-search::placeholder {
-  font-style: italic;
-  color: var(--px-material-ink-quiet);
+.px-drawer-field .px-drawer-search::placeholder { font-style: italic; color: var(--px-material-ink-quiet); }
+.px-drawer-field .px-drawer-search:focus {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--color-primary);
 }
-
-.px-drawer-search:focus {
-  border-color: color-mix(in srgb, var(--color-primary, #21808d) 70%, transparent);
+.px-drawer-tabs {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
 }
-
-.px-drawer-chip {
-  height: 26px;
-  padding: 0 12px;
-  border-radius: 13px;
-  border: 1px solid color-mix(in srgb, var(--px-material-ink) 16%, transparent);
-  background: transparent;
-  color: var(--px-material-ink);
-  font-family: var(--px-font-ui);
-  font-weight: var(--px-font-ui-weight);
-  font-size: 13px;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+.px-drawer-tabs .px-drawer-chip.mochi-filter {
+  --mochi-panel-text-muted: var(--px-material-ink-quiet);
+  --mochi-text: var(--px-material-ink);
+  --mochi-primary: var(--color-primary);
+  min-width: 42px;
+  padding-inline: clamp(3px, 1.6vw, 14px);
+  font-size: 14px;
 }
-
-.px-drawer-chip:hover {
-  background: color-mix(in srgb, var(--px-material-ink) 6%, transparent);
+.px-drawer-app:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
 }
-
+.px-drawer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px 6px;
+}
+@container (width < 348px) {
+  .px-drawer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (width < 252px) {
+  .px-drawer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .px-drawer-app {
   min-width: 0;
+  font-family: inherit;
+  border: 1px solid transparent;
+  background: none;
 }
-
-.px-drawer-chip:focus-visible,
-.px-drawer-app:focus-visible {
-  outline: 2px solid var(--color-primary, #4a8bc2);
-  outline-offset: 2px;
+.px-drawer-app[data-selected=true] {
+  border-color: color-mix(in srgb, var(--color-primary) 55%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 9%, transparent);
 }
-
-.px-drawer-chip[aria-selected='true'] {
-  border-color: color-mix(in srgb, var(--color-primary, #21808d) 55%, #10132a);
-  color: color-mix(in srgb, var(--color-primary, #21808d) 55%, #10132a);
-  background: color-mix(in srgb, var(--color-primary, #21808d) 12%, transparent);
-}
-
-[data-px-tint='dark'] .px-drawer-chip[aria-selected='true'],
-[data-mochi-theme='dark']:not([data-px-tint]) .px-drawer-chip[aria-selected='true'] {
-  border-color: color-mix(in srgb, var(--color-primary, #5ab8f5) 82%, #ffffff);
-  color: color-mix(in srgb, var(--color-primary, #5ab8f5) 82%, #ffffff);
-  background: color-mix(in srgb, var(--color-primary, #5ab8f5) 18%, transparent);
+.px-drawer-app[data-selected=true]:focus-visible { border-color: transparent; }
+.px-app-source { font-size: 12px; line-height: 1.4; color: var(--px-material-ink-quiet); }
+[data-px-tint='dark'] .px-drawer-chip[aria-selected='true'] {
+  border-color: color-mix(in srgb, var(--color-primary) 80%, white);
 }

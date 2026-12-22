@@ -1,15 +1,10 @@
+import { TILE_FILLS } from '@pyxis/app-sdk/marks';
+import type { LucideIcon } from 'lucide-react';
 import {
-  Terminal,
-  Folder,
-  Settings,
-  StickyNote,
-  Users,
-  CheckSquare,
-  Package,
-  HardDriveDownload,
-  type LucideIcon,
-} from 'lucide-react';
-import { getAppIcon } from '@pyxis/app-sdk';
+  TerminalGlyph, FilesGlyph, SettingsGlyph, NotesGlyph,
+  ContactsGlyph, TasksGlyph, InstallerGlyph, SetupGlyph,
+} from '@pyxis/app-sdk/glyphs';
+import { getAppIcon, t } from '@pyxis/app-sdk';
 import { VelaIcon } from '../components/VelaIcon';
 
 /**
@@ -18,7 +13,7 @@ import { VelaIcon } from '../components/VelaIcon';
  * **This is no longer the app list.** Nova's registry is the source of truth
  * for which apps exist (`nova.List`, via `useApps()`); an app installed from
  * an `.ipk` has no entry here and must still appear in the launcher. What
- * this file supplies is the things Nova has no opinion about: which Lucide
+ * this file supplies is the things Nova has no opinion about: which shell
  * glyph a built-in draws with, its accent colour, whether it is pinned, and
  * the window size it prefers on first open.
  *
@@ -31,10 +26,9 @@ import { VelaIcon } from '../components/VelaIcon';
  * INTEGRATION_NOTES.md), loaded by URL — see `entryUrlFor`.
  */
 export interface AppAccent {
+  /** Matte tile fill shared by Bloom and the icon sent to Evo. */
   bg: string;
-  border: string;
   iconColor: string;
-  shadow: string;
   /**
    * The app's light, `#rrggbb`: what Evo's Lumen motion tints with (the
    * Droplet's orb) and the dock's landing ripple is drawn in. Sent to Evo
@@ -45,67 +39,49 @@ export interface AppAccent {
 
 export const APP_ACCENTS: Record<string, AppAccent> = {
   'org.pyxis.terminal': {
-    bg: 'linear-gradient(180deg, #243040 0%, #161e29 100%)',
+    bg: TILE_FILLS.terminal,
     hue: '#34d399',
-    border: '#334155',
     iconColor: '#34d399',
-    shadow: 'rgba(15, 23, 42, 0.24)',
   },
   'org.pyxis.browser': {
-    bg: 'linear-gradient(180deg, #247db7 0%, #195f8f 100%)',
+    bg: TILE_FILLS.browser,
     hue: '#0284c7',
-    border: '#38bdf8',
     iconColor: '#ffffff',
-    shadow: 'rgba(25, 95, 143, 0.22)',
   },
   'org.pyxis.files': {
-    bg: 'linear-gradient(180deg, #cf7824 0%, #a85b14 100%)',
+    bg: TILE_FILLS.files,
     hue: '#d97706',
-    border: '#f59e0b',
     iconColor: '#ffffff',
-    shadow: 'rgba(168, 91, 20, 0.22)',
   },
   'org.pyxis.notes': {
-    bg: 'linear-gradient(180deg, #d6a31d 0%, #b08210 100%)',
+    bg: TILE_FILLS.notes,
     hue: '#eab308',
-    border: '#eab308',
     iconColor: '#ffffff',
-    shadow: 'rgba(176, 130, 16, 0.22)',
   },
   'org.pyxis.contacts': {
-    bg: 'linear-gradient(180deg, #198f86 0%, #116b64 100%)',
+    bg: TILE_FILLS.contacts,
     hue: '#0d9488',
-    border: '#2dd4bf',
     iconColor: '#ffffff',
-    shadow: 'rgba(17, 107, 100, 0.22)',
   },
   'org.pyxis.tasks': {
-    bg: 'linear-gradient(180deg, #6857d4 0%, #4d3ead 100%)',
+    bg: TILE_FILLS.tasks,
     hue: '#7c3aed',
-    border: '#818cf8',
     iconColor: '#ffffff',
-    shadow: 'rgba(77, 62, 173, 0.22)',
   },
   'org.pyxis.settings': {
-    bg: 'linear-gradient(180deg, #5f6f82 0%, #435060 100%)',
+    bg: TILE_FILLS.settings,
     hue: '#64748b',
-    border: '#64748b',
     iconColor: '#f8fafc',
-    shadow: 'rgba(67, 80, 96, 0.22)',
   },
   'org.pyxis.installer': {
-    bg: 'linear-gradient(180deg, #d65c26 0%, #ab4214 100%)',
+    bg: TILE_FILLS.installer,
     hue: '#ea580c',
-    border: '#fb923c',
     iconColor: '#ffffff',
-    shadow: 'rgba(171, 66, 20, 0.22)',
   },
   'org.pyxis.setup': {
-    bg: 'linear-gradient(180deg, #6a63f0 0%, #3b32c4 100%)',
+    bg: TILE_FILLS.setup,
     hue: '#4f46e5',
-    border: '#818cf8',
     iconColor: '#ffffff',
-    shadow: 'rgba(59, 50, 196, 0.22)',
   },
 };
 
@@ -135,19 +111,16 @@ export function appHue(id: string, manifestAccent?: string | null): string | und
   return APP_ACCENTS[canonicalAppId(id)]?.hue;
 }
 
-/** Synthesize a full `AppAccent` palette from any `#rrggbb` manifest color. */
+/** Match a 50% sRGB mix with slate, keeping even white accents legible
+ * under a white glyph. Use a concrete colour for Evo's canvas as well as CSS. */
 export function accentFromHex(hex: string): AppAccent {
-  const h = hex.toLowerCase();
-  const r = parseInt(h.slice(1, 3), 16);
-  const g = parseInt(h.slice(3, 5), 16);
-  const b = parseInt(h.slice(5, 7), 16);
-  return {
-    bg: `linear-gradient(135deg, ${h} 0%, color-mix(in srgb, ${h} 80%, #000) 100%)`,
-    hue: h,
-    border: `color-mix(in srgb, ${h} 70%, #fff)`,
-    iconColor: '#ffffff',
-    shadow: `rgba(${r}, ${g}, ${b}, 0.35)`,
-  };
+  const hue = hex.toLowerCase();
+  const channels = [0x20, 0x2a, 0x36].map((slate, i) => {
+    const start = 1 + i * 2;
+    const value = parseInt(hue.slice(start, start + 2), 16);
+    return Math.round((value + slate) / 2).toString(16).padStart(2, '0');
+  });
+  return { bg: `#${channels.join('')}`, hue, iconColor: '#ffffff' };
 }
 
 export function getAppAccent(id: string, manifestAccent?: string | null): AppAccent {
@@ -160,10 +133,8 @@ export function getAppAccent(id: string, manifestAccent?: string | null): AppAcc
   return (
     builtin ?? {
       // --mochi-hover is translucent in Remochi 0.5.1, so use opaque panel tokens for fallback icon tiles.
-      bg: 'linear-gradient(135deg, var(--mochi-panel-bg, #e2e8f0) 0%, var(--mochi-panel-hover, #cbd5e1) 100%)',
-      border: 'var(--mochi-border, #cbd5e1)',
+      bg: 'var(--mochi-panel-bg, #e2e8f0)',
       iconColor: 'var(--color-primary, #2f6fed)',
-      shadow: 'rgba(0, 0, 0, 0.15)',
     }
   );
 }
@@ -231,7 +202,7 @@ export const PYXIS_APPS: PyxisAppDef[] = [
   {
     id: 'org.pyxis.terminal',
     name: 'Terminal',
-    icon: Terminal,
+    icon: TerminalGlyph,
     devPort: 5180,
     pinned: true,
     defaultSize: { width: 760, height: 460 },
@@ -249,7 +220,7 @@ export const PYXIS_APPS: PyxisAppDef[] = [
   {
     id: 'org.pyxis.files',
     name: 'Files',
-    icon: Folder,
+    icon: FilesGlyph,
     devPort: 5182,
     pinned: true,
     defaultSize: { width: 720, height: 500 },
@@ -258,7 +229,7 @@ export const PYXIS_APPS: PyxisAppDef[] = [
   {
     id: 'org.pyxis.notes',
     name: 'Notes',
-    icon: StickyNote,
+    icon: NotesGlyph,
     devPort: 5183,
     pinned: true,
     defaultSize: { width: 860, height: 560 },
@@ -267,7 +238,7 @@ export const PYXIS_APPS: PyxisAppDef[] = [
   {
     id: 'org.pyxis.contacts',
     name: 'Contacts',
-    icon: Users,
+    icon: ContactsGlyph,
     devPort: 5184,
     defaultSize: { width: 860, height: 560 },
     category: 'pim',
@@ -275,7 +246,7 @@ export const PYXIS_APPS: PyxisAppDef[] = [
   {
     id: 'org.pyxis.tasks',
     name: 'Tasks',
-    icon: CheckSquare,
+    icon: TasksGlyph,
     devPort: 5185,
     defaultSize: { width: 640, height: 560 },
     category: 'pim',
@@ -283,15 +254,15 @@ export const PYXIS_APPS: PyxisAppDef[] = [
   {
     id: 'org.pyxis.settings',
     name: 'Settings',
-    icon: Settings,
+    icon: SettingsGlyph,
     devPort: 5186,
     defaultSize: { width: 820, height: 580 },
     category: 'system',
   },
   {
     id: 'org.pyxis.installer',
-    name: 'App Installer',
-    icon: Package,
+    name: t('App Installer'),
+    icon: InstallerGlyph,
     devPort: 5187,
     defaultSize: { width: 680, height: 520 },
     category: 'system',
@@ -300,8 +271,8 @@ export const PYXIS_APPS: PyxisAppDef[] = [
     // Setup is an app only while there is something to set up (see setup/setupMode.ts, which
     // decides whether it is listed and pinned); it opens maximized (its manifest).
     id: 'org.pyxis.setup',
-    name: 'Install Pyxis',
-    icon: HardDriveDownload,
+    name: t('Install Pyxis'),
+    icon: SetupGlyph,
     devPort: 5188,
     defaultSize: { width: 1000, height: 680 },
     category: 'system',

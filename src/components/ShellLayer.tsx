@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useLockSounds } from '../hooks/useShellSounds';
 import { useApps } from '../hooks/useApps';
 import { useAppWindows } from '../hooks/useAppWindows';
 import { useNotifications } from '../hooks/useNotifications';
@@ -9,6 +10,7 @@ import { useSetupLaunch } from '../setup/useSetupLaunch';
 import { useOverlayAnnouncer } from '../overlay/overlayChannel';
 import { useOverlayKeyboard } from '../overlay/useOverlayKeyboard';
 import { useFullScreenRegion, useShellRegion } from '../overlay/useOverlayRegion';
+import { useShellReady } from '../overlay/useShellReady';
 import { useWorkArea } from '../overlay/useWorkArea';
 import { useIdleLock } from '../overlay/useIdleLock';
 import { useMinimizeTargets } from '../overlay/useMinimizeTargets';
@@ -27,7 +29,7 @@ import CardOverview from './CardOverview';
 import LaunchBar from './LaunchBar';
 import NotificationDashboard from './NotificationDashboard';
 import { LockLayer, type LockLayerPhase } from '../lock/LockLayer';
-import { playSystemSound, revokePrivilege, useEcho, usePrivilegeState, useSessionState } from '@pyxis/app-sdk';
+import { playSystemSound, revokePrivilege, useEcho, usePrivilegeState, useSessionState, t, errorReason } from '@pyxis/app-sdk';
 
 /** The shell's panels; at most one is open. */
 type ShellPanel = 'quick-settings' | 'notifications' | 'drawer' | 'overview' | 'search';
@@ -127,10 +129,10 @@ export const ShellLayer: React.FC<ShellLayerProps> = ({ windowStore, reporting }
     // under the unified `"org.pyxis.browser"` identity rather than Bloom's BrowserApp stub.
     if (appId === 'org.pyxis.browser' || appId === 'browser') {
       echo.openExternalBrowser(BROWSER_START_PAGE).then((res) => {
-        if (!res) setLaunchError("Couldn't open the browser");
+        if (!res) setLaunchError(t('Could not open the browser'));
       }).catch((err) => {
         setLaunchError(
-          `Couldn't open the browser: ${err instanceof Error ? err.message : String(err)}`
+          t('Could not open the browser: {reason}', { reason: errorReason(err) })
         );
       });
       return;
@@ -146,7 +148,7 @@ export const ShellLayer: React.FC<ShellLayerProps> = ({ windowStore, reporting }
       })
       .catch((err) => {
         setLaunchError(
-          `Couldn't launch ${name}: ${err instanceof Error ? err.message : String(err)}`
+          t('Could not launch {name}: {reason}', { name, reason: errorReason(err) })
         );
       });
   };
@@ -157,7 +159,7 @@ export const ShellLayer: React.FC<ShellLayerProps> = ({ windowStore, reporting }
   // app is the one case that relaunches (see useAppWindows).
   const reportAppError = (appId: string) => (err: unknown) => {
     setLaunchError(
-      `Couldn't reach ${appsById(appId)?.name ?? appId}: ${err instanceof Error ? err.message : String(err)}`
+      t('Could not reach {name}: {reason}', { name: appsById(appId)?.name ?? appId, reason: errorReason(err) })
     );
   };
   const handleToggleApp = (appId: string, windowId?: number) => {
@@ -184,6 +186,16 @@ export const ShellLayer: React.FC<ShellLayerProps> = ({ windowStore, reporting }
   const [overviewOpen, setOverviewOpen] = useState(false);
   const [searchActive, setSearchActive] = useState(false);
   const notificationCenter = useNotifications(notificationsOpen);
+  const [toastIds, setToastIds] = useState<ReadonlySet<string>>(() => new Set());
+  const onToastVisibility = useCallback((id: string, visible: boolean) => {
+    setToastIds(previous => {
+      if (previous.has(id) === visible) return previous;
+      const next = new Set(previous);
+      if (visible) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }, []);
   const showPanel = useCallback((panel: ShellPanel | null) => {
     setQuickSettingsOpen(panel === 'quick-settings');
     setNotificationsOpen(panel === 'notifications');
@@ -220,6 +232,7 @@ export const ShellLayer: React.FC<ShellLayerProps> = ({ windowStore, reporting }
   // is hidden: beneath it during Veil (so the shell dissolves under the fade),
   // and gone once it is opaque, until Clear opens a hole onto it.
   const { state: session, locked } = useSessionState();
+  useLockSounds(session?.locked);
   const privilegeState = usePrivilegeState();
   const pendingPrivilege = privilegeState.pending[0] ?? null;
   const privilegePending = (privilegeState?.pending?.length ?? 0) > 0;
@@ -279,6 +292,7 @@ export const ShellLayer: React.FC<ShellLayerProps> = ({ windowStore, reporting }
   }, [searchSummoned]);
   useShellRegion(reporting);
   useWorkArea(reporting);
+  useShellReady('overlay', reporting);
   useMinimizeTargets(reporting);
   // Pictures of the windows for the overview and the switcher, drawn by Evo
   // and kept warm so Alt+Tab has them on its first frame.
@@ -324,7 +338,7 @@ export const ShellLayer: React.FC<ShellLayerProps> = ({ windowStore, reporting }
           onDismiss={(id) => void notificationCenter.dismiss(id)}
           onClearAll={() => void notificationCenter.clearAll()}
         />
-        {!notificationsOpen && !quickSettingsOpen && <NotificationToasts reportRegion={reporting} />}
+        {!notificationsOpen && !quickSettingsOpen && <NotificationToasts reportRegion={reporting} onVisibility={onToastVisibility} />}
 
         {/* App Drawer — desktop application launcher popover card */}
         <AppDrawer
@@ -404,6 +418,7 @@ export const ShellLayer: React.FC<ShellLayerProps> = ({ windowStore, reporting }
                 <NotificationDashboard
                   notifications={notificationCenter.notifications}
                   centreOpen={notificationsOpen}
+                  toastIds={toastIds}
                   onToggleCentre={toggleNotifications}
                 />
               }
@@ -414,7 +429,7 @@ export const ShellLayer: React.FC<ShellLayerProps> = ({ windowStore, reporting }
         <ShellDialog
           open={launchError !== null}
           id="launch-error"
-          title="Launch failed"
+          title={t('Launch failed')}
           tone="error"
           confirmLabel="OK"
           onConfirm={() => setLaunchError(null)}

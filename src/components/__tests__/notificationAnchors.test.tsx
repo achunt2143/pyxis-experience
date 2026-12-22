@@ -15,7 +15,7 @@ import { AppDrawer } from '../AppDrawer';
  * each test says which placement it is about.
  */
 
-const fake = vi.hoisted(() => ({ position: 'bottom' as 'bottom' | 'left' }));
+const fake = vi.hoisted(() => ({ visualAlerts: false, position: 'bottom' as 'bottom' | 'left' }));
 
 vi.mock('../../hooks/useApps', () => ({
   useApps: () => ({ apps: [], byId: () => undefined, pinned: [], loading: false, error: null, refresh: async () => {} }),
@@ -31,7 +31,7 @@ vi.mock('@pyxis/app-sdk', async (importOriginal) => {
       sessionForApp: () => null,
     }),
     useSetting: <T,>(key: string, fallback: T) =>
-      (key === sdk.SETTING_KEYS.launchBarPosition ? fake.position : fallback) as T,
+      (key === sdk.SETTING_KEYS.launchBarPosition ? fake.position : key === sdk.SETTING_KEYS.visualAlerts ? fake.visualAlerts : fallback) as T,
   };
 });
 
@@ -42,6 +42,7 @@ function entry(id: string): NotificationEntry {
 afterEach(() => {
   cleanup();
   fake.position = 'bottom';
+  fake.visualAlerts = false;
 });
 
 describe('the anchors', () => {
@@ -56,6 +57,14 @@ describe('the anchors', () => {
 });
 
 describe('toasts', () => {
+  it('adds a steady edge when visual alerts are enabled', async () => {
+    fake.visualAlerts = true;
+    const { container } = render(<NotificationToasts />);
+    await act(() => echoClient.emitSignal(NOTIFICATION_IFACE, NOTIFICATION_SIGNALS.shown, { notification: entry('cue') }));
+    const toast = container.querySelector<HTMLElement>('[data-notification-id="cue"]')!;
+    expect(toast.style.borderInlineStart).toContain('var(--px-spinner-blue)');
+  });
+
   it('rise from the bottom right on the bar', () => {
     const { container } = render(<NotificationToasts />);
     const stack = container.querySelector<HTMLElement>('[aria-live="polite"]')!;
@@ -124,6 +133,18 @@ describe('the app drawer', () => {
     expect(panel.style.bottom).toBe('72px');
     expect(panel.style.left).toBe('12px');
     expect(panel.style.transformOrigin).toBe('bottom left');
+  });
+
+  it('returns focus to the invoking control on drawer exit', async () => {
+    const origin = document.createElement('button');
+    document.body.appendChild(origin);
+    origin.focus();
+    const { unmount } = render(<AppDrawer isOpen onClose={() => {}} />);
+    await act(() => new Promise<void>(resolve => setTimeout(resolve, 5)));
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Search applications');
+    unmount();
+    expect(document.activeElement).toBe(origin);
+    origin.remove();
   });
 
   it('opens beside the left rail when the bar is on the left', () => {

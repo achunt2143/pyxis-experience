@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { getSetupMode, type SetupMode } from '@pyxis/app-sdk';
+import { getSetupMode, type SetupMode, t } from '@pyxis/app-sdk';
 
 /**
  * What Bloom knows of setup, and all it knows (§5.4 of the install/update plan): the mode
@@ -28,9 +28,9 @@ export interface SetupDecision {
 export function setupDecision(mode: SetupMode | null): SetupDecision {
   switch (mode) {
     case 'live':
-      return { launchAtStart: true, listed: true, pinned: true, name: 'Install Pyxis' };
+      return { launchAtStart: true, listed: true, pinned: true, name: t('Install Pyxis') };
     case 'first-boot':
-      return { launchAtStart: true, listed: true, pinned: false, name: 'Welcome to Pyxis' };
+      return { launchAtStart: true, listed: true, pinned: false, name: t('Welcome to Pyxis') };
     default:
       return { launchAtStart: false, listed: false, pinned: false, name: null };
   }

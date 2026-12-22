@@ -1,11 +1,14 @@
+import { TileButton, ToolButton } from 'remochi';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useIsPresent, usePresence } from 'framer-motion';
-import { X, Layers, Trash2, Grid3x3 } from 'lucide-react';
-import { CORNER, waterdrop, type WindowThumbnail } from '@pyxis/app-sdk';
-import { appHue, getAppAccent } from '../apps/registry';
+import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CORNER, waterdrop, type WindowThumbnail, t } from '@pyxis/app-sdk';
+import { appHue } from '../apps/registry';
 import { useApps, type DesktopApp } from '../hooks/useApps';
 import { useAppWindows } from '../hooks/useAppWindows';
-import { AppIcon } from './AppIcon';
+import { AppTile } from './AppDropIcon';
+import { CardsGlyph } from '@pyxis/app-sdk/glyphs';
+import { ShellPill } from './ShellDialog';
 import type { DesktopWindowType } from '../types';
 import { IN_COMPOSITOR } from '../utils/environment';
 import { useMotion } from '../useMotion';
@@ -24,6 +27,7 @@ import {
   type Rect,
 } from '../overview/flight';
 import { refreshThumbnails, useThumbnails } from '../overview/thumbnailStore';
+import { positionBeforeFlight, useCardRow } from '../overview/useCardRow';
 import './CardOverview.css';
 
 /** What a card is doing while the switcher commits (see `useCardFlight`). */
@@ -82,18 +86,18 @@ interface OverviewItem {
 
 function statusOf(item: OverviewItem) {
   if (item.state === 'crashed') {
-    return { kind: 'crashed', label: 'Crashed' };
+    return { kind: 'crashed', label: t('Crashed') };
   }
   if (item.state === 'starting') {
-    return { kind: 'starting', label: 'Starting' };
+    return { kind: 'starting', label: t('Starting') };
   }
   if (item.isMinimized) {
-    return { kind: 'minimized', label: 'Minimized' };
+    return { kind: 'minimized', label: t('Minimized') };
   }
   if (item.isActive) {
-    return { kind: 'active', label: 'Active' };
+    return { kind: 'active', label: t('Active') };
   }
-  return { kind: 'running', label: 'Running' };
+  return { kind: 'running', label: t('Running') };
 }
 
 // ---------------------------------------------------------------------------
@@ -145,7 +149,7 @@ function commitTarget(item: OverviewItem): Rect {
 
 /**
  * The matched transitions of one card, on a wrapper around it (so they never
- * fight the card's own selection lift):
+ * move the row's hit targets during a hover):
  *
  * - **Open**: the card starts laid exactly over its window (or over its dock
  *   icon, when minimized) and springs into the grid, its chrome fading in.
@@ -232,6 +236,7 @@ function useCardFlight(
     const el = wrapRef.current;
     if (!el) return;
     const { mode, item, tr } = live.current;
+    positionBeforeFlight(el);
     const boxes = willFly && flies(mode) ? restBoxes(el) : null;
     const target = item.frame
       ? { rect: item.frame, fit: 'width' as const }
@@ -295,7 +300,6 @@ interface OverviewCardProps {
   thumb?: WindowThumbnail;
   arrived: boolean;
   staggerEntrance: boolean;
-  nodeRef: (node: HTMLElement | null) => void;
   buttonRef: (node: HTMLButtonElement | null) => void;
   onFocusCard: () => void;
   onChoose: () => void;
@@ -305,7 +309,7 @@ interface OverviewCardProps {
 const NEUTRAL_ACCENT = 'var(--color-primary, #21808d)';
 
 /** Height of a card's title strip, px. */
-const STRIP_HEIGHT = 32;
+const STRIP_HEIGHT = 38;
 
 /**
  * The preview's corners. Evo's picture is the window's frame, black outside
@@ -320,32 +324,6 @@ function previewCorners(box: { width: number }, size?: { width: number }): strin
   return `${px(CORNER.tl)} ${px(CORNER.tr)} var(--px-corner-br) var(--px-corner-bl)`;
 }
 
-/** The app's waterdrop icon, small: its accent tile with the glyph on it. */
-const AppDrop: React.FC<{
-  appId: string;
-  app?: React.ComponentProps<typeof AppIcon>['app'] & { accent?: string };
-  size: number;
-}> = ({ appId, app, size }) => {
-  const accent = getAppAccent(appId, app?.accent);
-  return (
-    <span
-      style={{
-        width: size,
-        height: size,
-        flex: 'none',
-        borderRadius: waterdrop(size),
-        background: accent.bg,
-        color: accent.iconColor,
-        display: 'grid',
-        placeItems: 'center',
-        boxShadow: `0 1px 3px ${accent.shadow}`,
-      }}
-    >
-      <AppIcon app={app} size={Math.round(size * 0.6)} />
-    </span>
-  );
-};
-
 /** One window's card: chrome around a preview that is the window itself. */
 const OverviewCard: React.FC<OverviewCardProps> = ({
   item,
@@ -358,13 +336,11 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
   thumb,
   arrived,
   staggerEntrance,
-  nodeRef,
   buttonRef,
   onFocusCard,
   onChoose,
 }) => {
   const { tr, to, mode } = useMotion();
-  const accent = getAppAccent(item.appId, app?.accent);
   const hue = appHue(item.appId, app?.accent) ?? NEUTRAL_ACCENT;
   const status = statusOf(item);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -399,14 +375,14 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
         data-active={item.isActive ? 'true' : 'false'}
         data-minimized={item.isMinimized ? 'true' : 'false'}
         data-state={item.state}
+        className="px-overview-card"
         data-selected={isSelected ? 'true' : 'false'}
         data-committed={role === 'chosen' ? 'true' : undefined}
         data-thumb={thumb ? (showImage ? 'shown' : 'loading') : 'none'}
-        ref={nodeRef}
-        layout={landed}
+        layout={landed && mode === 'full' ? 'position' : false}
         initial={willFly ? false : to({ opacity: 0, y: 24, scale: 0.94 })}
         animate={{
-          ...to({ opacity: 1, y: isSelected ? -8 : 0, scale: isSelected ? 1.02 : 1 }),
+          ...to({ opacity: 1, y: 0, scale: 1 }),
           // Cards arrive one after another; a selection or hover change
           // afterwards answers at once.
           transition: tr({
@@ -415,7 +391,9 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
           }),
         }}
         transition={{ layout: tr(TRANSITION.geometry) }}
-        whileHover={to({ y: -10, scale: 1.03 })}
+        // Don't let a mouse press scroll a partially visible card out from
+        // under its own click. Keyboard focus is managed by the row.
+        onMouseDown={(event) => { if (event.button === 0) event.preventDefault(); }}
         onClick={(e) => {
           e.stopPropagation();
           onChoose();
@@ -439,22 +417,25 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
             inset: 0,
             pointerEvents: 'none',
             borderRadius: 'var(--px-corner)',
-            background: 'var(--px-material-strong)',
-            boxShadow: isSelected ? '0 30px 60px rgba(0, 0, 0, 0.45)' : '0 18px 40px rgba(0, 0, 0, 0.35)',
-            outline: `3px solid ${isSelected ? hue : 'transparent'}`,
+            background: 'linear-gradient(var(--px-material-strong), var(--px-material-strong)), var(--mochi-panel-bg)',
+            boxShadow: '0 12px 28px rgb(0 0 0 / 28%)',
+            outline: `2px solid ${isSelected ? hue : 'transparent'}`,
             outlineOffset: 4,
-            transition: 'box-shadow 0.18s ease, outline-color 0.18s ease',
+            transition: mode === 'off' ? undefined : 'outline-color 0.16s ease',
           }}
         />
 
         {/* Genuine keyboard-focusable trigger covering the card, kept as a
             sibling of the close button so buttons are never nested. */}
-        <button
-          type="button"
+        <TileButton
           className="px-card-button"
           ref={buttonRef}
           tabIndex={switcherOpen ? -1 : 0}
-          aria-label={`Switch to ${item.title}${status.kind !== 'running' ? ` (${status.label})` : ''}`}
+          aria-label={
+            status.kind === 'running'
+              ? t('Switch to {title}', { title: item.title })
+              : t('Switch to {title} ({state})', { title: item.title, state: status.label })
+          }
           aria-current={isSelected ? 'true' : undefined}
           onFocus={onFocusCard}
           onClick={(e) => {
@@ -483,23 +464,24 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
             zIndex: 2,
             pointerEvents: 'none',
             height: STRIP_HEIGHT,
-            padding: '0 4px 0 8px',
+            padding: '0 3px 0 10px',
             display: 'flex',
             alignItems: 'center',
             gap: 8,
             borderRadius: 'var(--px-corner-tl) var(--px-corner-tr) 0 0',
-            background: `color-mix(in srgb, ${hue} 20%, transparent)`,
-            borderBottom: `1px solid color-mix(in srgb, ${hue} 30%, transparent)`,
+            background: `color-mix(in srgb, ${hue} 12%, transparent)`,
+            borderBottom: `1px solid color-mix(in srgb, ${hue} 22%, transparent)`,
             color: 'var(--px-material-ink)',
           }}
         >
-          <AppDrop appId={item.appId} app={app} size={20} />
+          <AppTile appId={item.appId} app={app} size={20} />
           <span
             className="px-ui"
+            title={item.title}
             style={{
               flex: 1,
               minWidth: 0,
-              fontSize: 13,
+              fontSize: 14,
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -508,32 +490,21 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
             {item.title}
           </span>
 
-          {/* Fling / Close Button */}
-          <button
-            type="button"
+          {/* Close remains reachable without hovering the preview. */}
+          <ToolButton size={32}
             className="px-card-close"
+            onFocus={onFocusCard}
             tabIndex={switcherOpen ? -1 : 0}
-            aria-label={`Close ${item.title}`}
+            aria-label={t('Close {title}', { title: item.title })}
             onClick={(e) => {
               e.stopPropagation();
               item.onClose();
             }}
-            title="Close card"
-            style={{
-              border: 'none',
-              cursor: 'pointer',
-              width: 24,
-              height: 24,
-              padding: 0,
-              borderRadius: waterdrop(24),
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              pointerEvents: 'auto',
-            }}
+            title={t('Close card')}
+            style={{ borderRadius: waterdrop(32), pointerEvents: 'auto' }}
           >
-            <X size={14} />
-          </button>
+            <X size={16} />
+          </ToolButton>
         </div>
 
         {/* The preview: Evo's picture of the window, over the app's icon
@@ -553,22 +524,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
             justifyContent: 'center',
           }}
         >
-          <div
-            style={{
-              width: 68,
-              height: 68,
-              borderRadius: waterdrop(68),
-              background: accent.bg,
-              border: `2px solid ${accent.border}`,
-              boxShadow: `0 8px 24px ${accent.shadow}`,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: accent.iconColor,
-            }}
-          >
-            {app && <AppIcon app={app} size={34} />}
-          </div>
+          <AppTile appId={item.appId} app={app} size={68} />
           {thumb && (
             <img
               src={thumb.data}
@@ -637,7 +593,7 @@ const CardOverviewOverlay: React.FC<
 }) => {
   const isPresent = useIsPresent();
   const staggerEntrance = staggerProp && !switcher;
-  const { tr } = useMotion();
+  const { tr, to, mode } = useMotion();
   // True once the entrance stagger has played, so later changes (selection,
   // a card closing) are not delayed by a card's place in the row.
   const [arrived, setArrived] = useState(false);
@@ -651,7 +607,7 @@ const CardOverviewOverlay: React.FC<
   }, [isPresent]);
   const { byId: appsById } = useApps();
   const { views } = useAppWindows();
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [selection, setSelection] = useState<{ key: string; index: number } | null>(null);
   const switcherOrder = switcher?.order;
 
   // Compile open items across dev windows and compositor sessions
@@ -747,22 +703,33 @@ const CardOverviewOverlay: React.FC<
   // The switcher shows Evo's order (most recently used first); a card with no
   // window of its own in it (an app still starting) goes last.
   const items = useMemo(() => {
-    if (!switcherOrder) return built;
+    // Use the session name when available. Identical captions still need
+    // distinct labels for keyboard navigation and the close controls.
+    const totals = new Map<string, number>();
+    const positions = new Map<string, number>();
+    for (const item of built) totals.set(item.title, (totals.get(item.title) ?? 0) + 1);
+    const named = built.map(item => {
+      if (totals.get(item.title) === 1) return item;
+      const ordinal = (positions.get(item.title) ?? 0) + 1;
+      positions.set(item.title, ordinal);
+      return { ...item, title: `${item.title} · ${ordinal}` };
+    });
+    if (!switcherOrder) return named;
     const rank = (item: OverviewItem) => {
       const ranks = item.windowIds.map((id) => switcherOrder.indexOf(id)).filter((r) => r >= 0);
       return ranks.length ? Math.min(...ranks) : Number.MAX_SAFE_INTEGER;
     };
-    return [...built].sort((a, b) => rank(a) - rank(b));
+    return named.sort((a, b) => rank(a) - rank(b));
   }, [built, switcherOrder]);
 
   // Keep selected index in bounds. In the switcher Evo picks the card.
   const switcherIndex = switcher ? items.findIndex((item) => item.windowIds.includes(switcher.selected)) : -1;
-  const safeIndex =
-    switcher && switcherIndex >= 0
-      ? switcherIndex
-      : items.length === 0
-        ? 0
-        : Math.min(selectedIndex, items.length - 1);
+  // Keep the same window selected when a neighbour disappears.
+  const selectedIndex = items.findIndex(item => item.key === selection?.key);
+  const safeIndex = switcherIndex >= 0 ? switcherIndex
+    : selectedIndex >= 0 ? selectedIndex
+    : selection ? Math.max(0, Math.min(selection.index, items.length - 1))
+    : Math.max(0, items.findIndex(item => item.isActive));
 
   // The card a click or Enter picked, so that as the overview closes it zooms
   // onto its window and the rest fade; null means the overview was dismissed
@@ -790,18 +757,11 @@ const CardOverviewOverlay: React.FC<
   const overlayRef = useRef<HTMLDivElement>(null);
   const closeOverviewButtonRef = useRef<HTMLButtonElement>(null);
   const emptyDrawerButtonRef = useRef<HTMLButtonElement>(null);
-  const cardNodes = useRef(new Map<string, HTMLElement>());
   const cardButtonNodes = useRef(new Map<string, HTMLButtonElement>());
 
-  // Keep the highlighted card in view in both Overview and Switcher modes.
-  const selectedKey = items[safeIndex]?.key;
-  useEffect(() => {
-    if (!isPresent || !selectedKey) return;
-    cardNodes.current.get(selectedKey)?.scrollIntoView?.({
-      inline: switcherOpen ? 'center' : 'nearest',
-      block: 'nearest',
-    });
-  }, [isPresent, selectedKey, switcherOpen]);
+  const { rowRef, edges, page, handlers } = useCardRow(
+    items[safeIndex]?.key, switcherOpen, isPresent, mode === 'full'
+  );
 
   // Capture focus before Overview moves it, and restore on close.
   useEffect(() => {
@@ -859,24 +819,19 @@ const CardOverviewOverlay: React.FC<
             : at + 1;
         e.preventDefault();
         e.stopPropagation();
-        focusables[next].focus();
+        focusables[next].focus({ preventScroll: true });
         return;
       }
 
       if (items.length === 0) return;
 
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      const forward = e.key === 'ArrowRight' || e.key === 'ArrowDown';
+      const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp';
+      if (forward || back || e.key === 'Home' || e.key === 'End') {
         e.preventDefault();
-        const next = (safeIndex + 1) % items.length;
-        setSelectedIndex(next);
-        const nextItem = items[next];
-        if (nextItem) cardButtonNodes.current.get(nextItem.key)?.focus?.();
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        const next = safeIndex - 1 < 0 ? items.length - 1 : safeIndex - 1;
-        setSelectedIndex(next);
-        const nextItem = items[next];
-        if (nextItem) cardButtonNodes.current.get(nextItem.key)?.focus?.();
+        const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1
+          : (safeIndex + (forward ? 1 : -1) + items.length) % items.length;
+        cardButtonNodes.current.get(items[next].key)?.focus({ preventScroll: true });
       } else if (e.key === 'Enter') {
         const targetEl = e.target;
         // Never hijack Enter when a focused button/control is active (Close All,
@@ -919,7 +874,7 @@ const CardOverviewOverlay: React.FC<
       tabIndex={-1}
       role={switcherOpen ? undefined : 'dialog'}
       aria-modal={switcherOpen ? undefined : true}
-      aria-label={switcherOpen ? undefined : 'Cards overview'}
+      aria-label={switcherOpen ? undefined : t('Cards overview')}
       data-switcher={switcherOpen ? (committing ? 'committing' : 'open') : undefined}
       onClick={onClose}
       style={{
@@ -932,7 +887,7 @@ const CardOverviewOverlay: React.FC<
         flexDirection: 'column',
         userSelect: 'none',
         outline: 'none',
-        ...({ '--mochi-text': '#ffffff' } as React.CSSProperties),
+        ...({ '--mochi-text': '#ffffff', '--mochi-button-text': '#ffffff' } as React.CSSProperties),
       }}
     >
       {/* The scrim fades on its own, so the cards can stay opaque while
@@ -951,7 +906,7 @@ const CardOverviewOverlay: React.FC<
           inset: 0,
           // No blur: the overlay is its own surface, there is nothing
           // behind it to blur.
-          background: 'rgba(8, 10, 24, 0.58)',
+          background: 'linear-gradient(rgb(8 10 24 / 84%), rgb(8 10 24 / 68%) 28%, rgb(8 10 24 / 68%) 72%, rgb(8 10 24 / 80%))',
         }}
       />
 
@@ -970,7 +925,7 @@ const CardOverviewOverlay: React.FC<
           display: 'grid',
           gridTemplateColumns: '1fr auto 1fr',
           alignItems: 'center',
-          padding: '64px 24px 0',
+          padding: 'clamp(46px, 8vh, 72px) clamp(12px, 2vw, 24px) 0',
         }}
       >
         <span />
@@ -987,55 +942,31 @@ const CardOverviewOverlay: React.FC<
             textShadow: '0 1px 12px rgba(0, 0, 0, 0.35)',
           }}
         >
-          Cards
+          {t('Cards')}
         </h2>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, justifySelf: 'end' }}>
           {items.length > 1 && (
-            <button
-              type="button"
-              className="px-ui px-overview-action"
-              onClick={(e) => {
-                e.stopPropagation();
+            <ShellPill
+              className="px-overview-action px-close-all"
+              aria-label={t('Close All')}
+              onClick={event => {
+                event.stopPropagation();
                 handleCloseAll();
               }}
-              style={{
-                background: 'rgba(255, 255, 255, 0.1)',
-                border: '1px solid rgba(255, 255, 255, 0.16)',
-                borderRadius: waterdrop(32),
-                height: 32,
-                padding: '0 12px',
-                color: 'rgba(255, 255, 255, 0.88)',
-                fontSize: 12.5,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                transition: 'all 0.14s ease',
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.background = 'rgba(255, 74, 74, 0.22)';
-                (e.currentTarget as HTMLElement).style.color = '#ffffff';
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.background = 'rgba(255, 255, 255, 0.1)';
-                (e.currentTarget as HTMLElement).style.color = 'rgba(255, 255, 255, 0.88)';
-              }}
             >
-              <Trash2 size={13} />
-              <span>Close All</span>
-            </button>
+              {t('Close All')}
+            </ShellPill>
           )}
 
-          <button
+          <ToolButton size={32}
             ref={closeOverviewButtonRef}
-            type="button"
             className="px-overview-action"
-            aria-label="Exit overview"
+            aria-label={t('Exit overview')}
             onClick={(e) => {
               e.stopPropagation();
               onClose();
             }}
-            title="Exit Overview (Esc)"
+            title={t('Exit Overview (Esc)')}
             style={{
               background: 'rgba(255, 255, 255, 0.1)',
               border: '1px solid rgba(255, 255, 255, 0.16)',
@@ -1057,20 +988,24 @@ const CardOverviewOverlay: React.FC<
             }}
           >
             <X size={16} />
-          </button>
+          </ToolButton>
         </div>
       </motion.div>
 
       {/* Cards Carousel Area — margin-inline: auto on the inner track centres
           when cards fit and keeps leftmost cards scrollable when they overflow. */}
-      <div
+      <motion.div
+        layoutScroll
+        ref={rowRef}
+        {...handlers}
         data-overview-carousel
         style={{
           position: 'relative',
           flex: 1,
           display: 'flex',
           alignItems: 'center',
-          padding: '30px 40px',
+          padding: '0 clamp(10px, 6vw, 44px)',
+          minHeight: 0,
           overflowX: 'auto',
           overflowY: 'hidden',
         }}
@@ -1078,8 +1013,9 @@ const CardOverviewOverlay: React.FC<
         {items.length === 0 ? (
           /* Empty State */
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={to({ opacity: 0, scale: 0.95 })}
+            animate={to({ opacity: 1, scale: 1 })}
+            transition={tr(TRANSITION.open)}
             style={{
               display: 'flex',
               flexDirection: 'column',
@@ -1102,40 +1038,22 @@ const CardOverviewOverlay: React.FC<
                 color: 'rgba(255, 255, 255, 0.45)',
               }}
             >
-              <Layers size={32} />
+              <CardsGlyph size={34} />
             </div>
             <div className="px-ui">
-              <div style={{ fontSize: '1.1rem', color: '#ffffff' }}>No cards</div>
+              <div style={{ fontSize: '1.1rem', color: '#ffffff' }}>{t('No cards')}</div>
             </div>
 
             {onOpenAppDrawer && (
-              <button
+              <ShellPill
                 ref={emptyDrawerButtonRef}
-                type="button"
-                className="px-ui px-overview-action"
-                onClick={(e) => {
-                  e.stopPropagation();
+                className="px-overview-action"
+                onClick={event => {
+                  event.stopPropagation();
                   onClose();
                   onOpenAppDrawer();
                 }}
-                style={{
-                  marginTop: 8,
-                  background: 'var(--color-primary, #21808d)',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: waterdrop(40),
-                  padding: '10px 18px',
-                  fontSize: '0.85rem',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  boxShadow: '0 4px 14px rgba(0, 0, 0, 0.3)',
-                }}
-              >
-                <Grid3x3 size={15} />
-                <span>Apps</span>
-              </button>
+              >{t('Apps')}</ShellPill>
             )}
           </motion.div>
         ) : (
@@ -1171,22 +1089,30 @@ const CardOverviewOverlay: React.FC<
                   thumb={item.primaryId !== undefined ? thumbnails.get(item.primaryId) : undefined}
                   arrived={arrived}
                   staggerEntrance={staggerEntrance}
-                  nodeRef={(node) => {
-                    if (node) cardNodes.current.set(item.key, node);
-                    else cardNodes.current.delete(item.key);
-                  }}
                   buttonRef={(node) => {
                     if (node) cardButtonNodes.current.set(item.key, node);
                     else cardButtonNodes.current.delete(item.key);
                   }}
-                  onFocusCard={() => setSelectedIndex(index)}
+                  onFocusCard={() => setSelection({ key: item.key, index })}
                   onChoose={() => choose(item)}
                 />
               );
             })}
           </div>
         )}
-      </div>
+      </motion.div>
+      {!switcherOpen && items.length > 0 && (edges.before || edges.after) && (
+        <div className="px-card-paging" role="group" aria-label={t('Scroll cards')}>
+          <ToolButton size={32} className="px-overview-action" aria-label={t('Previous cards')}
+            disabled={!edges.before} onClick={event => { event.stopPropagation(); page(-1); }}>
+            <ChevronLeft size={20} />
+          </ToolButton>
+          <ToolButton size={32} className="px-overview-action" aria-label={t('Next cards')}
+            disabled={!edges.after} onClick={event => { event.stopPropagation(); page(1); }}>
+            <ChevronRight size={20} />
+          </ToolButton>
+        </div>
+      )}
     </motion.div>
   );
 };
@@ -1196,8 +1122,8 @@ const CardOverviewOverlay: React.FC<
  *
  * Implements Palm webOS's hallmark multitasking paradigm:
  * - Zoomed out carousel / deck of all active application cards
- * - Tactile lift-on-hover physics with elevation shadows
- * - One-tap fling/dismiss to close sessions
+ * - Fixed targets for pointing, wheel, drag and paging
+ * - One-tap dismiss to close sessions
  * - Smooth keyboard navigation (Arrow keys, Tab, Enter, Esc, Delete)
  */
 export const CardOverview: React.FC<CardOverviewProps> = (props) => {

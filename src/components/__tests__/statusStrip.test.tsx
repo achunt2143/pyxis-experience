@@ -108,6 +108,23 @@ describe('the status strip', () => {
     expect(toggle).toHaveBeenCalledTimes(1);
   });
 
+  it('labels each action, keeps IME Enter inert and opens Terminal without promising to run a command', async () => {
+    fake.apps = [app('notes', 'Notes')];
+    const launch = vi.fn();
+    strip({ onLaunchApp: launch });
+    const input = screen.getByRole('textbox', { name: 'Search' });
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'note' } });
+    await screen.findByRole('listbox');
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    expect(launch).not.toHaveBeenCalled();
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    const active = document.getElementById(input.getAttribute('aria-activedescendant')!);
+    expect(active?.textContent).toContain('Create note');
+    fireEvent.click(screen.getByText('Open Terminal'));
+    expect(launch).toHaveBeenCalledWith('org.pyxis.terminal', 'Terminal');
+  });
+
   it('search is a quiet underline that says "Just type", and its panel is the material', async () => {
     fake.apps = [app('notes', 'Notes')];
     const launch = vi.fn();

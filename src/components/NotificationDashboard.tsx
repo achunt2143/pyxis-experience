@@ -1,3 +1,4 @@
+import { ToolButton } from 'remochi';
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bell } from 'lucide-react';
@@ -7,16 +8,19 @@ import { TRANSITION } from '../motion';
 import { AppDropIcon } from './AppDropIcon';
 import { dashboardChips, useLaunchBarPosition } from './launchBarState';
 
+const MotionToolButton = motion.create(ToolButton);
+
 const CHIP_HEIGHT = 40;
 const CHIP_TILE = 28;
 const COUNT = 22;
-const IDLE_BUTTON = 28;
+const IDLE_BUTTON = 40;
 
 export interface NotificationDashboardProps {
   /** The notification store, as `useNotifications` keeps it. */
   notifications: readonly NotificationEntry[];
   /** Whether the notification centre is open. Closing it marks all read. */
   centreOpen: boolean;
+  toastIds?: ReadonlySet<string>;
   /** A chip or the count was clicked: open (or close) the centre. */
   onToggleCentre: () => void;
 }
@@ -37,9 +41,10 @@ export interface NotificationDashboardProps {
 export const NotificationDashboard: React.FC<NotificationDashboardProps> = ({
   notifications,
   centreOpen,
+  toastIds,
   onToggleCentre,
 }) => {
-  const { tr, to } = useMotion();
+  const { tr, to, mode } = useMotion();
   const dnd = useSetting(SETTING_KEYS.dnd, false, asBoolean);
   const rail = useLaunchBarPosition() === 'left';
   const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set());
@@ -63,7 +68,8 @@ export const NotificationDashboard: React.FC<NotificationDashboardProps> = ({
 
   // While the centre is open it shows everything: no chips beside it. The
   // newest sits next to the count, where toasts rise from.
-  const chips = centreOpen || rail ? [] : dashboardChips(notifications, seen, dnd).reverse();
+  const chips = centreOpen || rail ? [] : dashboardChips(notifications, seen, dnd)
+    .filter(item => !toastIds?.has(item.id)).reverse();
   const count = notifications.length;
   const label = count > 0 ? `Notifications (${count})` : 'Notifications';
 
@@ -78,10 +84,9 @@ export const NotificationDashboard: React.FC<NotificationDashboardProps> = ({
     >
       <AnimatePresence initial={false}>
         {chips.map((n) => (
-          <motion.button
+          <MotionToolButton size="auto"
             key={n.id}
-            type="button"
-            layout="position"
+            layout={mode === 'full' ? 'position' : false}
             data-dashboard-chip={n.id}
             title={n.body ? `${n.title}: ${n.body}` : n.title}
             onClick={onToggleCentre}
@@ -109,25 +114,25 @@ export const NotificationDashboard: React.FC<NotificationDashboardProps> = ({
               textAlign: 'left',
             }}
           >
-            <AppDropIcon appId={n.appId} size={CHIP_TILE} critical={n.urgency === 'critical'} />
+            <AppDropIcon fallback={Bell} appId={n.appId} size={CHIP_TILE} critical={n.urgency === 'critical'} />
             <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               <b style={{ fontWeight: 700 }}>{n.title}</b>
-              {n.body && <span style={{ color: 'var(--px-edge-ink-quiet)' }}> {n.body}</span>}
+              {n.unreadCount > 1 && <b> +{n.unreadCount - 1}</b>}
+              {n.body && n.unreadCount === 1 && <span style={{ color: 'var(--px-edge-ink-quiet)' }}> {n.body}</span>}
             </span>
-          </motion.button>
+          </MotionToolButton>
         ))}
       </AnimatePresence>
 
       {count > 0 ? (
-        <motion.button
-          type="button"
-          layout="position"
+        <MotionToolButton size="auto"
+          layout={mode === 'full' ? 'position' : false}
           data-dashboard-count={count}
           aria-label={label}
           aria-pressed={centreOpen}
           title={label}
           onClick={onToggleCentre}
-          whileTap={{ scale: 0.92 }}
+          whileTap={to({ scale: 0.92 })}
           style={{
             minWidth: COUNT,
             height: COUNT,
@@ -149,17 +154,16 @@ export const NotificationDashboard: React.FC<NotificationDashboardProps> = ({
           }}
         >
           {count > 9 ? '9+' : count}
-        </motion.button>
+        </MotionToolButton>
       ) : (
-        <motion.button
-          type="button"
-          layout="position"
+        <MotionToolButton size="auto"
+          layout={mode === 'full' ? 'position' : false}
           data-dashboard-idle=""
           aria-label={label}
           aria-pressed={centreOpen}
           title={label}
           onClick={onToggleCentre}
-          whileTap={{ scale: 0.92 }}
+          whileTap={to({ scale: 0.92 })}
           style={{
             width: IDLE_BUTTON,
             height: IDLE_BUTTON,
@@ -180,8 +184,8 @@ export const NotificationDashboard: React.FC<NotificationDashboardProps> = ({
             cursor: 'pointer',
           }}
         >
-          <Bell size={14} aria-hidden="true" />
-        </motion.button>
+          <Bell size={17} aria-hidden="true" />
+        </MotionToolButton>
       )}
     </div>
   );

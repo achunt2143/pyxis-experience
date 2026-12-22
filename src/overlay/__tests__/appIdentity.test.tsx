@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { cleanup } from '@testing-library/react';
 import { Notebook } from 'lucide-react';
+import { FilesGlyph } from '@pyxis/app-sdk/glyphs';
 import { EVO_IFACE, appIdentityMaterial, appIdentityPayload, echoClient, setAppIdentity } from '@pyxis/app-sdk';
 import {
   ICON_CORNERS,
@@ -90,9 +91,27 @@ describe('the table', () => {
     expect(first[0]).toEqual({ appId: 'notes', name: 'Notes', accent: '#eab308', icon: 'data:image/png;base64,AA==' });
     expect(rasterize).toHaveBeenCalledTimes(2);
     // The neutral fill for an app with no accent.
-    expect(rasterize).toHaveBeenCalledWith(apps[1], '#64748b');
+    expect(rasterize).toHaveBeenCalledWith(apps[1], '#64748b', '#ffffff');
+    expect(rasterize).toHaveBeenCalledWith(apps[0], '#aa811f', '#ffffff');
     await buildIdentities(apps, hue, rasterize);
     expect(rasterize).toHaveBeenCalledTimes(2);
+  });
+
+  it('uses the matte icon palette while sending full accents for seams and motion', async () => {
+    const rasterize = vi.fn(async () => 'data:image/png;base64,AA==');
+    const terminal = app('org.pyxis.terminal', 'Terminal');
+    const custom = app('weather', 'Weather', { accent: '#FECA60' });
+    const table = await buildIdentities([terminal, custom], undefined, rasterize);
+    expect(table.map(entry => entry.accent)).toEqual(['#34d399', '#FECA60']);
+    expect(rasterize).toHaveBeenCalledWith(terminal, '#202c39', '#34d399');
+    expect(rasterize).toHaveBeenCalledWith(custom, '#8f7a4b', '#ffffff');
+  });
+
+  it('gives standalone Pyxis glyphs an SVG namespace and ink for tinted details', () => {
+    const svg = glyphSvg(FilesGlyph, '#f8fafc');
+    expect(svg).toContain('xmlns="http://www.w3.org/2000/svg"');
+    expect(svg).toContain('stroke="#f8fafc"');
+    expect(svg).toContain('color:#f8fafc');
   });
 
   it('an app whose icon can’t be drawn is still named', async () => {

@@ -15,13 +15,16 @@ import {
   authenticatePrivilege,
   dismissPrivilegePrompt,
   type PrivilegePromptRequest,
+  t,
+  tn,
+  tx,
 } from '@pyxis/app-sdk';
 import { appById } from '../apps/registry';
 import { useApps } from '../hooks/useApps';
 import { getActiveLockPhase, subscribeActiveLockPhase } from '../lock/lockUi';
 import { useMotion } from '../useMotion';
 import { PANEL_ENTER, PANEL_REST, SCRIM_IN, SCRIM_OUT, TRANSITION } from '../motion';
-import { Divider, Input as RemochiInput } from 'remochi';
+import { DialogSurface, Input } from 'remochi';
 import { AppDropIcon } from './AppDropIcon';
 import {
   ShellPill,
@@ -33,11 +36,7 @@ import {
 
 export const PRIVILEGE_DIALOG_Z_INDEX = 1450;
 
-// remochi's Input is a styled input, which passes a ref through to the
-// <input>; its type says only ComponentType, so say so here.
-const Input = RemochiInput as unknown as React.ForwardRefExoticComponent<
-  React.InputHTMLAttributes<HTMLInputElement> & React.RefAttributes<HTMLInputElement>
->;
+const MotionSurface = motion.create(DialogSurface);
 
 const SHELL_REQUESTERS = new Set([
   'org.pyxis.bloom',
@@ -59,7 +58,7 @@ export interface PrivilegePromptDialogProps {
 function formatDurationPhrase(durationSecs?: number): string {
   const secs = durationSecs && durationSecs > 0 ? durationSecs : 300;
   const mins = Math.max(1, Math.round(secs / 60));
-  return `${mins} ${mins === 1 ? 'minute' : 'minutes'}`;
+  return tn(mins, { one: '{count} minute', other: '{count} minutes' });
 }
 
 function formatWaitCountdown(seconds: number): string {
@@ -84,97 +83,71 @@ export function describeAction(
   durationPhrase: string
 ): ActionCopy {
   const d = request.details ?? {};
-  const app = <strong>{appName}</strong>;
+  const strong = (text: string) => <strong>{text}</strong>;
+  const app = strong(appName);
   switch (request.action) {
     case undefined:
     case '':
     case 'filesystem.system-write':
       return {
-        title: 'System files',
-        sentence: (
-          <>
-            {appName} wants to change system files for {durationPhrase}.
-          </>
-        ),
+        title: t('System files'),
+        sentence: tx('{app} wants to change system files for {time}.', { app: appName, time: durationPhrase }),
       };
     case 'package.install': {
-      const what = d.title || d.package;
+      const name = d.title || d.package;
+      if (!name) return { title: t('Install software'), sentence: tx('{app} wants to install software.', { app }) };
       return {
-        title: 'Install software',
-        sentence: (
-          <>
-            {app} wants to install {what ? <strong>{what}</strong> : 'software'}
-            {d.version ? ` ${d.version}` : ''}.
-          </>
-        ),
+        title: t('Install software'),
+        sentence: d.version
+          ? tx('{app} wants to install {name} {version}.', { app, name: strong(name), version: d.version })
+          : tx('{app} wants to install {name}.', { app, name: strong(name) }),
       };
     }
     case 'package.remove':
       return {
-        title: 'Remove software',
-        sentence: (
-          <>
-            {app} wants to remove {d.package ? <strong>{d.package}</strong> : 'software'}.
-          </>
-        ),
+        title: t('Remove software'),
+        sentence: d.package
+          ? tx('{app} wants to remove {name}.', { app, name: strong(d.package) })
+          : tx('{app} wants to remove software.', { app }),
       };
-    case 'network.manage': {
-      let what: React.ReactNode;
-      if (d.ssid) {
-        what = (
-          <>
-            join the Wi-Fi network <strong>{d.ssid}</strong>
-          </>
-        );
-      } else if (d.dns) {
-        what = (
-          <>
-            change the DNS servers to <strong>{d.dns}</strong>
-          </>
-        );
-      } else if (d.hostname) {
-        what = (
-          <>
-            change the hostname to <strong>{d.hostname}</strong>
-          </>
-        );
-      } else if (d.interface) {
-        what = (
-          <>
-            change the network interface <strong>{d.interface}</strong>
-          </>
-        );
-      } else {
-        what = 'change network settings';
-      }
+    case 'network.manage':
       return {
-        title: 'Change network settings',
-        sentence: (
-          <>
-            {app} wants to {what}.
-          </>
-        ),
+        title: t('Change network settings'),
+        sentence: d.ssid
+          ? tx('{app} wants to join the Wi-Fi network {name}.', { app, name: strong(d.ssid) })
+          : d.dns
+            ? tx('{app} wants to change the DNS servers to {servers}.', { app, servers: strong(d.dns) })
+            : d.hostname
+              ? tx('{app} wants to change the hostname to {name}.', { app, name: strong(d.hostname) })
+              : d.interface
+                ? tx('{app} wants to change the network interface {name}.', { app, name: strong(d.interface) })
+                : tx('{app} wants to change network settings.', { app }),
       };
-    }
+    case 'system.update':
+      if (d.operation === 'setChannel') {
+        return {
+          title: t('Change update channel'),
+          sentence: d.channel
+            ? tx('{app} wants to change the Pyxis update channel to {channel}.', { app, channel: strong(d.channel) })
+            : tx('{app} wants to change the Pyxis update channel.', { app }),
+        };
+      }
+      if (d.operation === 'download') {
+        return {
+          title: t('Download Pyxis update'),
+          sentence: tx('{app} wants to download and prepare a Pyxis update. It takes effect on restart.', { app }),
+        };
+      }
+      return { title: t('Pyxis updates'), sentence: tx('{app} wants to manage Pyxis updates.', { app }) };
     case 'accounts.manage':
       return {
-        title: 'Manage users',
-        sentence: (
-          <>
-            {app} wants to create or remove the user{' '}
-            {d.username ? <strong>{d.username}</strong> : 'account'}.
-          </>
-        ),
+        title: t('Manage users'),
+        sentence: d.username
+          ? tx('{app} wants to create or remove the user {name}.', { app, name: strong(d.username) })
+          : tx('{app} wants to create or remove a user account.', { app }),
       };
     default:
-      return {
-        title: 'System settings',
-        sentence: (
-          <>
-            {app} wants to change system settings.
-          </>
-        ),
-      };
+      return { title: t('System settings'), sentence: tx('{app} wants to change system settings.', { app }) };
   }
 }
 
@@ -244,42 +217,46 @@ function PrivilegePromptScrim({
         pointerEvents: isPresent ? 'auto' : 'none',
       }}
     >
-      <motion.form
+      <MotionSurface
+        as="form"
         ref={formRef}
         onSubmit={onSubmit}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
         aria-describedby={bodyId}
         data-privilege-dialog=""
         data-privilege-request-action={request.action}
-        className="mochi-dialog"
+        title={copy.title}
+        titleProps={{ id: titleId }}
+        icon={<AppDropIcon appId={request.appId} size={32} />}
+        contentProps={{ style: { display: 'flex', flexDirection: 'column', gap: 12 } }}
         initial={to(PANEL_ENTER)}
         animate={{ ...to(PANEL_REST), transition: tr(TRANSITION.open) }}
         exit={{ ...to(PANEL_ENTER), transition: tr(TRANSITION.close) }}
-        // remochi shows its card only inside its own open overlay (opacity 0
-        // otherwise): this one sits in the shell's scrim, so the resting pose
-        // is set here.
-        style={{ opacity: 1, y: 0, scale: 1, width: 420 }}
+        style={{ width: 420 }}
+        actions={<>
+          <ShellPill
+            kind="secondary"
+            data-privilege-action="cancel"
+            disabled={submitting}
+            onClick={onCancel}
+          >
+            {t('Cancel')}
+          </ShellPill>
+          <ShellPill
+            kind="primary"
+            type="submit"
+            data-privilege-action="unlock"
+            disabled={submitting || waiting}
+          >
+            {submitting ? t('Unlocking…') : t('Unlock')}
+          </ShellPill>
+        </>}
       >
-        <div className="mochi-dialog-header" style={{ alignItems: 'center' }}>
-          <AppDropIcon appId={request.appId} size={32} />
-          <h2 id={titleId} className="mochi-dialog-title">
-            {copy.title}
-          </h2>
-        </div>
-        <Divider />
-
-        <div
-          className="mochi-dialog-content"
-          style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
-        >
         <div
           id={bodyId}
           style={{ display: 'flex', flexDirection: 'column', gap: 8, lineHeight: 1.5 }}
         >
           <p style={{ margin: 0 }}>
-            {copy.sentence}
+            {React.Children.toArray(copy.sentence)}
           </p>
         </div>
 
@@ -288,8 +265,8 @@ function PrivilegePromptScrim({
           ref={inputRef}
           className="px-privilege-input"
           type="password"
-          aria-label="Password"
-          placeholder="Password"
+          aria-label={t('Password')}
+          placeholder={t('Password')}
           autoComplete="current-password"
           disabled={submitting}
           value={password}
@@ -319,7 +296,7 @@ function PrivilegePromptScrim({
             }}
           >
             <ArrowBigUpDash size={14} aria-hidden="true" />
-            <span>Caps Lock is on</span>
+            <span>{t('Caps Lock is on')}</span>
           </div>
         )}
 
@@ -346,31 +323,10 @@ function PrivilegePromptScrim({
               opacity: 0.8,
             }}
           >
-            {attemptsLeft} {attemptsLeft === 1 ? 'attempt' : 'attempts'} remaining
+            {tn(attemptsLeft, { one: '{count} attempt remaining', other: '{count} attempts remaining' })}
           </div>
         )}
-
-        </div>
-
-        <div className="mochi-dialog-actions">
-          <ShellPill
-            kind="secondary"
-            data-privilege-action="cancel"
-            disabled={submitting}
-            onClick={onCancel}
-          >
-            Cancel
-          </ShellPill>
-          <ShellPill
-            kind="primary"
-            type="submit"
-            data-privilege-action="unlock"
-            disabled={submitting || waiting}
-          >
-            {submitting ? 'Unlocking…' : 'Unlock'}
-          </ShellPill>
-        </div>
-      </motion.form>
+      </MotionSurface>
     </motion.div>
   );
 }
@@ -452,7 +408,7 @@ export function PrivilegePromptDialog({
 
   const waiting = retryAtMs !== null && retryAtMs > now;
   const waitSecs = waiting && retryAtMs !== null ? Math.max(0, Math.ceil((retryAtMs - now) / 1000)) : 0;
-  const displayedError = waiting ? `Too many attempts. Try again in ${formatWaitCountdown(waitSecs)}` : error;
+  const displayedError = waiting ? t('Too many attempts. Try again in {time}', { time: formatWaitCountdown(waitSecs) }) : error;
 
   const handleCancel = useCallback(async () => {
     if (!active || !request || submitting) return;
@@ -462,13 +418,13 @@ export function PrivilegePromptDialog({
       const dismissed = await dismissPrivilegePrompt({ requestId: request.requestId, appId: request.appId });
       if (!mountedRef.current) return;
       if (!dismissed) {
-        setError("Couldn't close the prompt");
+        setError(t('Could not close the prompt'));
         return;
       }
       onDismiss?.();
     } catch (err) {
       if (mountedRef.current) {
-        setError(err instanceof Error ? err.message : "Couldn't close the prompt");
+        setError(err instanceof Error ? err.message : t('Could not close the prompt'));
       }
     } finally {
       if (mountedRef.current) {
@@ -575,12 +531,12 @@ export function PrivilegePromptDialog({
         // sentence is the way out (no password set).
         setError(
           res.reason === 'wrong'
-            ? 'Incorrect password'
+            ? t('Incorrect password')
             : res.reason === 'wait'
-              ? 'Too many attempts'
+              ? t('Too many attempts')
               : res.reason === 'no-password'
                 ? res.error
-                : "Couldn't check the password"
+                : t('Could not check the password')
         );
       }
       window.setTimeout(() => {

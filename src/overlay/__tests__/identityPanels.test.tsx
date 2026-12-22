@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, fireEvent, screen } from '@testing-library/react';
 import { AppHostProvider, waterdrop } from '@pyxis/app-sdk';
 import { appHue } from '../../apps/registry';
 import { STATUS_STRIP_HEIGHT } from '../../components/TopSystemBar';
@@ -145,7 +145,7 @@ describe('app drawer', () => {
     const { container } = await draw();
     expect(container.querySelector('input[type="search"]')).not.toBeNull();
     const tabs = [...container.querySelectorAll<HTMLElement>('[role="tab"]')];
-    expect(tabs.map((t) => t.textContent)).toEqual(['All', 'PIM', 'Utilities', 'System']);
+    expect(tabs.map((t) => t.textContent)).toEqual(['All', 'Personal', 'Utilities', 'System']);
     expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false']);
     const tiles = [...container.querySelectorAll<HTMLElement>('button > div')].filter(
       (d) => d.style.width === '56px'
@@ -173,18 +173,28 @@ describe('quick settings', () => {
     expect(heading.className).toContain('px-display');
   });
 
-  it('draws the toggles as tiles, each switch still remochi’s, Do Not Disturb in the right column', async () => {
-    const { container } = await draw();
-    const panel = container.ownerDocument.querySelector<HTMLElement>('[data-quick-settings]')!;
-    const tiles = [...panel.querySelectorAll<HTMLElement>('[data-qs-tile]')];
-    expect(tiles.map((t) => t.dataset.qsTile)).toEqual(['wifi', 'dnd', 'theme', 'battery-percent']);
-    for (const tile of tiles) {
-      expect(tile.className).toBe('px-qs-tile');
-      expect(tile.style.borderRadius).toBe('var(--px-corner-40)');
-    }
-    // Wi-Fi is a status, not a control.
-    expect(tiles[0].querySelector('[role="switch"]')).toBeNull();
-    for (const tile of tiles.slice(1)) expect(tile.querySelectorAll('[role="switch"]')).toHaveLength(1);
+  it('shows connection and levels before the two quick switches', async () => {
+    await draw();
+    const panel = screen.getByRole('dialog', { name: /quick settings/i });
+    expect(panel.querySelector('.px-qs-network')?.textContent).toContain('Wi-Fi');
+    expect([...panel.querySelectorAll('[role="slider"], [role="switch"]')].map(el => el.getAttribute('aria-label')))
+      .toEqual(['Volume', 'Brightness', 'Do Not Disturb', 'Dark Theme']);
+  });
+
+  it('keeps Lock immediate, groups session actions under Power and backs out one level at a time', async () => {
+    await draw();
+    const power = screen.getByRole('button', { name: 'Power' });
+    expect(screen.getByRole('button', { name: 'Lock' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Restart' })).toBeNull();
+    fireEvent.click(power);
+    const restart = screen.getByRole('button', { name: 'Restart' });
+    restart.focus();
+    fireEvent.keyDown(restart, { key: 'Escape' });
+    expect(power.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(power);
+    fireEvent.click(power);
+    fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
+    expect(screen.getByText('Restart Pyxis?')).toBeTruthy();
   });
 
   it('keeps both sliders inside the quick-settings slider scope with remochi’s round thumb', async () => {

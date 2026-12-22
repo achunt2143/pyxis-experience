@@ -1,4 +1,6 @@
+import { Button, ToolButton } from 'remochi';
 import React from 'react';
+import { useBatterySounds } from '../hooks/useShellSounds';
 import {
   Wifi,
   WifiOff,
@@ -22,6 +24,7 @@ import {
   waterdrop,
   SETTING_KEYS,
   type PrivilegeState,
+  t,
 } from '@pyxis/app-sdk';
 import { appById } from '../apps/registry';
 import { useApps } from '../hooks/useApps';
@@ -87,6 +90,7 @@ export const TopSystemBar: React.FC<TopSystemBarProps> = ({
 }) => {
   const { byId: appsById } = useApps();
   const battery = useBatteryStatus();
+  useBatterySounds(battery);
   const network = useNetworkStatus();
   const { volume, muted } = useOutputVolume();
 
@@ -165,8 +169,8 @@ export const TopSystemBar: React.FC<TopSystemBarProps> = ({
           textTransform: 'uppercase',
         }}
       >
-        {WEEKDAYS[clock.weekday]}
-        <span aria-hidden="true" style={{ margin: '0 0.5em', opacity: 0.7 }}>
+        <span className="px-weekday">{WEEKDAYS[clock.weekday]}</span>
+        <span className="px-weekday" aria-hidden="true" style={{ margin: '0 0.5em', opacity: 0.7 }}>
           ·
         </span>
         <b style={{ fontFamily: BOLD_FONT, fontWeight: 700, letterSpacing: '0.04em' }}>{time}</b>
@@ -194,34 +198,17 @@ export const TopSystemBar: React.FC<TopSystemBarProps> = ({
             <span style={{ fontVariantNumeric: 'tabular-nums' }}>
               {grantedAppName} {formatCountdown(activeGrant.remainingSecs)}
             </span>
-            <button
-              type="button"
-              onClick={() => onRevokePrivilege?.()}
-              style={{
-                border: 'none',
-                background: 'color-mix(in srgb, var(--px-ink) 16%, transparent)',
-                color: 'inherit',
-                borderRadius: waterdrop(18),
-                height: 18,
-                padding: '0 7px',
-                font: 'inherit',
-                fontSize: 11,
-                fontWeight: 600,
-                cursor: 'pointer',
-                textShadow: 'none',
-              }}
-            >
-              Lock
-            </button>
+            <Button onClick={() => onRevokePrivilege?.()} className="px-strip-revoke">
+              {t('Lock')}
+            </Button>
           </div>
         )}
 
-        <button
-          type="button"
+        <ToolButton size="auto"
           className="px-strip-status"
           data-strip-status=""
           onClick={onToggleQuickSettings}
-          aria-label="Quick settings"
+          aria-label={t('Quick settings')}
           aria-expanded={quickSettingsOpen}
           title={statusLabel}
           style={{
@@ -235,7 +222,6 @@ export const TopSystemBar: React.FC<TopSystemBarProps> = ({
             marginRight: -10,
             border: 'none',
             borderRadius: 'var(--px-corner-20)',
-            background: 'transparent',
             color: 'inherit',
             font: 'inherit',
             fontSize: 13,
@@ -249,7 +235,7 @@ export const TopSystemBar: React.FC<TopSystemBarProps> = ({
             <BatteryGlyph size={16} style={{ filter: GLYPH_SHADOW }} aria-hidden="true" />
             {hasBattery && showBatteryPercent && <span>{battery!.level}%</span>}
           </span>
-        </button>
+        </ToolButton>
       </div>
     </header>
   );

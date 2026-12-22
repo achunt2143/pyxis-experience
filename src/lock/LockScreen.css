@@ -244,7 +244,7 @@
 .lock[data-lock-state='ambient'] .lock-mini {
   opacity: 0;
 }
-.lock-avatar {
+.lock-avatar.mochi-avatar {
   display: grid;
   place-items: center;
   color: #fff;
@@ -440,7 +440,7 @@
 .lock-user[data-selected='false'] {
   max-width: 120px;
 }
-.lock-user > span {
+.lock-user > span:not(.mochi-avatar) {
   max-width: 112px;
   overflow: hidden;
   text-overflow: ellipsis;
