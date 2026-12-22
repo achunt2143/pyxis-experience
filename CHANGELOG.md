@@ -10,6 +10,31 @@ need the matching Evo, Echo and vela bridge entries from that changelog.
 
 ## [Unreleased]
 
+Alpha 8 ("First impressions").
+
+### Added
+
+- Vela's start page: open tabs, bookmarks, history and search suggestions, in
+  Remochi's components (`packages/apps/browser/src/start`). It follows the
+  theme setting and shows the desktop's wallpaper.
+- `nameWindow` (`@pyxis/app-sdk/duyo`): the title bar and cards say what is open.
+- The message catalogue (`words/en`, `npm run words`) and its lint.
+- Settings → Sound: alert volume, start-up sound, visual alert, window sounds.
+- The logo in Setup and Settings → About.
+
+### Changed
+
+- The App Installer on Remochi's time line.
+- Remochi 0.7.0, Duyo 1.4.0.
+
+### Fixed
+
+- Notes no longer says "Saved" for a new note nothing has been written in.
+- The Terminal on a device says when its shell didn't start, and Enter tries
+  again; it used to show the development mock.
+- `callMethodStrict` rejects on a device whose bridge never answered, so a save
+  that didn't happen offers Retry.
+
 ## [0.7.0-alpha7] - 2026-12-13
 
 Alpha 7 ("Install, update, recover"): the installer app, Settings → Updates,

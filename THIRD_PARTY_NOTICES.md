@@ -41,7 +41,7 @@ First-party code in this repository is licensed under the Apache License, Versio
 | `@csstools/css-parser-algorithms` | `4.0.0` | MIT | git+https://github.com/csstools/postcss-plugins.git |
 | `@csstools/css-syntax-patches-for-csstree` | `1.1.14` | MIT-0 | git+https://github.com/csstools/postcss-plugins.git |
 | `@csstools/css-tokenizer` | `4.0.1` | MIT | git+https://github.com/csstools/postcss-plugins.git |
-| `@duyojs/duyo` | `1.2.0` | Apache-2.0 | git+https://github.com/achunt2143/duyo.git |
+| `@duyojs/duyo` | `1.4.0` | Apache-2.0 | git+https://github.com/achunt2143/duyo.git |
 | `@emotion/is-prop-valid` | `1.4.0` | MIT | https://github.com/emotion-js/emotion/tree/main/packages/is-prop-valid |
 | `@emotion/memoize` | `0.9.0` | MIT | https://github.com/emotion-js/emotion/tree/main/packages/memoize |
 | `@esbuild/linux-x64` | `0.27.2` | MIT | git+https://github.com/evanw/esbuild.git |
@@ -233,7 +233,7 @@ First-party code in this repository is licensed under the Apache License, Versio
 | `react-icons` | `5.7.0` | MIT | git+ssh://git@github.com:react-icons/react-icons.git |
 | `react-is` | `17.0.2` | MIT | https://github.com/facebook/react.git |
 | `react-refresh` | `0.18.0` | MIT | https://github.com/facebook/react.git |
-| `remochi` | `0.6.0` | MIT |  |
+| `remochi` | `0.7.0` | MIT |  |
 | `require-directory` | `2.1.1` | MIT | git://github.com/troygoode/node-require-directory.git |
 | `require-from-string` | `2.0.2` | MIT | floatdrop/require-from-string |
 | `resolve-from` | `4.0.0` | MIT | sindresorhus/resolve-from |

@@ -15,19 +15,20 @@
     "views": "duyo-views src",
     "build": "duyo-views src --check && tsc -b && vite build",
     "build:all": "npm run build --workspaces --if-present && npm run build",
-    "lint": "eslint .",
+    "words": "node scripts/words.mjs",
+    "lint": "eslint . && node scripts/words.mjs --check",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@duyojs/duyo": "^1.2.0",
+    "@duyojs/duyo": "^1.4.0",
     "@pyxis/app-sdk": "*",
     "framer-motion": "^12.25.0",
     "lucide-react": "^0.562.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "remochi": "^0.6.0"
+    "remochi": "^0.7.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

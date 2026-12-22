@@ -2,6 +2,26 @@
 
 The desktop shell (`bloom`), shared Echo IPC SDK (`@pyxis/app-sdk`), and built-in Duyo system applications for **Pyxis OS**.
 
+## Alpha 8 design preview
+
+Bloom and the built-in apps share their controls through Remochi 0.7 and Duyo 1.4,
+both installed from npm by `npm ci`. Before shipping Alpha 8, recheck both Setup
+modes on a clean install.
+
+Use the real Remochi controls in every built-in app. Duyo views use the
+`remochi.*` kinds and React islands import their equivalents from `remochi`.
+App CSS arranges the controls and their content. Keep marks, interaction
+states, focus and motion in the library. If an affordance is missing, add it
+to Remochi and expose it through Duyo. For a saved preference, use a shared
+radio group with `controlled: true` and handle `onChange`.
+
+For a list row that opens something, use `Item` with `interactive: true`.
+For a setting with its own control, use a passive `Item` with
+`childrenPlacement: "right"`. Set the accessible name with
+`attributes["aria-label"]` in a view. Keep each name on the control that
+receives focus. The component checks in `src/components/__tests__/buttonIdentity.test.ts`
+cover Duyo views and React source in Bloom, the SDK and the built-in apps.
+
 ## Workspace layout
 
 - **`src/` — Bloom (Desktop Shell, Lock Screen & Overlay)**
