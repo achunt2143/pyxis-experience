@@ -11,7 +11,7 @@
       ] },
       { "name": "rolledBackDetail", "kind": "pyxis.Control", "classes": "st-secondary" }
     ] },
-    { "kind": "Settings.Groupbox", "title": "Pyxis OS", "glyph": "RefreshCw", "glyphColor": "#2563eb", "group": "updates-status", "components": [
+    { "kind": "Settings.Groupbox", "title": "Pyxis OS", "group": "updates-status", "components": [
       { "name": "facts", "kind": "pyxis.Repeater", "itemKind": "Settings.Fact", "keyField": "key", "style": "display:flex;flex-direction:column;gap:6px" },
       { "kind": "pyxis.Control", "classes": "st-row", "style": "font-size:0.9rem;font-weight:600", "components": [
         { "name": "headlineIcon", "kind": "pyxis.Icon", "size": 16 },
@@ -39,16 +39,16 @@
         { "name": "badge", "kind": "remochi.Badge", "background": "var(--mochi-primary)", "color": "var(--mochi-primary-text, #ffffff)" }
       ] }
     ] },
-    { "kind": "Settings.Groupbox", "title": "Update channel", "glyph": "Radio", "glyphColor": "#8b5cf6", "group": "updates-channel", "components": [
+    { "kind": "Settings.Groupbox", "title": "Update channel", "group": "updates-channel", "components": [
       { "name": "channels", "kind": "pyxis.Control", "attributes": { "role": "radiogroup", "aria-label": "Update channel" }, "style": "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(180px, 100%), 1fr));gap:8px;width:100%;min-width:0", "components": [
-        { "name": "chStable", "kind": "Settings.Choice", "option": "stable", "label": "Stable", "hint": "Most tested", "attributes": { "data-update-channel": "stable" }, "ontap": "pickChannel" },
-        { "name": "chBeta", "kind": "Settings.Choice", "option": "beta", "label": "Beta", "hint": "Ahead of stable", "attributes": { "data-update-channel": "beta" }, "ontap": "pickChannel" },
-        { "name": "chDev", "kind": "Settings.Choice", "option": "dev", "label": "Dev", "hint": "Every build; may break", "attributes": { "data-update-channel": "dev" }, "ontap": "pickChannel" }
+        {"name": "chStable", "kind": "remochi.Radio", "group": "settings-update-channel", "value": "stable", "controlled": true, "classes": "st-choice", "attributes": {"data-update-channel": "stable"}, "onChange": "pickChannel", "components": [{"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-copy", "components": [{"kind": "pyxis.Control", "tag": "span", "content": "Stable"}, {"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-hint", "content": "Most tested"}]}]},
+        {"name": "chBeta", "kind": "remochi.Radio", "group": "settings-update-channel", "value": "beta", "controlled": true, "classes": "st-choice", "attributes": {"data-update-channel": "beta"}, "onChange": "pickChannel", "components": [{"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-copy", "components": [{"kind": "pyxis.Control", "tag": "span", "content": "Beta"}, {"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-hint", "content": "Ahead of stable"}]}]},
+        {"name": "chDev", "kind": "remochi.Radio", "group": "settings-update-channel", "value": "dev", "controlled": true, "classes": "st-choice", "attributes": {"data-update-channel": "dev"}, "onChange": "pickChannel", "components": [{"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-copy", "components": [{"kind": "pyxis.Control", "tag": "span", "content": "Dev"}, {"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-hint", "content": "Every build; may break"}]}]}
       ] },
       { "name": "channelWait", "kind": "pyxis.Control", "classes": "st-secondary", "showing": false, "content": "Waiting for your password…" },
       { "name": "channelError", "kind": "pyxis.Control", "classes": "st-error", "showing": false }
     ] },
-    { "kind": "Settings.Groupbox", "title": "History", "glyph": "History", "glyphColor": "#f59e0b", "group": "updates-history", "components": [
+    { "kind": "Settings.Groupbox", "title": "History", "group": "updates-history", "components": [
       { "name": "historyRows", "kind": "pyxis.Repeater", "itemKind": "Settings.Fact", "keyField": "key", "style": "display:flex;flex-direction:column;gap:6px" },
       { "name": "historyEmpty", "kind": "pyxis.Control", "classes": "st-secondary", "content": "No updates yet", "showing": false }
     ] }

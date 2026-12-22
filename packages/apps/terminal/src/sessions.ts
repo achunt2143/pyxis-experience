@@ -8,6 +8,7 @@
  */
 
 /** A job shows as Running only after it has run this long, the same wait Evo uses before a window shows busy. */
+import { t } from '@pyxis/app-sdk';
 export const RUNNING_AFTER_MS = 2000;
 
 /** What Echo's `TerminalStatus` says about a session's foreground job. */
@@ -180,7 +181,7 @@ export function caption(s: Session): string {
 
 /** The Subheader under the active session's Header: folder · what is in front · size. */
 export function subheader(s: Session, shell: string, cols: number, rows: number): string {
-  const front = s.mock ? 'Mock shell' : s.state === 'running' && s.job ? s.job.command.split(/\s+/)[0]! : shell;
+  const front = s.mock ? t('Mock shell') : s.state === 'running' && s.job ? s.job.command.split(/\s+/)[0]! : shell;
   return `${tidyPath(s.cwd)} · ${front} · ${cols} × ${rows}`;
 }
 

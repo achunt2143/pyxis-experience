@@ -1,6 +1,6 @@
 // Files' calls to Echo's filesystem service. The method names, arguments and error handling
 // are what the React app made; the scope (`user` / `system`) is stamped by the bridge, not here.
-import { echoClient } from '@pyxis/app-sdk';
+import { echoClient, t } from '@pyxis/app-sdk';
 import type { DirState, FsEntry } from './model';
 
 export const FS_SERVICE = 'filesystem';
@@ -27,7 +27,7 @@ export async function fetchDir(path: string): Promise<DirState> {
       path,
     })) as { entries?: FsEntry[]; error?: string } | undefined;
     if (res?.error || !res?.entries) {
-      return { error: res?.error ?? 'Could not read directory' };
+      return { error: res?.error ?? t('Could not read directory') };
     }
     return { entries: res.entries };
   } catch (err) {

@@ -45,12 +45,12 @@ export type Named = {
   badge: Instance<"remochi.Badge">;
   /** pyxis.Control */
   channels: Instance<"pyxis.Control">;
-  /** Settings.Choice */
-  chStable: Instance<"Settings.Choice">;
-  /** Settings.Choice */
-  chBeta: Instance<"Settings.Choice">;
-  /** Settings.Choice */
-  chDev: Instance<"Settings.Choice">;
+  /** remochi.Radio */
+  chStable: Instance<"remochi.Radio">;
+  /** remochi.Radio */
+  chBeta: Instance<"remochi.Radio">;
+  /** remochi.Radio */
+  chDev: Instance<"remochi.Radio">;
   /** pyxis.Control */
   channelWait: Instance<"pyxis.Control">;
   /** pyxis.Control */

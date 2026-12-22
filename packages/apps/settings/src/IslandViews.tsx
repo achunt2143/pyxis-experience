@@ -3,8 +3,10 @@
 // list (hundreds of rows; a Duyo row is several nodes and every change re-renders every node).
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Avatar,
   Badge,
   Button,
+  Radio,
   Divider,
   Dropdown,
   Input,
@@ -42,6 +44,8 @@ import {
   setSetting,
   setSystemHostname,
   usePrivilegeState,
+  useSetting,
+  asBoolean,
   type Account,
   type AppPermissionInfo,
   type BatteryStatus,
@@ -50,6 +54,7 @@ import {
   type SystemServiceStatus,
   type WallpaperMotion,
   type WifiNetworkInfo,
+  t,
 } from '@pyxis/app-sdk';
 import { formatBytes } from './about';
 import { validateDnsInput, validateHostname } from './networkValidation';
@@ -101,71 +106,31 @@ interface GridProps {
 
 export function WallpaperGrid({ wallpaper, motion, pinned, onPick }: GridProps) {
   return (
-    <div
-      role="radiogroup"
-      aria-label="Wallpaper"
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(min(120px, 100%), 1fr))',
-        gap: '10px',
-        width: '100%',
-        minWidth: 0,
-      }}
-    >
-      {WALLPAPERS.map((wp) => {
-        const isCurrent = wallpaper === wp.id;
-        return (
-          <Item
-            key={wp.id}
-            variant="compact"
-            hoverable
-            selected={isCurrent}
+    <div role="radiogroup" aria-label={t('Wallpaper')} className="st-wallpapers">
+      {WALLPAPERS.map((wp) => (
+        <div key={wp.id} className="st-wallpaper-option">
+          <Radio
+            name="settings-wallpaper"
+            value={wp.id}
+            checked={wallpaper === wp.id}
             className="st-wallpaper-tile"
-            aria-checked={isCurrent}
-            aria-label={`${wp.name} wallpaper`}
             data-wallpaper={wp.id}
-            onClick={() => onPick(wp.id)}
-            style={{
-              flexDirection: 'column',
-              alignItems: 'stretch',
-              gap: 0,
-              padding: 0,
-              overflow: 'hidden',
-              minWidth: 0,
-              boxShadow: isCurrent ? 'inset 0 0 0 1px var(--mochi-primary)' : 'none',
-            }}
+            onChange={() => onPick(wp.id)}
           >
-            <div style={{ position: 'relative', height: '64px', overflow: 'hidden', background: wp.css }}>
-              {/* css: one WebGL context per preview would be too many; the large preview is the webgl one. */}
-              <DynamicWallpaper
-                wallpaper={wp.id}
-                preview
-                backend="css"
-                motion={motion}
-                time={wp.kind === 'daylight' ? (pinned ?? undefined) : undefined}
-              />
-            </div>
-            <div
-              style={{
-                padding: '7px 10px',
-                fontSize: '0.78rem',
-                fontWeight: isCurrent ? 700 : 500,
-                color: isCurrent ? PRIMARY : 'var(--mochi-text)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: '4px',
-                minWidth: 0,
-              }}
-            >
-              <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {wp.name}
-              </span>
-              {isCurrent && <Badge content="Active" background={PRIMARY_SOFT} color={PRIMARY} />}
-            </div>
-          </Item>
-        );
-      })}
+            <span className="st-sample-name">{wp.name}</span>
+          </Radio>
+          {/* The label fills the tile beneath the decorative preview. Only the large preview needs WebGL. */}
+          <div aria-hidden="true" className="st-sample" style={{ background: wp.css }}>
+            <DynamicWallpaper
+              wallpaper={wp.id}
+              preview
+              backend="css"
+              motion={motion}
+              time={wp.kind === 'daylight' ? (pinned ?? undefined) : undefined}
+            />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -193,9 +158,8 @@ export function WallpaperPreview({ wallpaper, motion, time, label, pill }: Previ
         width: '100%',
         aspectRatio: '16 / 9',
         maxHeight: '300px',
-        borderRadius: '12px',
+        borderRadius: 'var(--px-corner)',
         overflow: 'hidden',
-        border: `1px solid ${BORDER}`,
         background: selected.css,
       }}
     >
@@ -241,7 +205,7 @@ export function Scrubber({ shownMinutes, scrubbing, pinned, hour24, onScrub }: S
           max={1435}
           step={5}
           value={snapped}
-          aria-label="Preview time of day"
+          aria-label={t('Preview time of day')}
           aria-valuetext={formatMinutes(shownMinutes, hour24)}
           data-daylight-scrubber=""
           onChange={(next) => onScrub(next)}
@@ -252,7 +216,7 @@ export function Scrubber({ shownMinutes, scrubbing, pinned, hour24, onScrub }: S
         disabled={!scrubbing}
         onClick={() => onScrub(null)}
       >
-        {pinned === null ? 'Back to now' : 'Back to pinned'}
+        {pinned === null ? t('Back to now') : t('Back to pinned')}
       </Button>
     </div>
   );
@@ -279,7 +243,7 @@ export function ZoneList({ results, loading, emptyText, grouped, currentZone, pe
     <div
       id="timezone-list"
       role="listbox"
-      aria-label="Time zones"
+      aria-label={t('Time zones')}
       data-timezone-list
       style={{
         width: '100%',
@@ -294,7 +258,7 @@ export function ZoneList({ results, loading, emptyText, grouped, currentZone, pe
         background: SURFACE,
       }}
     >
-      {loading && <div style={{ ...secondaryText, padding: '10px 12px' }}>Loading time zones…</div>}
+      {loading && <div style={{ ...secondaryText, padding: '10px 12px' }}>{t('Loading time zones…')}</div>}
       {!loading && results.length === 0 && <div style={{ ...secondaryText, padding: '10px 12px' }}>{emptyText}</div>}
       {results.map((option, index) => {
         const isCurrent = option.id === currentZone;
@@ -326,13 +290,13 @@ export function ZoneList({ results, loading, emptyText, grouped, currentZone, pe
               hoverable
               selected={isCurrent}
               disabled={pending !== null}
-              aria-selected={isCurrent}
+              role="option"
               data-timezone={option.id}
               title={option.city}
               subtitle={zoneDetail(option)}
               rightContent={
                 <span style={{ ...secondaryText, whiteSpace: 'nowrap' }}>
-                  {pending === option.id ? 'Setting…' : isCurrent ? 'Current' : option.id}
+                  {pending === option.id ? t('Setting…') : isCurrent ? t('Current') : option.id}
                 </span>
               }
               onClick={() => onChoose(option.id)}
@@ -416,25 +380,10 @@ export function AccountRoster({
             className="st-avatar-item st-wrap-item"
             data-account-row={acct.user}
             title={label}
-            subtitle={`@${acct.user} · ${acct.has_password ? 'Password set' : 'No password'}`}
+            subtitle={`@${acct.user} · ${acct.has_password ? t('Password set') : t('No password')}`}
             icon={
-              <div
-                aria-hidden="true"
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: '12px 3px 12px 12px',
-                  display: 'grid',
-                  placeItems: 'center',
-                  flexShrink: 0,
-                  color: '#fff',
-                  fontSize: 18,
-                  fontWeight: 300,
-                  background: accentOf(acct.accent),
-                }}
-              >
-                {initialOf(label)}
-              </div>
+              <Avatar size={36} initials={initialOf(label)}
+                style={{ color: '#fff', background: accentOf(acct.accent) }} />
             }
             rightContent={
               <div
@@ -449,13 +398,13 @@ export function AccountRoster({
               >
                 {isCurrent ? (
                   <span data-account-active={acct.user}>
-                    <Badge content="Current session" background={PRIMARY_SOFT} color={PRIMARY} />
+                    <Badge content={t('Current session')} background={PRIMARY_SOFT} color={PRIMARY} />
                   </span>
                 ) : (
                   <>
                     <span data-account-switch={acct.user}>
                       <Button disabled={busy} onClick={() => onSwitch(acct.user)}>
-                        Switch user
+                        {t('Switch user')}
                       </Button>
                     </span>
                     {!isPrimary &&
@@ -468,7 +417,7 @@ export function AccountRoster({
                               else setLocalConfirm(acct.user);
                             }}
                           >
-                            Remove
+                            {t('Remove')}
                           </Button>
                         </span>
                       ) : (
@@ -485,12 +434,12 @@ export function AccountRoster({
                                 onDelete(acct.user);
                               }}
                             >
-                              {busy ? 'Removing…' : 'Remove'}
+                              {busy ? t('Removing…') : t('Remove')}
                             </Button>
                           </span>
                           <span data-account-cancel-delete={acct.user}>
                             <Button disabled={busy} onClick={cancelConfirm}>
-                              Cancel
+                              {t('Cancel')}
                             </Button>
                           </span>
                         </div>
@@ -528,10 +477,10 @@ export function PrivilegedAccessCard() {
     try {
       const ok = await revokePrivilege(appId);
       if (!ok) {
-        setErrorMsg(`Failed to lock ${appId}.`);
+        setErrorMsg(t('Could not lock {appId}.', { appId }));
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : `Failed to lock ${appId}.`);
+      setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Could not lock {appId}.', { appId }));
     } finally {
       setRevoking((prev) => (prev === appId ? null : prev));
     }
@@ -548,10 +497,10 @@ export function PrivilegedAccessCard() {
           variant="compact"
           hoverable={false}
           className="st-wrap-item"
-          title="System files"
+          title={t('System files')}
           rightContent={
             <Badge
-              content="Locked"
+              content={t('Locked')}
               background="var(--mochi-hover)"
               color="var(--mochi-text-muted)"
             />
@@ -567,14 +516,14 @@ export function PrivilegedAccessCard() {
               hoverable={false}
               className="st-wrap-item"
               title={g.appName || g.appId}
-              subtitle={`${g.reason || 'System access'} · ${formatRemainingTime(g.remainingSecs)}`}
+              subtitle={`${g.reason || t('System access')} · ${formatRemainingTime(g.remainingSecs)}`}
               rightContent={
                 <Button
                   data-privilege-revoke={g.appId}
                   disabled={revoking === g.appId}
                   onClick={() => void handleRevoke(g.appId)}
                 >
-                  {revoking === g.appId ? 'Locking…' : 'Lock'}
+                  {revoking === g.appId ? t('Locking…') : t('Lock')}
                 </Button>
               }
             />
@@ -591,7 +540,7 @@ export function PrivilegedAccessCard() {
             padding: '10px 14px',
           }}
         >
-          <div style={fieldLabelStyle}>Recent activity</div>
+          <div style={fieldLabelStyle}>{t('Recent activity')}</div>
           <Divider />
           {recentAudit.map((entry) => (
             <div
@@ -636,7 +585,7 @@ export function AppPermissionsCard() {
       })
       .catch((err) => {
         if (!mounted) return;
-        setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to load app permissions.');
+        setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Could not load app permissions.'));
       })
       .finally(() => {
         if (mounted) setLoading(false);
@@ -657,11 +606,11 @@ export function AppPermissionsCard() {
         setApps((prev) => prev.map((entry) => (entry.id === app.id ? updated : entry)));
       } else {
         setRevertTicks((prev) => ({ ...prev, [key]: (prev[key] ?? 0) + 1 }));
-        setErrorMsg(`Failed to ${isGranted ? 'revoke' : 'grant'} ${perm} for ${app.name || app.id}.`);
+        setErrorMsg(t(isGranted ? 'Could not take {permission} away from {app}.' : 'Could not give {permission} to {app}.', { permission: perm, app: app.name || app.id }));
       }
     } catch (err) {
       setRevertTicks((prev) => ({ ...prev, [key]: (prev[key] ?? 0) + 1 }));
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : `Failed to update ${perm} for ${app.name || app.id}.`);
+      setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Could not change {permission} for {app}.', { permission: perm, app: app.name || app.id }));
     } finally {
       setBusyKey((prev) => (prev === key ? null : prev));
     }
@@ -670,7 +619,7 @@ export function AppPermissionsCard() {
   if (loading) {
     return (
       <div data-app-permissions-card="" style={secondaryText}>
-        Loading…
+        {t('Loading…')}
       </div>
     );
   }
@@ -679,7 +628,7 @@ export function AppPermissionsCard() {
     return (
       <div data-app-permissions-card="" style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', minWidth: 0 }}>
         <AlertBanner message={errorMsg} dataAttr="data-app-permissions-error" />
-        {!errorMsg && <div style={secondaryText}>No app permissions</div>}
+        {!errorMsg && <div style={secondaryText}>{t('No app permissions')}</div>}
       </div>
     );
   }
@@ -723,7 +672,7 @@ export function AppPermissionsCard() {
                       offContent="Off"
                       disabled={busyKey === key}
                       data-permission-toggle={key}
-                      aria-label={`${perm} for ${app.name || app.id}`}
+                      aria-label={t('{permission} for {app}', { permission: perm, app: app.name || app.id })}
                       onChange={() => void handleToggle(app, perm)}
                     />
                   }
@@ -781,11 +730,11 @@ export function DisplayCard() {
             return;
           }
           if (Array.isArray(reply?.outputs)) setOutputs(reply.outputs);
-          else setErrorMsg('Couldn’t read displays.');
+          else setErrorMsg(t('Could not read displays.'));
         })
         .catch((err) => {
           if (!mounted) return;
-          setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to load displays.');
+          setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Could not load displays.'));
         })
         .finally(() => {
           if (mounted) setLoading(false);
@@ -812,15 +761,15 @@ export function DisplayCard() {
         ...patch,
       })) as { ok?: boolean; error?: string; outputs?: DisplayOutput[] } | undefined;
       if (res?.error || res?.ok === false) {
-        setErrorMsg(res.error || `Failed to update display ${name}.`);
+        setErrorMsg(res.error || t('Could not update display {name}.', { name }));
       } else if (Array.isArray(res?.outputs)) {
         setOutputs(res.outputs);
         setSavedMsg(`Saved ${name}`);
       } else {
-        setErrorMsg(`Failed to update display ${name}.`);
+        setErrorMsg(t('Could not update display {name}.', { name }));
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : `Failed to update display ${name}.`);
+      setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Could not update display {name}.', { name }));
     } finally {
       setBusy((prev) => (prev === name ? null : prev));
     }
@@ -829,7 +778,7 @@ export function DisplayCard() {
   if (loading) {
     return (
       <div data-display-card="" style={secondaryText}>
-        Loading…
+        {t('Loading…')}
       </div>
     );
   }
@@ -838,7 +787,7 @@ export function DisplayCard() {
     return (
       <div data-display-card="" style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', minWidth: 0 }}>
         <AlertBanner message={errorMsg} dataAttr="data-display-error" />
-        {!errorMsg && <div style={secondaryText}>No displays</div>}
+        {!errorMsg && <div style={secondaryText}>{t('No displays')}</div>}
       </div>
     );
   }
@@ -870,17 +819,17 @@ export function DisplayCard() {
             <Divider />
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', minWidth: 0 }}>
-              <span style={fieldLabelStyle}>Resolution</span>
+              <span style={fieldLabelStyle}>{t('Resolution')}</span>
               <div style={{ flex: '0 1 240px', width: '100%', minWidth: 0, maxWidth: '100%' }}>
                 <Dropdown
-                  aria-label={`Resolution for ${out.name}`}
+                  aria-label={t('Resolution for {name}', { name: out.name })}
                   data-display-resolution={out.name}
                   value={currentModeValue}
                   disabled={busy === out.name}
                   options={modes.map((m) => {
                     const val = `${m.width}x${m.height}`;
                     const hz = Math.round((m.refresh_mhz || 60000) / 1000);
-                    return { value: val, label: `${m.width} × ${m.height} (${hz} Hz)` };
+                    return { value: val, label: t('{width} × {height} ({hz} Hz)', { width: m.width, height: m.height, hz }) };
                   })}
                   onChange={(val) => {
                     const [wStr, hStr] = String(val).split('x');
@@ -895,33 +844,33 @@ export function DisplayCard() {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', minWidth: 0 }}>
-              <span style={fieldLabelStyle}>Scale</span>
-              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', maxWidth: '100%' }} role="radiogroup" aria-label={`Scale for ${out.name}`}>
+              <span style={fieldLabelStyle}>{t('Scale')}</span>
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', maxWidth: '100%' }} role="radiogroup" aria-label={t('Scale for {name}', { name: out.name })}>
                 {SCALE_PRESETS.map((scale) => {
                   const active = Math.abs(out.scale - scale) < 0.01;
                   return (
-                    <Button
+                    <Radio
                       key={scale}
-                      type={active ? 'blue' : 'normal'}
-                      role="radio"
-                      aria-checked={active}
+                      name={`display-scale-${out.name}`}
+                      value={String(scale)}
+                      checked={active}
                       data-display-scale={`${out.name}:${scale}`}
                       disabled={busy === out.name}
-                      onClick={() => void applyConfig(out.name, { scale })}
+                      onChange={() => void applyConfig(out.name, { scale })}
                     >
                       {Math.round(scale * 100)}%
-                    </Button>
+                    </Radio>
                   );
                 })}
               </div>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', minWidth: 0 }}>
-              <span style={fieldLabelStyle}>Position</span>
+              <span style={fieldLabelStyle}>{t('Position')}</span>
               <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', maxWidth: '100%', minWidth: 0 }}>
                 <NumberInput
                   label="X"
-                  aria-label={`X offset for ${out.name}`}
+                  aria-label={t('X offset for {name}', { name: out.name })}
                   data-display-x={out.name}
                   value={out.x}
                   step={10}
@@ -932,7 +881,7 @@ export function DisplayCard() {
                 />
                 <NumberInput
                   label="Y"
-                  aria-label={`Y offset for ${out.name}`}
+                  aria-label={t('Y offset for {name}', { name: out.name })}
                   data-display-y={out.name}
                   value={out.y}
                   step={10}
@@ -954,6 +903,7 @@ export function DisplayCard() {
 // Power, brightness, Do Not Disturb & system reset (Settings → System)
 
 export function PowerBrightnessCard() {
+  const percent = useSetting(SETTING_KEYS.showBatteryPercent, true, asBoolean);
   const [brightness, setBrightness] = useState<number>(80);
   const confirmedBrightnessRef = useRef<number>(80);
   const [backlightSupported, setBacklightSupported] = useState<boolean>(true);
@@ -994,7 +944,7 @@ export function PowerBrightnessCard() {
       if (typeof savedDnd === 'boolean') setDnd(savedDnd);
       if (bat) setBattery(bat);
       if (hwRes.status === 'rejected' || brightRes.status === 'rejected') {
-        setErrorMsg('Failed to load power settings.');
+        setErrorMsg(t('Could not load power settings.'));
       }
     });
 
@@ -1037,7 +987,7 @@ export function PowerBrightnessCard() {
       if (typeof hwRes.supported === 'boolean') setBacklightSupported(hwRes.supported);
       if (!hwRes.success && hwRes.supported !== false) {
         setBrightness(prev);
-        setErrorMsg('Failed to update screen brightness.');
+        setErrorMsg(t('Could not update screen brightness.'));
         return;
       }
       const resolved = typeof hwRes.brightness === 'number' ? hwRes.brightness : next;
@@ -1046,7 +996,7 @@ export function PowerBrightnessCard() {
     } catch (err) {
       if (!mountedRef.current) return;
       setBrightness(prev);
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to update screen brightness.');
+      setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Could not update screen brightness.'));
     }
   };
 
@@ -1061,7 +1011,7 @@ export function PowerBrightnessCard() {
       if (!mountedRef.current) return;
       setDnd(prev);
       setDndRevertKey((k) => k + 1);
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to update Do Not Disturb.');
+      setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Could not update Do Not Disturb.'));
     }
   };
 
@@ -1077,11 +1027,11 @@ export function PowerBrightnessCard() {
       if (!mountedRef.current) return;
       if (res?.error || res?.success === false) {
         setConfirmReset(false);
-        setErrorMsg(res.error || 'Failed to reset preferences.');
+        setErrorMsg(res.error || t('Could not reset preferences.'));
         return;
       }
       setConfirmReset(false);
-      setResetStatus('Settings reset.');
+      setResetStatus(t('Settings reset.'));
       const [brightRes, dndRes] = await Promise.allSettled([
         getSetting(SETTING_KEYS.brightness),
         getSetting(SETTING_KEYS.dnd),
@@ -1098,7 +1048,7 @@ export function PowerBrightnessCard() {
     } catch (err) {
       if (!mountedRef.current) return;
       setConfirmReset(false);
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to reset preferences.');
+      setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Could not reset preferences.'));
     } finally {
       if (mountedRef.current) setResetting(false);
     }
@@ -1106,15 +1056,15 @@ export function PowerBrightnessCard() {
 
   const batteryText = battery
     ? battery.present && typeof battery.level === 'number'
-      ? `${battery.charging ? 'Charging' : 'On battery'} · ${battery.level}%`
-      : 'Plugged in'
+      ? `${battery.charging ? 'Charging' : t('On battery')} · ${battery.level}%`
+      : t('Plugged in')
     : 'Checking…';
 
   return (
     <div data-power-brightness-card="" style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', minWidth: 0 }}>
       <div style={{ ...mochiCardStyle, gap: '8px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-          <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--mochi-text)' }}>Screen brightness</span>
+          <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--mochi-text)' }}>{t('Screen brightness')}</span>
           <span style={{ ...secondaryText, fontWeight: 600 }}>{brightness}%</span>
         </div>
         <div className="st-slider-compact">
@@ -1124,14 +1074,14 @@ export function PowerBrightnessCard() {
             max={100}
             step={1}
             value={brightness}
-            aria-label="Screen brightness"
+            aria-label={t('Screen brightness')}
             data-system-brightness=""
             onChange={(next) => void handleBrightness(next)}
           />
         </div>
         {!backlightSupported && (
           <div style={secondaryText}>
-            No backlight control on this display.
+            {t('No backlight control on this display.')}
           </div>
         )}
       </div>
@@ -1140,7 +1090,7 @@ export function PowerBrightnessCard() {
         variant="compact"
         hoverable={false}
         className="st-wrap-item"
-        title="Do Not Disturb"
+        title={t('Do Not Disturb')}
         rightContent={
           <Toggle
             key={dndRevertKey}
@@ -1148,7 +1098,7 @@ export function PowerBrightnessCard() {
             checked={dnd}
             onContent="On"
             offContent="Off"
-            aria-label="Do Not Disturb"
+            aria-label={t('Do Not Disturb')}
             data-system-dnd=""
             onChange={() => void toggleDnd()}
           />
@@ -1160,7 +1110,7 @@ export function PowerBrightnessCard() {
         variant="compact"
         hoverable={false}
         className="st-wrap-item"
-        title="Power source"
+        title={t('Power source')}
         rightContent={<span style={{ fontWeight: 600, color: 'var(--mochi-text)' }}>{batteryText}</span>}
       />
 
@@ -1168,8 +1118,22 @@ export function PowerBrightnessCard() {
         variant="compact"
         hoverable={false}
         className="st-wrap-item"
-        title="Reset settings"
-        subtitle="Restores system defaults."
+        title={t('Battery percentage')}
+        subtitle={t('Show in the status bar')}
+        rightContent={
+          <Toggle aria-label={t('Battery percentage')} value={percent}
+            onChange={({ value }) => void setSetting(SETTING_KEYS.showBatteryPercent, value).catch(() => {
+              setErrorMsg(t('Could not change the battery display.'));
+            })} />
+        }
+      />
+
+      <Item
+        variant="compact"
+        hoverable={false}
+        className="st-wrap-item"
+        title={t('Reset settings')}
+        subtitle={t('Restores system defaults.')}
         rightContent={
           !confirmReset ? (
             <Button
@@ -1180,7 +1144,7 @@ export function PowerBrightnessCard() {
                 setConfirmReset(true);
               }}
             >
-              Reset
+              {t('Reset')}
             </Button>
           ) : (
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: '100%' }}>
@@ -1190,10 +1154,10 @@ export function PowerBrightnessCard() {
                 data-system-reset-confirm=""
                 onClick={() => void handleReset()}
               >
-                {resetting ? 'Resetting…' : 'Reset'}
+                {resetting ? t('Resetting…') : t('Reset')}
               </Button>
               <Button disabled={resetting} data-system-reset-cancel="" onClick={() => setConfirmReset(false)}>
-                Cancel
+                {t('Cancel')}
               </Button>
             </div>
           )
@@ -1247,7 +1211,7 @@ export function NetworkConfigCard() {
       setWirelessAvailable(scan.wirelessAvailable);
     } catch (err) {
       if (!mountedRef.current) return;
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to load network settings.');
+      setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Could not load network settings.'));
     }
   }, []);
 
@@ -1268,10 +1232,10 @@ export function NetworkConfigCard() {
       if (!mountedRef.current) return;
       setWifiList(scan.networks);
       setWirelessAvailable(scan.wirelessAvailable);
-      setStatusMsg(scan.wirelessAvailable ? `${scan.networks.length} networks found` : 'No Wi-Fi adapter');
+      setStatusMsg(scan.wirelessAvailable ? `${scan.networks.length} networks found` : t('No Wi-Fi adapter'));
     } catch (err) {
       if (!mountedRef.current) return;
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to scan Wi-Fi networks.');
+      setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Could not scan Wi-Fi networks.'));
     } finally {
       if (mountedRef.current) setBusy(false);
     }
@@ -1290,11 +1254,11 @@ export function NetworkConfigCard() {
         setWifiPassword('');
         await refresh();
       } else {
-        setErrorMsg(res.message || 'Failed to join Wi-Fi.');
+        setErrorMsg(res.message || t('Could not join Wi-Fi.'));
       }
     } catch (err) {
       if (!mountedRef.current) return;
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to join Wi-Fi.');
+      setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Could not join Wi-Fi.'));
     } finally {
       if (mountedRef.current) setBusy(false);
     }
@@ -1311,11 +1275,11 @@ export function NetworkConfigCard() {
         setStatusMsg('Disconnected');
         await refresh();
       } else {
-        setErrorMsg('Failed to disconnect.');
+        setErrorMsg(t('Could not disconnect.'));
       }
     } catch (err) {
       if (!mountedRef.current) return;
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to disconnect.');
+      setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Could not disconnect.'));
     } finally {
       if (mountedRef.current) setBusy(false);
     }
@@ -1329,14 +1293,14 @@ export function NetworkConfigCard() {
       const res = await setInterfaceEnabled(iface.name, !iface.isUp);
       if (!mountedRef.current) return;
       if (!res.success) {
-        setErrorMsg(`Failed to ${iface.isUp ? 'disable' : 'enable'} ${iface.name}.`);
+        setErrorMsg(t(iface.isUp ? 'Could not turn {name} off.' : 'Could not turn {name} on.', { name: iface.name }));
         return;
       }
       setStatusMsg(`${iface.name} ${iface.isUp ? 'disabled' : 'enabled'}.`);
       await refresh();
     } catch (err) {
       if (!mountedRef.current) return;
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : `Failed to toggle ${iface.name}.`);
+      setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Could not change {name}.', { name: iface.name }));
     } finally {
       if (mountedRef.current) setBusy(false);
     }
@@ -1359,13 +1323,13 @@ export function NetworkConfigCard() {
       const res = await setNetworkDns(servers);
       if (!mountedRef.current) return;
       if (res.success) {
-        setStatusMsg(`DNS updated (${servers.join(', ')})`);
+        setStatusMsg(t('DNS updated ({servers})', { servers: servers.join(', ') }));
       } else {
-        setErrorMsg('Failed to update DNS nameservers.');
+        setErrorMsg(t('Could not update DNS nameservers.'));
       }
     } catch (err) {
       if (!mountedRef.current) return;
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Invalid DNS address.');
+      setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Invalid DNS address.'));
     } finally {
       if (mountedRef.current) setBusy(false);
     }
@@ -1389,13 +1353,13 @@ export function NetworkConfigCard() {
       if (!mountedRef.current) return;
       if (res.success) {
         setHostnameInput(res.hostname || hostname);
-        setStatusMsg(`Hostname set to ${res.hostname || hostname}`);
+        setStatusMsg(t('Hostname set to {name}', { name: res.hostname || hostname }));
       } else {
-        setErrorMsg('Failed to update hostname.');
+        setErrorMsg(t('Could not update hostname.'));
       }
     } catch (err) {
       if (!mountedRef.current) return;
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Invalid hostname.');
+      setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Invalid hostname.'));
     } finally {
       if (mountedRef.current) setBusy(false);
     }
@@ -1408,19 +1372,19 @@ export function NetworkConfigCard() {
         style={mochiCardStyle}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', minWidth: 0 }}>
-          <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--mochi-text)' }}>Wi-Fi networks</span>
+          <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--mochi-text)' }}>{t('Wi-Fi networks')}</span>
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
             <Button data-wifi-scan="" disabled={busy} onClick={() => void handleScan()}>
-              Scan
+              {t('Scan')}
             </Button>
             <Button data-wifi-disconnect="" disabled={busy} onClick={() => void handleDisconnect()}>
-              Disconnect
+              {t('Disconnect')}
             </Button>
           </div>
         </div>
         <Divider />
         {!wirelessAvailable && wifiList.length === 0 ? (
-          <div style={secondaryText}>No Wi-Fi adapter</div>
+          <div style={secondaryText}>{t('No Wi-Fi adapter')}</div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 }}>
             {wifiList.map((net) => {
@@ -1436,7 +1400,7 @@ export function NetworkConfigCard() {
                   title={net.ssid}
                   rightContent={
                     <span style={secondaryText}>
-                      {net.security} · {net.signal}%{net.connected ? ' · Active' : ''}
+                      {[net.security, `${net.signal}%`, net.connected && t('Active')].filter(Boolean).join(' · ')}
                     </span>
                   }
                   onClick={() => setSelectedSsid(net.ssid)}
@@ -1446,8 +1410,8 @@ export function NetworkConfigCard() {
             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '4px', minWidth: 0 }}>
               <Input
                 type="text"
-                placeholder="Network name"
-                aria-label="Wi-Fi network name"
+                placeholder={t('Network name')}
+                aria-label={t('Wi-Fi network name')}
                 data-wifi-ssid-input=""
                 value={selectedSsid}
                 onChange={(e) => setSelectedSsid(e.target.value)}
@@ -1461,8 +1425,8 @@ export function NetworkConfigCard() {
               />
               <Input
                 type="password"
-                placeholder="Password"
-                aria-label="Wi-Fi password"
+                placeholder={t('Password')}
+                aria-label={t('Wi-Fi password')}
                 data-wifi-password=""
                 value={wifiPassword}
                 onChange={(e) => setWifiPassword(e.target.value)}
@@ -1475,7 +1439,7 @@ export function NetworkConfigCard() {
                 style={{ ...compactInputStyle, flex: '1 1 130px' }}
               />
               <Button data-wifi-connect="" disabled={busy || !selectedSsid.trim()} onClick={() => void handleConnect()}>
-                Join
+                {t('Join')}
               </Button>
             </div>
           </div>
@@ -1493,11 +1457,11 @@ export function NetworkConfigCard() {
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '6px', padding: '0 2px', minWidth: 0 }}>
-          <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--mochi-text)' }}>Interfaces</span>
-          {gateway && <span style={secondaryText}>Gateway: {gateway}</span>}
+          <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--mochi-text)' }}>{t('Interfaces')}</span>
+          {gateway && <span style={secondaryText}>{t('Gateway: {address}', { address: gateway })}</span>}
         </div>
         {interfaces.length === 0 ? (
-          <div style={secondaryText}>No interfaces</div>
+          <div style={secondaryText}>{t('No interfaces')}</div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 }}>
             {interfaces.map((iface) => (
@@ -1508,7 +1472,7 @@ export function NetworkConfigCard() {
                 hoverable={false}
                 className="st-wrap-item"
                 title={`${iface.name} (${iface.type})`}
-                subtitle={`${iface.ipv4 || 'No IPv4'} · ${iface.macAddress || 'virtual'} · ${iface.isUp ? 'Up' : 'Down'}`}
+                subtitle={`${iface.ipv4 || t('No IPv4')} · ${iface.macAddress || 'virtual'} · ${iface.isUp ? 'Up' : 'Down'}`}
                 rightContent={
                   iface.name !== 'lo' ? (
                     <Button
@@ -1517,7 +1481,7 @@ export function NetworkConfigCard() {
                       disabled={busy}
                       onClick={() => void handleToggleIface(iface)}
                     >
-                      {iface.isUp ? 'Disable' : 'Enable'}
+                      {iface.isUp ? t('Disable') : t('Enable')}
                     </Button>
                   ) : undefined
                 }
@@ -1532,11 +1496,11 @@ export function NetworkConfigCard() {
         style={mochiCardStyle}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
-          <span style={fieldLabelStyle}>DNS servers</span>
+          <span style={fieldLabelStyle}>{t('DNS servers')}</span>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}>
             <Input
               type="text"
-              aria-label="DNS servers"
+              aria-label={t('DNS servers')}
               aria-invalid={dnsInvalid || undefined}
               data-net-dns-input=""
               value={dnsInput}
@@ -1559,20 +1523,20 @@ export function NetworkConfigCard() {
               }}
             />
             <Button data-net-dns-save="" disabled={busy} onClick={() => void handleSaveDns()}>
-              Save
+              {t('Save')}
             </Button>
           </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
-          <span style={fieldLabelStyle}>Hostname</span>
+          <span style={fieldLabelStyle}>{t('Hostname')}</span>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}>
             <Input
               type="text"
-              aria-label="Hostname"
+              aria-label={t('Hostname')}
               aria-invalid={hostnameInvalid || undefined}
               data-net-hostname-input=""
               value={hostnameInput}
-              placeholder="pyxis"
+              placeholder={t('pyxis')}
               onChange={(e) => {
                 setHostnameInput(e.target.value);
                 if (hostnameInvalid) setHostnameInvalid(false);
@@ -1591,7 +1555,7 @@ export function NetworkConfigCard() {
               }}
             />
             <Button data-net-hostname-save="" disabled={busy} onClick={() => void handleSaveHostname()}>
-              Save
+              {t('Save')}
             </Button>
           </div>
         </div>
@@ -1627,7 +1591,7 @@ export function SystemDiagnosticsCard() {
       setServices(svcs);
     } catch (err) {
       if (!mountedRef.current) return;
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : 'Failed to load storage and services.');
+      setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Could not load storage and services.'));
     } finally {
       if (mountedRef.current) setLoading(false);
     }
@@ -1644,7 +1608,7 @@ export function SystemDiagnosticsCard() {
   if (loading && partitions.length === 0 && services.length === 0 && !errorMsg) {
     return (
       <div data-diagnostics-card="" style={secondaryText}>
-        Loading…
+        {t('Loading…')}
       </div>
     );
   }
@@ -1653,7 +1617,7 @@ export function SystemDiagnosticsCard() {
     <div data-diagnostics-card="" style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%', minWidth: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '8px' }}>
         <Button data-diagnostics-refresh="" disabled={loading} onClick={() => void load()}>
-          {loading ? 'Refreshing…' : 'Refresh'}
+          {loading ? t('Refreshing…') : t('Refresh')}
         </Button>
       </div>
       <AlertBanner message={errorMsg} dataAttr="data-diagnostics-error" />
@@ -1674,7 +1638,7 @@ export function SystemDiagnosticsCard() {
                 {part.mountPoint} ({part.device})
               </span>
               <span style={secondaryText}>
-                {formatBytes(part.used)} / {formatBytes(part.total)} · {formatBytes(part.available)} free
+                {t('{used} / {total} · {available} free', { used: formatBytes(part.used), total: formatBytes(part.total), available: formatBytes(part.available) })}
               </span>
             </div>
             <ProgressBar value={Math.min(100, pct)} width="100%" height="6px" />
@@ -1684,7 +1648,7 @@ export function SystemDiagnosticsCard() {
 
       {services.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', width: '100%', minWidth: 0 }}>
-          <div style={{ ...fieldLabelStyle, padding: '2px 2px 0' }}>Services ({services.length})</div>
+          <div style={{ ...fieldLabelStyle, padding: '2px 2px 0' }}>{t('Services ({count})', { count: services.length })}</div>
           {services.map((svc) => (
             <Item
               key={svc.destination || svc.name}
@@ -1696,7 +1660,7 @@ export function SystemDiagnosticsCard() {
               subtitle={svc.kind}
               rightContent={
                 <Badge
-                  content={svc.reachable ? 'Online' : 'Offline'}
+                  content={svc.reachable ? t('Online') : t('Offline')}
                   background={
                     svc.reachable
                       ? 'color-mix(in srgb, var(--mochi-success) 15%, transparent)'

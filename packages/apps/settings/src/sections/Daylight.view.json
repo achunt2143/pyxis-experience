@@ -11,8 +11,8 @@
       { "name": "desktop", "kind": "pyxis.Control", "tag": "span", "attributes": { "data-daylight-desktop": true } }
     ] },
     { "kind": "pyxis.Control", "attributes": { "role": "radiogroup", "aria-label": "Time of day" }, "style": "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(160px, 100%), 1fr));gap:8px;width:100%;min-width:0", "components": [
-      { "name": "follow", "kind": "Settings.Choice", "option": "follow", "label": "Follow the day", "attributes": { "data-daylight-time": "follow" }, "ontap": "followTap" },
-      { "name": "pin", "kind": "Settings.Choice", "option": "pin", "label": "Pin this time", "attributes": { "data-daylight-time": "pin" }, "ontap": "pinTap" }
+      {"name": "follow", "kind": "remochi.Radio", "group": "settings-daylight-time", "value": "follow", "controlled": true, "classes": "st-choice", "attributes": {"data-daylight-time": "follow"}, "onChange": "followTap", "content": "Follow the day"},
+      {"name": "pin", "kind": "remochi.Radio", "group": "settings-daylight-time", "value": "pin", "controlled": true, "classes": "st-choice", "attributes": {"data-daylight-time": "pin"}, "onChange": "pinTap", "components": [{"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-copy", "components": [{"kind": "pyxis.Control", "tag": "span", "content": "Pin this time"}, {"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-hint", "content": "", "name": "pinHint"}]}]}
     ] }
   ]
 }

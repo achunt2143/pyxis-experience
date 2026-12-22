@@ -1,7 +1,8 @@
-import { view, type Component, type ComponentEvent } from '@duyojs/duyo';
-import { onDestroy } from '@pyxis/app-sdk/duyo';
+import { t } from '@pyxis/app-sdk';
+import { type Component } from '@duyojs/duyo';
+import { focusPanelInput, onDestroy, view } from '@pyxis/app-sdk/duyo';
 import spec from './NotesList.view.json';
-import { CATEGORIES, type Note } from './model';
+import { CATEGORIES, earlierIndex, formatNoteStamp, type Note } from './model';
 import type { CodeBehind } from './NotesList.view.gen';
 import type { PillItem } from './NotePill';
 import './NotePill';
@@ -16,7 +17,21 @@ export default view(spec, {
   create() {
     this.inherited();
     this._scrollTimer = null as ReturnType<typeof setTimeout> | null;
+    // A note can stay open overnight. Use the next local midnight, including on DST days.
+    const scheduleMidnight = () => {
+      const now = new Date();
+      const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      return setTimeout(() => {
+        if (this.destroyed) return;
+        this._day = new Date().toDateString();
+        this._earlier = earlierIndex(this.items as Note[]);
+        this.$.rows.refresh();
+        midnight = scheduleMidnight();
+      }, next.getTime() - now.getTime());
+    };
+    let midnight = scheduleMidnight();
     onDestroy(this, () => {
+      clearTimeout(midnight);
       if (this._scrollTimer) clearTimeout(this._scrollTimer);
     });
     this.refreshPills();
@@ -26,11 +41,7 @@ export default view(spec, {
   },
 
   focusSearch() {
-    const input = document.querySelector<HTMLInputElement>(
-      `input[data-duyo-id="${this.$.search.id}"], [data-duyo-id="${this.$.search.id}"] input`
-    );
-    input?.focus();
-    input?.select();
+    focusPanelInput(this.$.search, true);
   },
 
   scrollToId(id: string) {
@@ -57,7 +68,17 @@ export default view(spec, {
     this.doSearchChange({ value: '' });
     return true;
   },
+  toggleFilters() {
+    const open = !this.$.pills.getShowing();
+    this.$.pills.setShowing(open);
+    this.$.filterButton.setExpanded(open);
+    return true;
+  },
   pickCategory(sender: Component) {
+    if (this.$.pills.getShowing()) {
+      this.toggleFilters();
+      document.querySelector<HTMLButtonElement>(`[data-duyo-id="${this.$.filterButton.id}"] button`)?.focus();
+    }
     this.doCategoryChange({ category: (sender['item'] as PillItem).id });
     return true;
   },
@@ -65,25 +86,33 @@ export default view(spec, {
     this.doSelectNote({ id: (sender['item'] as Note).id });
     return true;
   },
-  noteRowKey(sender: Component, event: ComponentEvent) {
-    if (event['key'] !== 'Enter' && event['key'] !== ' ') return false;
-    event['preventDefault']?.();
-    return this.pickNote(sender);
-  },
   /** Raised for every row on every refresh: where per-row state that is not the item is applied. */
   setupRow(_sender, event) {
+    const row = event['component'];
+    if (row._stamp !== event['item'].updatedAt || row._day !== this._day) {
+      row._stamp = event['item'].updatedAt;
+      row._day = this._day;
+      row.$.date.setContent(formatNoteStamp(row._stamp));
+    }
+    event['component'].$.period.setContent(event['index'] === this._earlier ? t('Earlier') : '');
     event['component'].setSelected(event['item'].id === this.selectedId);
     return true;
   },
 
   // Published properties pushed in by the app.
   itemsChanged() {
-    const { rows, badge, heading, empty } = this.$;
+    const { rows, count, filterButton, empty } = this.$;
+    this._earlier = earlierIndex(this.items as Note[]);
     rows.setItems(this.items as Note[]);
-    badge.setContent(String((this.items as Note[]).length));
-    heading.setContent(`${this.category} Notes`);
+    count.setContent(String(this.items.length));
+    filterButton.setContent(t('{category} Notes', { category: this.category }));
     empty.setShowing(this.loaded && (this.items as Note[]).length === 0);
-    empty.setContent(this.searching ? 'No matches' : 'No notes');
+    const firstUse = !this.searching && this.category === 'All' && this.items.length === 0;
+    this.$.searchBar.setShowing(!firstUse);
+    this.$.filters.setShowing(!firstUse);
+    if (firstUse && this.$.pills.getShowing()) this.toggleFilters();
+    this.$.newNoteButton.setDisabled(!this.loaded);
+    empty.setContent(this.searching ? t('No matches') : firstUse ? t('No notes yet. Start with a thought or a list.') : t('No notes'));
   },
   searchChanged() {
     const value = String(this.search ?? '');

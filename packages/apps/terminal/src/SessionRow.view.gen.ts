@@ -18,7 +18,7 @@ export type Named = {
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'rowKeyDown';
+export type Handlers = never;
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

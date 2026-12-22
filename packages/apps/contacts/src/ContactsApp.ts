@@ -1,23 +1,7 @@
-import { view, type Component, type ComponentEvent } from '@duyojs/duyo';
-import { loadAppData, saveAppData } from '@pyxis/app-sdk';
-import { onDestroy, registerIcons } from '@pyxis/app-sdk/duyo';
-import {
-  AlertCircle,
-  Building2,
-  Check,
-  Copy,
-  Download,
-  Mail,
-  MapPin,
-  Phone,
-  Plus,
-  Share2,
-  Star,
-  Trash2,
-  Upload,
-  User,
-  Users,
-} from 'lucide-react';
+import { type Component, type ComponentEvent } from '@duyojs/duyo';
+import { loadAppData, saveAppData, t, tn } from '@pyxis/app-sdk';
+import { nameWindow, onDestroy, registerIcons, view } from '@pyxis/app-sdk/duyo';
+import { AlertCircle, Check, User } from 'lucide-react';
 import spec from './ContactsApp.view.json';
 import {
   AUTOSAVE_MS,
@@ -36,23 +20,7 @@ import './ContactDetail';
 import './contacts.css';
 
 // Every icon the Contacts specs and code name (the directory island imports its own).
-registerIcons({
-  AlertCircle,
-  Building2,
-  Check,
-  Copy,
-  Download,
-  Mail,
-  MapPin,
-  Phone,
-  Plus,
-  Share2,
-  Star,
-  Trash2,
-  Upload,
-  User,
-  Users,
-});
+registerIcons({ AlertCircle, Check, User });
 
 /** A dialog or open menu has the keyboard: the app's shortcuts stand aside. */
 function hasOpenModalOrPopup(): boolean {
@@ -151,6 +119,7 @@ export default view(spec, {
     }
     this.mutate((prev: Contact[]) => [...prev, c]);
     this.select(c.id);
+    this.$.detail.setEditing(true);
     return true;
   },
   selectContact(_sender, event) {
@@ -172,11 +141,11 @@ export default view(spec, {
   importFile(_sender, event) {
     const imported = parseVCards(String(event['text'] ?? ''));
     if (imported.length === 0) {
-      this.$.list.setNotice('No contacts in that file');
+      this.$.list.setNotice(t('No contacts in that file'));
       return true;
     }
     this.mutate((prev: Contact[]) => [...prev, ...imported]);
-    this.$.list.setNotice(`Imported ${imported.length} contact${imported.length === 1 ? '' : 's'}.`);
+    this.$.list.setNotice(tn(imported.length, { one: 'Imported {count} contact.', other: 'Imported {count} contacts.' }));
     this.select(imported[0]!.id);
     return true;
   },
@@ -196,7 +165,7 @@ export default view(spec, {
   },
   askDelete() {
     const c = this.selected() as Contact | null;
-    this.$.deleteName.setContent(c?.name || 'this contact');
+    this.$.deleteText.setNames({ name: c?.name || t('Unnamed') });
     this.$.deleteDialog.setOpen(true);
     return true;
   },
@@ -276,7 +245,9 @@ export default view(spec, {
     });
     this._countsKey = countsKey;
     detail.set('loaded', this.loaded);
-    detail.set('contact', this.selected());
+    const open = this.selected();
+    detail.set('contact', open);
+    nameWindow(open?.name);
   },
 
   saveStatusChanged() {

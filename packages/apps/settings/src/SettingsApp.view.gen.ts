@@ -18,6 +18,8 @@ export type Named = {
   /** pyxis.Control */
   stageTitle: Instance<"pyxis.Control">;
   /** pyxis.Control */
+  page: Instance<"pyxis.Control">;
+  /** pyxis.Control */
   host: Instance<"pyxis.Control">;
   /** remochi.Dialog */
   powerDialog: Instance<"remochi.Dialog">;
@@ -26,7 +28,7 @@ export type Named = {
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'backToRail' | 'pickSection' | 'powerCancelled' | 'powerConfirmed' | 'railKey';
+export type Handlers = 'backToRail' | 'pickSection' | 'powerCancelled' | 'powerConfirmed';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

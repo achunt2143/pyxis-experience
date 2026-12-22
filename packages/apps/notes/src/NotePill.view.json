@@ -1,12 +1,6 @@
 {
   "name": "Notes.Pill",
-  "kind": "pyxis.Row",
-  "tag": "button",
+  "kind": "remochi.FilterButton",
   "classes": "notes-pill",
-  "components": [
-    { "name": "pin", "kind": "pyxis.Icon", "icon": "Pin", "size": 11, "showing": false },
-    { "name": "dot", "kind": "pyxis.Control", "tag": "span", "classes": "notes-pill-dot", "showing": false },
-    { "name": "label", "kind": "pyxis.Control", "tag": "span" },
-    { "name": "count", "kind": "pyxis.Control", "tag": "span", "classes": "notes-pill-count" }
-  ]
+  "published": { "item": null, "index": 0 }
 }

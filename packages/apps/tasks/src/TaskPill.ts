@@ -1,9 +1,9 @@
-import { view } from '@duyojs/duyo';
+import { view } from '@pyxis/app-sdk/duyo';
 import spec from './TaskPill.view.json';
 import type { PillItem } from './model';
 import type { CodeBehind } from './TaskPill.view.gen';
 
-/** A quick-add chip or a priority button: icon and label, the whole look one style string. */
+/** A date or priority choice. Expose the same selection to CSS and assistive technology. */
 export default view(spec, {
   create() {
     this.inherited();
@@ -12,11 +12,7 @@ export default view(spec, {
   itemChanged() {
     const item = this.item as PillItem | null;
     if (!item) return;
-    const { icon, label } = this.$;
-    this.setStyle(item.style);
-    icon.setIcon(item.icon);
-    icon.setSize(item.iconSize);
-    icon.setStyle(item.iconStyle);
-    label.setContent(item.label);
+    this.setContent(item.label);
+    this.set('active', item.active);
   },
 } satisfies CodeBehind);

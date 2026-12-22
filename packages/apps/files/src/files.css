@@ -13,23 +13,8 @@ input.files-search {
   right: 6px;
   top: 50%;
   transform: translateY(-50%);
-  width: 20px;
-  height: 20px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
   color: var(--mochi-text-muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 0;
 }
-.files-search-clear:hover {
-  background: var(--mochi-hover);
-  color: var(--mochi-text);
-}
-
 /* ---- Panes: Header and location above, rows in the body, commands on the 32px edge ---- */
 
 .files-pane-body {
@@ -40,7 +25,7 @@ input.files-search {
   overflow-x: hidden;
 }
 /* Controls sit at the bottom of a pane, never in its Header. */
-.files-pane-foot {
+.files-pane-foot:where(:not(.px-ledge)) {
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -59,6 +44,14 @@ input.files-search {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* Keep the three folder commands together in the space beside the grabber. */
+.px-stream:has(.files-location) { container: folder / inline-size; }
+@container folder (max-width: 310px) {
+  .files-pane-foot.px-ledge { padding-inline-start: 12px; column-gap: 6px; }
+  .files-foot-group { gap: 4px; }
+  .files-pane-foot .mochi-button { font-size: .875rem; }
 }
 
 /* Breadcrumbs over the search field. */
@@ -122,45 +115,33 @@ input.files-search {
 }
 
 /* A breadcrumb button; the last one (where you are) is highlighted. */
-.files-crumb {
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  padding: 4px 8px;
-  font-size: 0.82rem;
-  font-weight: 500;
+.files-places .mochi-list-header {
+  font: 1.2rem/1.4 var(--px-font-accent);
   color: var(--mochi-text);
-  cursor: pointer;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  transition: all 0.15s ease;
-  font-family: inherit;
+  text-transform: none;
 }
-.files-crumb.last {
-  background: var(--mochi-primary-soft);
-  border-color: var(--mochi-primary);
-  color: var(--mochi-primary);
-  font-weight: 600;
+.files-preview {
+  padding: 18px clamp(18px, 3vw, var(--px-gutter)) 24px;
 }
-
-/* The inspector's copy links. */
-.files-link {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: var(--mochi-primary);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font: inherit;
-}
-
 .files-label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--mochi-text-muted);
+  font: 1rem/1.35 var(--px-font-accent);
+  color: var(--mochi-panel-text-muted);
+}
+.files-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow-wrap: anywhere;
+  padding-block: 16px;
+  max-width: 44rem;
+  margin-inline: auto;
+}
+.files-path {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: .94rem;
+  user-select: text;
 }
 
 .files-text {
@@ -200,9 +181,4 @@ input.files-search {
   padding: 22px 14px;
   text-align: center;
 }
-.files-inspector-card--details > .mochi-floating-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px;
-}
+.files-copy .mochi-button { font-size: 0.9375rem; white-space: nowrap; }

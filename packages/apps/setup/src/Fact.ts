@@ -1,4 +1,4 @@
-import { view } from '@duyojs/duyo';
+import { view } from '@pyxis/app-sdk/duyo';
 import spec from './Fact.view.json';
 import type { CodeBehind } from './Fact.view.gen';
 

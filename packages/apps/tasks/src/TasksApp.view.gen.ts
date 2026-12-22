@@ -15,12 +15,12 @@ export type Named = {
   stream: Instance<"Tasks.Stream">;
   /** remochi.Dialog */
   clearDialog: Instance<"remochi.Dialog">;
-  /** pyxis.Control */
-  clearCount: Instance<"pyxis.Control">;
+  /** pyxis.Sentence */
+  clearText: Instance<"pyxis.Sentence">;
   /** remochi.Dialog */
   deleteDialog: Instance<"remochi.Dialog">;
-  /** pyxis.Control */
-  deleteName: Instance<"pyxis.Control">;
+  /** pyxis.Sentence */
+  deleteText: Instance<"pyxis.Sentence">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

@@ -1,5 +1,5 @@
-import { view, type Component, type ComponentEvent } from '@duyojs/duyo';
-import { onDestroy, registerIcons } from '@pyxis/app-sdk/duyo';
+import { type Component, type ComponentEvent } from '@duyojs/duyo';
+import { afterPanelExit, idlePanelPreparation, nameWindow, onDestroy, registerIcons, view } from '@pyxis/app-sdk/duyo';
 import {
   getPrivilegeState,
   getStorageInfo,
@@ -7,8 +7,10 @@ import {
   requestPrivilege,
   revokePrivilege,
   type StoragePartition,
+  t,
 } from '@pyxis/app-sdk';
-import { Check, ChevronRight, Copy, File, Folder, Lock, Music, Unlock, X } from 'lucide-react';
+import { ChevronRight, X } from 'lucide-react';
+import { entryGlyphs } from './entryGlyph';
 import spec from './FilesApp.view.json';
 import type { CodeBehind } from './FilesApp.view.gen';
 import { fetchDir, fsCall } from './fs';
@@ -20,6 +22,7 @@ import {
   MAX_PREVIEW_BYTES,
   TEXT_EXT,
   TOO_LARGE_PREVIEW_MSG,
+  getCrumbsForPath,
   getParentPath,
   isPathOrDescendant,
   isReadOnly,
@@ -46,17 +49,7 @@ import './FilesDialogs';
 import './files.css';
 
 // Every icon the Files specs name.
-registerIcons({
-  Check,
-  ChevronRight,
-  Copy,
-  File,
-  Folder,
-  Lock,
-  Music,
-  Unlock,
-  X,
-});
+registerIcons({ ChevronRight, X, ...entryGlyphs });
 
 function isEditableElement(el: HTMLElement | null): boolean {
   if (!el) return false;
@@ -81,8 +74,8 @@ interface MenuState {
  * time when narrow; commands are in menus and buttons at the bottom of each pane. This kind owns
  * the state (path and history, folder cache, preview, dialog, menu) and every call to Echo's
  * filesystem service; the panels are views of it. A handler changes state, then `sync` pushes what the
- * panels show. The inspector panel exists only while a file is being previewed (the React app
- * mounted it the same way), so it is created and destroyed here.
+ * panels show. An empty inspector can be prepared offscreen during idle time. File contents are
+ * only requested on selection and the populated inspector is discarded after closing.
  *
  * Not published (plain instance fields): nothing outside this kind reads them, and the panels
  * are fed by `sync`.
@@ -105,6 +98,7 @@ export default view(spec, {
     this._preview = null as Preview | null;
     this._previewToken = 0;
     this._panel = null as Component | null;
+    this._prepareInspector = idlePanelPreparation(this, () => this.ensureInspector());
     this._dialog = null as DialogState | null;
     this._busy = false;
     this._actionError = null as string | null;
@@ -148,6 +142,7 @@ export default view(spec, {
       }
     });
 
+    this._prepareInspector();
     void this.loadStorageInfo();
     this.ensureLoaded();
     this.sync();
@@ -179,6 +174,10 @@ export default view(spec, {
 
     if (mod && !e.altKey && key.toLowerCase() === 'f') {
       e.preventDefault();
+      const stack = this.$.stack;
+      const narrow = document.querySelector(`[data-duyo-id="${stack.id}"] .repanel[data-single="true"]`);
+      if (narrow && this._preview) this.endPreview(true);
+      else if (stack.getActiveIndex() === 0) stack.setActiveIndex(1);
       this.$.browser.focusSearch();
       return;
     }
@@ -336,7 +335,7 @@ export default view(spec, {
     return true;
   },
   requestUnlock() {
-    void requestPrivilege('Change system files', 'org.pyxis.files');
+    void requestPrivilege(t('Change system files'), 'org.pyxis.files');
     return true;
   },
   revokeUnlock() {
@@ -368,6 +367,7 @@ export default view(spec, {
 
   /** The stack moved (a drag, or our own `setActiveIndex`). Leaving the inspector closes the preview. */
   panelMoved(_sender, event) {
+    if (event['index'] === 2 && !this._preview) this.$.stack.setActiveIndex(1);
     if (event['index'] < 2 && this._preview) this.endPreview(false);
     return true;
   },
@@ -388,7 +388,7 @@ export default view(spec, {
     return true;
   },
   inspectorCopyError(_sender: Component, event: ComponentEvent) {
-    this._actionError = String(event['message'] ?? 'Could not copy');
+    this._actionError = String(event['message'] ?? t('Could not copy'));
     this.sync();
     return true;
   },
@@ -489,14 +489,13 @@ export default view(spec, {
 
   // ---- Preview ---------------------------------------------------------------------------
 
-  /** Shows `preview` in the inspector panel, creating the panel if there is none yet. */
-  showPreview(preview: Preview) {
-    this._preview = preview;
+  ensureInspector() {
     if (!this._panel) {
       this._panel = this.$.stack.createComponent(
         {
           kind: 'remochi.Repanel',
-          look: 'shadow',
+          classes: 'px-sheet',
+          look: 'default',
           components: [
             {
               kind: 'Files.Inspector',
@@ -510,16 +509,25 @@ export default view(spec, {
         { owner: this }
       );
     }
+  },
+  showPreview(preview: Preview) {
+    this._preview = preview;
+    this.ensureInspector();
     this.$.stack.setActiveIndex(2);
     this.sync();
   },
   /** Takes the preview down (the inspector panel goes with it) and forgets any load in flight. */
   dropPreview() {
     this._previewToken += 1;
+    if (!this._preview) return;
     this._preview = null;
     const panel = this._panel as Component | null;
-    this._panel = null;
-    panel?.destroy();
+    if (panel) afterPanelExit(panel, () => {
+      if (this._preview || this._panel !== panel) return;
+      this._panel = null;
+      panel.destroy();
+      this._prepareInspector();
+    });
   },
   endPreview(moveStack: boolean) {
     this.dropPreview();
@@ -606,10 +614,10 @@ export default view(spec, {
   openMenu(entry: FsEntry, rect: DOMRect) {
     this._menu = { dir: this._path, entry } satisfies MenuState;
     const actions: Array<{ label: string; action: string; type?: string }> = [];
-    if (!entry.isDirectory) actions.push({ label: 'Preview', action: 'preview' });
-    if (entry.isDirectory) actions.push({ label: 'Open Folder', action: 'open' });
+    if (!entry.isDirectory) actions.push({ label: t('Preview'), action: 'preview' });
+    if (entry.isDirectory) actions.push({ label: t('Open Folder'), action: 'open' });
     if (!isReadOnly(entry.path) || this._privileged) {
-      actions.push({ label: 'Rename', action: 'rename' }, { label: 'Delete', action: 'delete', type: 'warning' });
+      actions.push({ label: t('Rename'), action: 'rename' }, { label: t('Delete'), action: 'delete', type: 'warning' });
     }
     const menu = this.$.menu;
     menu.setTitle(entry.name);
@@ -749,6 +757,7 @@ export default view(spec, {
     sidebar.setStorageInfo(this._storage as StorageSummary | null);
 
     browser.setFolder(path);
+    nameWindow(getCrumbsForPath(path).at(-1)?.label);
     browser.setCanBack(this._historyIndex > 0);
     browser.setCanForward(this._historyIndex < history.length - 1);
     browser.setViewMode(this._viewMode);

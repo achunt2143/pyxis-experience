@@ -1,4 +1,5 @@
-import { view } from '@duyojs/duyo';
+import { t } from '@pyxis/app-sdk';
+import { view } from '@pyxis/app-sdk/duyo';
 import { formatMinutes } from '../sunInfo';
 import '../islands';
 import spec from './Daylight.view.json';
@@ -67,21 +68,22 @@ export default view(spec, {
     scrubber.setPinned(pinned);
     scrubber.setHour24(hour24);
 
-    sun.setContent(this.sunText + (this.fixedDay ? ' (fixed day)' : ''));
+    sun.setContent(this.fixedDay ? t('{times} (fixed day)', { times: this.sunText as string }) : this.sunText);
     desktop.setContent(
       pinned === null
-        ? `Now ${fmt(this.nowMinutes)}, ${this.nowPhase}`
-        : `Pinned at ${fmt(pinned)}, ${this.pinnedPhase}`
+        ? t('Now {time}, {phase}', { time: fmt(this.nowMinutes), phase: this.nowPhase })
+        : t('Pinned at {time}, {phase}', { time: fmt(pinned), phase: this.pinnedPhase })
     );
 
-    follow.setChecked(pinned === null);
-    pin.setChecked(pinned !== null);
-    pin.setHint(
+    // A different preview can be pinned even if we were already in pinned mode.
+    follow.setChecked(pinned === null && !this.scrubbing);
+    pin.setChecked(pinned !== null && (!this.scrubbing || Math.round(shown) === pinned));
+    this.$.pinHint.setContent(
       pinned === null
-        ? `Always show ${fmt(shown)}`
+        ? t('Always show {time}', { time: fmt(shown) })
         : this.scrubbing && Math.round(shown) !== pinned
-          ? `Always ${fmt(pinned)}; pin ${fmt(shown)} instead`
-          : `Always ${fmt(pinned)} (${this.pinnedPhase})`
+          ? t('Always {time}; pin {shown} instead', { time: fmt(pinned), shown: fmt(shown) })
+          : t('Always {time} ({phase})', { time: fmt(pinned), phase: this.pinnedPhase })
     );
   },
 } satisfies CodeBehind);

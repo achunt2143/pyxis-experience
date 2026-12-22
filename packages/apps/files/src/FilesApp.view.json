@@ -7,10 +7,10 @@
   "components": [
     { "kind": "pyxis.Control", "style": "flex:1;min-height:0;position:relative", "components": [
       { "name": "stack", "kind": "remochi.RepanelStack", "keepPast": true, "activeIndex": 1, "peek": 260, "snapPoints": [1, 2, 3], "onActiveIndexChange": "panelMoved", "components": [
-        { "kind": "remochi.Repanel", "components": [
+        { "kind": "remochi.Repanel", "classes": "px-rail", "components": [
           { "name": "sidebar", "kind": "Files.Sidebar", "onPickPlace": "pickPlace", "onClosePlaces": "closePlaces" }
         ] },
-        { "kind": "remochi.Repanel", "components": [
+        { "kind": "remochi.Repanel", "classes": "px-stream", "components": [
           { "name": "browser", "kind": "Files.Browser",
             "onGoBack": "goBack", "onGoForward": "goForward", "onGoUp": "goUp", "onOpenPlaces": "openPlaces",
             "onNavigate": "navigate", "onSearch": "search", "onViewMode": "pickViewMode", "onPickSort": "pickSort",

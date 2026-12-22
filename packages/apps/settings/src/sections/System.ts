@@ -1,4 +1,4 @@
-import { view } from '@duyojs/duyo';
+import { view } from '@pyxis/app-sdk/duyo';
 import spec from './System.view.json';
 import type { CodeBehind } from './System.view.gen';
 

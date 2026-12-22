@@ -3,14 +3,8 @@
   "kind": "pyxis.Control",
   "tag": "section",
   "classes": "st-groupbox",
-  "published": { "title": "", "glyph": "", "glyphColor": "", "group": "" },
+  "published": { "title": "", "group": "" },
   "components": [
-    { "kind": "pyxis.Control", "classes": "st-groupbox-head", "components": [
-      { "kind": "pyxis.Control", "tag": "span", "classes": "st-groupbox-header", "components": [
-        { "name": "icon", "kind": "pyxis.Icon", "size": 15 },
-        { "name": "label", "kind": "pyxis.Control", "tag": "span" }
-      ] },
-      { "kind": "remochi.Divider" }
-    ] }
+    { "name": "label", "kind": "pyxis.Control", "tag": "h2", "classes": "st-groupbox-header" }
   ]
 }

@@ -1,23 +1,13 @@
-import { view } from '@duyojs/duyo';
+import { view } from '@pyxis/app-sdk/duyo';
 import { createElement } from 'react';
-import { Download, FileText, Film, HardDrive, Home, Image as ImageIcon, Monitor, Music } from 'lucide-react';
+import { placeGlyphs } from './entryGlyph';
+import { waterdrop } from '@pyxis/app-sdk';
 import spec from './FilesPlace.view.json';
 import type { CodeBehind } from './FilesPlace.view.gen';
 import type { Place } from './model';
 
 /** A sidebar place: `item` is `Place & { system }`, `selected` is set by the sidebar. */
 export type PlaceItem = Place & { system: boolean };
-
-const ICONS = {
-  home: Home,
-  documents: FileText,
-  downloads: Download,
-  pictures: ImageIcon,
-  music: Music,
-  videos: Film,
-  desktop: Monitor,
-  root: HardDrive,
-} as const;
 
 /**
  * One remochi `Item`. Its `icon` is a React node (a tinted box round a glyph), which Duyo data
@@ -47,7 +37,7 @@ export default view(spec, {
     const key = `${place.id}:${selected}`;
     if (this._painted === key) return;
     this._painted = key;
-    const Glyph = ICONS[place.id as keyof typeof ICONS] ?? FileText;
+    const Glyph = placeGlyphs[place.id as keyof typeof placeGlyphs] ?? placeGlyphs.documents;
     const rest = place.system ? 'var(--mochi-text-muted)' : 'var(--mochi-primary)';
     this.$.item.setSelected(selected);
     this.$.item.setIcon(
@@ -57,16 +47,16 @@ export default view(spec, {
           style: {
             width: '28px',
             height: '28px',
-            borderRadius: '8px',
+            borderRadius: waterdrop(28),
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             background: selected ? 'var(--mochi-primary)' : 'var(--mochi-hover)',
             color: selected ? 'var(--mochi-primary-text)' : rest,
-            transition: 'all 0.15s ease',
+            transition: 'background-color var(--mochi-duration-control) var(--mochi-ease-forward)',
           },
         },
-        createElement(Glyph, { size: 16 })
+        createElement(Glyph, { size: 17 })
       )
     );
   },

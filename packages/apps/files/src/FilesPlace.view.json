@@ -3,6 +3,6 @@
   "kind": "pyxis.Row",
   "published": { "selected": false },
   "components": [
-    { "name": "item", "kind": "remochi.Item", "variant": "compact" }
+    { "name": "item", "kind": "remochi.Item", "interactive": true, "variant": "compact" }
   ]
 }

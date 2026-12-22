@@ -1,5 +1,7 @@
-import { view } from '@duyojs/duyo';
-import { onDestroy } from '@pyxis/app-sdk/duyo';
+
+import { t } from '@pyxis/app-sdk';
+import { onDestroy, view } from '@pyxis/app-sdk/duyo';
+import { entryGlyph } from './entryGlyph';
 import spec from './FilesInspector.view.json';
 import type { CodeBehind } from './FilesInspector.view.gen';
 import { fmtDate, formatBytes, isReadOnly, kindOf, type Preview } from './model';
@@ -31,16 +33,8 @@ export default view(spec, {
     this.copiedTextChanged();
   },
 
-  /** remochi's Button takes aria attributes as props, which a Duyo kind cannot pass: set it on the element. */
   rendered() {
     this.inherited();
-    document
-      .querySelector(`[data-duyo-id="${this.$.closeButton.id}"] button`)
-      ?.setAttribute('aria-label', 'Close Inspector');
-    document
-      .querySelector(`[data-duyo-id="${this.$.copyPathButton.id}"]`)
-      ?.setAttribute('aria-label', 'Copy Path');
-
     const img = document.querySelector(`[data-duyo-id="${this.$.image.id}"]`) as HTMLImageElement | null;
     if (img && this._boundImage !== img) {
       if (this._boundImage && this._imageErrorHandler) {
@@ -87,7 +81,7 @@ export default view(spec, {
   async writeClipboard(value: string, property: 'copiedText' | 'copiedPath') {
     const clipboard = navigator.clipboard;
     if (!clipboard || typeof clipboard.writeText !== 'function') {
-      if (!this.destroyed) this.doCopyError({ message: 'Could not copy' });
+      if (!this.destroyed) this.doCopyError({ message: t('Could not copy') });
       return;
     }
     try {
@@ -96,7 +90,7 @@ export default view(spec, {
     } catch (err) {
       if (!this.destroyed) {
         this.doCopyError({
-          message: err instanceof Error ? err.message : 'Could not copy',
+          message: err instanceof Error ? err.message : t('Could not copy'),
         });
       }
     }
@@ -122,6 +116,7 @@ export default view(spec, {
     const audio = !preview.loading && !image && !text && preview.kind === 'audio';
     const meta = !preview.loading && !image && !text && !audio;
     d.loading.setShowing(preview.loading);
+    d.busySpinner.setActive(preview.loading);
     d.imageBox.setShowing(image);
     d.textBox.setShowing(text);
     d.audioBox.setShowing(audio);
@@ -136,8 +131,8 @@ export default view(spec, {
     d.audioSize.setContent(formatBytes(entry.size));
     d.metaText.setContent(
       this._imageError
-        ? 'Could not load image'
-        : preview.error || 'No preview'
+        ? t('Could not load image')
+        : preview.error || t('No preview')
     );
   },
 
@@ -148,6 +143,7 @@ export default view(spec, {
     const { entry, stat } = preview;
     const d = this.$;
     d.header.setContent(entry.name);
+    d.entryIcon.setIcon(entryGlyph(entry));
     d.badge.setContent(kindOf(entry).toUpperCase());
 
     this.applyPreviewBoxes(preview);
@@ -166,10 +162,9 @@ export default view(spec, {
     this.$.editActions.setShowing(!!preview && (!isReadOnly(preview.entry.path) || !!this.privileged));
   },
   copiedTextChanged() {
-    this.$.textIcon.setIcon(this.copiedText ? 'Check' : 'Copy');
-    this.$.textLabel.setContent(this.copiedText ? 'Copied' : 'Copy');
+    this.$.textLabel.setContent(this.copiedText ? t('Copied') : t('Copy text'));
   },
   copiedPathChanged() {
-    this.$.pathIcon.setIcon(this.copiedPath ? 'Check' : 'Copy');
+    this.$.copyPathButton.setContent(this.copiedPath ? t('Copied') : t('Copy path'));
   },
 } satisfies CodeBehind);

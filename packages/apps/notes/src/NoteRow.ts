@@ -1,6 +1,7 @@
-import { view } from '@duyojs/duyo';
+import { t } from '@pyxis/app-sdk';
+import { view } from '@pyxis/app-sdk/duyo';
 import spec from './NoteRow.view.json';
-import { categoryColor, formatRelativeDate, snippetOf, type Note } from './model';
+import { displayTitle, snippetOf, type Note } from './model';
 import type { CodeBehind } from './NoteRow.view.gen';
 
 /** One row of the notes list. `item` is the Note (set by the Repeater); `selected` by the list. */
@@ -11,23 +12,22 @@ export default view(spec, {
     this.selectedChanged();
   },
 
+  // A separator belongs to the list, even though it lives in the next repeated row.
+  skipDivider() { return true; },
+
   itemChanged() {
     const note = this.item as Note | null;
     if (!note) return;
-    const { title, snippet, pin, dot, category, date } = this.$;
-    title.setContent(note.title || 'Untitled note');
+    const { title, snippet, pin } = this.$;
+    title.setContent(displayTitle(note));
     pin.setShowing(!!note.pinned);
-    const text = snippetOf(note.body);
-    snippet.setContent(text || 'Empty note');
+    const text = snippetOf(note.title.trim() ? note.body : note.body.trimStart().replace(/^[^\n]*\n?/, ''));
+    snippet.setShowing(Boolean(text) || !note.body.trim());
+    snippet.setContent(text || t('Empty note'));
     snippet.addRemoveClass('empty', !text);
-    // `style` is one string and setStyle replaces it: the dot's fixed look is a class.
-    dot.setStyle(`background:${categoryColor(note.category || 'General')}`);
-    category.setContent(note.category || 'General');
-    date.setContent(formatRelativeDate(note.updatedAt));
   },
 
   selectedChanged() {
-    this.addRemoveClass('selected', this.selected);
-    this.setAttributes({ tabIndex: 0, role: 'button', 'aria-pressed': String(!!this.selected) });
+    this.$.option.setSelected(!!this.selected);
   },
 } satisfies CodeBehind);

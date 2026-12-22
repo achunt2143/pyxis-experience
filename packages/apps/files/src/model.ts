@@ -1,5 +1,6 @@
 // Files: types and pure functions. No Duyo and no React in here, so the views, the island and
 // the tests share them.
+import { t } from '@pyxis/app-sdk';
 
 export interface FsEntry {
   name: string;
@@ -48,7 +49,7 @@ export type SortBy = 'name' | 'size' | 'modified' | 'type';
 export type SortOrder = 'asc' | 'desc';
 export type ViewMode = 'list' | 'grid';
 
-export const TOO_LARGE_PREVIEW_MSG = 'Too large to preview';
+export const TOO_LARGE_PREVIEW_MSG = t('Too large to preview');
 
 export interface Preview {
   entry: FsEntry;
@@ -92,16 +93,26 @@ export function kindOf(entry: FsEntry): EntryKind {
   return 'file';
 }
 
-export const KIND_COLOR: Record<EntryKind, { text: string; bg: string; border: string }> = {
-  folder: { text: '#f59e0b', bg: 'rgba(245, 158, 11, 0.16)', border: 'rgba(245, 158, 11, 0.35)' },
-  image: { text: 'var(--mochi-success)', bg: 'rgba(76, 175, 80, 0.16)', border: 'rgba(76, 175, 80, 0.35)' },
-  audio: { text: '#a855f7', bg: 'rgba(168, 85, 247, 0.16)', border: 'rgba(168, 85, 247, 0.35)' },
-  video: { text: 'var(--mochi-error)', bg: 'rgba(239, 83, 80, 0.16)', border: 'rgba(239, 83, 80, 0.35)' },
-  code: { text: 'var(--mochi-info)', bg: 'rgba(33, 150, 243, 0.16)', border: 'rgba(33, 150, 243, 0.35)' },
-  archive: { text: '#f97316', bg: 'rgba(249, 115, 22, 0.16)', border: 'rgba(249, 115, 22, 0.35)' },
-  text: { text: 'var(--mochi-primary)', bg: 'var(--mochi-primary-soft)', border: 'var(--mochi-primary)' },
-  file: { text: 'var(--mochi-text-muted)', bg: 'var(--mochi-hover)', border: 'var(--mochi-border)' },
-};
+// The glyph identifies the kind. Mix its tint with theme ink so the
+// smaller outline also reads against a light panel or a dark selection.
+function fileTint(tint: string) {
+  return {
+    text: `color-mix(in srgb, ${tint} 54%, var(--mochi-text))`,
+    bg: `color-mix(in srgb, ${tint} 10%, transparent)`,
+    border: `color-mix(in srgb, ${tint} 22%, transparent)`,
+  };
+}
+
+export const KIND_COLOR = {
+  folder: fileTint('#bf8742'),
+  image: fileTint('#548c73'),
+  audio: fileTint('#9277ba'),
+  video: fileTint('#b06d74'),
+  code: fileTint('#578996'),
+  archive: fileTint('#b97554'),
+  text: fileTint('var(--mochi-primary)'),
+  file: fileTint('var(--mochi-text-muted)'),
+} satisfies Record<EntryKind, ReturnType<typeof fileTint>>;
 
 export const HOME = '~';
 
@@ -131,7 +142,7 @@ export function fmtDate(ts?: number): string {
   const now = new Date();
   const isToday = d.toDateString() === now.toDateString();
   if (isToday) {
-    return `Today at ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
+    return t('Today at {time}', { time: d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) });
   }
   return d.toLocaleDateString(undefined, {
     month: 'short',
@@ -168,11 +179,11 @@ export interface NameValidationOptions {
 
 /** Validates an entry name for New Folder / Rename; returns a message or `null` if valid. */
 export function validateEntryName(rawName: string, options: NameValidationOptions = {}): string | null {
-  if (rawName.includes('\0')) return 'Name cannot contain null characters';
-  if (rawName.includes('/')) return 'Name cannot contain "/"';
+  if (rawName.includes('\0')) return t('This name has a character that cannot be used');
+  if (rawName.includes('/')) return t('Name cannot contain "/"');
   const name = rawName.trim();
-  if (!name) return 'Name cannot be empty';
-  if (name === '.' || name === '..') return 'Name cannot be "." or ".."';
+  if (!name) return t('Name cannot be empty');
+  if (name === '.' || name === '..') return t('Name cannot be "." or ".."');
   if (options.existingNames && name !== options.currentName && options.existingNames.includes(name)) {
     return `"${name}" already exists in this folder`;
   }
@@ -222,14 +233,14 @@ export interface Crumb {
 
 export function getCrumbsForPath(path: string): Crumb[] {
   if (path === '~') {
-    return [{ label: 'Home', path: '~' }];
+    return [{ label: t('Home'), path: '~' }];
   }
   if (path === '/') {
-    return [{ label: 'Root', path: '/' }];
+    return [{ label: t('Root'), path: '/' }];
   }
   if (path.startsWith('~/')) {
     const parts = path.slice(2).split('/').filter(Boolean);
-    const crumbs = [{ label: 'Home', path: '~' }];
+    const crumbs = [{ label: t('Home'), path: '~' }];
     let current = '~';
     for (const part of parts) {
       current += `/${part}`;
@@ -238,7 +249,7 @@ export function getCrumbsForPath(path: string): Crumb[] {
     return crumbs;
   }
   const parts = path.split('/').filter(Boolean);
-  const crumbs = [{ label: 'Root', path: '/' }];
+  const crumbs = [{ label: t('Root'), path: '/' }];
   let current = '';
   for (const part of parts) {
     current += `/${part}`;
@@ -263,7 +274,7 @@ export const PLACES: Place[] = [
   { id: 'desktop', name: 'Desktop', path: '~/Desktop' },
 ];
 
-export const SYSTEM_PLACES: Place[] = [{ id: 'root', name: 'File System', path: '/' }];
+export const SYSTEM_PLACES: Place[] = [{ id: 'root', name: t('File System'), path: '/' }];
 
 /** The sidebar's highlight rule for a favourite (`system` places and `~` match exactly). */
 export function placeSelected(place: Place, currentPath: string, system: boolean): boolean {

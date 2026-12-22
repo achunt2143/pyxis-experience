@@ -1,10 +1,7 @@
 {
   "name": "Contacts.Pill",
-  "kind": "pyxis.Row",
-  "tag": "button",
+  "kind": "remochi.FilterButton",
   "classes": "contacts-pill",
-  "components": [
-    { "name": "label", "kind": "pyxis.Control", "tag": "span" },
-    { "name": "count", "kind": "pyxis.Control", "tag": "span", "classes": "contacts-pill-count" }
-  ]
+  "appearance": "line",
+  "published": { "item": null, "index": 0 }
 }

@@ -10,44 +10,34 @@
     "error": ""
   },
   "components": [
-    { "kind": "Settings.Groupbox", "title": "Animations", "glyph": "Accessibility", "glyphColor": "#ec4899", "components": [
-      { "kind": "pyxis.Control", "attributes": { "role": "radiogroup", "aria-label": "Animations" }, "style": "display:flex;flex-direction:column;gap:8px;width:100%;min-width:0", "components": [
-        { "name": "full", "kind": "Settings.Choice", "option": "full", "label": "Full", "attributes": { "data-animation-mode": "full" }, "ontap": "pick" },
-        { "name": "reduced", "kind": "Settings.Choice", "option": "reduced", "label": "Reduced", "attributes": { "data-animation-mode": "reduced" }, "ontap": "pick" },
-        { "name": "off", "kind": "Settings.Choice", "option": "off", "label": "Off", "attributes": { "data-animation-mode": "off" }, "ontap": "pick" }
+    { "kind": "Settings.Groupbox", "title": "Animations", "components": [
+      { "kind": "pyxis.Control", "attributes": { "role": "radiogroup", "aria-label": "Animations" }, "style": "display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:8px", "components": [
+        {"name": "full", "kind": "remochi.Radio", "group": "settings-animation-mode", "value": "full", "controlled": true, "classes": "st-choice", "attributes": {"data-animation-mode": "full"}, "onChange": "pick", "content": "Full"},
+        {"name": "reduced", "kind": "remochi.Radio", "group": "settings-animation-mode", "value": "reduced", "controlled": true, "classes": "st-choice", "attributes": {"data-animation-mode": "reduced"}, "onChange": "pick", "content": "Reduced"},
+        {"name": "off", "kind": "remochi.Radio", "group": "settings-animation-mode", "value": "off", "controlled": true, "classes": "st-choice", "attributes": {"data-animation-mode": "off"}, "onChange": "pick", "content": "Off"}
       ] }
     ] },
-    { "kind": "Settings.Groupbox", "title": "Text size", "glyph": "Type", "glyphColor": "#6366f1", "components": [
+    { "kind": "Settings.Groupbox", "title": "Text size", "components": [
       { "kind": "pyxis.Control", "attributes": { "role": "radiogroup", "aria-label": "Text size" }, "style": "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(140px, 100%), 1fr));gap:8px;width:100%;min-width:0", "components": [
-        { "name": "scale75", "kind": "Settings.Choice", "option": "75", "label": "Small", "hint": "75%", "attributes": { "data-text-scale": "75" }, "ontap": "pickTextScale" },
-        { "name": "scale100", "kind": "Settings.Choice", "option": "100", "label": "Default", "hint": "100%", "attributes": { "data-text-scale": "100" }, "ontap": "pickTextScale" },
-        { "name": "scale125", "kind": "Settings.Choice", "option": "125", "label": "Large", "hint": "125%", "attributes": { "data-text-scale": "125" }, "ontap": "pickTextScale" },
-        { "name": "scale150", "kind": "Settings.Choice", "option": "150", "label": "Largest", "hint": "150%", "attributes": { "data-text-scale": "150" }, "ontap": "pickTextScale" }
+        {"name": "scale75", "kind": "remochi.Radio", "group": "settings-text-scale", "value": "75", "controlled": true, "classes": "st-choice", "attributes": {"data-text-scale": "75"}, "onChange": "pickTextScale", "components": [{"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-copy", "components": [{"kind": "pyxis.Control", "tag": "span", "content": "Small"}, {"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-hint", "content": "75%"}]}]},
+        {"name": "scale100", "kind": "remochi.Radio", "group": "settings-text-scale", "value": "100", "controlled": true, "classes": "st-choice", "attributes": {"data-text-scale": "100"}, "onChange": "pickTextScale", "components": [{"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-copy", "components": [{"kind": "pyxis.Control", "tag": "span", "content": "Default"}, {"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-hint", "content": "100%"}]}]},
+        {"name": "scale125", "kind": "remochi.Radio", "group": "settings-text-scale", "value": "125", "controlled": true, "classes": "st-choice", "attributes": {"data-text-scale": "125"}, "onChange": "pickTextScale", "components": [{"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-copy", "components": [{"kind": "pyxis.Control", "tag": "span", "content": "Large"}, {"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-hint", "content": "125%"}]}]},
+        {"name": "scale150", "kind": "remochi.Radio", "group": "settings-text-scale", "value": "150", "controlled": true, "classes": "st-choice", "attributes": {"data-text-scale": "150"}, "onChange": "pickTextScale", "components": [{"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-copy", "components": [{"kind": "pyxis.Control", "tag": "span", "content": "Largest"}, {"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-hint", "content": "150%"}]}]}
       ] }
     ] },
-    { "kind": "Settings.Groupbox", "title": "Display", "glyph": "Eye", "glyphColor": "#0ea5e9", "components": [
-      { "kind": "pyxis.Control", "classes": "mochi-item mochi-item-compact st-wrap-item", "components": [
-        { "kind": "pyxis.Control", "classes": "mochi-item-content", "components": [
-          { "kind": "pyxis.Control", "classes": "mochi-item-title", "content": "High contrast" }
-        ] },
-        { "kind": "pyxis.Control", "classes": "mochi-item-right", "attributes": { "data-high-contrast": true }, "components": [
-          { "name": "highContrastToggle", "kind": "remochi.Toggle", "onChange": "toggleHighContrast" }
-        ] }
+    { "kind": "Settings.Groupbox", "title": "Display", "components": [
+      {"kind": "remochi.Item", "childrenPlacement": "right", "title": "High contrast", "hoverable": false, "variant": "compact", "classes": "st-wrap-item", "components": [
+        {"kind": "pyxis.Control", "attributes": {"data-high-contrast": true}, "components": [{"name": "highContrastToggle", "kind": "remochi.Toggle", "attributes": { "aria-label": "High contrast" }, "onChange": "toggleHighContrast"}]}
       ] },
-      { "kind": "pyxis.Control", "classes": "mochi-item mochi-item-compact st-wrap-item", "components": [
-        { "kind": "pyxis.Control", "classes": "mochi-item-content", "components": [
-          { "kind": "pyxis.Control", "classes": "mochi-item-title", "content": "Reduce transparency" }
-        ] },
-        { "kind": "pyxis.Control", "classes": "mochi-item-right", "attributes": { "data-reduce-transparency": true }, "components": [
-          { "name": "reduceTransparencyToggle", "kind": "remochi.Toggle", "onChange": "toggleReduceTransparency" }
-        ] }
+      {"kind": "remochi.Item", "childrenPlacement": "right", "title": "Reduce transparency", "hoverable": false, "variant": "compact", "classes": "st-wrap-item", "components": [
+        {"kind": "pyxis.Control", "attributes": {"data-reduce-transparency": true}, "components": [{"name": "reduceTransparencyToggle", "kind": "remochi.Toggle", "attributes": { "aria-label": "Reduce transparency" }, "onChange": "toggleReduceTransparency"}]}
       ] }
     ] },
-    { "kind": "Settings.Groupbox", "title": "Pointer size", "glyph": "MousePointer", "glyphColor": "#14b8a6", "components": [
+    { "kind": "Settings.Groupbox", "title": "Pointer size", "components": [
       { "kind": "pyxis.Control", "attributes": { "role": "radiogroup", "aria-label": "Pointer size" }, "style": "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(150px, 100%), 1fr));gap:8px;width:100%;min-width:0", "components": [
-        { "name": "cursorDefault", "kind": "Settings.Choice", "option": "default", "label": "Default", "attributes": { "data-cursor-size": "default" }, "ontap": "pickCursorSize" },
-        { "name": "cursorLarge", "kind": "Settings.Choice", "option": "large", "label": "Large", "attributes": { "data-cursor-size": "large" }, "ontap": "pickCursorSize" },
-        { "name": "cursorXLarge", "kind": "Settings.Choice", "option": "xlarge", "label": "Extra large", "attributes": { "data-cursor-size": "xlarge" }, "ontap": "pickCursorSize" }
+        {"name": "cursorDefault", "kind": "remochi.Radio", "group": "settings-cursor-size", "value": "default", "controlled": true, "classes": "st-choice", "attributes": {"data-cursor-size": "default"}, "onChange": "pickCursorSize", "content": "Default"},
+        {"name": "cursorLarge", "kind": "remochi.Radio", "group": "settings-cursor-size", "value": "large", "controlled": true, "classes": "st-choice", "attributes": {"data-cursor-size": "large"}, "onChange": "pickCursorSize", "content": "Large"},
+        {"name": "cursorXLarge", "kind": "remochi.Radio", "group": "settings-cursor-size", "value": "xlarge", "controlled": true, "classes": "st-choice", "attributes": {"data-cursor-size": "xlarge"}, "onChange": "pickCursorSize", "content": "Extra large"}
       ] }
     ] },
     { "name": "errorRow", "kind": "pyxis.Control", "classes": "st-error st-alert-banner", "showing": false }

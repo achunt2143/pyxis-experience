@@ -1,9 +1,10 @@
 {
   "name": "Terminal.FolderRow",
-  "kind": "pyxis.Row",
+  "kind": "remochi.Item",
+  "variant": "plain",
+  "interactive": true,
   "classes": "term-row term-folder",
-  "attributes": { "role": "button", "tabIndex": 0 },
-  "handlers": { "onkeydown": "rowKeyDown" },
+  "published": { "item": null, "index": 0 },
   "components": [
     { "kind": "pyxis.Control", "tag": "span", "classes": "term-row-num" },
     { "kind": "pyxis.Control", "classes": "term-row-text", "components": [

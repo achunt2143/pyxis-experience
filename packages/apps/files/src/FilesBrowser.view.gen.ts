@@ -9,16 +9,18 @@ export type Named = {
   crumbs: Instance<"pyxis.Repeater">;
   /** remochi.Input */
   search: Instance<"remochi.Input">;
-  /** pyxis.Control */
-  clearSearch: Instance<"pyxis.Control">;
+  /** remochi.ToolButton */
+  clearSearch: Instance<"remochi.ToolButton">;
   /** pyxis.Control */
   status: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  unlockBtn: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  lockBtn: Instance<"pyxis.Control">;
+  /** remochi.Button */
+  unlockBtn: Instance<"remochi.Button">;
+  /** remochi.Button */
+  lockBtn: Instance<"remochi.Button">;
   /** pyxis.Control */
   loading: Instance<"pyxis.Control">;
+  /** remochi.Spinner */
+  busySpinner: Instance<"remochi.Spinner">;
   /** pyxis.Control */
   error: Instance<"pyxis.Control">;
   /** pyxis.Control */

@@ -5,14 +5,8 @@
   "published": { "info": {} },
   "events": { "onToggle": "", "onText": "" },
   "components": [
-    { "kind": "pyxis.Control", "classes": "mochi-item mochi-item-default", "components": [
-      { "kind": "pyxis.Control", "classes": "mochi-item-content", "components": [
-        { "kind": "pyxis.Control", "classes": "mochi-item-title", "content": "Encrypt the disk" },
-        { "kind": "pyxis.Control", "classes": "mochi-item-subtitle su-wrap", "content": "Asks for a passphrase at every start." }
-      ] },
-      { "kind": "pyxis.Control", "classes": "mochi-item-right", "attributes": { "data-setup-encrypt": true }, "components": [
-        { "name": "toggle", "kind": "remochi.Toggle", "onChange": "toggled" }
-      ] }
+    {"kind": "remochi.Item", "childrenPlacement": "right", "title": "Encrypt the disk", "hoverable": false, "subtitle": "Asks for a passphrase at every start.", "classes": "su-encrypt", "components": [
+      {"kind": "pyxis.Control", "attributes": {"data-setup-encrypt": true}, "components": [{"name": "toggle", "kind": "remochi.Toggle", "attributes": { "aria-label": "Encrypt the disk" }, "onChange": "toggled"}]}
     ] },
     { "name": "fields", "kind": "pyxis.Control", "style": "display:flex;flex-direction:column;gap:12px;max-width:420px", "showing": false, "components": [
       { "name": "pass", "kind": "Setup.Field", "label": "Passphrase", "field": "passphrase", "inputType": "password", "onText": "relay" },

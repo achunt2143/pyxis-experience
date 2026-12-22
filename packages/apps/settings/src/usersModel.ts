@@ -5,7 +5,7 @@
  * Nothing here ever sees more than the strings it is handed, and none of it logs: a password
  * passes through `validatePasswordForm` and nowhere else in this file.
  */
-import { SESSION_FIRST_WAIT_MS, installErrorText, waterdrop, type SetPasswordResult } from '@pyxis/app-sdk';
+import { SESSION_FIRST_WAIT_MS, installErrorText, type SetPasswordResult, t, tn } from '@pyxis/app-sdk';
 
 /** The accent when Echo names none (the lock screen's violet). */
 export const DEFAULT_ACCENT = '#7c6cf0';
@@ -43,22 +43,11 @@ export function initialOf(displayName: string): string {
   return [...displayName.trim()][0]?.toUpperCase() ?? '';
 }
 
-/**
- * The avatar's style at `size` px: the user's waterdrop, the accent as a light-to-dark
- * gradient, as the lock screen draws it (src/lock/LockScreen.css `.lock-avatar`).
- */
-export function avatarStyle(size: number, accent: string): string {
+/** Match the lock screen's account tint. Avatar owns the shape and sizing. */
+export function avatarStyle(accent: string): string {
   const a = accentOf(accent);
   return [
-    `width:${size}px`,
-    `height:${size}px`,
-    `border-radius:${waterdrop(size)}`,
-    'display:grid',
-    'place-items:center',
-    'flex-shrink:0',
     'color:#fff',
-    `font-size:${Math.round(size / 2)}px`,
-    'font-weight:300',
     `background:linear-gradient(150deg, color-mix(in srgb, ${a} 60%, #fff), ${a} 55%, color-mix(in srgb, ${a} 70%, #000))`,
     'box-shadow:inset 0 1px 0 rgba(255,255,255,0.4)',
   ].join(';');
@@ -76,9 +65,9 @@ export interface PasswordForm {
 
 /** What is wrong with the form before it is sent, or null when it can be. */
 export function validatePasswordForm(form: PasswordForm): string | null {
-  if (form.hasPassword && form.current === '') return 'Enter your current password.';
-  if (form.next === '') return 'Enter a new password.';
-  if (form.next !== form.confirm) return "The two new passwords don't match.";
+  if (form.hasPassword && form.current === '') return t('Enter your current password.');
+  if (form.next === '') return t('Enter a new password.');
+  if (form.next !== form.confirm) return t('The two new passwords don\'t match.');
   return null;
 }
 
@@ -94,10 +83,10 @@ export function formatWait(ms: number): string {
 export function waitText(retryAtMs: number | null | undefined, nowMs: number): string {
   const until = typeof retryAtMs === 'number' ? retryAtMs : nowMs + SESSION_FIRST_WAIT_MS;
   if (until <= nowMs) return '';
-  return `Too many tries. Try again in ${formatWait(until - nowMs)}`;
+  return t('Too many tries. Try again in {time}', { time: formatWait(until - nowMs) });
 }
 
-export const WRONG_PASSWORD_TEXT = "That's not the current password.";
+export const WRONG_PASSWORD_TEXT = t('That\'s not the current password.');
 
 /** The line a refused `setPassword` shows. */
 export function refusalText(result: Extract<SetPasswordResult, { ok: false }>, nowMs: number): string {
@@ -112,7 +101,11 @@ export const LOCK_NEVER = 0;
 const LOCK_AFTER_MINUTES = [1, 5, 10, 15, 30, 60] as const;
 
 export const lockAfterLabel = (minutes: number): string =>
-  minutes === LOCK_NEVER ? 'Never' : minutes === 60 ? '1 hour' : minutes === 1 ? '1 minute' : `${minutes} minutes`;
+  minutes === LOCK_NEVER
+    ? t('Never')
+    : minutes === 60
+      ? t('1 hour')
+      : tn(minutes, { one: '{count} minute', other: '{count} minutes' });
 
 export interface LockAfterOption {
   value: number;
@@ -145,9 +138,9 @@ export const LOCK_NOTIFICATION_CHOICES: ReadonlyArray<{
   label: string;
   glyph: string;
 }> = [
-  { value: 'hidden', label: 'Hidden', glyph: 'EyeOff' },
-  { value: 'count', label: 'Count only', glyph: 'Hash' },
-  { value: 'full', label: 'Full', glyph: 'Eye' },
+  { value: 'hidden', label: t('Hidden'), glyph: 'EyeOff' },
+  { value: 'count', label: t('Count only'), glyph: 'Hash' },
+  { value: 'full', label: t('Full'), glyph: 'Eye' },
 ];
 
 // ---- The session user ----
@@ -174,11 +167,11 @@ export interface NewUserForm {
 /** Validate the Add User form before calling `accounts.create`. */
 export function validateNewUserForm(form: NewUserForm): string | null {
   const u = form.user.trim();
-  if (u === '') return 'Enter a username.';
+  if (u === '') return t('Enter a username.');
   if (!VALID_USERNAME_RE.test(u)) {
-    return 'Username must start with a lowercase letter or _ and use only a-z, 0-9, _ or -.';
+    return t('Username must start with a lowercase letter or _ and use only a-z, 0-9, _ or -.');
   }
-  if (RESERVED_USERNAMES.has(u)) return 'That username is reserved.';
+  if (RESERVED_USERNAMES.has(u)) return t('That username is reserved.');
   return null;
 }
 

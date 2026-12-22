@@ -1,12 +1,13 @@
-import { view } from '@duyojs/duyo';
+
 import {
   SETTING_KEYS,
   isPyxisLocation,
   setSetting,
   type DeviceLocation,
   type PyxisLocation,
+  t,
 } from '@pyxis/app-sdk';
-import { bindClock, bindSetting } from '@pyxis/app-sdk/duyo';
+import { bindClock, bindSetting, view } from '@pyxis/app-sdk/duyo';
 import type { ClockState } from '@pyxis/app-sdk';
 import { bindLocation } from '../bindLocation';
 import { present } from '../parts/present';
@@ -92,7 +93,7 @@ export default view(spec, {
       this.setEditing(false);
       this.setSaveError('');
     } catch (err) {
-      if (!this.destroyed) this.setSaveError(`Couldn't save the location: ${message(err)}`);
+      if (!this.destroyed) this.setSaveError(t('Could not save the location: {reason}', { reason: message(err) }));
     }
     return true;
   },
@@ -104,7 +105,7 @@ export default view(spec, {
       this.setEditing(false);
       this.setSaveError('');
     } catch (err) {
-      if (!this.destroyed) this.setSaveError(`Couldn't go back to the time zone's location: ${message(err)}`);
+      if (!this.destroyed) this.setSaveError(t('Could not go back to the time zone\'s location: {reason}', { reason: message(err) }));
     }
     return true;
   },
@@ -122,20 +123,23 @@ export default view(spec, {
     const zoneCity = location?.label ?? splitZoneId(clock?.timezone ?? 'UTC').city;
     source.setText(
       kind === 'manual'
-        ? `Set by hand: ${location?.label ?? stored?.label ?? ''}`
+        ? t('Set by hand: {place}', { place: location?.label ?? stored?.label ?? '' })
         : kind === 'none'
-          ? `None (fixed 06:30–18:30 day)`
-          : `From time zone: ${zoneCity}`
+          ? t('None (fixed 06:30–18:30 day)')
+          : t('From time zone: {place}', { place: zoneCity })
     );
     source.setAttributes({ 'data-location-source': kind });
 
     present(coords, !!geo, { 'data-location-coords': true });
     if (geo) coords.setText(formatLatLon(geo.lat, geo.lon));
-    if (clock) sun.setText(todaySunText(todaySun(clock.epochMs, clock.utcOffsetMinutes, geo), hour24) + (geo ? '' : ' (fixed day)'));
+    if (clock) {
+      const times = todaySunText(todaySun(clock.epochMs, clock.utcOffsetMinutes, geo), hour24);
+      sun.setText(geo ? times : t('{times} (fixed day)', { times }));
+    }
 
     actions.setShowing(!editing);
     editWrap.setAttributes({ 'data-location-edit': true });
-    editButton.setContent(kind === 'manual' ? 'Change location…' : 'Set by hand…');
+    editButton.setContent(kind === 'manual' ? t('Change location…') : t('Set by hand…'));
     present(useZone, !!stored, { 'data-location-use-zone': true });
     present(form, editing, { 'data-location-form': true });
 

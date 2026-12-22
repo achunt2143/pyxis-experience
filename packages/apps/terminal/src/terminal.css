@@ -218,6 +218,16 @@
   }
 }
 
+/* Keep all eight shortcuts visible when a phone can't fit a single row. */
+@media (max-width: 480px) {
+  .term-keys {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    justify-items: center;
+    row-gap: 6px;
+  }
+}
+
 /* ---- Profile ---- */
 .term-profile {
   padding-bottom: 32px;

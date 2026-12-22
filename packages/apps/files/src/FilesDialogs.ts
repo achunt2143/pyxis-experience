@@ -1,4 +1,5 @@
-import { view } from '@duyojs/duyo';
+import { t } from '@pyxis/app-sdk';
+import { view } from '@pyxis/app-sdk/duyo';
 import spec from './FilesDialogs.view.json';
 import type { CodeBehind } from './FilesDialogs.view.gen';
 import { validateEntryName } from './model';
@@ -81,12 +82,14 @@ export default view(spec, {
     // A rename starts from the file's current name; a new folder from nothing.
     if (this.mode === 'rename') this.$.renameName.setValue(this.entryName as string);
     if (this.mode === 'newFolder') this.$.folderName.setValue('');
-    this.$.removeName.setContent(this.entryName as string);
+    this.$.removeText.setNames({ name: this.entryName as string });
     this.updateButtons();
   },
   isDirectoryChanged() {
-    this.$.removeTail.setContent(
-      this.isDirectory ? ' and everything inside it will be deleted for good.' : ' will be deleted for good.'
+    this.$.removeText.setSentence(
+      this.isDirectory
+        ? t('{name} and everything inside it will be deleted for good.')
+        : t('{name} will be deleted for good.')
     );
   },
   existingNamesChanged() {
@@ -122,7 +125,7 @@ export default view(spec, {
     const renameErr =
       this.mode === 'rename'
         ? renameBlank
-          ? 'Name cannot be empty'
+          ? t('Name cannot be empty')
           : validateEntryName(renameVal, { existingNames, currentName: this.entryName as string })
         : null;
     d.renameError.setContent(renameErr ?? '');

@@ -18,10 +18,10 @@
       { "kind": "remochi.Divider" }
     ] },
     { "kind": "pyxis.Control", "classes": "files-location", "components": [
-      { "name": "crumbs", "kind": "pyxis.Repeater", "itemKind": "Files.Crumb", "keyField": "path", "itemProps": { "ontap": "pickCrumb" }, "classes": "files-crumbs" },
+      { "name": "crumbs", "kind": "pyxis.Repeater", "itemKind": "Files.Crumb", "keyField": "path", "itemProps": { "ontap": "pickCrumb" }, "classes": "files-crumbs", "attributes": { "role": "navigation", "aria-label": "Folder path" } },
       { "kind": "pyxis.Control", "classes": "files-search-box", "components": [
         { "name": "search", "kind": "remochi.Input", "type": "search", "placeholder": "Search", "width": "100%", "classes": "files-search", "style": "display:block", "oninput": "searchInput" },
-        { "name": "clearSearch", "kind": "pyxis.Control", "tag": "button", "showing": false, "classes": "files-search-clear", "ontap": "clearSearch", "attributes": { "type": "button", "aria-label": "Clear Search", "title": "Clear Search" }, "components": [
+        { "name": "clearSearch", "kind": "remochi.ToolButton", "size": 26, "showing": false, "classes": "files-search-clear", "ontap": "clearSearch", "attributes": { "aria-label": "Clear Search", "title": "Clear Search" }, "components": [
           { "kind": "pyxis.Icon", "icon": "X", "size": 12 }
         ] }
       ] }
@@ -29,19 +29,13 @@
     { "kind": "pyxis.Control", "classes": "files-status", "components": [
       { "name": "status", "kind": "pyxis.Control", "tag": "span" },
       { "kind": "pyxis.Control", "classes": "files-status-actions", "components": [
-        { "name": "unlockBtn", "kind": "pyxis.Control", "tag": "button", "classes": "files-link", "showing": false, "ontap": "requestUnlock", "attributes": { "type": "button", "data-files-unlock": "" }, "components": [
-          { "kind": "pyxis.Icon", "icon": "Unlock", "size": 12 },
-          { "kind": "pyxis.Control", "tag": "span", "content": "Unlock" }
-        ] },
-        { "name": "lockBtn", "kind": "pyxis.Control", "tag": "button", "classes": "files-link", "showing": false, "ontap": "revokeUnlock", "attributes": { "type": "button", "data-files-lock": "" }, "components": [
-          { "kind": "pyxis.Icon", "icon": "Lock", "size": 12 },
-          { "kind": "pyxis.Control", "tag": "span", "content": "Lock" }
-        ] }
+        { "name": "unlockBtn", "kind": "remochi.Button", "showing": false, "ontap": "requestUnlock", "attributes": {"data-files-unlock": ""}, "content": "Unlock" },
+        { "name": "lockBtn", "kind": "remochi.Button", "showing": false, "ontap": "revokeUnlock", "attributes": {"data-files-lock": ""}, "content": "Lock" }
       ] }
     ] },
     { "kind": "pyxis.Control", "classes": "files-pane-body", "components": [
       { "name": "loading", "kind": "pyxis.Control", "showing": false, "style": "display:flex;justify-content:center;align-items:center;height:100%", "components": [
-        { "kind": "remochi.Spinner", "active": true, "size": "normal" }
+        { "name": "busySpinner", "kind": "remochi.Spinner", "active": false, "size": "normal" }
       ] },
       { "name": "error", "kind": "pyxis.Control", "showing": false, "style": "display:flex;flex-direction:column;align-items:center;justify-content:center;height:80%;gap:12px;color:var(--mochi-error)", "components": [
         { "name": "errorText", "kind": "pyxis.Control", "tag": "span" },
@@ -55,13 +49,13 @@
       ] },
       { "name": "listing", "kind": "Files.Listing", "showing": false, "onOpenEntry": "openEntry", "onEntryMenu": "entryMenu", "onRenameEntry": "renameEntry", "onDeleteEntry": "deleteEntry" }
     ] },
-    { "kind": "pyxis.Control", "classes": "files-pane-foot", "components": [
+    { "kind": "pyxis.Control", "classes": "files-pane-foot px-ledge", "components": [
       { "kind": "pyxis.Control", "classes": "files-foot-group", "components": [
         { "kind": "pyxis.Control", "classes": "files-narrow-only", "components": [
-          { "name": "placesBtn", "kind": "remochi.Button", "content": "Places", "ontap": "openPlaces" }
+          { "name": "placesBtn", "kind": "remochi.Button", "attributes": { "aria-label": "Places" }, "content": "Places", "ontap": "openPlaces" }
         ] },
-        { "name": "goButton", "kind": "remochi.Button", "variant": "dropdown", "content": "Go", "ontap": "openGoMenu" },
-        { "name": "viewButton", "kind": "remochi.Button", "variant": "dropdown", "content": "View", "ontap": "openViewMenu" }
+        { "name": "goButton", "kind": "remochi.Button", "attributes": { "aria-label": "Go menu" }, "variant": "dropdown", "content": "Go", "ontap": "openGoMenu" },
+        { "name": "viewButton", "kind": "remochi.Button", "attributes": { "aria-label": "View menu" }, "variant": "dropdown", "content": "View", "ontap": "openViewMenu" }
       ] },
       { "name": "newFolder", "kind": "remochi.Button", "content": "New Folder", "ontap": "newFolder" }
     ] },

@@ -1,7 +1,10 @@
-import { view, type Component, type ComponentEvent } from '@duyojs/duyo';
+import { t } from '@pyxis/app-sdk';
+import { type Component, type ComponentEvent } from '@duyojs/duyo';
+import { focusPanelInput, view } from '@pyxis/app-sdk/duyo';
 import spec from './TaskStream.view.json';
 import {
-  chipPills,
+  datePills,
+  priorityPills,
   getTodayString,
   getTomorrowString,
   type Priority,
@@ -62,17 +65,10 @@ export default view(spec, {
     return true;
   },
   focusDraft() {
-    this.focusInput(this.$.draft.id);
+    focusPanelInput(this.$.draft);
   },
   focusSearch() {
-    this.focusInput(this.$.search.id, true);
-  },
-  focusInput(id: string, select = false) {
-    const input = document.querySelector<HTMLInputElement>(
-      `input[data-duyo-id="${id}"], [data-duyo-id="${id}"] input`
-    );
-    input?.focus();
-    if (select) input?.select();
+    focusPanelInput(this.$.search, true);
   },
   sortInput(_sender, event) {
     this.doSortChange({ value: String(event['value']) });
@@ -99,7 +95,7 @@ export default view(spec, {
     this.draw();
     return true;
   },
-  /** The form's submit (Enter in the field, or the + button). */
+  /** The form's submit (Enter in the field, or the Add button). */
   submitDraft(_sender, event) {
     event['preventDefault']?.();
     const text = String(this.draftText).trim();
@@ -125,14 +121,16 @@ export default view(spec, {
 
     draft.setValue(this.draftText);
     addButton.setDisabled(!String(this.draftText).trim());
-    chips.setItems(chipPills(this.draftDueDate, this.draftPriority, getTodayString(), getTomorrowString()));
+    this.$.draftOptions.setShowing(!!String(this.draftText).trim() || !!this.draftDueDate || this.draftPriority !== 'none');
+    chips.setItems(datePills(this.draftDueDate, getTodayString(), getTomorrowString()));
+    this.$.priorityChips.setItems(priorityPills(this.draftPriority));
 
     loading.setShowing(!this.loaded);
     empty.setShowing(this.loaded && items.length === 0);
     emptyText.setContent(
       String(this.search).trim()
-        ? 'No matches'
-        : 'No tasks'
+        ? t('No matches')
+        : t('No tasks')
     );
     rows.setShowing(this.loaded && items.length > 0);
     rows.setItems(items);

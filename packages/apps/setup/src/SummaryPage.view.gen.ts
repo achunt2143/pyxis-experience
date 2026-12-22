@@ -6,6 +6,12 @@ export type Named = {
   /** pyxis.Control */
   firstBootNote: Instance<"pyxis.Control">;
   /** pyxis.Control */
+  destination: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  diskName: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  diskDetail: Instance<"pyxis.Control">;
+  /** pyxis.Control */
   erase: Instance<"pyxis.Control">;
   /** pyxis.Control */
   eraseText: Instance<"pyxis.Control">;
@@ -17,8 +23,6 @@ export type Named = {
   errorText: Instance<"pyxis.Control">;
   /** pyxis.Control */
   facts: Instance<"pyxis.Control">;
-  /** Setup.Fact */
-  disk: Instance<"Setup.Fact">;
   /** Setup.Fact */
   enc: Instance<"Setup.Fact">;
   /** Setup.Fact */

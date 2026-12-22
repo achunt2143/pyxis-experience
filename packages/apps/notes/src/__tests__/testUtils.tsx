@@ -67,7 +67,7 @@ export const $$ = (host: HTMLElement, selector: string) => [...host.querySelecto
 
 export const rows = (host: HTMLElement) => $$(host, '.notes-row');
 export const rowTitles = (host: HTMLElement) => rows(host).map((r) => $(r, '.notes-title')!.textContent);
-export const titleInput = (host: HTMLElement) => $(host, 'input[aria-label="note title"]') as HTMLInputElement;
+export const titleInput = (host: HTMLElement) => $(host, 'input[aria-label="Note title"]') as HTMLInputElement;
 export const bodyArea = (host: HTMLElement) => $(host, 'textarea') as HTMLTextAreaElement;
 export const searchInput = (host: HTMLElement) => $(host, 'input[placeholder="Search"]') as HTMLInputElement;
 export const pill = (host: HTMLElement, label: string) =>

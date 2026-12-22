@@ -1,6 +1,6 @@
-import { view } from '@duyojs/duyo';
-import { SETTING_KEYS, formatClockTime, setSetting, type ClockState } from '@pyxis/app-sdk';
-import { bindClock, bindSetting } from '@pyxis/app-sdk/duyo';
+
+import { SETTING_KEYS, formatClockTime, setSetting, type ClockState, t } from '@pyxis/app-sdk';
+import { bindClock, bindSetting, view } from '@pyxis/app-sdk/duyo';
 import { present } from '../parts/present';
 import { formatOffset } from '../timezones';
 import './TimeZone';
@@ -38,7 +38,7 @@ export default view(spec, {
     const value = Boolean(event['value']);
     setSetting(SETTING_KEYS.clock24h, value).catch((err: unknown) => {
       if (this.destroyed) return;
-      this.setClockError(`Couldn't save: ${message(err)}`);
+      this.setClockError(t('Could not save: {reason}', { reason: message(err) }));
       // A refused change leaves the switch where the stored value is (remochi 0.4's Toggle is controlled).
       this.$.toggle.setValue(this.hour24);
     });

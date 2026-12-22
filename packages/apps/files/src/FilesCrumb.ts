@@ -1,4 +1,4 @@
-import { view } from '@duyojs/duyo';
+import { view } from '@pyxis/app-sdk/duyo';
 import spec from './FilesCrumb.view.json';
 import type { CodeBehind } from './FilesCrumb.view.gen';
 
@@ -19,8 +19,8 @@ export default view(spec, {
   itemChanged() {
     const crumb = this.item as CrumbItem | null;
     if (!crumb) return;
-    this.$.chevron.setShowing(!crumb.first);
+    this.$.button.setFirst(crumb.first);
     this.$.button.setContent(crumb.label);
-    this.$.button.addRemoveClass('last', crumb.last);
+    this.$.button.setCurrent(crumb.last);
   },
 } satisfies CodeBehind);

@@ -1,5 +1,6 @@
-import { view, type Component, type ComponentEvent } from '@duyojs/duyo';
-import { createAccount, deleteAccount, switchUser, type Account } from '@pyxis/app-sdk';
+import { view } from '@pyxis/app-sdk/duyo';
+import { type Component, type ComponentEvent } from '@duyojs/duyo';
+import { createAccount, deleteAccount, switchUser, type Account, t } from '@pyxis/app-sdk';
 import { present } from '../parts/present';
 import '../parts/Field';
 import '../islands';
@@ -75,12 +76,12 @@ export default view(spec, {
       loginField.setText('');
       displayField.setText('');
       passwordField.setText('');
-      this.setStatus(`Added ${created.display_name || created.user}.`);
+      this.setStatus(t('Added {name}.', { name: created.display_name || created.user }));
       this.doChanged();
     } catch (err) {
       if (!this.destroyed) {
         passwordField.setText('');
-        this.setError(`Couldn't add user: ${errorMessage(err)}`);
+        this.setError(t('Could not add user: {reason}', { reason: errorMessage(err) }));
       }
     } finally {
       this._busy = false;
@@ -99,13 +100,13 @@ export default view(spec, {
       const ok = await switchUser(user);
       if (this.destroyed) return true;
       if (!ok) {
-        this.setError(`Couldn't switch to ${user}.`);
+        this.setError(t('Could not switch to {user}.', { user }));
       } else {
-        this.setStatus(`Switching to ${user}…`);
+        this.setStatus(t('Switching to {user}…', { user }));
         this.doChanged();
       }
     } catch (err) {
-      if (!this.destroyed) this.setError(`Couldn't switch user: ${errorMessage(err)}`);
+      if (!this.destroyed) this.setError(t('Could not switch user: {reason}', { reason: errorMessage(err) }));
     } finally {
       this._busy = false;
       if (!this.destroyed) this.setBusyUser(null);
@@ -138,10 +139,10 @@ export default view(spec, {
     try {
       await deleteAccount(user);
       if (this.destroyed) return true;
-      this.setStatus(`Removed ${user}.`);
+      this.setStatus(t('Removed {user}.', { user }));
       this.doChanged();
     } catch (err) {
-      if (!this.destroyed) this.setError(`Couldn't remove ${user}: ${errorMessage(err)}`);
+      if (!this.destroyed) this.setError(t('Could not remove {user}: {reason}', { user, reason: errorMessage(err) }));
     } finally {
       this._busy = false;
       if (!this.destroyed) this.setBusyUser(null);

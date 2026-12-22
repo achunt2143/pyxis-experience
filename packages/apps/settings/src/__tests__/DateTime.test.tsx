@@ -68,7 +68,7 @@ describe('Settings: Date & Time, the clock', () => {
     m = await mountSettings();
     await openDateTime(m.host);
     await flip(m.host);
-    expect(visibleText($(m.host, '[data-settings-stage]')!)).toContain("Couldn't save:");
+    expect(visibleText($(m.host, '[data-settings-stage]')!)).toContain("Could not save:");
     expect(text(m.host, '[data-clock-time]')).toMatch(/(AM|PM)$/);
     expect(checked($(m.host, '[data-clock24h] [role="switch"]'))).toBe(false);
   });
@@ -90,6 +90,7 @@ describe('Settings: Date & Time, the time zone', () => {
     await openDateTime(m.host);
     expect(zones(m.host)).toEqual(['America/New_York', 'Asia/Tokyo', 'Europe/Paris']);
     expect($(m.host, '[data-timezone-list]')!.getAttribute('role')).toBe('listbox');
+    expect($(m.host, '[data-timezone="America/New_York"]')!.getAttribute('role')).toBe('option');
     expect($(m.host, '[data-timezone="America/New_York"]')!.getAttribute('aria-selected')).toBe('true');
     expect($(m.host, '[data-timezone="America/New_York"]')!.textContent).toContain('Current');
     expect($(m.host, '[data-timezone-list]')!.textContent).toContain('America');
@@ -126,7 +127,7 @@ describe('Settings: Date & Time, the time zone', () => {
     m = await mountSettings();
     await openDateTime(m.host);
     await click($(m.host, '[data-timezone="Europe/Paris"]')!);
-    expect(text(m.host, '[data-timezone-error]')).toBe("Couldn't set the time zone to Paris: the time service refused it");
+    expect(text(m.host, '[data-timezone-error]')).toBe("Could not set the time zone to Paris: the time service refused it");
     expect($(m.host, '[data-timezone-status]')).toBeNull();
     // The list is usable again (nothing left pending).
     expect($(m.host, '[data-timezone="Europe/Paris"]')!.hasAttribute('disabled')).toBe(false);
@@ -229,7 +230,7 @@ describe('Settings: Date & Time, the location', () => {
     await openDateTime(m.host);
     await click($$(m.host, 'button').find((b) => b.textContent!.includes('Set by hand…'))!);
     await click($(m.host, '[data-location-save]')!.querySelector('button')!);
-    expect(text(m.host, '[data-location-error]')).toContain("Couldn't save the location");
+    expect(text(m.host, '[data-location-error]')).toContain("Could not save the location");
     expect(shown($(m.host, '[data-location-form]'))).toBe(true);
   });
 

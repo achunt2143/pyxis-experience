@@ -3,12 +3,16 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** remochi.Button */
-  newNoteButton: Instance<"remochi.Button">;
+  /** remochi.Header */
+  header: Instance<"remochi.Header">;
+  /** remochi.Badge */
+  count: Instance<"remochi.Badge">;
+  /** pyxis.Control */
+  searchBar: Instance<"pyxis.Control">;
   /** remochi.Input */
   search: Instance<"remochi.Input">;
-  /** pyxis.Control */
-  clearSearch: Instance<"pyxis.Control">;
+  /** remochi.ToolButton */
+  clearSearch: Instance<"remochi.ToolButton">;
   /** pyxis.Repeater */
   pills: Instance<"pyxis.Repeater">;
   /** pyxis.Control */
@@ -16,17 +20,19 @@ export type Named = {
   /** remochi.List */
   results: Instance<"remochi.List">;
   /** pyxis.Control */
-  heading: Instance<"pyxis.Control">;
-  /** remochi.Badge */
-  badge: Instance<"remochi.Badge">;
-  /** pyxis.Control */
   empty: Instance<"pyxis.Control">;
   /** pyxis.Repeater */
   rows: Instance<"pyxis.Repeater">;
+  /** pyxis.Control */
+  filters: Instance<"pyxis.Control">;
+  /** remochi.Button */
+  filterButton: Instance<"remochi.Button">;
+  /** remochi.Button */
+  newNoteButton: Instance<"remochi.Button">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'add' | 'clearSearch' | 'noteRowKey' | 'pickCategory' | 'pickNote' | 'searchInput' | 'setupRow';
+export type Handlers = 'add' | 'clearSearch' | 'pickCategory' | 'pickNote' | 'searchInput' | 'setupRow' | 'toggleFilters';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

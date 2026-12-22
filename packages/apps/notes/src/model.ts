@@ -1,5 +1,6 @@
 // The Notes data model and the pure functions over it: no Duyo, no DOM except exportNote.
 // The document shape and STORE name are what users already have on disk: do not change them.
+import { t, tn } from '@pyxis/app-sdk';
 
 export interface Note {
   id: string;
@@ -23,17 +24,28 @@ export type CategoryFilter = (typeof CATEGORIES)[number];
 /** What a note can be filed under (the editor's dropdown). */
 export const NOTE_CATEGORIES = ['General', 'Personal', 'Work', 'Ideas'] as const;
 
-export const CATEGORY_COLORS: Record<string, string> = {
-  Personal: '#4a8bc2',
-  Work: '#e57373',
-  Ideas: '#ffb74d',
-  General: '#81c784',
-};
+// The divider belongs to the visible sequence, after pins and today's notes.
+// Use local midnight so the boundary survives time zones and daylight saving.
+export function earlierIndex(notes: readonly Note[], now = new Date()): number {
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const first = notes.findIndex(note => !note.pinned && note.updatedAt < midnight);
+  return first > 0 ? first : -1;
+}
+
+// Reuse the formatters while the user types and the list refreshes.
+const noteTime = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+const noteDay = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+
+export function formatNoteStamp(ts: number): string {
+  const date = new Date(ts);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toDateString() === new Date().toDateString() ? noteTime.format(date) : noteDay.format(date);
+}
 
 export function newNote(category: string = 'General'): Note {
   return {
     id: Math.random().toString(36).slice(2, 11),
-    title: 'Untitled note',
+    title: '',
     body: '',
     pinned: category === 'Pinned',
     category: category === 'All' || category === 'Pinned' ? 'General' : category,
@@ -47,7 +59,7 @@ export function formatRelativeDate(ts: number): string {
   const diffHours = Math.floor(diffMins / 60);
   const diffDays = Math.floor(diffHours / 24);
 
-  if (diffMins < 1) return 'Just now';
+  if (diffMins < 1) return t('Just now');
   if (diffMins < 60) return `${diffMins}m ago`;
   if (diffHours < 24) return `${diffHours}h ago`;
   if (diffDays === 1) return 'Yesterday';
@@ -56,12 +68,12 @@ export function formatRelativeDate(ts: number): string {
 }
 
 export function exportNote(note: Note) {
-  const content = `# ${note.title || 'Untitled note'}\n\n${note.body}`;
+  const content = note.title.trim() ? `# ${note.title}\n\n${note.body}` : note.body;
   const blob = new Blob([content], { type: 'text/markdown' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${(note.title || 'note').replace(/[^a-z0-9]/gi, '_').toLowerCase()}.md`;
+  a.download = `${displayTitle(note).slice(0, 96).replace(/[^a-z0-9]/gi, '_').toLowerCase()}.md`;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -92,11 +104,11 @@ export function filterNotes(notes: readonly Note[], search: string, category: Ca
   }
 
   if (q) {
-    list = list.filter((n) => n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q));
+    list = list.filter((n) => displayTitle(n).toLowerCase().includes(q) || n.body.toLowerCase().includes(q));
   }
 
   return [...list].sort((a, b) => {
-    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
     return b.updatedAt - a.updatedAt;
   });
 }
@@ -106,29 +118,16 @@ export function snippetOf(body: string): string {
   return body.replace(/^[#\s*_-]+/gm, '').trim().slice(0, 90);
 }
 
+/** A first nonblank body line is a provisional label until a real title is supplied. */
+export function displayTitle(note: Note): string {
+  if (note.title.trim()) return note.title;
+  return note.body.split(/\r?\n/).map((line) => line.trim()).find(Boolean) || t('New note');
+}
+
 export function bodyStats(body: string): string {
   const words = body ? body.trim().split(/\s+/).filter(Boolean).length : 0;
-  return `${words} ${words === 1 ? 'word' : 'words'} · ${body ? body.length : 0} chars`;
-}
-
-export function categoryColor(cat: string): string {
-  return CATEGORY_COLORS[cat] || '#81c784';
-}
-
-/** The filter pill's dynamic look. Its fixed look is `.notes-pill` in notes.css. */
-export function pillStyle(cat: string, active: boolean): string {
-  const pinned = cat === 'Pinned';
-  const color = pinned ? '#f59e0b' : CATEGORY_COLORS[cat] || 'var(--mochi-primary)';
-  const background = active
-    ? pinned
-      ? 'rgba(245, 158, 11, 0.16)'
-      : 'var(--mochi-primary-soft)'
-    : 'var(--mochi-surface)';
-  const text = active ? (pinned ? '#f59e0b' : 'var(--mochi-primary)') : 'var(--mochi-text)';
   return [
-    `border-color:${active ? color : 'var(--mochi-border)'}`,
-    `background:${background}`,
-    `color:${text}`,
-    `font-weight:${active ? 600 : 500}`,
-  ].join(';');
+    tn(words, { one: '{count} word', other: '{count} words' }),
+    tn(body ? body.length : 0, { one: '{count} character', other: '{count} characters' }),
+  ].join(' · ');
 }

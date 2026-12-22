@@ -1,6 +1,7 @@
 // The section rail's icon badge. remochi's Item takes its `icon` as a React node, which a
 // Duyo spec (data) cannot hold, so RailRow's code-behind puts this element in the Item's
 // `icon` property (a published property can hold any value).
+import { waterdrop } from '@pyxis/app-sdk';
 import type { ComponentType } from 'react';
 import {
   Clock,
@@ -65,19 +66,16 @@ export function RailGlyph({
       style={{
         width: '28px',
         height: '28px',
-        borderRadius: '11px 2px 11px 11px',
+        borderRadius: waterdrop(28),
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         background: selected ? 'var(--mochi-primary)' : bg,
         color: selected ? 'var(--mochi-primary-text, #ffffff)' : color,
-        boxShadow: selected
-          ? 'inset 0 1px 0 rgba(255, 255, 255, 0.25)'
-          : 'inset 0 0 0 1px var(--mochi-border)',
-        transition: 'all 0.15s ease',
+        transition: 'background-color var(--mochi-duration-control) var(--mochi-ease-forward)',
       }}
     >
-      <Icon size={15} />
+      <Icon size={17} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
-import { view, type Component } from '@duyojs/duyo';
+import { type Component } from '@duyojs/duyo';
 import {
   getInputVolume,
+  SETTING_KEYS, setSetting,
   listInputs,
   listOutputs,
   onInputChanged,
@@ -17,10 +18,12 @@ import {
   type AudioOutput,
   type SystemSound,
   type VolumeState,
+  t,
+  errorReason,
 } from '@pyxis/app-sdk';
-import { bindVolume, onDestroy } from '@pyxis/app-sdk/duyo';
+import { bindSetting, bindVolume, onDestroy, view } from '@pyxis/app-sdk/duyo';
 import '../parts/OutputRow';
-import { forwardAriaLabel, present } from '../parts/present';
+import { present } from '../parts/present';
 import spec from './Sound.view.json';
 import type { CodeBehind } from './Sound.view.gen';
 
@@ -54,7 +57,7 @@ function renderVolumeChannel(
   controls.muteBtn.addRemoveClass('muted', muted);
   const title = muted ? labels.unmuteLabel : labels.muteLabel;
   controls.muteBtn.setAttributes({ ...(labels.extraAttrs ?? {}), title, 'aria-label': title });
-  controls.level.setContent(muted ? 'Muted' : `${volume}%`);
+  controls.level.setContent(muted ? t('Muted') : `${volume}%`);
   controls.level.setStyle(
     `min-width:48px;flex-shrink:0;text-align:right;font-size:0.82rem;font-weight:600;color:${
       muted ? 'var(--mochi-error)' : 'var(--mochi-text)'
@@ -69,6 +72,10 @@ function renderVolumeChannel(
 export default view(spec, {
   create() {
     this.inherited();
+    bindSetting<number>(this, SETTING_KEYS.alertVolume, 'alertVolume', 100, (v) => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 100 ? v : undefined);
+    bindSetting<boolean>(this, SETTING_KEYS.startupSound, 'startupSound', true, (v) => typeof v === 'boolean' ? v : undefined);
+    bindSetting<boolean>(this, SETTING_KEYS.windowSounds, 'windowSounds', false, (v) => typeof v === 'boolean' ? v : undefined);
+    bindSetting<boolean>(this, SETTING_KEYS.visualAlerts, 'visualAlerts', false, (v) => typeof v === 'boolean' ? v : undefined);
     this._lastLocal = 0;
     this._pending = null as number | null;
     this._timer = null as ReturnType<typeof setTimeout> | null;
@@ -104,7 +111,7 @@ export default view(spec, {
         if (!this.destroyed) this.setOutputList(list);
       })
       .catch((err) => {
-        if (!this.destroyed) this.setError(`Failed to load output devices: ${err instanceof Error ? err.message : String(err)}`);
+        if (!this.destroyed) this.setError(t('Could not load output devices: {reason}', { reason: errorReason(err) }));
       });
     const offOutputs = onOutputChanged((list) => {
       if (!this.destroyed) this.setOutputList(list);
@@ -116,7 +123,7 @@ export default view(spec, {
         if (!this.destroyed && state) this.setInputState(state);
       })
       .catch((err) => {
-        if (!this.destroyed) this.setError(`Failed to read microphone state: ${err instanceof Error ? err.message : String(err)}`);
+        if (!this.destroyed) this.setError(t('Could not read microphone state: {reason}', { reason: errorReason(err) }));
       });
     const offInputVol = onInputVolumeChanged((state) => {
       if (!this.destroyed) this.setInputState(state);
@@ -128,7 +135,7 @@ export default view(spec, {
         if (!this.destroyed) this.setInputList(list);
       })
       .catch((err) => {
-        if (!this.destroyed) this.setError(`Failed to load input devices: ${err instanceof Error ? err.message : String(err)}`);
+        if (!this.destroyed) this.setError(t('Could not load input devices: {reason}', { reason: errorReason(err) }));
       });
     const offInputs = onInputChanged((list) => {
       if (!this.destroyed) this.setInputList(list);
@@ -139,13 +146,11 @@ export default view(spec, {
     this.drawInput();
     this.outputListChanged();
     this.inputListChanged();
+    this.alertVolumeChanged();
+    this.startupSoundChanged();
+    this.windowSoundsChanged();
+    this.visualAlertsChanged();
     this.errorChanged();
-  },
-
-  rendered() {
-    this.inherited();
-    forwardAriaLabel(this.$.slider, '[role="slider"]', 'Master volume');
-    forwardAriaLabel(this.$.inputSlider, '[role="slider"]', 'Microphone input volume');
   },
 
   /** The service's state, unless it is the echo of a change this slider just made. */
@@ -188,6 +193,66 @@ export default view(spec, {
     errorRow.setContent(this.error);
     present(errorRow, this.error !== '', { role: 'alert', 'data-sound-error': true });
   },
+  alertVolumeChanged() {
+    const silent = this.alertVolume === 0;
+    this.$.tone.setDisabled(silent);
+    this.$.previewError.setDisabled(silent);
+    this.$.previewSuccess.setDisabled(silent);
+    this.$.previewNotification.setDisabled(silent);
+    this.$.alertSlider.setValue(this.alertVolume);
+    this.$.alertLevel.setContent(`${this.alertVolume}%`);
+  },
+  startupSoundChanged() {
+    this.$.previewBoot.setDisabled(!this.startupSound);
+    this.$.startupToggle.setValue(this.startupSound);
+  },
+  windowSoundsChanged() {
+    this.$.windowToggle.setValue(this.windowSounds);
+  },
+  visualAlertsChanged() {
+    this.$.visualToggle.setValue(this.visualAlerts);
+  },
+  alertVolumeMoved(_sender, event) {
+    const value = Math.round(Number(event['value']));
+    const previous = this.alertVolume;
+    this.setAlertVolume(value);
+    void setSetting(SETTING_KEYS.alertVolume, value).catch(() => {
+      if (this.destroyed || this.alertVolume !== value) return;
+      this.setAlertVolume(previous);
+      this.setError(t('Could not save alert volume.'));
+    });
+    return true;
+  },
+  toggleStartup(_sender, event) {
+    const value = Boolean(event['value']);
+    this.setStartupSound(value);
+    void setSetting(SETTING_KEYS.startupSound, value).catch(() => {
+      if (this.destroyed || this.startupSound !== value) return;
+      this.setStartupSound(!value);
+      this.setError(t('Could not save startup sound.'));
+    });
+    return true;
+  },
+  toggleWindows(_sender, event) {
+    const value = Boolean(event['value']);
+    this.setWindowSounds(value);
+    void setSetting(SETTING_KEYS.windowSounds, value).catch(() => {
+      if (this.destroyed || this.windowSounds !== value) return;
+      this.setWindowSounds(!value);
+      this.setError(t('Could not save window sounds.'));
+    });
+    return true;
+  },
+  toggleVisual(_sender, event) {
+    const value = Boolean(event['value']);
+    this.setVisualAlerts(value);
+    void setSetting(SETTING_KEYS.visualAlerts, value).catch(() => {
+      if (this.destroyed || this.visualAlerts !== value) return;
+      this.setVisualAlerts(!value);
+      this.setError(t('Could not save visual alerts.'));
+    });
+    return true;
+  },
 
   async commitVolume(next: number) {
     try {
@@ -195,14 +260,14 @@ export default view(spec, {
       if (this.destroyed) return;
       if (!res) {
         if (this._confirmedVolume !== null) this.setVolume(this._confirmedVolume);
-        this.setError('Failed to update output volume.');
+        this.setError(t('Could not update output volume.'));
       } else {
         this._confirmedVolume = res.volume;
       }
     } catch (err) {
       if (!this.destroyed) {
         if (this._confirmedVolume !== null) this.setVolume(this._confirmedVolume);
-        this.setError(`Failed to update output volume: ${err instanceof Error ? err.message : String(err)}`);
+        this.setError(t('Could not update output volume: {reason}', { reason: errorReason(err) }));
       }
     }
   },
@@ -212,14 +277,14 @@ export default view(spec, {
       if (this.destroyed) return;
       if (!res) {
         if (this._confirmedInputVolume !== null) this.setInputVolume(this._confirmedInputVolume);
-        this.setError('Failed to update microphone volume.');
+        this.setError(t('Could not update microphone volume.'));
       } else {
         this._confirmedInputVolume = res.volume;
       }
     } catch (err) {
       if (!this.destroyed) {
         if (this._confirmedInputVolume !== null) this.setInputVolume(this._confirmedInputVolume);
-        this.setError(`Failed to update microphone volume: ${err instanceof Error ? err.message : String(err)}`);
+        this.setError(t('Could not update microphone volume: {reason}', { reason: errorReason(err) }));
       }
     }
   },
@@ -265,7 +330,7 @@ export default view(spec, {
       if (this.destroyed) return true;
       if (!res) {
         this.setMuted(prev);
-        this.setError('Failed to update mute state.');
+        this.setError(t('Could not update mute state.'));
       } else {
         this._confirmedVolume = res.volume;
         this.setMuted(res.muted);
@@ -274,7 +339,7 @@ export default view(spec, {
     } catch (err) {
       if (!this.destroyed) {
         this.setMuted(prev);
-        this.setError(`Failed to update mute state: ${err instanceof Error ? err.message : String(err)}`);
+        this.setError(t('Could not update mute state: {reason}', { reason: errorReason(err) }));
       }
     }
     return true;
@@ -290,7 +355,7 @@ export default view(spec, {
       if (this.destroyed) return true;
       if (!res) {
         this.setInputMuted(prev);
-        this.setError('Failed to update microphone mute state.');
+        this.setError(t('Could not update microphone mute state.'));
       } else {
         this._confirmedInputVolume = res.volume;
         this.setInputMuted(res.muted);
@@ -299,7 +364,7 @@ export default view(spec, {
     } catch (err) {
       if (!this.destroyed) {
         this.setInputMuted(prev);
-        this.setError(`Failed to update microphone mute state: ${err instanceof Error ? err.message : String(err)}`);
+        this.setError(t('Could not update microphone mute state: {reason}', { reason: errorReason(err) }));
       }
     }
     return true;
@@ -308,10 +373,10 @@ export default view(spec, {
     this.setError('');
     try {
       const ok = await playSystemSound('notification');
-      if (!this.destroyed && !ok) this.setError('Could not play test tone.');
+      if (!this.destroyed && !ok) this.setError(t('Could not play test tone.'));
     } catch (err) {
       if (!this.destroyed) {
-        this.setError(`Could not play test tone: ${err instanceof Error ? err.message : String(err)}`);
+        this.setError(t('Could not play test tone: {reason}', { reason: errorReason(err) }));
       }
     }
     return true;
@@ -322,10 +387,10 @@ export default view(spec, {
     this.setError('');
     try {
       const ok = await playSystemSound(name);
-      if (!this.destroyed && !ok) this.setError(`Could not play ${name} sound.`);
+      if (!this.destroyed && !ok) this.setError(t('Could not play {name} sound.', { name }));
     } catch (err) {
       if (!this.destroyed) {
-        this.setError(`Could not play ${name} sound: ${err instanceof Error ? err.message : String(err)}`);
+        this.setError(t('Could not play {name} sound: {reason}', { name, reason: errorReason(err) }));
       }
     }
     return true;
@@ -337,10 +402,10 @@ export default view(spec, {
       const list = await setDefaultOutput(id);
       if (this.destroyed) return true;
       if (list.length) this.setOutputList(list);
-      else this.setError('Failed to switch output device.');
+      else this.setError(t('Could not switch output device.'));
     } catch (err) {
       if (!this.destroyed) {
-        this.setError(`Failed to switch output device: ${err instanceof Error ? err.message : String(err)}`);
+        this.setError(t('Could not switch output device: {reason}', { reason: errorReason(err) }));
       }
     }
     return true;
@@ -352,10 +417,10 @@ export default view(spec, {
       const list = await setDefaultInput(id);
       if (this.destroyed) return true;
       if (list.length) this.setInputList(list);
-      else this.setError('Failed to switch input device.');
+      else this.setError(t('Could not switch input device.'));
     } catch (err) {
       if (!this.destroyed) {
-        this.setError(`Failed to switch input device: ${err instanceof Error ? err.message : String(err)}`);
+        this.setError(t('Could not switch input device: {reason}', { reason: errorReason(err) }));
       }
     }
     return true;
@@ -380,8 +445,8 @@ export default view(spec, {
       {
         activeIcon: 'Mic',
         mutedIcon: 'MicOff',
-        muteLabel: 'Mute microphone',
-        unmuteLabel: 'Unmute microphone',
+        muteLabel: t('Mute microphone'),
+        unmuteLabel: t('Unmute microphone'),
         extraAttrs: { 'data-input-mute': true },
       }
     );

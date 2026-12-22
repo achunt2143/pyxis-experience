@@ -3,7 +3,7 @@
  * before Next, and how disks and zones read. No Duyo here, so it is unit
  * testable and shared by every view.
  */
-import { USER_NAME_PATTERN, type SetupDisk, type SetupMode, type SetupStep } from '@pyxis/app-sdk';
+import { USER_NAME_PATTERN, type SetupDisk, type SetupMode, type SetupStep, t } from '@pyxis/app-sdk';
 
 export type PageId =
   | 'welcome'
@@ -31,14 +31,14 @@ export const PAGE_TITLES: Record<PageId, string> = {
   disk: 'Disk',
   encryption: 'Encryption',
   account: 'Account',
-  timezone: 'Time zone',
+  timezone: t('Time zone'),
   summary: 'Summary',
   progress: 'Installing',
   done: 'Done',
 };
 
 export function windowTitle(mode: SetupMode | null): string {
-  return mode === 'first-boot' ? 'Welcome to Pyxis' : 'Install Pyxis';
+  return mode === 'first-boot' ? t('Welcome to Pyxis') : t('Install Pyxis');
 }
 
 export interface Form {
@@ -80,16 +80,16 @@ export const MIN_PASSPHRASE = 8;
 /** Why the encryption choice can't proceed, or null. Off is always fine. */
 export function encryptionProblem(f: Form): string | null {
   if (!f.encrypt) return null;
-  if (f.passphrase.length < MIN_PASSPHRASE) return `Use at least ${MIN_PASSPHRASE} characters.`;
-  if (f.passphrase !== f.passphrase2) return 'The two passphrases are not the same.';
+  if (f.passphrase.length < MIN_PASSPHRASE) return t('Use at least {count} characters.', { count: MIN_PASSPHRASE });
+  if (f.passphrase !== f.passphrase2) return t('The two passphrases are not the same.');
   return null;
 }
 
 /** Why the user name is not valid, or null. */
 export function userNameProblem(name: string): string | null {
-  if (name === '') return 'Choose a user name.';
+  if (name === '') return t('Choose a username.');
   if (!USER_NAME_PATTERN.test(name)) {
-    return 'Use lower-case letters, digits, "-" and "_", starting with a letter, at most 32 characters.';
+    return t('Use lower-case letters, digits, "-" and "_", starting with a letter, at most 32 characters.');
   }
   if (['root', 'daemon', 'geckouser', 'pyxisapp', 'nobody'].includes(name)) return `"${name}" is already used by the system.`;
   return null;
@@ -97,11 +97,11 @@ export function userNameProblem(name: string): string | null {
 
 /** Why the account can't proceed, or null. */
 export function accountProblem(f: Form): string | null {
-  if (f.fullName.trim() === '') return 'Enter your name.';
+  if (f.fullName.trim() === '') return t('Enter your name.');
   const name = userNameProblem(f.userName);
   if (name) return name;
-  if (f.password === '') return 'Choose a password.';
-  if (f.password !== f.password2) return 'The two passwords are not the same.';
+  if (f.password === '') return t('Choose a password.');
+  if (f.password !== f.password2) return t('The two passwords are not the same.');
   return null;
 }
 
@@ -112,8 +112,8 @@ export function diskUsable(d: SetupDisk | undefined): d is SetupDisk {
 
 /** Why a disk can't be chosen, in words; null when it can. */
 export function diskWhyNot(d: SetupDisk): string | null {
-  if (d.bootMedium) return 'Pyxis is running from this disk.';
-  if (d.tooSmall) return 'Too small: Pyxis needs at least 16 GB.';
+  if (d.bootMedium) return t('Pyxis is running from this disk.');
+  if (d.tooSmall) return t('Too small: Pyxis needs at least 16 GB.');
   return null;
 }
 
@@ -127,12 +127,15 @@ export function formatSize(bytes: number): string {
 export function diskName(d: SetupDisk): string {
   const vendor = d.vendor.trim();
   const model = d.model.trim();
-  if (vendor === '' || model.toLowerCase().startsWith(vendor.toLowerCase())) return model || vendor || 'Unknown disk';
+  if (vendor === '' || model.toLowerCase().startsWith(vendor.toLowerCase())) return model || vendor || t('Unknown disk');
   return `${vendor} ${model}`;
 }
 
-export function diskDetail(d: SetupDisk): string {
+export function diskDetail(d: SetupDisk, disks: SetupDisk[] = []): string {
   const parts = [formatSize(d.sizeBytes), d.transport !== '' ? d.transport.toUpperCase() : '', d.removable ? 'removable' : ''];
+  if (disks.some(other => other.id !== d.id && diskName(other) === diskName(d))) {
+    parts.push(`ID ${d.id}`);
+  }
   return parts.filter(Boolean).join(' · ');
 }
 
@@ -184,13 +187,13 @@ export function confirmMatches(typed: string, disk: SetupDisk | undefined): bool
 }
 
 export const STEP_LABELS: Record<SetupStep, string> = {
-  checking: 'Checking the install medium',
-  partitioning: 'Preparing the disk',
-  encrypting: 'Setting up encryption',
-  writing: 'Copying Pyxis to the disk',
-  bootloader: 'Installing the boot loader',
-  account: 'Creating your account',
-  finishing: 'Finishing up',
+  checking: t('Checking the install medium'),
+  partitioning: t('Preparing the disk'),
+  encrypting: t('Setting up encryption'),
+  writing: t('Copying Pyxis to the disk'),
+  bootloader: t('Installing the boot loader'),
+  account: t('Creating your account'),
+  finishing: t('Finishing up'),
 };
 
 /** The steps a given install will walk (encrypting only when asked). */

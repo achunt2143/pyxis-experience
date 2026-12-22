@@ -8,10 +8,11 @@ import {
   TERMINAL_SIGNALS,
   type TerminalClosedPayload,
   type TerminalStatusPayload,
+  t,
 } from '@pyxis/app-sdk';
 import { startMockShell } from './mockShell';
 import type { TerminalHub } from './terminalHub';
-import { matchTerminalShortcut, type CursorShape, type TabInfo, type TerminalMode } from './model';
+import { device, matchTerminalShortcut, type CursorShape, type TabInfo, type TerminalMode } from './model';
 import { readTerminalFont, readTerminalTheme, watchTheme } from './terminalTheme';
 
 /** What a session's shell reports: its folder, and its foreground job (null: the shell itself). */
@@ -60,7 +61,9 @@ const SingleTerminal: React.FC<SingleTerminalProps> = ({
 }) => {
   const echo = useEcho();
   const startCwdRef = useRef(cwd);
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  // Open xterm once the host has committed. A transient StrictMode mount
+  // would dispose its renderer before xterm's queued viewport measurement.
+  const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
   const termRef = useRef<Terminal | null>(null);
   const fitRef = useRef<FitAddon | null>(null);
   const terminalIdRef = useRef<string | null>(null);
@@ -119,7 +122,6 @@ const SingleTerminal: React.FC<SingleTerminalProps> = ({
   }, [isActive, syncPtySize]);
 
   useEffect(() => {
-    const containerEl = containerRef.current;
     if (!containerEl) return;
 
     const term = new Terminal({
@@ -219,6 +221,10 @@ const SingleTerminal: React.FC<SingleTerminalProps> = ({
         lastSizeRef.current = { cols: term.cols, rows: term.rows };
         setMode('pty');
         onSetMode(tabId, 'pty');
+      } else if (device.isPyxis()) {
+        // Never the mock on a device: it would look like a shell and run nothing.
+        ended = true;
+        term.writeln("\x1b[2mThe shell didn't start. Press Enter to try again.\x1b[0m");
       } else {
         // Dev / browser: no Echo shell, so the mock one.
         setMode('mock');
@@ -311,7 +317,7 @@ const SingleTerminal: React.FC<SingleTerminalProps> = ({
       term.dispose();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [containerEl]);
 
   return (
     <div
@@ -326,9 +332,9 @@ const SingleTerminal: React.FC<SingleTerminalProps> = ({
       }}
     >
       <div
-        ref={containerRef}
+        ref={setContainerEl}
         style={{ width: '100%', height: '100%' }}
-        aria-label={`terminal-tab-${tabId}`}
+        aria-label={t('Terminal')}
       />
     </div>
   );

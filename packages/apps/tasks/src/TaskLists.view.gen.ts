@@ -8,7 +8,7 @@ export type Named = {
   /** pyxis.Repeater */
   custom: Instance<"pyxis.Repeater">;
   /** pyxis.Control */
-  percent: Instance<"pyxis.Control">;
+  summary: Instance<"pyxis.Control">;
   /** remochi.ProgressBar */
   bar: Instance<"remochi.ProgressBar">;
 };

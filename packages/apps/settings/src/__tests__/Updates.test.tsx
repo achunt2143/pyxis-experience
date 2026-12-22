@@ -3,7 +3,7 @@ import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { echoClient, type UpdateState } from '@pyxis/app-sdk';
 import {
-  $, $$, callsTo, click, emit, installEcho, mountSettings, openSection, settle, stubCanvas, text, visibleText,
+  $, $$, callsTo, checked, click, emit, installEcho, mountSettings, openSection, settle, stubCanvas, text, visibleText,
   type Mounted,
 } from './testUtils';
 import { historyRows, pageState, rolledBackText, whenText } from '../updatesModel';
@@ -120,8 +120,8 @@ describe('Settings → Updates: the page', () => {
     expect(text(m!.host, '[data-update="channel"]')).toContain('Dev');
     expect(text(m!.host, '[data-update-headline]')).toBe('Up to date');
     expect($$(m!.host, '[data-update-history]').map((r) => r.dataset.updateHistory)).toEqual(['installed']);
-    expect($(m!.host, '[data-update-channel="dev"]')!.getAttribute('aria-checked')).toBe('true');
-    expect($(m!.host, '[data-update-channel="stable"]')!.getAttribute('aria-checked')).toBe('false');
+    expect(checked($(m!.host, '[data-update-channel="dev"]'))).toBe(true);
+    expect(checked($(m!.host, '[data-update-channel="stable"]'))).toBe(false);
     // Nothing to download or restart into yet; checking is possible.
     expect(action('check')).not.toBeNull();
     expect(action('check')!.hasAttribute('disabled')).toBe(false);
@@ -234,13 +234,13 @@ describe('Settings → Updates: the page', () => {
     await open();
     await click($(m!.host, '[data-update-channel="beta"]')!);
     expect(svc.calls.filter((c) => c === 'setChannel')).toHaveLength(1);
-    expect($(m!.host, '[data-update-channel="beta"]')!.getAttribute('aria-checked')).toBe('true');
-    expect($(m!.host, '[data-update-channel="dev"]')!.getAttribute('aria-checked')).toBe('false');
+    expect(checked($(m!.host, '[data-update-channel="beta"]'))).toBe(true);
+    expect(checked($(m!.host, '[data-update-channel="dev"]'))).toBe(false);
 
     svc.setChannel = () => Promise.reject(new Error('Method failed: {"reason":"timeout","error":"x"}'));
     await click($(m!.host, '[data-update-channel="stable"]')!);
-    expect($(m!.host, '[data-update-channel="beta"]')!.getAttribute('aria-checked')).toBe('true');
-    expect($(m!.host, '[data-update-channel="stable"]')!.getAttribute('aria-checked')).toBe('false');
+    expect(checked($(m!.host, '[data-update-channel="beta"]'))).toBe(true);
+    expect(checked($(m!.host, '[data-update-channel="stable"]'))).toBe(false);
     expect(text(m!.host, '[data-update-channel-error]')).toBe('No answer in time, so nothing was changed.');
 
     // The same channel again asks for nothing.

@@ -1,4 +1,5 @@
-import { view, type Component } from '@duyojs/duyo';
+import { view } from '@pyxis/app-sdk/duyo';
+import { type Component } from '@duyojs/duyo';
 import spec from './Field.view.json';
 import type { CodeBehind } from './Field.view.gen';
 

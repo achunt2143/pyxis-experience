@@ -3,28 +3,8 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** remochi.Header */
-  header: Instance<"remochi.Header">;
   /** remochi.Button */
   backButton: Instance<"remochi.Button">;
-  /** pyxis.Control */
-  headerActions: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  pinWrap: Instance<"pyxis.Control">;
-  /** remochi.Button */
-  pinButton: Instance<"remochi.Button">;
-  /** pyxis.Icon */
-  pinIcon: Instance<"pyxis.Icon">;
-  /** remochi.Button */
-  copyButton: Instance<"remochi.Button">;
-  /** pyxis.Icon */
-  copyIcon: Instance<"pyxis.Icon">;
-  /** remochi.Button */
-  exportButton: Instance<"remochi.Button">;
-  /** pyxis.Control */
-  trashWrap: Instance<"pyxis.Control">;
-  /** remochi.Button */
-  deleteButton: Instance<"remochi.Button">;
   /** pyxis.Control */
   copyErrorBar: Instance<"pyxis.Control">;
   /** pyxis.Control */
@@ -33,10 +13,12 @@ export type Named = {
   emptyText: Instance<"pyxis.Control">;
   /** pyxis.Control */
   pane: Instance<"pyxis.Control">;
-  /** remochi.Input */
-  title: Instance<"remochi.Input">;
+  /** pyxis.Control */
+  header: Instance<"pyxis.Control">;
   /** remochi.Dropdown */
   category: Instance<"remochi.Dropdown">;
+  /** remochi.Input */
+  title: Instance<"remochi.Input">;
   /** remochi.TextArea */
   body: Instance<"remochi.TextArea">;
   /** pyxis.Control */
@@ -49,6 +31,20 @@ export type Named = {
   edited: Instance<"pyxis.Control">;
   /** pyxis.Control */
   stats: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  headerActions: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  pinWrap: Instance<"pyxis.Control">;
+  /** remochi.Button */
+  pinButton: Instance<"remochi.Button">;
+  /** remochi.Button */
+  copyButton: Instance<"remochi.Button">;
+  /** remochi.Button */
+  exportButton: Instance<"remochi.Button">;
+  /** pyxis.Control */
+  trashWrap: Instance<"pyxis.Control">;
+  /** remochi.Button */
+  deleteButton: Instance<"remochi.Button">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

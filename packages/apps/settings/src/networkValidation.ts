@@ -1,5 +1,6 @@
 /** Pure IPv4/IPv6 and RFC-1123 hostname validation helpers for Network settings. */
 
+import { t } from '@pyxis/app-sdk';
 const IPV4_RE = /^(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
 const HEX_GROUP_RE = /^[0-9a-fA-F]{1,4}$/;
 const HOSTNAME_LABEL_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/;
@@ -49,15 +50,15 @@ export function isValidIpAddress(value: string): boolean {
 
 export function validateDnsInput(raw: string): { servers: string[]; error: string | null } {
   const tokens = raw.split(',').map((s) => s.trim());
-  if (raw.trim() === '' || tokens.every((t) => t === '')) {
-    return { servers: [], error: 'Enter at least one DNS nameserver IP address.' };
+  if (raw.trim() === '' || tokens.every((token) => token === '')) {
+    return { servers: [], error: t('Enter at least one DNS nameserver IP address.') };
   }
-  if (tokens.some((t) => t === '')) {
-    return { servers: [], error: 'Remove empty comma-separated entries in DNS nameservers.' };
+  if (tokens.some((token) => token === '')) {
+    return { servers: [], error: t('Remove empty comma-separated entries in DNS nameservers.') };
   }
   const invalid = tokens.filter((s) => !isValidIpAddress(s));
   if (invalid.length > 0) {
-    return { servers: [], error: `Invalid DNS IP address: ${invalid[0]}` };
+    return { servers: [], error: t('Invalid DNS IP address: {address}', { address: invalid[0] }) };
   }
   return { servers: tokens, error: null };
 }
@@ -65,16 +66,16 @@ export function validateDnsInput(raw: string): { servers: string[]; error: strin
 export function validateHostname(raw: string): { hostname: string; error: string | null } {
   const clean = raw.trim();
   if (clean === '') {
-    return { hostname: '', error: 'Hostname cannot be empty.' };
+    return { hostname: '', error: t('Hostname cannot be empty.') };
   }
   if (clean.length > 253) {
-    return { hostname: '', error: 'Hostname must be 253 characters or fewer.' };
+    return { hostname: '', error: t('Hostname must be 253 characters or fewer.') };
   }
   const labels = clean.split('.');
   if (!labels.every((label) => HOSTNAME_LABEL_RE.test(label))) {
     return {
       hostname: '',
-      error: 'Hostname must use RFC-1123 labels (letters, digits, internal hyphens, separated by dots).',
+      error: t('Use letters, digits and hyphens, with dots between parts. A part cannot start or end with a hyphen.'),
     };
   }
   return { hostname: clean, error: null };

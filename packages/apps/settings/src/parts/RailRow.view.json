@@ -3,6 +3,6 @@
   "kind": "pyxis.Row",
   "classes": "st-rail-row",
   "components": [
-    { "name": "item", "kind": "remochi.Item", "variant": "compact", "hoverable": true }
+    { "name": "item", "kind": "remochi.Item", "interactive": true, "variant": "compact", "hoverable": false }
   ]
 }

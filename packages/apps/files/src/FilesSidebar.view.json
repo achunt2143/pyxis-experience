@@ -10,11 +10,11 @@
       { "kind": "remochi.Divider" }
     ] },
     { "kind": "pyxis.Control", "classes": "files-pane-body", "style": "padding:4px 8px", "components": [
-      { "kind": "remochi.List", "components": [
-        { "kind": "remochi.ListHeader", "content": "FAVORITES" },
+      { "kind": "remochi.List", "classes": "mochi-navigation files-places", "components": [
+        { "kind": "remochi.ListHeader", "content": "Favorites" },
         { "name": "favorites", "kind": "pyxis.Repeater", "itemKind": "Files.Place", "keyField": "id", "itemProps": { "ontap": "pickPlace" }, "onSetupItem": "setupPlace" },
-        { "kind": "pyxis.Control", "style": "margin:10px 4px 6px", "components": [ { "kind": "remochi.Divider" } ] },
-        { "kind": "remochi.ListHeader", "content": "STORAGE" },
+        { "kind": "remochi.NubbinDivider", "orientation": "horizontal", "nubbin": "down" },
+        { "kind": "remochi.ListHeader", "content": "Storage" },
         { "name": "storage", "kind": "pyxis.Repeater", "itemKind": "Files.Place", "keyField": "id", "itemProps": { "ontap": "pickPlace" }, "onSetupItem": "setupPlace" }
       ] }
     ] },
@@ -27,7 +27,7 @@
       { "name": "storageDetail", "kind": "pyxis.Control", "tag": "span", "showing": false, "style": "display:block;margin-top:5px;font-size:0.71rem;color:var(--mochi-text-muted)" }
     ] },
     { "kind": "pyxis.Control", "classes": "files-pane-foot files-narrow-only", "components": [
-      { "name": "closePlaces", "kind": "remochi.Button", "content": "Folder", "ontap": "closePlaces" }
+      { "name": "closePlaces", "kind": "remochi.Button", "attributes": { "aria-label": "Back to folder" }, "content": "Folder", "ontap": "closePlaces" }
     ] }
   ]
 }

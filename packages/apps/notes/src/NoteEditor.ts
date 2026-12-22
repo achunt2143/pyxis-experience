@@ -1,5 +1,6 @@
-import { view } from '@duyojs/duyo';
-import { onDestroy } from '@pyxis/app-sdk/duyo';
+
+import { t } from '@pyxis/app-sdk';
+import { onDestroy, view } from '@pyxis/app-sdk/duyo';
 import spec from './NoteEditor.view.json';
 import { bodyStats, exportNote, formatRelativeDate, type Note } from './model';
 import type { CodeBehind } from './NoteEditor.view.gen';
@@ -58,10 +59,10 @@ export default view(spec, {
     const write = navigator.clipboard?.writeText;
     if (typeof write !== 'function') {
       this.setCopied(false);
-      this.setCopyError('Could not copy');
+      this.setCopyError(t('Could not copy'));
       return true;
     }
-    void Promise.resolve(write.call(navigator.clipboard, `${note.title}\n\n${note.body}`)).then(
+    void Promise.resolve(write.call(navigator.clipboard, note.title ? `${note.title}\n\n${note.body}` : note.body)).then(
       () => {
         if (this.destroyed || token !== this._copyToken) return;
         this.setCopyError('');
@@ -75,7 +76,7 @@ export default view(spec, {
       () => {
         if (this.destroyed || token !== this._copyToken) return;
         this.setCopied(false);
-        this.setCopyError('Could not copy');
+        this.setCopyError(t('Could not copy'));
         if (this._copiedTimer) clearTimeout(this._copiedTimer);
         this._copiedTimer = setTimeout(() => {
           this._copiedTimer = null;
@@ -109,25 +110,27 @@ export default view(spec, {
       this.setCopied(false);
       this.setCopyError('');
     }
-    const { headerActions, pane, empty, title, category, body, pinWrap, pinButton, pinIcon, edited, stats } = this.$;
+    const { headerActions, pane, empty, title, category, body, pinWrap, pinButton, edited, stats } = this.$;
     headerActions.setShowing(!!note);
     pane.setShowing(!!note);
     empty.setShowing(!note);
     if (note) {
       title.setValue(note.title);
+      title.setPlaceholder(t('Add a title'));
+      this.$.header.setContent(new Date(note.updatedAt).toLocaleDateString(undefined, { month: 'long', day: 'numeric' }));
       category.setValue(note.category || 'General');
       body.setValue(note.body);
       const pinLabel = note.pinned ? 'Unpin' : 'Pin';
       pinWrap.setAttributes({ title: pinLabel });
       pinButton.setAttributes({ 'aria-label': pinLabel });
-      pinButton.setVariant(note.pinned ? 'warning' : 'normal');
-      pinIcon.setStyle(note.pinned ? 'vertical-align:middle;fill:currentColor' : 'vertical-align:middle');
-      edited.setContent(`Last edited ${formatRelativeDate(note.updatedAt)}`);
+      pinButton.setContent(pinLabel);
+      pinButton.setVariant(note.pinned ? 'blue' : 'normal');
+      edited.setContent(t('Last edited {date}', { date: formatRelativeDate(note.updatedAt) }));
       stats.setContent(bodyStats(note.body));
     }
   },
   loadedChanged() {
-    this.$.emptyText.setContent(this.loaded ? 'No note selected' : '');
+    this.$.emptyText.setContent(this.loaded ? t('No note selected') : '');
   },
   saveStatusChanged() {
     this.$.saving.setShowing(this.saveStatus === 'saving');
@@ -135,8 +138,10 @@ export default view(spec, {
     this.$.saveErrorFooter.setShowing(this.saveStatus === 'error');
   },
   copiedChanged() {
-    this.$.copyIcon.setIcon(this.copied ? 'Check' : 'Copy');
-    this.$.copyIcon.setColor(this.copied ? 'var(--mochi-success)' : undefined);
+    const label = this.copied ? 'Copied' : 'Copy';
+    this.$.copyButton.setContent(label);
+    this.$.copyButton.setAttributes({ 'aria-label': label });
+    this.$.copyButton.setVariant(this.copied ? 'affirmative' : 'normal');
   },
   copyErrorChanged() {
     const msg = String(this.copyError ?? '');

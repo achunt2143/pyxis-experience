@@ -3,30 +3,30 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** Settings.Choice */
-  full: Instance<"Settings.Choice">;
-  /** Settings.Choice */
-  reduced: Instance<"Settings.Choice">;
-  /** Settings.Choice */
-  off: Instance<"Settings.Choice">;
-  /** Settings.Choice */
-  scale75: Instance<"Settings.Choice">;
-  /** Settings.Choice */
-  scale100: Instance<"Settings.Choice">;
-  /** Settings.Choice */
-  scale125: Instance<"Settings.Choice">;
-  /** Settings.Choice */
-  scale150: Instance<"Settings.Choice">;
+  /** remochi.Radio */
+  full: Instance<"remochi.Radio">;
+  /** remochi.Radio */
+  reduced: Instance<"remochi.Radio">;
+  /** remochi.Radio */
+  off: Instance<"remochi.Radio">;
+  /** remochi.Radio */
+  scale75: Instance<"remochi.Radio">;
+  /** remochi.Radio */
+  scale100: Instance<"remochi.Radio">;
+  /** remochi.Radio */
+  scale125: Instance<"remochi.Radio">;
+  /** remochi.Radio */
+  scale150: Instance<"remochi.Radio">;
   /** remochi.Toggle */
   highContrastToggle: Instance<"remochi.Toggle">;
   /** remochi.Toggle */
   reduceTransparencyToggle: Instance<"remochi.Toggle">;
-  /** Settings.Choice */
-  cursorDefault: Instance<"Settings.Choice">;
-  /** Settings.Choice */
-  cursorLarge: Instance<"Settings.Choice">;
-  /** Settings.Choice */
-  cursorXLarge: Instance<"Settings.Choice">;
+  /** remochi.Radio */
+  cursorDefault: Instance<"remochi.Radio">;
+  /** remochi.Radio */
+  cursorLarge: Instance<"remochi.Radio">;
+  /** remochi.Radio */
+  cursorXLarge: Instance<"remochi.Radio">;
   /** pyxis.Control */
   errorRow: Instance<"pyxis.Control">;
 };

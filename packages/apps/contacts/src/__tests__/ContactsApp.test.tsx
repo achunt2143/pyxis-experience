@@ -60,6 +60,20 @@ describe('Contacts: loading and listing', () => {
     expect(m.host.textContent).toContain('Email');
   });
 
+  it('opens a reader, edits in place and returns to reading without losing changes', async () => {
+    m = await mountContacts(five());
+    const detail = m.app.root.$['detail']!;
+    expect(detail.$['editor']!.getShowing()).toBe(false);
+    click($(m.host, '.contacts-actions .px-text-actions > :last-child button')!);
+    expect(detail.$['editor']!.getShowing()).toBe(true);
+    type(nameInput(m.host), 'Ada Byron');
+    click($(m.host, '.contacts-actions .px-text-actions > :last-child button')!);
+    expect(detail.$['reader']!.getShowing()).toBe(true);
+    expect($(m.host, '.contacts-name')!.textContent).toBe('Ada Byron');
+    click(titled(m.host, 'New contact'));
+    expect(detail.$['editor']!.getShowing()).toBe(true);
+  });
+
   it('shows the scrubber only above 5 contacts, with letters disabled when empty', async () => {
     m = await mountContacts(five());
     expect($$(m.host, 'button').filter((b) => b.textContent === 'Z')).toEqual([]);
@@ -74,8 +88,10 @@ describe('Contacts: loading and listing', () => {
   it('category pills count and filter; Starred and a search narrow further', async () => {
     m = await mountContacts(five());
     const counts = Object.fromEntries($$(m.host, '.contacts-pill').map((p) => [p.firstElementChild!.textContent, p.lastElementChild!.textContent]));
-    expect(counts).toEqual({ All: '5', '★ Starred': '1', Personal: '2', Work: '1', Family: '1', Other: '1' });
+    expect(counts).toEqual({ All: '5', Starred: '1', Personal: '2', Work: '1', Family: '1', Other: '1' });
     click(pill(m.host, 'Starred'));
+    expect(pill(m.host, 'Starred').getAttribute('aria-pressed')).toBe('true');
+    expect(pill(m.host, 'All').getAttribute('aria-pressed')).toBe('false');
     expect(dirText(m.host)).toContain('Cleo Carter');
     expect(dirText(m.host)).not.toContain('Ada Lovelace');
     click(pill(m.host, 'All'));
@@ -93,6 +109,7 @@ describe('Contacts: loading and listing', () => {
   it('with nothing stored: empty list message, card placeholder and no export button', async () => {
     m = await mountContacts([]);
     expect(m.host.textContent).toContain('No contacts');
+    expect(pill(m.host, 'All').closest('.contacts-switch')?.getAttribute('style')).toContain('display: none');
     expect(m.host.textContent).toContain('No contact selected');
     expect($(m.host, '[title="Export all"]')!.style.display).toBe('none');
   });
@@ -159,6 +176,7 @@ describe('Contacts: editing', () => {
     m = await mountContacts(five());
     click($$(m.host, 'button').find((b) => b.textContent?.includes('Copy Email'))!);
     expect(writeText).toHaveBeenCalledWith('p0@example.com');
+    await advance(0);
     expect(m.host.textContent).toContain('Copied Email');
     await advance(2000);
     expect(m.host.textContent).toContain('Copy Email');

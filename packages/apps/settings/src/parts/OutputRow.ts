@@ -1,4 +1,5 @@
-import { view } from '@duyojs/duyo';
+import { t } from '@pyxis/app-sdk';
+import { view } from '@pyxis/app-sdk/duyo';
 import { createElement } from 'react';
 import { Badge } from 'remochi';
 import type { AudioOutput } from '@pyxis/app-sdk';
@@ -15,14 +16,13 @@ export default view(spec, {
     const output = this.item as AudioOutput | null;
     if (!output) return;
     const { item } = this.$;
-    this.setAttributes({ role: 'button', tabIndex: 0 });
     item.setTitle(output.description);
     item.setSubtitle(output.name);
     item.setSelected(output.isDefault);
     item.setRightContent(
       output.isDefault
         ? createElement(Badge, {
-            content: 'Default',
+            content: t('Default'),
             background: 'var(--mochi-primary)',
             color: 'var(--mochi-primary-text, #ffffff)',
           })

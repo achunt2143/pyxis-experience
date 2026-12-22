@@ -4,7 +4,7 @@
  * deviceinfo couldn't find reads "Unknown"; both show here as "unknown"
  * rather than as a guess.
  */
-import { echoClient } from '@pyxis/app-sdk';
+import { echoClient, t, tn } from '@pyxis/app-sdk';
 
 export const SYSTEM_IFACE = 'org.pyxis.system';
 
@@ -64,9 +64,9 @@ export function formatUptime(seconds: number): string {
   const days = Math.floor(mins / 1440);
   const hours = Math.floor((mins % 1440) / 60);
   const m = mins % 60;
-  if (days > 0) return `${days} day${days === 1 ? '' : 's'}, ${hours} h`;
-  if (hours > 0) return `${hours} h ${m} min`;
-  return `${m} min`;
+  if (days > 0) return tn(days, { one: '{count} day, {hours} h', other: '{count} days, {hours} h' }, { hours });
+  if (hours > 0) return t('{hours} h {minutes} min', { hours, minutes: m });
+  return t('{minutes} min', { minutes: m });
 }
 
 export interface AboutRow {
@@ -100,17 +100,17 @@ export function aboutRows(info: SystemInfo | null): AboutRow[] {
   const count = typeof cpu?.count === 'number' && cpu.count > 0 ? cpu.count : null;
   const cpuText =
     model || count
-      ? [model, count ? `${count} core${count === 1 ? '' : 's'}` : null].filter(Boolean).join(model && count ? ' · ' : '')
+      ? [model, count ? tn(count, { one: '{count} core', other: '{count} cores' }) : null].filter(Boolean).join(model && count ? ' · ' : '')
       : null;
 
   const up = info?.uptime?.seconds;
 
   return [
-    { key: 'os', label: 'Operating system', value: osText ?? UNKNOWN },
-    { key: 'kernel', label: 'Kernel', value: kernelText ?? UNKNOWN, mono: !!kernelText },
-    { key: 'memory', label: 'Memory', value: memText ?? UNKNOWN },
-    { key: 'cpu', label: 'Processor', value: cpuText ?? UNKNOWN },
-    { key: 'hostname', label: 'Hostname', value: known(info?.hostname) ?? UNKNOWN, mono: !!known(info?.hostname) },
-    { key: 'uptime', label: 'Uptime', value: typeof up === 'number' && up >= 0 ? formatUptime(up) : UNKNOWN },
+    { key: 'os', label: t('Operating system'), value: osText ?? UNKNOWN },
+    { key: 'kernel', label: t('Kernel'), value: kernelText ?? UNKNOWN, mono: !!kernelText },
+    { key: 'memory', label: t('Memory'), value: memText ?? UNKNOWN },
+    { key: 'cpu', label: t('Processor'), value: cpuText ?? UNKNOWN },
+    { key: 'hostname', label: t('Hostname'), value: known(info?.hostname) ?? UNKNOWN, mono: !!known(info?.hostname) },
+    { key: 'uptime', label: t('Uptime'), value: typeof up === 'number' && up >= 0 ? formatUptime(up) : UNKNOWN },
   ];
 }

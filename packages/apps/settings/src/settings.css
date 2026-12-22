@@ -20,6 +20,23 @@
   max-width: 100%;
 }
 
+.st-stage { container-type: inline-size; --st-edge: max(clamp(18px, 5cqi, 32px), (100cqi - 46rem) / 2); }
+.st-stage .mochi-header, .st-page {
+  padding-inline: var(--st-edge);
+}
+.st-app .st-stage .mochi-header:has(.px-wrap-title) {
+  min-height: 78px;
+  padding-bottom: 10px;
+}
+.st-page {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-block: 12px 32px;
+}
+
 .st-app .mochi-item {
   width: 100%;
   min-width: 0;
@@ -48,38 +65,16 @@
   max-width: 100%;
   box-sizing: border-box;
 }
-.st-groupbox-head {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-}
 .st-groupbox-header {
-  font-family: "Mochi Medium", sans-serif;
-  font-size: 0.92rem;
-  font-weight: 700;
-  font-style: italic;
-  letter-spacing: 0.04em;
-  color: var(--mochi-text-muted);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 2px 0;
-  min-width: 0;
-  max-width: 100%;
+  margin: 0;
+  font: 1.22rem/1.35 var(--px-font-accent);
+  color: var(--mochi-text);
   overflow-wrap: anywhere;
-}
-.st-groupbox-header > svg {
-  flex-shrink: 0;
 }
 
 .st-mochi-card {
-  background: var(--mochi-panel-bg);
-  border: 1px solid var(--mochi-border);
-  border-radius: var(--mochi-corner-sm, 10px);
+  background: color-mix(in srgb, var(--mochi-bg) 70%, var(--mochi-panel-bg));
+  border-radius: var(--mochi-corner, 16px);
   padding: 12px 16px;
   display: flex;
   flex-direction: column;
@@ -120,17 +115,11 @@
 .st-section {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
   width: 100%;
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion='reduced']):not([data-motion='off']) .st-section {
-    animation: px-stage-enter 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
 }
 
 .st-secondary {
@@ -206,41 +195,29 @@
   padding-left: 30px;
 }
 
-/* A radio option backed by a Remochi Item inside an accessible radio button. */
-.st-choice {
-  display: block;
-  width: 100%;
-  padding: 0;
-  margin: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
-  color: inherit;
-  min-width: 0;
-  max-width: 100%;
-  font: inherit;
+/* Keep the group on one plane. Remochi Radio owns every control state. */
+.st-groupbox [role=radiogroup]:has(> .st-choice) {
+  padding: 4px;
+  background: color-mix(in srgb, var(--mochi-bg) 75%, var(--mochi-panel-bg));
+  border-radius: var(--px-corner);
+  box-sizing: border-box;
 }
-.st-choice .mochi-item {
-  height: 100%;
+.st-choice {
   box-sizing: border-box;
   min-width: 0;
-  max-width: 100%;
-  flex-wrap: wrap;
-  gap: 6px 10px;
+  min-height: 54px;
+  overflow-wrap: anywhere;
 }
-.st-choice .mochi-item-content {
+.st-choice-copy {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  flex: 1 1 auto;
 }
-.st-choice .mochi-item-title {
-  white-space: normal;
-  overflow-wrap: anywhere;
+.st-choice-hint {
+  font: .83rem/1.3 var(--px-font-ui);
+  color: var(--mochi-panel-text-muted);
 }
-.st-choice .mochi-item-subtitle {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
+.st-rail-row .mochi-item:focus-visible { outline: 2px solid var(--mochi-focus-ring); outline-offset: -2px; }
 
 /* A label / value row backed by Remochi compact Item. */
 .st-fact {
@@ -250,6 +227,14 @@
   max-width: 100%;
   box-sizing: border-box;
 }
+.st-groupbox .st-fact .mochi-item, .st-section .mochi-item.st-wrap-item {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--mochi-border);
+  padding: 9px 2px;
+}
+.st-section .mochi-item.st-wrap-item.hoverable:hover { background: var(--mochi-hover); }
 .st-fact .mochi-item {
   justify-content: space-between;
   flex-wrap: wrap;
@@ -266,8 +251,8 @@
   max-width: 100%;
 }
 .st-fact-label {
-  color: var(--mochi-text-muted);
-  font-size: 0.82rem;
+  color: var(--mochi-panel-text-muted);
+  font-size: .96rem;
   font-weight: 500;
   flex-shrink: 1;
   min-width: 0;
@@ -288,46 +273,22 @@
   font-family: monospace;
 }
 
-/* The section rail. */
-.st-rail-row {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-}
+/* Align the marks to the title and keep the selected strip edge to edge. */
 .st-rail-row .mochi-item {
-  cursor: pointer;
-}
-
-.st-power-button {
-  background: var(--mochi-panel-bg);
-  border: 1px solid var(--mochi-border);
-  border-radius: var(--mochi-corner-sm, 10px);
-  padding: 12px 8px;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.15s ease;
-  color: var(--mochi-text);
-  font: inherit;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
   box-sizing: border-box;
+  min-height: 56px;
+  min-width: 0;
+  padding: 9px var(--px-gutter);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
 }
-.st-power-button:hover {
-  background: var(--mochi-panel-hover);
-  border-color: var(--mochi-primary);
-}
-.st-power-button.danger {
-  background: color-mix(in srgb, var(--mochi-error) 10%, var(--mochi-panel-bg));
-  border: 1px solid color-mix(in srgb, var(--mochi-error) 45%, transparent);
-}
-.st-power-button.danger:hover {
-  border-color: var(--mochi-error);
-}
+.st-rail-row .mochi-item-title { font: italic 1.04rem/1.3 var(--px-font-ui); }
+.st-rail-row .mochi-item-icon { border: 0; background: none; width: 28px; }
+.st-rail-row .mochi-item-subtitle { white-space: normal; font-size: .8rem; line-height: 1.35; color: var(--mochi-panel-text-muted); }
+.st-rail-row .mochi-item:hover { background: var(--mochi-hover); }
+.st-rail-row [aria-current="page"] { background: var(--mochi-primary-soft); box-shadow: inset 3px 0 var(--mochi-primary); }
+.st-rail-row [aria-current="page"] .mochi-item-title { font: 1.04rem/1.3 var(--px-font-accent); }
 
 .st-output {
   display: block;
@@ -341,15 +302,7 @@
   min-width: 0;
 }
 
-.st-mute {
-  background: transparent;
-  border: none;
-  padding: 4px;
-  cursor: pointer;
-  display: flex;
-  flex-shrink: 0;
-  color: var(--mochi-primary);
-}
+.st-mute { color: var(--mochi-primary); }
 .st-mute.muted {
   color: var(--mochi-error);
 }
@@ -363,30 +316,6 @@
   box-sizing: border-box;
 }
 
-/* An accent swatch: a round dot, ringed in its own colour when chosen. */
-.st-swatch {
-  width: 30px;
-  height: 30px;
-  padding: 3px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  background: transparent;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-}
-.st-swatch.checked {
-  border-color: var(--mochi-text);
-}
-.st-swatch-dot {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 0 1px var(--mochi-border);
-}
-
 /* The lock group's dropdown sits at its natural width, not the row's. */
 .st-lock-after {
   width: 180px;
@@ -395,9 +324,68 @@
   flex: 0 1 180px;
 }
 
-.st-wallpaper-tile .mochi-item-body {
-  margin-top: 0;
+.st-wallpapers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(6.6rem, 100%), 1fr));
+  gap: 12px;
 }
+.st-wallpaper-option {
+  --sample-height: 64px;
+  position: relative;
+  min-width: 0;
+}
+.st-wallpapers .st-wallpaper-tile {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: calc(var(--sample-height) + 54px);
+  padding: var(--sample-height) 0 0;
+  justify-content: center;
+}
+.st-sample {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--sample-height);
+  border-radius: var(--px-corner);
+  overflow: hidden;
+  pointer-events: none;
+}
+.st-sample-name {
+  font: italic .94rem/1.4 var(--px-font-ui);
+  overflow-wrap: anywhere;
+}
+.st-sound-setting { display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:54px; padding:8px 0; border-bottom:1px solid var(--mochi-border); background:transparent; color:var(--mochi-text); width:100%; min-width:0; box-sizing:border-box; }
+.st-sound-label { display:flex; flex-direction:column; gap:2px; min-width:120px; }
+/* Half the 54px thumb target projects past the end of the track. */
+.st-sound-setting:has(.st-sound-label) { padding-inline-end: 27px; }
+@container (max-width: 380px) {
+  .st-sound-setting:has(.st-sound-label) {
+    flex-direction: column;
+    gap: 0;
+    padding-inline: 27px;
+  }
+  .st-sound-label {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+    width: calc(100% + 54px);
+  }
+  .st-groupbox [role=radiogroup]:has(> .st-choice) {
+    grid-template-columns: 1fr !important;
+  }
+}
+.st-app .mochi-toggle-content-on { color: var(--mochi-on-selected-ink); }
+.st-sound-section .st-mochi-card { padding: 0; background: none; border: none; }
+.st-sound-section .st-volume { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.st-volume > :first-child { flex: 1 1 260px; }
+.st-volume > :last-child { margin-left: auto; }
+.st-sound-section .st-groupbox { gap: 4px; }
+.st-sound-section .st-output .mochi-item {
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--mochi-border);
+}
+.st-sound-section .st-secondary { font-size: .82rem; color: var(--mochi-panel-text-muted); }
+.st-sound-section .mochi-subheader { padding: 0; min-height: 32px; height: auto; }
 
 .st-compact-collapsable {
   margin-bottom: 0;

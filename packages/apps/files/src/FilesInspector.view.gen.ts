@@ -9,14 +9,14 @@ export type Named = {
   badge: Instance<"remochi.Badge">;
   /** pyxis.Control */
   loading: Instance<"pyxis.Control">;
+  /** remochi.Spinner */
+  busySpinner: Instance<"remochi.Spinner">;
   /** remochi.FloatingPanel */
   imageBox: Instance<"remochi.FloatingPanel">;
   /** pyxis.Control */
   image: Instance<"pyxis.Control">;
   /** pyxis.Control */
   textBox: Instance<"pyxis.Control">;
-  /** pyxis.Icon */
-  textIcon: Instance<"pyxis.Icon">;
   /** pyxis.Control */
   textLabel: Instance<"pyxis.Control">;
   /** pyxis.Control */
@@ -27,14 +27,14 @@ export type Named = {
   audioSize: Instance<"pyxis.Control">;
   /** remochi.FloatingPanel */
   metaBox: Instance<"remochi.FloatingPanel">;
+  /** pyxis.Icon */
+  entryIcon: Instance<"pyxis.Icon">;
   /** pyxis.Control */
   metaText: Instance<"pyxis.Control">;
   /** pyxis.Control */
   path: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  copyPathButton: Instance<"pyxis.Control">;
-  /** pyxis.Icon */
-  pathIcon: Instance<"pyxis.Icon">;
+  /** remochi.Button */
+  copyPathButton: Instance<"remochi.Button">;
   /** pyxis.Control */
   size: Instance<"pyxis.Control">;
   /** pyxis.Control */

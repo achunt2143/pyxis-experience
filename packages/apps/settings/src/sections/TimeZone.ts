@@ -1,6 +1,6 @@
-import { view } from '@duyojs/duyo';
-import { listTimezones, type ClockState, type TimeZoneEntry } from '@pyxis/app-sdk';
-import { bindClock, onDestroy } from '@pyxis/app-sdk/duyo';
+
+import { listTimezones, type ClockState, type TimeZoneEntry, t } from '@pyxis/app-sdk';
+import { bindClock, onDestroy, view } from '@pyxis/app-sdk/duyo';
 import { present } from '../parts/present';
 import { recall, remember, watchRemembered } from '../remember';
 import { getClockStrict, setTimezoneStrict } from '../strictTime';
@@ -81,19 +81,19 @@ export default view(spec, {
     try {
       await setTimezoneStrict(option.id);
     } catch (err) {
-      remember(ERROR, `Couldn't set the time zone to ${option.city}: ${message(err)}`);
+      remember(ERROR, t('Could not set the time zone to {city}: {reason}', { city: option.city, reason: message(err) }));
       remember<string | null>(PENDING, null);
       return true;
     }
     try {
       const confirmed = await getClockStrict();
       if (confirmed.timezone === option.id) {
-        remember(STATUS, `Time zone set to ${option.city} (${formatOffset(confirmed.utc_offset_minutes)}).`);
+        remember(STATUS, t('Time zone set to {city} ({offset}).', { city: option.city, offset: formatOffset(confirmed.utc_offset_minutes) }));
       } else {
-        remember(ERROR, `The time service didn't take the change: it still reports ${confirmed.timezone}.`);
+        remember(ERROR, t('The time service didn\'t take the change: it still reports {timezone}.', { timezone: confirmed.timezone }));
       }
     } catch (err) {
-      remember(ERROR, `The time zone was sent, but the clock couldn't be read back to confirm it: ${message(err)}`);
+      remember(ERROR, t('The time zone was sent, but the clock couldn\'t be read back to confirm it: {reason}', { reason: message(err) }));
     } finally {
       remember<string | null>(PENDING, null);
     }
@@ -118,7 +118,7 @@ export default view(spec, {
     list.setLoading(entries === null);
     list.setGrouped(!query.trim());
     list.setEmptyText(
-      entries && entries.length === 0 ? 'The time service listed no time zones.' : `No time zone matches “${query}”.`
+      entries && entries.length === 0 ? t('The time service listed no time zones.') : t('No time zone matches “{query}”.', { query })
     );
     // Searching ~400 zones is cheap, but the island only redraws when `results` is a new array.
     const cache = this._results as { options: ZoneOption[]; query: string; results: ZoneOption[] } | undefined;

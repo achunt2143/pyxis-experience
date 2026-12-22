@@ -1,4 +1,4 @@
-import { view, type Component } from '@duyojs/duyo';
+import { type Component } from '@duyojs/duyo';
 import {
   checkForUpdate,
   downloadUpdate,
@@ -14,8 +14,9 @@ import {
   type UpdateHistoryEntry,
   type UpdateProgressEvent,
   type UpdateState,
+  t,
 } from '@pyxis/app-sdk';
-import { onDestroy } from '@pyxis/app-sdk/duyo';
+import { onDestroy, view } from '@pyxis/app-sdk/duyo';
 import type { FactItem } from '../parts/Fact';
 import { present } from '../parts/present';
 import {
@@ -179,7 +180,7 @@ export default view(spec, {
   },
 
   async pickChannel(sender: Component) {
-    const channel = sender['option'];
+    const channel = sender['value'];
     const info = this._info as UpdateState | null | undefined;
     if (!isUpdateChannel(channel) || !info || info.current.channel === channel || this._channelBusy) return true;
     this._channelBusy = true;
@@ -218,7 +219,7 @@ export default view(spec, {
         ? [
             fact('version', 'Version', info.current.version || 'unknown', true),
             fact('channel', 'Channel', channelLabel(info.current.channel)),
-            fact('lastCheck', 'Last checked', whenText(info.lastCheck, now)),
+            fact('lastCheck', t('Last checked'), whenText(info.lastCheck, now)),
           ]
         : []
     );
@@ -248,17 +249,17 @@ export default view(spec, {
     if (shadowed.length > 0) {
       const shown = shadowed.slice(0, 4).join(', ');
       const more = shadowed.length > 4 ? ` and ${shadowed.length - 4} more` : '';
-      this.$.shadowed.setContent(`Kept as they are: ${shown}${more}.`);
+      this.$.shadowed.setContent(t('Kept as they are: {shown}{more}.', { shown, more }));
     }
 
     const problem = (this._error as string) || (state === 'error' ? (info?.error ?? '') : '');
     present(this.$.errorLine, problem !== '', { role: 'alert', 'data-update-error': true });
     this.$.errorLine.setContent(problem);
 
-    this.$.checkButton.setContent(state === 'checking' ? 'Checking…' : 'Check now');
+    this.$.checkButton.setContent(state === 'checking' ? t('Checking…') : t('Check now'));
     this.$.checkButton.setDisabled(!CAN_CHECK.has(state));
     present(this.$.downloadWrap, state === 'available', { 'data-update-action': 'download' });
-    this.$.downloadButton.setContent(size ? `Download update (${size})` : 'Download update');
+    this.$.downloadButton.setContent(size ? t('Download update ({size})', { size }) : t('Download update'));
     present(this.$.restartWrap, state === 'ready', { 'data-update-action': 'restart' });
 
     const current = info?.current.channel ?? '';
@@ -285,7 +286,7 @@ export default view(spec, {
       )
     );
     this.$.historyEmpty.setShowing(rows.length === 0);
-    this.$.historyEmpty.setContent(this._history === null ? 'The history isn’t available.' : 'No updates yet');
+    this.$.historyEmpty.setContent(this._history === null ? t('The history isn’t available.') : t('No updates yet'));
   },
 } satisfies CodeBehind);
 

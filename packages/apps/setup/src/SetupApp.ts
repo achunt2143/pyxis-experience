@@ -1,4 +1,4 @@
-import { view, type Component } from '@duyojs/duyo';
+import { type Component } from '@duyojs/duyo';
 import {
   SETUP_STEPS,
   createFirstBootAccount,
@@ -18,8 +18,10 @@ import {
   type SetupDisk,
   type SetupMode,
   type SetupStep,
+  t,
 } from '@pyxis/app-sdk';
-import { onDestroy, registerIcons } from '@pyxis/app-sdk/duyo';
+import { SetupGlyph } from '@pyxis/app-sdk/glyphs';
+import { onDestroy, registerIcons, view } from '@pyxis/app-sdk/duyo';
 import { CircleCheck, RotateCcw, ShieldAlert, TriangleAlert } from 'lucide-react';
 import spec from './SetupApp.view.json';
 import {
@@ -53,7 +55,7 @@ import './ProgressPage';
 import './DonePage';
 import './setup.css';
 
-registerIcons({ CircleCheck, RotateCcw, ShieldAlert, TriangleAlert });
+registerIcons({ SetupGlyph, CircleCheck, RotateCcw, ShieldAlert, TriangleAlert });
 
 type Phase = 'loading' | 'ready' | 'unavailable' | 'installed';
 
@@ -146,7 +148,7 @@ export default view(spec, {
           st.page = 'done';
           st.progress = 1;
         } else {
-          st.failure = e.error || 'The install stopped before it finished.';
+          st.failure = e.error || t('The install stopped before it finished.');
         }
         this.sync();
       }),
@@ -518,24 +520,24 @@ export default view(spec, {
   sync() {
     const st = this._st as State;
     const $ = this.$;
-    $.title.setContent(windowTitle(st.mode));
+    $.title.setContent(st.page === 'summary' ? t('Review') : windowTitle(st.mode));
     document.title = windowTitle(st.mode);
 
     if (st.phase !== 'ready') {
       this.showOnly('notice');
       const unavailable = st.phase === 'unavailable';
       $.noticeTitle.setContent(
-        st.phase === 'loading' ? 'One moment…' : unavailable ? 'Setup is not available' : 'Pyxis is already installed'
+        st.phase === 'loading' ? t('One moment…') : unavailable ? t('Setup is not available') : t('Pyxis is already installed')
       );
       $.noticeText.setContent(
         st.phase === 'loading'
-          ? 'Asking this computer what it needs.'
+          ? t('Asking this computer what it needs.')
           : unavailable
-            ? 'The setup service did not answer. If this keeps happening, restart the computer.'
-            : 'There is nothing to set up on this computer.'
+            ? t('The setup service did not answer. If this keeps happening, restart the computer.')
+            : t('There is nothing to set up on this computer.')
       );
       $.noticeAction.setShowing(st.phase !== 'loading');
-      $.noticeAction.setContent(unavailable ? 'Try again' : 'Close');
+      $.noticeAction.setContent(unavailable ? t('Try again') : t('Close'));
       return;
     }
 
@@ -543,6 +545,8 @@ export default view(spec, {
 
     const f = st.form;
     const live = st.mode === 'live';
+    $.wizard.set('finishLabel', live ? t('Erase disk and install') : t('Create account'));
+    $.wizard.set('finishVariant', live ? 'warning' : 'normal');
     const label = (list: SetupChoice[], id: string) => list.find((c) => c.id === id)?.name ?? id;
     switch (st.page) {
       case 'welcome':
@@ -555,7 +559,7 @@ export default view(spec, {
           selectedId: f.language,
           loading: st.languages.length === 0 && st.listsError === '',
           error: st.listsError,
-          emptyText: 'No languages are installed.',
+          emptyText: t('No languages are installed.'),
           rowAttr: 'data-setup-language',
         } satisfies ChoiceInfo);
         break;
@@ -568,10 +572,10 @@ export default view(spec, {
           selectedId: f.keyboard,
           searchable: true,
           searchValue: st.keyboardSearch,
-          searchPlaceholder: 'Search layouts',
+          searchPlaceholder: t('Search layouts'),
           loading: st.keyboards.length === 0 && st.listsError === '',
           error: st.listsError,
-          emptyText: q === '' ? 'No keyboard layouts are installed.' : 'No layout matches that.',
+          emptyText: q === '' ? t('No keyboard layouts are installed.') : t('No layout matches that.'),
           test: true,
           rowAttr: 'data-setup-keyboard',
         } satisfies ChoiceInfo);
@@ -580,18 +584,18 @@ export default view(spec, {
       case 'disk':
         $.disk.set('info', {
           listTitle: 'DISKS',
-          problem: st.tried === 'disk' ? 'Choose a disk to continue.' : '',
+          problem: st.tried === 'disk' ? t('Choose a disk to continue.') : '',
           items: st.disks.map((d) => ({
             id: d.id,
             title: diskName(d),
-            subtitle: diskDetail(d),
+            subtitle: diskDetail(d, st.disks),
             disabled: !diskUsable(d),
             note: diskWhyNot(d) ?? undefined,
           })),
           selectedId: f.diskId,
           loading: st.disksLoading,
           error: st.disksError,
-          emptyText: 'No disks were found. Is the computer\'s drive connected?',
+          emptyText: t('No disks were found. Is the computer\'s drive connected?'),
           rowAttr: 'data-setup-disk',
         } satisfies ChoiceInfo);
         break;
@@ -620,15 +624,15 @@ export default view(spec, {
         const ids = filterZones(st.zones, st.zoneSearch);
         const items = ids.map((id) => ({ id, title: zoneCity(id), subtitle: zoneRegion(id) }));
         $.timezone.set('info', {
-          listTitle: 'TIME ZONES',
-          problem: st.tried === 'timezone' ? 'Choose a time zone to continue.' : '',
+          listTitle: t('TIME ZONES'),
+          problem: st.tried === 'timezone' ? t('Choose a time zone to continue.') : '',
           items,
           selectedId: f.timezone,
           searchable: true,
           searchValue: st.zoneSearch,
-          searchPlaceholder: 'Search cities and regions',
+          searchPlaceholder: t('Search cities and regions'),
           loading: st.zones.length === 0 && st.listsError === '',
-          emptyText: st.zoneSearch === '' ? 'No time zones are installed.' : 'No place matches that.',
+          emptyText: st.zoneSearch === '' ? t('No time zones are installed.') : t('No place matches that.'),
           rowAttr: 'data-setup-timezone',
         } satisfies ChoiceInfo);
         break;
@@ -638,7 +642,7 @@ export default view(spec, {
         $.summary.set('info', {
           mode: live ? 'live' : 'first-boot',
           diskName: disk ? diskName(disk) : '',
-          diskDetail: disk ? diskDetail(disk) : '',
+          diskDetail: disk ? diskDetail(disk, st.disks) : '',
           model: disk?.model ?? '',
           encrypted: f.encrypt,
           account: f.fullName.trim(),

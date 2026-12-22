@@ -3,22 +3,12 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** remochi.Header */
-  header: Instance<"remochi.Header">;
   /** remochi.Button */
   backButton: Instance<"remochi.Button">;
+  /** remochi.Header */
+  header: Instance<"remochi.Header">;
   /** remochi.Badge */
   badge: Instance<"remochi.Badge">;
-  /** pyxis.Control */
-  clearWrap: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  form: Instance<"pyxis.Control">;
-  /** remochi.Input */
-  draft: Instance<"remochi.Input">;
-  /** remochi.Button */
-  addButton: Instance<"remochi.Button">;
-  /** pyxis.Repeater */
-  chips: Instance<"pyxis.Repeater">;
   /** remochi.Input */
   search: Instance<"remochi.Input">;
   /** remochi.Dropdown */
@@ -31,6 +21,20 @@ export type Named = {
   emptyText: Instance<"pyxis.Control">;
   /** pyxis.Repeater */
   rows: Instance<"pyxis.Repeater">;
+  /** pyxis.Control */
+  clearWrap: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  draftOptions: Instance<"pyxis.Control">;
+  /** pyxis.Repeater */
+  chips: Instance<"pyxis.Repeater">;
+  /** pyxis.Repeater */
+  priorityChips: Instance<"pyxis.Repeater">;
+  /** pyxis.Control */
+  form: Instance<"pyxis.Control">;
+  /** remochi.Input */
+  draft: Instance<"remochi.Input">;
+  /** remochi.Button */
+  addButton: Instance<"remochi.Button">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

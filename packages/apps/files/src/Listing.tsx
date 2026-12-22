@@ -1,32 +1,12 @@
 // The directory listing: an adapted React island, because a folder can hold hundreds of
 // entries (a Duyo row is several nodes, and every change re-renders every node). One `div`
 // per entry here, memoised, so typing in the search box or a dialog redraws none of them.
-import { memo, type ComponentType, type CSSProperties, type KeyboardEvent } from 'react';
-import {
-  Archive,
-  ChevronRight,
-  File,
-  FileCode,
-  FileText,
-  Film,
-  Folder,
-  Image as ImageIcon,
-  Music,
-} from 'lucide-react';
-import { KIND_COLOR, formatBytes, kindOf, type EntryKind, type FsEntry, type ViewMode } from './model';
-
-type IconType = ComponentType<{ size?: number; style?: CSSProperties }>;
-
-const KIND_ICON: Record<EntryKind, IconType> = {
-  folder: Folder,
-  image: ImageIcon,
-  audio: Music,
-  video: Film,
-  code: FileCode,
-  archive: Archive,
-  text: FileText,
-  file: File,
-};
+import { Item } from 'remochi';
+import { memo, type CSSProperties, type KeyboardEvent } from 'react';
+import { waterdrop, t } from '@pyxis/app-sdk';
+import { ChevronRight } from 'lucide-react';
+import { entryGlyph, entryGlyphs } from './entryGlyph';
+import { KIND_COLOR, formatBytes, kindOf, type FsEntry, type ViewMode } from './model';
 
 interface RowProps {
   entry: FsEntry;
@@ -97,14 +77,13 @@ const rowKeyDown = (props: RowProps, isGrid: boolean) => (e: KeyboardEvent<HTMLD
 const ListRow = memo(function ListRow(props: RowProps) {
   const { entry, selected } = props;
   const kind = kindOf(entry);
-  const Icon = KIND_ICON[kind];
+  const Icon = entryGlyphs[entryGlyph(entry)];
   const colors = KIND_COLOR[kind];
   return (
-    <div
+    <Item variant="plain"
       className="files-entry"
       role="option"
-      aria-selected={selected}
-      tabIndex={0}
+      selected={selected}
       data-path={entry.path}
       onClick={() => props.onOpen(entry)}
       onContextMenu={contextMenu(props)}
@@ -125,7 +104,7 @@ const ListRow = memo(function ListRow(props: RowProps) {
         style={{
           width: '32px',
           height: '32px',
-          borderRadius: '8px',
+          borderRadius: waterdrop(32),
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -166,24 +145,23 @@ const ListRow = memo(function ListRow(props: RowProps) {
           marginLeft: '12px',
         }}
       >
-        <span>{entry.isDirectory ? 'Folder' : formatBytes(entry.size)}</span>
+        <span>{entry.isDirectory ? t('Folder') : formatBytes(entry.size)}</span>
         {entry.isDirectory ? <ChevronRight size={14} style={{ opacity: 0.5 }} /> : <span style={{ width: '14px' }} />}
       </div>
-    </div>
+    </Item>
   );
 });
 
 const GridCell = memo(function GridCell(props: RowProps) {
   const { entry, selected } = props;
   const kind = kindOf(entry);
-  const Icon = KIND_ICON[kind];
+  const Icon = entryGlyphs[entryGlyph(entry)];
   const colors = KIND_COLOR[kind];
   return (
-    <div
+    <Item variant="plain"
       className="files-entry"
       role="option"
-      aria-selected={selected}
-      tabIndex={0}
+      selected={selected}
       data-path={entry.path}
       onClick={() => props.onOpen(entry)}
       onContextMenu={contextMenu(props)}
@@ -201,8 +179,7 @@ const GridCell = memo(function GridCell(props: RowProps) {
         userSelect: 'none',
         background: selected ? 'var(--mochi-primary-soft)' : 'var(--mochi-panel-bg)',
         border: `1.5px solid ${selected ? 'var(--mochi-primary)' : 'var(--mochi-border)'}`,
-        transition: 'all 0.15s ease',
-        boxShadow: selected ? '0 2px 8px var(--mochi-primary-soft)' : 'none',
+        transition: 'background-color var(--mochi-duration-control) var(--mochi-ease-forward)',
         minWidth: 0,
         boxSizing: 'border-box',
       }}
@@ -211,7 +188,7 @@ const GridCell = memo(function GridCell(props: RowProps) {
         style={{
           width: '54px',
           height: '54px',
-          borderRadius: '24px 4px 24px 24px',
+          borderRadius: waterdrop(54),
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -240,9 +217,9 @@ const GridCell = memo(function GridCell(props: RowProps) {
       </span>
 
       <span style={{ fontSize: '0.72rem', color: 'var(--mochi-text-muted)' }}>
-        {entry.isDirectory ? 'Folder' : formatBytes(entry.size)}
+        {entry.isDirectory ? t('Folder') : formatBytes(entry.size)}
       </span>
-    </div>
+    </Item>
   );
 });
 
@@ -278,7 +255,7 @@ export const Listing = memo(function Listing({ entries, viewMode, selectedPath, 
     <div
       className="files-listing"
       role="listbox"
-      aria-label="Folder contents"
+      aria-label={t('Folder contents')}
       data-view={viewMode}
       style={viewMode === 'list' ? LIST_STYLE : GRID_STYLE}
     >

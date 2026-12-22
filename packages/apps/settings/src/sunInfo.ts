@@ -14,17 +14,18 @@ import {
   type DeviceLocation,
   type GeoPoint,
   type PyxisTheme,
+  t,
 } from '@pyxis/app-sdk';
 
 const MINUTE = 60_000;
 
 export const PHASE_NAMES: Record<DaylightPhase, string> = {
   night: 'Night',
-  blue: 'Blue hour',
+  blue: t('Blue hour'),
   dawn: 'Dawn',
-  goldenMorning: 'Golden morning',
+  goldenMorning: t('Golden morning'),
   day: 'Day',
-  goldenEvening: 'Golden evening',
+  goldenEvening: t('Golden evening'),
   dusk: 'Dusk',
 };
 
@@ -70,8 +71,8 @@ export function todaySun(nowMs: number, utcOffsetMinutes: number, location: GeoP
 
 /** "Sunrise 06:41 · Sunset 17:02", or the polar case. */
 export function todaySunText(sun: TodaySun, hour24: boolean): string {
-  if (sun.polar === 'day' && (sun.sunrise === null || sun.sunset === null)) return 'The sun stays up all day today';
-  if (sun.polar === 'night' && (sun.sunrise === null || sun.sunset === null)) return 'The sun stays down all day today';
+  if (sun.polar === 'day' && (sun.sunrise === null || sun.sunset === null)) return t('The sun stays up all day today');
+  if (sun.polar === 'night' && (sun.sunrise === null || sun.sunset === null)) return t('The sun stays down all day today');
   const rise = sun.sunrise === null ? '—' : formatMinutes(sun.sunrise, hour24);
   const set = sun.sunset === null ? '—' : formatMinutes(sun.sunset, hour24);
   return `Sunrise ${rise} · Sunset ${set}`;

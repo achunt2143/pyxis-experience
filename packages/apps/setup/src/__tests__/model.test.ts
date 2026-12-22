@@ -52,6 +52,8 @@ describe('disks', () => {
     expect(diskName(disk({ model: 'Ultra Fit', vendor: 'SanDisk' }))).toBe('SanDisk Ultra Fit');
     expect(formatSize(512_110_190_592)).toBe('512 GB');
     expect(formatSize(2e12)).toBe('2.0 TB');
+    const twin = disk({ id: 'b' });
+    expect(diskDetail(twin, [disk({ id: 'a' }), twin])).toContain('ID b');
     expect(diskDetail(disk({ removable: true, transport: 'usb' }))).toBe('500 GB · USB · removable');
   });
   it('Install needs the model typed exactly', () => {

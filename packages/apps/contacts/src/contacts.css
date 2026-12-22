@@ -1,110 +1,114 @@
-/* Contacts: what a Duyo `style` string cannot say (library internals, state classes). */
-input.contacts-search {
-  height: 34px;
-  font-size: 0.84rem;
-}
-input.contacts-name-input {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--mochi-text);
-  border: 1px solid transparent;
-  background: transparent;
-  padding: 2px 4px;
-}
-.contacts-pill {
-  border: 1px solid;
-  border-radius: 14px;
-  padding: 3px 10px;
-  font-size: 0.76rem;
-  cursor: pointer;
-  white-space: nowrap;
+/* Directory and person share a monogram. The same space becomes editable. */
+.contacts-switch {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px 10px 4px;
   gap: 6px;
-  transition: all 0.15s ease;
 }
-.contacts-pill-count {
-  font-size: 0.68rem;
-  border-radius: 10px;
-  padding: 1px 5px;
+.contacts-switch .mochi-button { font-size: .91rem; }
+.contacts-switch .contacts-filters {
+  padding: 0;
+  gap: 4px;
+  grid-template-columns: auto auto;
+  border: 0;
 }
-.contacts-card,
-.contacts-group {
-  box-sizing: border-box;
-  min-width: 0;
-  max-width: 100%;
+.contacts-switch:not(.expanded) .contacts-pill:nth-child(n+3) { display: none; }
+.contacts-switch:not(.expanded) .contacts-pill { padding-inline: 8px; }
+.contacts-switch:not(.expanded) .mochi-filter-count { display: none; }
+.contacts-switch.expanded { flex-direction: column-reverse; align-items: stretch; text-align: center; }
+.contacts-commands.px-ledge { padding-inline-start: 14px; gap: 4px; }
+.contacts-commands.px-ledge .mochi-button { font-size: .89rem; }
+.contacts-scroll .mochi-list-header {
+  padding: 8px var(--px-gutter) 0;
+  color: var(--mochi-panel-text-muted);
+  font: 1.6rem/1.1 var(--px-font-display);
 }
-.contacts-card > .mochi-floating-panel {
-  padding: 18px;
+.contacts-scroll .mochi-item.mochi-item-compact {
+  padding: 8px var(--px-gutter);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+.contacts-scroll .mochi-item.mochi-item-compact:hover { background: var(--mochi-hover); }
+.contacts-scroll .mochi-item.mochi-item-compact.selected { background: var(--mochi-primary-soft); }
+.contacts-scroll .mochi-item .mochi-item-title { font: italic 1rem/1.35 var(--px-font-ui); }
+.contacts-scroll .mochi-item.selected .mochi-item-title { font: 1rem/1.35 var(--px-font-accent); }
+.contacts-scroll .mochi-item .mochi-item-icon { width: 38px; height: 38px; }
+.contacts-detail { container: contact / inline-size; }
+.contacts-fields { overflow: auto; flex: 1; min-height: 0; }
+.contacts-pane { --portrait: 108px; max-width: 840px; }
+.contacts-card, .contacts-description, .contacts-links, .contacts-date-label {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  border: 1px solid var(--mochi-border);
-  box-sizing: border-box;
-  min-width: 0;
+  gap: 14px;
 }
-.contacts-group > .mochi-floating-panel {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  border: 1px solid var(--mochi-border);
-  box-sizing: border-box;
-  min-width: 0;
+.contacts-card { gap: 24px; padding: 40px var(--px-gutter) 24px; }
+.contacts-name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: 2.2rem/1.1 var(--px-font-display);
+  letter-spacing: -.025em;
+  text-transform: uppercase;
+}
+.contacts-description { color: var(--mochi-panel-text-muted); overflow-wrap: anywhere; font: italic 1rem/1.6 var(--px-font-ui); }
+.contacts-description:not(:has(span:empty)) { margin-top: 8px; }
+.contacts-name, .contacts-description, .contacts-read { user-select: text; }
+.contacts-read { margin: 0; padding: 24px var(--px-gutter); }
+.contacts-fact {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 3px 12px;
+  max-width: 550px;
+  margin-bottom: 24px;
+}
+.contacts-fact dt { color: var(--mochi-panel-text-muted); font: 1.04rem/1.4 var(--px-font-accent); }
+.contacts-fact dd { grid-column: 1; font-size: 1.1rem; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.contacts-links { grid-column: 2; grid-row: 1 / 3; justify-content: end; user-select: none; }
+.contacts-links .mochi-button { font-size: .94rem; }
+.contacts-link { color: var(--mochi-primary); font: 1rem/2 var(--px-font-accent); text-underline-offset: .2em; }
+.contacts-form { display: grid; gap: 18px; padding: 18px var(--px-gutter); }
+.contacts-group { display: grid; gap: 10px; }
+.contacts-group h3 {
+  margin: 0;
+  font: 400 1.05rem/1.5 'Mochi Bold Oblique', sans-serif;
+  color: var(--mochi-panel-text-muted);
+}
+.contacts-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  align-items: end;
 }
 .contacts-label {
-  font-size: 0.8rem;
-  color: var(--mochi-text-muted);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  min-width: 0;
+  gap: 5px;
+  font-size: .875rem;
+  color: var(--mochi-panel-text-muted);
 }
-.contacts-avatar-big {
-  width: 68px;
-  height: 68px;
-  border-radius: var(--px-corner, 16px 4px 16px 16px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--mochi-primary-text);
-  font-size: 26px;
-  font-weight: 700;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  flex-shrink: 0;
+.contacts-date-label { justify-content: space-between; }
+.contacts-date-label .mochi-button { font-size: .875rem; }
+.contacts-label input.mochi-input, .contacts-label .px-date-field input {
+  font-size: .96rem;
+  padding-inline: 14px;
 }
-.contacts-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-  color: var(--mochi-text);
-  background: var(--mochi-panel-bg);
-  border: 1px solid var(--mochi-border);
-  border-radius: 12px;
-  padding: 6px 12px;
-  cursor: pointer;
-}
-.contacts-action:hover {
-  background: var(--mochi-panel-hover);
-}
-.contacts-link {
-  color: var(--mochi-primary);
-  text-decoration: none;
-  font-weight: 500;
-}
+.contacts-label .mochi-dropdown, .contacts-label .px-date-field > div,
+.contacts-label textarea { box-sizing: border-box; width: 100%; }
+.contacts-label .px-date-field input { width: 100% !important; }
+.contacts-label textarea { resize: vertical; }
 
-.contacts-back-btn {
-  display: none !important;
-}
-.repanel[data-narrow="true"] .contacts-back-btn {
-  display: inline-block !important;
-}
-@media (max-width: 768px) {
-  .contacts-back-btn {
-    display: inline-block !important;
-  }
-}
-.contacts-back-btn .mochi-button {
-  font-size: 0.82rem;
-  padding: 4px 8px;
+@container contact (max-width: 480px) {
+  .contacts-fields, .contacts-actions { --px-gutter: 22px; }
+  .contacts-card { padding-block: 12px; align-items: start; flex-direction: column; gap: 16px; }
+  .contacts-name { font-size: 1.7rem; }
+  .contacts-pane { --portrait: 68px; }
+  .contacts-pair { grid-template-columns: 1fr; }
+  .contacts-links { grid-column: 1 / -1; grid-row: auto; justify-content: start; }
+  .contacts-actions { gap: 2px; }
+  .contacts-actions .mochi-button { font-size: .88rem; }
+  .contacts-actions .px-text-actions { flex: 1 0 100%; justify-content: space-between; }
 }

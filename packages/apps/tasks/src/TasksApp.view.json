@@ -18,26 +18,20 @@
       ]
     },
     { "kind": "pyxis.Control", "style": "flex:1;min-height:0;position:relative", "components": [
-      { "name": "stack", "kind": "remochi.RepanelStack", "keepPast": false, "activeIndex": 1, "peek": 260, "onActiveIndexChange": "stackMoved", "components": [
-        { "kind": "remochi.Repanel", "components": [
+      { "name": "stack", "kind": "remochi.RepanelStack", "keepPast": false, "activeIndex": 1, "peek": 252, "onActiveIndexChange": "stackMoved", "components": [
+        { "kind": "remochi.Repanel", "classes": "px-rail", "components": [
           { "name": "lists", "kind": "Tasks.Lists", "onPickList": "listPicked" }
         ] },
-        { "kind": "remochi.Repanel", "components": [
+        { "kind": "remochi.Repanel", "classes": "px-stream", "components": [
           { "name": "stream", "kind": "Tasks.Stream", "onAddTask": "addTask", "onSelectTask": "selectTask", "onToggleTask": "toggleTask", "onSortChange": "sortPicked", "onClearDone": "askClear", "onSearchChange": "searchEdited", "onBack": "backToLists" }
         ] }
       ] }
     ] },
     { "name": "clearDialog", "kind": "remochi.Dialog", "title": "Clear completed tasks?", "dialogType": "confirm", "confirmType": "warning", "tone": "warning", "confirmText": "Clear", "cancelText": "Cancel", "onConfirm": "clearConfirmed", "components": [
-      { "kind": "pyxis.Control", "tag": "p", "style": "margin:0;color:var(--mochi-text);font-size:0.9rem;line-height:1.5", "components": [
-        { "name": "clearCount", "kind": "pyxis.Control", "tag": "span", "content": "0", "style": "color:var(--mochi-text)" },
-        { "kind": "pyxis.Control", "tag": "span", "content": " completed tasks will be deleted for good.", "style": "color:var(--mochi-text)" }
-      ] }
+      { "name": "clearText", "kind": "pyxis.Sentence", "style": "margin:0;color:var(--mochi-text);font-size:0.9rem;line-height:1.5" }
     ] },
     { "name": "deleteDialog", "kind": "remochi.Dialog", "title": "Delete this task?", "dialogType": "confirm", "confirmType": "warning", "tone": "warning", "confirmText": "Delete", "cancelText": "Cancel", "onConfirm": "deleteConfirmed", "components": [
-      { "kind": "pyxis.Control", "tag": "p", "style": "margin:0;color:var(--mochi-text);font-size:0.9rem;line-height:1.5", "components": [
-        { "name": "deleteName", "kind": "pyxis.Control", "tag": "strong", "content": "this task", "style": "color:var(--mochi-text)" },
-        { "kind": "pyxis.Control", "tag": "span", "content": " will be deleted for good.", "style": "color:var(--mochi-text)" }
-      ] }
+      { "name": "deleteText", "kind": "pyxis.Sentence", "sentence": "{name} will be deleted for good.", "style": "margin:0;color:var(--mochi-text);font-size:0.9rem;line-height:1.5" }
     ] }
   ]
 }

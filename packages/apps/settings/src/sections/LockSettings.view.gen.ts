@@ -9,12 +9,12 @@ export type Named = {
   sleepToggle: Instance<"remochi.Toggle">;
   /** pyxis.Control */
   notificationGroup: Instance<"pyxis.Control">;
-  /** Settings.Choice */
-  notifyHidden: Instance<"Settings.Choice">;
-  /** Settings.Choice */
-  notifyCount: Instance<"Settings.Choice">;
-  /** Settings.Choice */
-  notifyFull: Instance<"Settings.Choice">;
+  /** remochi.Radio */
+  notifyHidden: Instance<"remochi.Radio">;
+  /** remochi.Radio */
+  notifyCount: Instance<"remochi.Radio">;
+  /** remochi.Radio */
+  notifyFull: Instance<"remochi.Radio">;
   /** pyxis.Control */
   statusLine: Instance<"pyxis.Control">;
   /** pyxis.Control */

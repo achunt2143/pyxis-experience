@@ -7,22 +7,24 @@ export type Named = {
   noAudio: Instance<"remochi.Subheader">;
   /** pyxis.Control */
   controls: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  mute: Instance<"pyxis.Control">;
+  /** remochi.ToolButton */
+  mute: Instance<"remochi.ToolButton">;
   /** pyxis.Icon */
   muteIcon: Instance<"pyxis.Icon">;
   /** remochi.Slider */
   slider: Instance<"remochi.Slider">;
   /** pyxis.Control */
   level: Instance<"pyxis.Control">;
+  /** remochi.Button */
+  tone: Instance<"remochi.Button">;
   /** pyxis.Repeater */
   outputs: Instance<"pyxis.Repeater">;
   /** remochi.Subheader */
   noInputAudio: Instance<"remochi.Subheader">;
   /** pyxis.Control */
   inputControls: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  inputMute: Instance<"pyxis.Control">;
+  /** remochi.ToolButton */
+  inputMute: Instance<"remochi.ToolButton">;
   /** pyxis.Icon */
   inputMuteIcon: Instance<"pyxis.Icon">;
   /** remochi.Slider */
@@ -32,11 +34,29 @@ export type Named = {
   /** pyxis.Repeater */
   inputs: Instance<"pyxis.Repeater">;
   /** pyxis.Control */
+  alertLevel: Instance<"pyxis.Control">;
+  /** remochi.Slider */
+  alertSlider: Instance<"remochi.Slider">;
+  /** remochi.Toggle */
+  startupToggle: Instance<"remochi.Toggle">;
+  /** remochi.Toggle */
+  windowToggle: Instance<"remochi.Toggle">;
+  /** remochi.Toggle */
+  visualToggle: Instance<"remochi.Toggle">;
+  /** remochi.Button */
+  previewNotification: Instance<"remochi.Button">;
+  /** remochi.Button */
+  previewBoot: Instance<"remochi.Button">;
+  /** remochi.Button */
+  previewError: Instance<"remochi.Button">;
+  /** remochi.Button */
+  previewSuccess: Instance<"remochi.Button">;
+  /** pyxis.Control */
   errorRow: Instance<"pyxis.Control">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'inputVolumeMoved' | 'pickInput' | 'pickOutput' | 'playTone' | 'previewSound' | 'toggleInputMute' | 'toggleMute' | 'volumeMoved';
+export type Handlers = 'alertVolumeMoved' | 'inputVolumeMoved' | 'pickInput' | 'pickOutput' | 'playTone' | 'previewSound' | 'toggleInputMute' | 'toggleMute' | 'toggleStartup' | 'toggleVisual' | 'toggleWindows' | 'volumeMoved';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

@@ -17,7 +17,7 @@
     ] },
     { "name": "list", "kind": "remochi.List", "classes": "su-list", "components": [
       { "name": "listHeader", "kind": "remochi.ListHeader" },
-      { "name": "rows", "kind": "pyxis.Repeater", "itemKind": "Setup.ChoiceRow", "keyField": "id", "classes": "su-rows", "attributes": { "role": "radiogroup" }, "itemProps": { "ontap": "pickRow" }, "onSetupItem": "setupRow" }
+      { "name": "rows", "kind": "pyxis.Repeater", "itemKind": "Setup.ChoiceRow", "keyField": "id", "classes": "su-rows", "itemProps": { "onChoose": "pickRow" }, "onSetupItem": "setupRow" }
     ] },
     { "name": "problem", "kind": "pyxis.Control", "showing": false, "style": "font-size:0.78rem;color:var(--mochi-error);overflow-wrap:anywhere" },
     { "name": "empty", "kind": "pyxis.Control", "style": "color:var(--mochi-text-muted)", "showing": false },

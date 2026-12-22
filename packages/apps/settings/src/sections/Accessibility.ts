@@ -1,4 +1,4 @@
-import { view, type Component, type ComponentEvent } from '@duyojs/duyo';
+import { type Component, type ComponentEvent } from '@duyojs/duyo';
 import {
   CURSOR_SIZES,
   SETTING_KEYS,
@@ -8,9 +8,11 @@ import {
   setSetting,
   type AnimationMode,
   type CursorSize,
+  t,
+  errorReason,
 } from '@pyxis/app-sdk';
-import { bindSetting } from '@pyxis/app-sdk/duyo';
-import { forwardAriaLabel, present } from '../parts/present';
+import { bindSetting, view } from '@pyxis/app-sdk/duyo';
+import { present } from '../parts/present';
 import spec from './Accessibility.view.json';
 import type { CodeBehind } from './Accessibility.view.gen';
 
@@ -39,50 +41,43 @@ export default view(spec, {
     this.cursorSizeChanged();
     this.errorChanged();
   },
-  rendered() {
-    this.inherited();
-    forwardAriaLabel(this.$.highContrastToggle, '[role="switch"]', 'High contrast');
-    forwardAriaLabel(this.$.reduceTransparencyToggle, '[role="switch"]', 'Reduce transparency');
-  },
-  async commitSetting(key: string, write: () => Promise<void>, revert: () => void) {
+  async commitSetting(write: () => Promise<void>, revert: () => void) {
     this.setError('');
     try {
       await write();
     } catch (err) {
       if (this.destroyed) return;
-      this.setError(`Couldn't save ${key}: ${err instanceof Error ? err.message : String(err)}`);
+      this.setError(t('Could not save the change: {reason}', { reason: errorReason(err) }));
       revert();
     }
   },
   async pick(sender: Component) {
-    const mode = sender['option'] as AnimationMode;
-    await this.commitSetting(SETTING_KEYS.animations, () => applyAnimationMode(mode), () => this.animationModeChanged());
+    const mode = sender['value'] as AnimationMode;
+    await this.commitSetting(() => applyAnimationMode(mode), () => this.animationModeChanged());
     return true;
   },
   async pickTextScale(sender: Component) {
-    const scale = Number(sender['option']);
+    const scale = Number(sender['value']);
     if (Number.isInteger(scale)) {
-      await this.commitSetting(SETTING_KEYS.textScale, () => setSetting(SETTING_KEYS.textScale, scale), () => this.textScaleChanged());
+      await this.commitSetting(() => setSetting(SETTING_KEYS.textScale, scale), () => this.textScaleChanged());
     }
     return true;
   },
   async toggleHighContrast(_sender: Component, event: ComponentEvent) {
     const value = Boolean(event['value']);
-    await this.commitSetting(SETTING_KEYS.highContrast, () => setSetting(SETTING_KEYS.highContrast, value), () => this.highContrastChanged());
+    await this.commitSetting(() => setSetting(SETTING_KEYS.highContrast, value), () => this.highContrastChanged());
     return true;
   },
   async toggleReduceTransparency(_sender: Component, event: ComponentEvent) {
     const value = Boolean(event['value']);
-    await this.commitSetting(
-      SETTING_KEYS.reduceTransparency,
-      () => setSetting(SETTING_KEYS.reduceTransparency, value),
+    await this.commitSetting(() => setSetting(SETTING_KEYS.reduceTransparency, value),
       () => this.reduceTransparencyChanged()
     );
     return true;
   },
   async pickCursorSize(sender: Component) {
-    const size = sender['option'] as CursorSize;
-    await this.commitSetting(SETTING_KEYS.cursorSize, () => setSetting(SETTING_KEYS.cursorSize, size), () => this.cursorSizeChanged());
+    const size = sender['value'] as CursorSize;
+    await this.commitSetting(() => setSetting(SETTING_KEYS.cursorSize, size), () => this.cursorSizeChanged());
     return true;
   },
   errorChanged() {

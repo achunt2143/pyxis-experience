@@ -33,7 +33,7 @@
         { "kind": "pyxis.Control", "classes": "term-pane-foot", "components": [
           { "name": "keys", "kind": "pyxis.Repeater", "itemKind": "Terminal.Key", "keyField": "label", "onSend": "sendQuick",
             "classes": "term-keys", "attributes": { "role": "toolbar", "aria-label": "Keys" } },
-          { "name": "sessionButton", "kind": "remochi.Button", "variant": "dropdown", "content": "Session", "ontap": "openSessionMenu" }
+          { "name": "sessionButton", "kind": "remochi.Button", "attributes": { "aria-label": "Session menu" }, "variant": "dropdown", "content": "Session", "ontap": "openSessionMenu" }
         ] }
       ] },
 
@@ -43,7 +43,7 @@
           { "kind": "remochi.Label", "content": "Text" },
           { "kind": "pyxis.Control", "classes": "term-field", "components": [
             { "kind": "pyxis.Control", "tag": "span", "classes": "term-field-name", "content": "Size" },
-            { "name": "sizeSlider", "kind": "remochi.Slider", "min": 10, "max": 22, "step": 1, "width": "240px", "onChange": "sizePicked" },
+            { "name": "sizeSlider", "kind": "remochi.Slider", "attributes": { "aria-label": "Font size" }, "min": 10, "max": 22, "step": 1, "width": "100%", "style": "flex:1;min-width:0;max-width:240px", "onChange": "sizePicked" },
             { "name": "sizeValue", "kind": "pyxis.Control", "tag": "span", "classes": "term-field-value" }
           ] },
           { "kind": "pyxis.Control", "classes": "term-field term-field-wrap", "attributes": { "role": "radiogroup", "aria-label": "Cursor" }, "components": [
@@ -63,15 +63,15 @@
           { "kind": "remochi.Label", "content": "Sessions" },
           { "kind": "pyxis.Control", "classes": "term-field", "components": [
             { "kind": "pyxis.Control", "tag": "span", "classes": "term-field-name term-field-grow", "content": "Always show the keys" },
-            { "name": "keysToggle", "kind": "remochi.Toggle", "onChange": "keysPicked" }
+            { "name": "keysToggle", "kind": "remochi.Toggle", "attributes": { "aria-label": "Always show the keys" }, "onChange": "keysPicked" }
           ] },
           { "kind": "pyxis.Control", "classes": "term-field", "components": [
             { "kind": "pyxis.Control", "tag": "span", "classes": "term-field-name term-field-grow", "content": "Start in the last folder" },
-            { "name": "lastFolderToggle", "kind": "remochi.Toggle", "onChange": "lastFolderPicked" }
+            { "name": "lastFolderToggle", "kind": "remochi.Toggle", "attributes": { "aria-label": "Start in the last folder" }, "onChange": "lastFolderPicked" }
           ] },
           { "kind": "pyxis.Control", "classes": "term-field", "components": [
             { "kind": "pyxis.Control", "tag": "span", "classes": "term-field-name term-field-grow", "content": "Ask before closing a busy session" },
-            { "name": "askToggle", "kind": "remochi.Toggle", "onChange": "askPicked" }
+            { "name": "askToggle", "kind": "remochi.Toggle", "attributes": { "aria-label": "Ask before closing a busy session" }, "onChange": "askPicked" }
           ] }
         ] }
       ] },

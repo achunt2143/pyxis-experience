@@ -1,20 +1,23 @@
-import { view, type Component, type ComponentEvent } from '@duyojs/duyo';
+import { type Component, type ComponentEvent } from '@duyojs/duyo';
 import spec from "./SettingsApp.view.json";
 import {
-  Accessibility, Bell, Clock, Cpu, Globe, HardDrive, Info, Mic, MicOff, Monitor, MousePointer, Palette, Shield, Type, Users, Volume2, Wifi,
-  CircleCheck, Download, History, Radio, RefreshCw, TriangleAlert,
-  Eye, EyeOff, Globe2, Hash, KeyRound, Lock, MapPin, Moon, PanelBottom, PanelLeft, Play, Power, RotateCcw, Search, ShieldAlert,
-  ShieldCheck, Sparkles, Sun, SunMoon, Sunrise, User, UserRound, VolumeX, Waves, WifiOff,
+  AccessGlyph as Accessibility, ClockGlyph as Clock, SystemGlyph as Cpu, InfoGlyph as Info,
+  AppearanceGlyph as Palette, UpdatesGlyph as RefreshCw, PersonGlyph as UserRound,
+  SoundGlyph as Volume2, WifiGlyph as Wifi,
+} from '@pyxis/app-sdk/glyphs';
+import {
+  Bell, Globe, HardDrive, Mic, MicOff, Monitor, MousePointer, Shield, Type, Users,
+  CircleCheck, Download, History, Radio, TriangleAlert,
+  Eye, EyeOff, Globe2, Hash, KeyRound, Lock, MapPin, Moon, PanelBottom, PanelLeft, Power, Search, ShieldAlert,
+  ShieldCheck, Sparkles, Sun, SunMoon, Sunrise, User, VolumeX, Waves, WifiOff,
 } from 'lucide-react';
-import { powerCall, type PowerAction } from '@pyxis/app-sdk';
-import { onDestroy, registerIcons } from '@pyxis/app-sdk/duyo';
+import { powerCall, type PowerAction, t } from '@pyxis/app-sdk';
+import { nameWindow, onDestroy, registerIcons, view } from '@pyxis/app-sdk/duyo';
 import { fetchSystemInfo, type SystemInfo } from './about';
 import { SECTIONS, footerText, isSectionId, type SectionId } from './model';
-import { forwardAriaLabel } from './parts/present';
 import type { RailItem } from './parts/RailRow';
 import type { CodeBehind } from './SettingsApp.view.gen';
 import './parts/Groupbox';
-import './parts/Choice';
 import './parts/Fact';
 import './parts/RailRow';
 import './sections/Appearance';
@@ -32,7 +35,7 @@ import './settings.css';
 registerIcons({
   Accessibility, Bell, Clock, Cpu, Globe, HardDrive, Info, Mic, MicOff, Monitor, MousePointer, Palette, Shield, Type, Users, Volume2, Wifi,
   CircleCheck, Download, History, Radio, RefreshCw, TriangleAlert,
-  Eye, EyeOff, Globe2, Hash, KeyRound, Lock, MapPin, Moon, PanelBottom, PanelLeft, Play, Power, RotateCcw, Search, ShieldAlert,
+  Eye, EyeOff, Globe2, Hash, KeyRound, Lock, MapPin, Moon, PanelBottom, PanelLeft, Power, Search, ShieldAlert,
   ShieldCheck, Sparkles, Sun, SunMoon, Sunrise, User, UserRound, VolumeX, Waves, WifiOff,
 });
 
@@ -40,22 +43,22 @@ type PowerCopy = { title: string; confirm: string; body: string };
 
 const POWER_COPY: Record<PowerAction, PowerCopy> = {
   shutdown: {
-    title: 'Shut down?',
-    confirm: 'Shut down',
-    body: 'Unsaved work will be lost.',
+    title: t('Shut down?'),
+    confirm: t('Shut down'),
+    body: t('Unsaved work will be lost.'),
   },
   reboot: {
-    title: 'Restart?',
+    title: t('Restart?'),
     confirm: 'Restart',
-    body: 'Open apps will close.',
+    body: t('Open apps will close.'),
   },
-  sleep: { title: 'Sleep?', confirm: 'Sleep', body: '' },
+  sleep: { title: t('Sleep?'), confirm: 'Sleep', body: '' },
 };
 
 const POWER_PROGRESS: Record<PowerAction, string> = {
-  sleep: 'Going to sleep…',
+  sleep: t('Going to sleep…'),
   reboot: 'Restarting…',
-  shutdown: 'Shutting down…',
+  shutdown: t('Shutting down…'),
 };
 
 /**
@@ -87,11 +90,6 @@ export default view(spec, {
     this.drawRail();
   },
 
-  rendered() {
-    this.inherited();
-    forwardAriaLabel(this.$.backButton, 'button', 'Back to sections');
-  },
-
   async refreshSystemInfo() {
     const seq = ++(this._infoSeq as number);
     const info = await fetchSystemInfo();
@@ -116,13 +114,6 @@ export default view(spec, {
     return true;
   },
 
-  /** Enter or Space on a focused rail row opens its section, as a button would. */
-  railKey(sender: Component, event: ComponentEvent) {
-    if (event.key !== 'Enter' && event.key !== ' ') return false;
-    event.preventDefault?.();
-    return this.pickSection(sender);
-  },
-
   sectionChanged(_previous: unknown, value: unknown) {
     if (!isSectionId(value)) return;
     this.openSection();
@@ -138,16 +129,19 @@ export default view(spec, {
   openSection() {
     const def = SECTIONS.find((s) => s.id === (this.section as SectionId)) ?? SECTIONS[0];
     const { stage, stageHeader, stageTitle, host } = this.$;
+    const page = document.querySelector(`[data-duyo-id="${this.$.page.id}"]`);
+    if (page) page.scrollTop = 0;
     stage.setAttributes({ 'data-settings-stage': def.id });
     stageHeader.setContent(def.label);
     stageTitle.setContent(def.label);
+    nameWindow(def.label);
 
     (this._section as Component | null)?.destroy();
     const info = this._info as SystemInfo | null | undefined;
     const section = host.createComponent(
       {
         kind: def.kind,
-        classes: 'st-section',
+        classes: `st-section px-stage-enter st-${def.id}-section`,
         ...(def.id === 'system' || def.id === 'updates' ? { status: this.powerStatus, onRequest: 'requestPower' } : {}),
         ...(def.id === 'about' ? { infoState: info === undefined ? 'asking' : info === null ? 'failed' : 'ready', info } : {}),
       },
@@ -187,7 +181,7 @@ export default view(spec, {
     } catch (err) {
       console.error('Power action failed:', err);
       if (this.destroyed) return true;
-      this.setPowerStatus('Couldn’t do that.');
+      this.setPowerStatus(t('Could not do that.'));
       this._statusTimer = setTimeout(() => {
         if (!this.destroyed) this.setPowerStatus('');
       }, 3000);

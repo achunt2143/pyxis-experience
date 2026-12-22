@@ -1,4 +1,5 @@
-import { view, type Component, type ComponentEvent } from '@duyojs/duyo';
+import { t, tn } from '@pyxis/app-sdk';
+import { view } from '@pyxis/app-sdk/duyo';
 import spec from './SessionRow.view.json';
 import { caption, isFailure, sequenceNumber, sessionName, showsRunning, stateWord, type Session } from './sessions';
 import type { CodeBehind } from './SessionRow.view.gen';
@@ -40,23 +41,13 @@ export default view(spec, {
     spinner.setShowing(showsRunning(s, now));
     bells.setShowing(s.bells > 0);
     bells.setContent(String(s.bells));
-    state.setContent(s.bells > 0 && word === 'Idle' ? 'Bell' : word);
+    state.setContent(s.bells > 0 && word === 'Idle' ? t('Bell') : word);
+    this.set('selected', !!this.current);
     this.addRemoveClass('on', !!this.current);
     this.addRemoveClass('failed', isFailure(s));
     this.setAttributes({
-      role: 'button',
-      tabIndex: 0,
       'aria-current': this.current ? 'true' : 'false',
-      'aria-label': [name, caption(s), word, s.bells > 0 ? `${s.bells} ${s.bells === 1 ? 'bell' : 'bells'}` : ''].filter(Boolean).join(', '),
+      'aria-label': [name, caption(s), word, s.bells > 0 ? tn(s.bells, { one: '{count} bell', other: '{count} bells' }) : ''].filter(Boolean).join(', '),
     });
-  },
-
-  rowKeyDown(_sender: Component, event: ComponentEvent) {
-    if (event['key'] === 'Enter' || event['key'] === ' ') {
-      event['preventDefault']?.();
-      this.bubble('ontap', { type: 'tap', originator: this });
-      return true;
-    }
-    return false;
   },
 } satisfies CodeBehind);

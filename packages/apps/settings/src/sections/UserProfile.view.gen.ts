@@ -3,8 +3,8 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** pyxis.Control */
-  avatar: Instance<"pyxis.Control">;
+  /** remochi.Avatar */
+  avatar: Instance<"remochi.Avatar">;
   /** Settings.Field */
   nameField: Instance<"Settings.Field">;
   /** pyxis.Repeater */

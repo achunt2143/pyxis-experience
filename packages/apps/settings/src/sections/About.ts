@@ -1,4 +1,4 @@
-import { view } from '@duyojs/duyo';
+import { view } from '@pyxis/app-sdk/duyo';
 import { aboutRows, type SystemInfo } from '../about';
 import type { FactItem } from '../parts/Fact';
 import spec from './About.view.json';

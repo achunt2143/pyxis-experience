@@ -1,9 +1,8 @@
-import { view, type Component } from '@duyojs/duyo';
-import { formatLocalDate, parseLocalDate } from '@pyxis/app-sdk';
+import { view } from '@pyxis/app-sdk/duyo';
+import { formatLocalDate, parseLocalDate, t } from '@pyxis/app-sdk';
 import spec from './TaskInspector.view.json';
-import { priorityPills, type Priority, type Task } from './model';
+import { type Task } from './model';
 import type { CodeBehind } from './TaskInspector.view.gen';
-import './TaskPill';
 
 /**
  * The right-hand inspector for one task. The app pushes `task` and `saveStatus`; edits go
@@ -14,13 +13,6 @@ export default view(spec, {
     this.inherited();
     this.saveStatusChanged();
     this.taskChanged();
-  },
-
-  /** remochi.Button takes no aria attributes: label the close button's DOM once drawn. */
-  rendered() {
-    this.inherited();
-    const host = document.querySelector(`[data-duyo-id="${this.$.closeButton.id}"]`);
-    host?.querySelector('button')?.setAttribute('aria-label', 'Close Inspector');
   },
 
   close() {
@@ -45,8 +37,8 @@ export default view(spec, {
     this.doEditTask({ patch: { notes: String(event['value'] ?? '') } });
     return true;
   },
-  pickPriority(sender: Component) {
-    this.doEditTask({ patch: { priority: (sender['item'] as { id: Priority }).id } });
+  priorityInput(_sender, event) {
+    this.doEditTask({ patch: { priority: event['value'] } });
     return true;
   },
   // The picker hands back local midnight; toISOString() would be the day before west of UTC.
@@ -69,15 +61,18 @@ export default view(spec, {
     if (!task) return;
     const { done, text, priorities, due, category, notes, created } = this.$;
     done.setChecked(task.done);
+    this.$.completeLabel.setContent(task.done ? t('Completed') : t('Mark complete'));
+    this.$.heading.setContent(task.text);
+    this.$.heading.addRemoveClass('done', task.done);
     text.setValue(task.text);
     text.addRemoveClass('done', task.done);
-    priorities.setItems(priorityPills(task.priority || 'none'));
+    priorities.setValue(task.priority || 'none');
     // A Date, not the string: the picker reads a 'YYYY-MM-DD' string as UTC midnight.
     due.setValue(parseLocalDate(task.dueDate || '') ?? '');
     this.$.clearDue.setShowing(!!task.dueDate);
     category.setValue(task.category || 'Inbox');
     notes.setValue(task.notes || '');
-    created.setContent(`Created ${new Date(task.createdAt).toLocaleDateString()}`);
+    created.setContent(t('Created {date}', { date: new Date(task.createdAt).toLocaleDateString() }));
   },
   saveStatusChanged() {
     this.$.saving.setShowing(this.saveStatus === 'saving');

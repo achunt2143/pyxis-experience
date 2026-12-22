@@ -3,7 +3,7 @@
   "kind": "pyxis.Control",
   "published": { "status": null, "loadState": "loading", "error": "" },
   "components": [
-    { "kind": "Settings.Groupbox", "title": "Connection", "glyph": "Wifi", "glyphColor": "#10b981", "components": [
+    { "kind": "Settings.Groupbox", "title": "Connection", "components": [
       { "name": "loading", "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:8px;padding:12px 0", "components": [
         { "kind": "remochi.Spinner", "styleType": "light", "size": "normal" },
         { "kind": "pyxis.Control", "tag": "span", "classes": "st-secondary", "content": "Loading…" }
@@ -21,7 +21,7 @@
         ] }
       ] }
     ] },
-    { "kind": "Settings.Groupbox", "title": "Configuration", "glyph": "Globe", "glyphColor": "#0ea5e9", "components": [
+    { "kind": "Settings.Groupbox", "title": "Configuration", "components": [
       { "name": "networkConfig", "kind": "Settings.NetworkConfigCard" }
     ] }
   ]

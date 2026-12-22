@@ -1,3 +1,4 @@
+import { t } from '@pyxis/app-sdk';
 import React from 'react';
 import { Button } from 'remochi';
 import type { QuickKeyDef } from './model';
@@ -24,7 +25,7 @@ export const QuickKeyButton: React.FC<QuickKeyButtonProps> = ({ item, onSend, cl
         e.preventDefault();
       }}
     >
-      <Button title={item.hint || `Send ${item.label}`} aria-label={item.hint || item.label} onClick={() => onSend(item.value)}>
+      <Button title={item.hint || t('Send {label}', { label: item.label })} aria-label={item.hint || item.label} onClick={() => onSend(item.value)}>
         {item.label}
       </Button>
     </span>

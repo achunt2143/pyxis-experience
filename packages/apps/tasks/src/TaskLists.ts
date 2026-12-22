@@ -1,4 +1,6 @@
-import { view, type Component } from '@duyojs/duyo';
+import { t } from '@pyxis/app-sdk';
+import { view } from '@pyxis/app-sdk/duyo';
+import { type Component } from '@duyojs/duyo';
 import spec from './TaskLists.view.json';
 import { CUSTOM_LISTS, SMART_LISTS, type Counts } from './model';
 import type { CodeBehind } from './TaskLists.view.gen';
@@ -27,11 +29,12 @@ export default view(spec, {
 
   draw() {
     const counts = this.counts as Record<string, number>;
-    const rows = (lists: readonly { id: string; label: string; icon: string }[], group: ViewItem['group']) =>
-      lists.map((l): ViewItem => ({ ...l, group, count: counts[l.id] ?? 0, selected: l.id === this.selectedList }));
-    this.$.smart.setItems(rows(SMART_LISTS, 'smart'));
-    this.$.custom.setItems(rows(CUSTOM_LISTS, 'custom'));
-    this.$.percent.setContent(`${this.progress}%`);
+    const rows = (lists: readonly { id: string; label: string }[]) =>
+      lists.map((l): ViewItem => ({ ...l, count: counts[l.id] ?? 0, selected: l.id === this.selectedList }));
+    this.$.smart.setItems(rows(SMART_LISTS));
+    this.$.custom.setItems(rows(CUSTOM_LISTS));
+    const done = counts.done ?? 0;
+    this.$.summary.setContent(t('{open} open\u2002·\u2002{done} done', { open: (counts.all ?? 0) - done, done }));
     this.$.bar.setValue(this.progress);
   },
 } satisfies CodeBehind);

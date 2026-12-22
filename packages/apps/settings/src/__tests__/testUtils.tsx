@@ -455,7 +455,8 @@ export const click = async (el: HTMLElement) => {
 /** Opens a section by its rail row (`data-settings-section`). */
 export const openSection = async (host: HTMLElement, id: string) => click($(host, `[data-settings-section="${id}"]`)!);
 
-export const checked = (el: HTMLElement | null) => el?.getAttribute('aria-checked') === 'true';
+export const checked = (el: HTMLElement | null) =>
+  el?.querySelector<HTMLInputElement>('input[type="radio"]')?.checked ?? (el?.getAttribute('aria-checked') === 'true');
 export const text = (host: ParentNode, selector: string) => $(host, selector)?.textContent ?? null;
 
 export const typeInto = async (el: HTMLInputElement, value: string) => {

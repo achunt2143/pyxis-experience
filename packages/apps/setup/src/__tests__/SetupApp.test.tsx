@@ -54,7 +54,7 @@ const pressWizard = async (label: string) => {
 };
 /** Welcome's Install / Get started, then the Wizard's Next. */
 const next = () => (page() === 'welcome' ? press('[data-setup-start]') : pressWizard('Next'));
-const finish = () => pressWizard('Finish');
+const finish = () => pressWizard('Erase disk and install');
 /** Next leaves the page where it is. */
 const nextStays = async () => {
   const before = page();
@@ -126,11 +126,13 @@ describe('live mode', () => {
     for (let i = 0; i < 3; i++) await next();
     const rows = visible('[data-setup-disk]');
     expect(rows).toHaveLength(3);
-    const byId = (id: string) => q<HTMLButtonElement>(`[data-setup-disk="${id}"]`)!;
-    expect(byId('3f9a1c07b2d4e611').disabled).toBe(false);
-    expect(byId('9c02ae5571d3b8f0').disabled).toBe(true);
+    expect(rows.every((row) => row.matches('label.mochi-radio-label'))).toBe(true);
+    expect(rows[0]!.closest('[role="radiogroup"]')?.getAttribute('aria-label')).toBeTruthy();
+    const byId = (id: string) => q<HTMLLabelElement>(`[data-setup-disk="${id}"]`)!;
+    expect(byId('3f9a1c07b2d4e611').querySelector<HTMLInputElement>('input[type="radio"]')!.disabled).toBe(false);
+    expect(byId('9c02ae5571d3b8f0').querySelector<HTMLInputElement>('input[type="radio"]')!.disabled).toBe(true);
     expect(byId('9c02ae5571d3b8f0').textContent).toMatch(/running from this disk/);
-    expect(byId('51d7e0c9a3b6f284').disabled).toBe(true);
+    expect(byId('51d7e0c9a3b6f284').querySelector<HTMLInputElement>('input[type="radio"]')!.disabled).toBe(true);
     expect(byId('51d7e0c9a3b6f284').textContent).toMatch(/Too small/);
     expect(await nextStays()).toBe(true);
     expect(q('[data-setup-page=disk] [role=alert]')!.textContent).toMatch(/Choose a disk/);
@@ -159,7 +161,8 @@ describe('live mode', () => {
     await next();
     expect(page()).toBe('summary');
     expect(q('[data-setup-page=summary]')!.textContent).toMatch(/Everything on Samsung SSD 970 EVO .* will be erased/);
-    expect(wizardButton('Next')).toBeNull(); // the review's button is the Wizard's Finish
+    expect(wizardButton('Next')).toBeNull();
+    expect(wizardButton('Finish')).toBeNull();
 
     await finish();
     expect(page()).toBe('summary');
@@ -307,7 +310,8 @@ describe('first-boot mode', () => {
     await next();
     await press('[data-setup-timezone="Europe/London"]');
     await next();
-    await finish();
+    expect(wizardButton('Erase disk and install')).toBeNull();
+    await pressWizard('Create account');
     await advance(50);
     expect(calls).toContain('setup.createAccount');
     expect(calls.indexOf('power.reboot')).toBeGreaterThan(calls.indexOf('setup.createAccount'));
@@ -322,7 +326,8 @@ describe('first-boot mode', () => {
     await next();
     await press('[data-setup-timezone="Europe/London"]');
     await next();
-    await finish();
+    expect(wizardButton('Erase disk and install')).toBeNull();
+    await pressWizard('Create account');
     await advance(50);
     expect(page()).toBe('summary');
     expect(q('[data-setup-error]')!.textContent).toContain('the name is taken');

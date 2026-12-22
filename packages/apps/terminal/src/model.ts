@@ -1,4 +1,5 @@
 /** What the screens island needs of a session: its id and where its first shell starts. */
+import { t } from '@pyxis/app-sdk';
 export interface TabInfo {
   id: string;
   title: string;
@@ -8,6 +9,9 @@ export interface TabInfo {
 export const FONT_MIN = 10;
 export const FONT_MAX = 22;
 export const FONT_DEFAULT = 13;
+
+/** Whether this is Pyxis itself, not the dev server. */
+export const device = { isPyxis: () => location.protocol === 'pyxis:' };
 
 export type TerminalMode = 'connecting' | 'pty' | 'mock';
 
@@ -63,14 +67,14 @@ export interface QuickKeyDef {
 
 /** The keys row: what touch has no key for. Labels are actions, so title case; glyphs for arrows. */
 export const QUICK_KEYS: QuickKeyDef[] = [
-  { label: 'Esc', value: '\x1b', hint: 'Escape' },
-  { label: 'Tab', value: '\t', hint: 'Tab: complete' },
-  { label: 'Ctrl C', value: '\x03', hint: 'Ctrl C: interrupt' },
-  { label: '▲', value: '\x1b[A', hint: 'Up: previous command' },
-  { label: '▼', value: '\x1b[B', hint: 'Down: next command' },
+  { label: t('Esc'), value: '\x1b', hint: 'Escape' },
+  { label: t('Tab'), value: '\t', hint: t('Tab: complete') },
+  { label: t('Ctrl C'), value: '\x03', hint: t('Ctrl C: interrupt') },
+  { label: '▲', value: '\x1b[A', hint: t('Up: previous command') },
+  { label: '▼', value: '\x1b[B', hint: t('Down: next command') },
   { label: '◀', value: '\x1b[D', hint: 'Left' },
   { label: '▶', value: '\x1b[C', hint: 'Right' },
-  { label: 'Ctrl D', value: '\x04', hint: 'Ctrl D: end of input' },
+  { label: t('Ctrl D'), value: '\x04', hint: t('Ctrl D: end of input') },
 ];
 
 export type CursorShape = 'block' | 'bar' | 'underline';

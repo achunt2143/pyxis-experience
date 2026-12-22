@@ -1,5 +1,6 @@
-import { view, type Component } from '@duyojs/duyo';
-import { onDestroy } from '@pyxis/app-sdk/duyo';
+import { t } from '@pyxis/app-sdk';
+import { type Component } from '@duyojs/duyo';
+import { focusPanelInput, onDestroy, view } from '@pyxis/app-sdk/duyo';
 import spec from './ContactList.view.json';
 import { CATEGORIES, type Contact } from './model';
 import type { CodeBehind } from './ContactList.view.gen';
@@ -25,11 +26,7 @@ export default view(spec, {
   },
 
   focusSearch() {
-    const input = document.querySelector<HTMLInputElement>(
-      `input[data-duyo-id="${this.$.search.id}"], [data-duyo-id="${this.$.search.id}"] input`
-    );
-    input?.focus();
-    input?.select();
+    focusPanelInput(this.$.search, true);
   },
 
   add() {
@@ -53,7 +50,7 @@ export default view(spec, {
           if (!this.destroyed) this.doImportFile({ text });
         },
         () => {
-          if (!this.destroyed) this.setNotice('Could not read that file.');
+          if (!this.destroyed) this.setNotice(t('Could not read that file.'));
         }
       );
     };
@@ -63,6 +60,15 @@ export default view(spec, {
   searchInput(_sender, event) {
     this.doSearchChange({ value: String(event['value'] ?? '') });
     return true;
+  },
+  toggleGroups() {
+    this.setGroupsOpen(!this.groupsOpen);
+    return true;
+  },
+  groupsOpenChanged() {
+    this.$.switcher.addRemoveClass('expanded', this.groupsOpen);
+    this.$.groupButton.setExpanded(this.groupsOpen);
+    this.draw();
   },
   pickCategory(sender: Component) {
     this.doCategoryChange({ category: (sender['item'] as PillItem).id });
@@ -98,11 +104,19 @@ export default view(spec, {
     const { exportWrap, pills, loading, empty, emptyText, directory } = this.$;
     const items = this.items as Contact[];
     const counts = this.counts as Record<string, number>;
-    exportWrap.setShowing((this.total as number) > 0);
-    pills.setItems(CATEGORIES.map((id): PillItem => ({ id, count: counts[id] ?? 0, active: id === this.category })));
+    const hasContacts = this.total > 0;
+    const showFilters = hasContacts || !!this.search || this.category !== 'All';
+    this.$.searchBar.setShowing(showFilters);
+    this.$.emptyHeading.setShowing(!showFilters);
+    this.$.switcher.setShowing(showFilters);
+    const group = this.category !== 'All' && this.category !== 'Starred';
+    this.$.groupButton.setContent(group ? this.category : t('Groups'));
+    this.$.groupButton.setVariant(group ? 'blue' : 'normal');
+    exportWrap.setShowing(hasContacts);
+    pills.setItems(CATEGORIES.map((id): PillItem => ({ id, count: counts[id] ?? 0, active: id === this.category, expanded: this.groupsOpen })));
     loading.setShowing(!this.loaded);
     empty.setShowing(this.loaded && items.length === 0);
-    emptyText.setContent(this.search ? 'No matches' : 'No contacts');
+    emptyText.setContent(showFilters ? (this.search ? t('No matches') : t('No contacts')) : t('No contacts yet. Add a person or import a vCard.'));
     directory.setShowing(this.loaded && items.length > 0);
     directory.setItems(items);
     if (this.$.search.getValue() !== this.search) this.$.search.setValue(this.search as string);

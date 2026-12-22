@@ -3,7 +3,7 @@
  * the `pyxis.location` value Echo accepts (`{lat, lon, label, source:
  * "manual"}`, see settingsSchema.ts's `isPyxisLocation`).
  */
-import { LOCATION_LABEL_MAX, type PyxisLocation } from '@pyxis/app-sdk';
+import { LOCATION_LABEL_MAX, type PyxisLocation, t } from '@pyxis/app-sdk';
 
 export type Axis = 'lat' | 'lon';
 
@@ -21,24 +21,24 @@ const AXIS = {
  */
 export function parseCoordinate(text: string, axis: Axis): Parsed<number> {
   const spec = AXIS[axis];
-  const t = text.trim().replace(/−/g, '-');
-  if (!t) return { ok: false, error: `Enter a ${spec.name}.` };
-  const m = /^([+-]?)(\d+(?:\.\d+)?|\.\d+)\s*°?\s*([a-z])?$/i.exec(t);
-  if (!m) return { ok: false, error: `${capital(spec.name)} must be a number of degrees, like ${axis === 'lat' ? '34.05' : '-118.24'}.` };
+  const typed = text.trim().replace(/−/g, '-');
+  if (!typed) return { ok: false, error: t('Enter a {name}.', { name: spec.name }) };
+  const m = /^([+-]?)(\d+(?:\.\d+)?|\.\d+)\s*°?\s*([a-z])?$/i.exec(typed);
+  if (!m) return { ok: false, error: t('{name} must be a number of degrees, like {example}.', { name: capital(spec.name), example: axis === 'lat' ? '34.05' : '-118.24' }) };
   const [, sign, digits, hemi] = m;
   let value = Number(digits);
   if (hemi) {
     const h = hemi.toUpperCase();
     if (h !== spec.positive && h !== spec.negative) {
-      return { ok: false, error: `${capital(spec.name)} takes ${spec.positive} or ${spec.negative}, not ${h}.` };
+      return { ok: false, error: t('{name} takes {positive} or {negative}, not {given}.', { name: capital(spec.name), positive: spec.positive, negative: spec.negative, given: h }) };
     }
-    if (sign) return { ok: false, error: `Use either a sign or ${spec.positive}/${spec.negative}, not both.` };
+    if (sign) return { ok: false, error: t('Use either a sign or {positive}/{negative}, not both.', { positive: spec.positive, negative: spec.negative }) };
     if (h === spec.negative) value = -value;
   } else if (sign === '-') {
     value = -value;
   }
   if (Math.abs(value) > spec.limit) {
-    return { ok: false, error: `${capital(spec.name)} must be between -${spec.limit} and ${spec.limit}.` };
+    return { ok: false, error: t('{name} must be between -{limit} and {limit}.', { name: capital(spec.name), limit: spec.limit }) };
   }
   // Six places is about 10 cm; anything finer is noise.
   return { ok: true, value: Math.round(value * 1e6) / 1e6 + 0 };
@@ -68,7 +68,7 @@ export function validateManualLocation(input: ManualLocationInput): ManualLocati
   const errors: Partial<Record<keyof ManualLocationInput, string>> = {};
   if (!lat.ok) errors.lat = lat.error;
   if (!lon.ok) errors.lon = lon.error;
-  if (label.length > LOCATION_LABEL_MAX) errors.label = `Keep the name to ${LOCATION_LABEL_MAX} characters.`;
+  if (label.length > LOCATION_LABEL_MAX) errors.label = t('Keep the name to {count} characters.', { count: LOCATION_LABEL_MAX });
   if (!lat.ok || !lon.ok || errors.label) return { ok: false, errors };
   return {
     ok: true,

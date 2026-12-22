@@ -3,30 +3,32 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** Settings.Choice */
-  themeLight: Instance<"Settings.Choice">;
-  /** Settings.Choice */
-  themeDark: Instance<"Settings.Choice">;
-  /** Settings.Choice */
-  themeAuto: Instance<"Settings.Choice">;
+  /** remochi.Radio */
+  themeLight: Instance<"remochi.Radio">;
+  /** remochi.Radio */
+  themeDark: Instance<"remochi.Radio">;
+  /** remochi.Radio */
+  themeAuto: Instance<"remochi.Radio">;
   /** pyxis.Control */
   autoNext: Instance<"pyxis.Control">;
   /** pyxis.Control */
   autoNextText: Instance<"pyxis.Control">;
-  /** Settings.Choice */
-  barBottom: Instance<"Settings.Choice">;
-  /** Settings.Choice */
-  barLeft: Instance<"Settings.Choice">;
+  /** remochi.Radio */
+  barBottom: Instance<"remochi.Radio">;
+  /** remochi.Radio */
+  barLeft: Instance<"remochi.Radio">;
   /** Settings.WallpaperGrid */
   grid: Instance<"Settings.WallpaperGrid">;
   /** Settings.WallpaperPreview */
   preview: Instance<"Settings.WallpaperPreview">;
   /** pyxis.Control */
   daylightHost: Instance<"pyxis.Control">;
-  /** Settings.Choice */
-  motionFlow: Instance<"Settings.Choice">;
-  /** Settings.Choice */
-  motionStill: Instance<"Settings.Choice">;
+  /** remochi.Radio */
+  motionFlow: Instance<"remochi.Radio">;
+  /** remochi.Radio */
+  motionStill: Instance<"remochi.Radio">;
+  /** pyxis.Control */
+  motionStillHint: Instance<"pyxis.Control">;
   /** pyxis.Control */
   motionNote: Instance<"pyxis.Control">;
   /** pyxis.Control */

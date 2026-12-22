@@ -1,5 +1,5 @@
 // The Tasks data model and the pure functions over it: no Duyo, no DOM.
-import { formatLocalDate } from '@pyxis/app-sdk';
+import { formatLocalDate, t } from '@pyxis/app-sdk';
 // The document shape and STORE name are what users already have on disk (and what Bloom's
 // desktop search reads through `filesystem:apps`): do not change them.
 
@@ -23,19 +23,18 @@ export interface TasksDoc {
 export const STORE = 'tasks';
 export const AUTOSAVE_MS = 600;
 
-/** `icon` is a lucide name; the sidebar row (a React island) maps it to the glyph. */
 export const SMART_LISTS = [
-  { id: 'all', label: 'All Tasks', icon: 'ListTodo' },
-  { id: 'today', label: 'Today', icon: 'Calendar' },
-  { id: 'upcoming', label: 'Upcoming', icon: 'AlertCircle' },
-  { id: 'completed', label: 'Completed', icon: 'CheckCircle2' },
+  { id: 'all', label: t('All Tasks') },
+  { id: 'today', label: t('Today') },
+  { id: 'upcoming', label: t('Upcoming') },
+  { id: 'completed', label: t('Completed') },
 ] as const;
 
 export const CUSTOM_LISTS = [
-  { id: 'inbox', label: 'Inbox', icon: 'Inbox' },
-  { id: 'work', label: 'Work', icon: 'Briefcase' },
-  { id: 'personal', label: 'Personal', icon: 'User' },
-  { id: 'shopping', label: 'Shopping', icon: 'ShoppingBag' },
+  { id: 'inbox', label: t('Inbox') },
+  { id: 'work', label: t('Work') },
+  { id: 'personal', label: t('Personal') },
+  { id: 'shopping', label: t('Shopping') },
 ] as const;
 
 export const ALL_LISTS = [...SMART_LISTS, ...CUSTOM_LISTS] as const;
@@ -44,23 +43,23 @@ export type ListId = (typeof ALL_LISTS)[number]['id'];
 export type SortOption = 'createdAt' | 'dueDate' | 'priority';
 
 export const SORT_OPTIONS = [
-  { value: 'createdAt', label: 'Date Added' },
-  { value: 'dueDate', label: 'Due Date' },
-  { value: 'priority', label: 'Priority' },
+  { value: 'createdAt', label: t('Date Added') },
+  { value: 'dueDate', label: t('Due Date') },
+  { value: 'priority', label: t('Priority') },
 ];
 
 export const CATEGORY_OPTIONS = [
-  { value: 'Inbox', label: 'Inbox' },
-  { value: 'Work', label: 'Work' },
-  { value: 'Personal', label: 'Personal' },
-  { value: 'Shopping', label: 'Shopping' },
+  { value: 'Inbox', label: t('Inbox') },
+  { value: 'Work', label: t('Work') },
+  { value: 'Personal', label: t('Personal') },
+  { value: 'Shopping', label: t('Shopping') },
 ];
 
-export const PRIORITY_CONFIG: Record<Priority, { label: string; color: string; bg: string }> = {
-  high: { label: 'High', color: 'var(--mochi-error)', bg: 'rgba(239, 83, 80, 0.16)' },
-  medium: { label: 'Medium', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.16)' },
-  low: { label: 'Low', color: 'var(--mochi-primary)', bg: 'var(--mochi-primary-soft)' },
-  none: { label: 'None', color: 'var(--mochi-text-muted)', bg: 'transparent' },
+export const PRIORITY_CONFIG: Record<Priority, { label: string; color: string }> = {
+  high: { label: t('High'), color: 'color-mix(in srgb, var(--mochi-error) 48%, var(--mochi-text))' },
+  medium: { label: t('Medium'), color: 'color-mix(in srgb, var(--mochi-warning) 58%, var(--mochi-text))' },
+  low: { label: t('Low'), color: 'color-mix(in srgb, var(--mochi-primary) 70%, var(--mochi-text))' },
+  none: { label: t('None'), color: 'var(--mochi-text-muted)' },
 };
 
 export function newTaskId(): string {
@@ -80,8 +79,8 @@ export function getTomorrowString(): string {
 }
 
 /** A row's title: never blank, so an emptied name still reads as a task. */
-export function taskTitle(t: Pick<Task, 'text'>): string {
-  return t.text.trim() || 'Untitled task';
+export function taskTitle(task: Pick<Task, 'text'>): string {
+  return task.text.trim() || t('Untitled task');
 }
 
 /** The tasks whose title or notes contain the search (case-insensitive); all of them for none. */
@@ -169,86 +168,22 @@ export function categoryForList(selectedList: ListId): string {
     : 'Inbox';
 }
 
-// ---- Pills: the quick-add chips and the inspector's priority buttons -------------------------
+// ---- Pills: quick-add chips -------------------------
 
-/** One pill, ready to draw: a button with an icon and a label, its whole look a style string. */
 export interface PillItem {
   id: string;
   label: string;
-  icon: string;
-  iconSize: number;
-  /** `fill:<colour>` for a lit flag, else empty. */
-  iconStyle: string;
-  style: string;
+  active: boolean;
 }
 
-const CHIP_BASE =
-  'border-radius:12px;padding:2px 8px;font-size:0.74rem;cursor:pointer;display:inline-flex;align-items:center;gap:4px';
-
-function chipStyle(active: boolean, color: string, bg: string): string {
-  return (
-    `background:${active ? bg : 'transparent'};` +
-    `color:${active ? color : 'var(--mochi-text-muted)'};` +
-    `border:1px solid ${active ? color : 'var(--mochi-border)'};` +
-    CHIP_BASE
-  );
-}
-
-const PRIMARY = 'var(--mochi-primary)';
-const PRIMARY_SOFT = 'var(--mochi-primary-soft)';
-
-/** The quick-add chips: Today, Tomorrow, then High / Medium / Low. */
-export function chipPills(draftDueDate: string, draftPriority: Priority, todayStr: string, tomorrowStr: string): PillItem[] {
-  const pills: PillItem[] = [
-    {
-      id: 'today',
-      label: 'Today',
-      icon: 'Calendar',
-      iconSize: 12,
-      iconStyle: '',
-      style: chipStyle(draftDueDate === todayStr, PRIMARY, PRIMARY_SOFT),
-    },
-    {
-      id: 'tomorrow',
-      label: 'Tomorrow',
-      icon: 'Clock',
-      iconSize: 12,
-      iconStyle: '',
-      style: chipStyle(draftDueDate === tomorrowStr, PRIMARY, PRIMARY_SOFT),
-    },
+export function datePills(date: string, today: string, tomorrow: string): PillItem[] {
+  return [
+    { id: 'today', label: t('Today'), active: date === today },
+    { id: 'tomorrow', label: t('Tomorrow'), active: date === tomorrow },
   ];
-  for (const p of ['high', 'medium', 'low'] as const) {
-    const cfg = PRIORITY_CONFIG[p];
-    const active = draftPriority === p;
-    pills.push({
-      id: p,
-      label: cfg.label,
-      icon: 'Flag',
-      iconSize: 11,
-      iconStyle: active ? `fill:${cfg.color}` : '',
-      style: chipStyle(active, cfg.color, cfg.bg),
-    });
-  }
-  return pills;
 }
 
-/** The inspector's four priority buttons (a 4-column grid). */
 export function priorityPills(current: Priority): PillItem[] {
-  return (['none', 'low', 'medium', 'high'] as const).map((p) => {
-    const cfg = PRIORITY_CONFIG[p];
-    const active = current === p;
-    return {
-      id: p,
-      label: cfg.label,
-      icon: 'Flag',
-      iconSize: 11,
-      iconStyle: active ? `fill:${cfg.color}` : '',
-      style:
-        `background:${active ? cfg.bg : 'var(--mochi-surface)'};` +
-        `color:${active ? cfg.color : 'var(--mochi-text)'};` +
-        `border:1px solid ${active ? cfg.color : 'var(--mochi-border)'};` +
-        `border-radius:8px;padding:5px 4px;font-size:0.72rem;font-weight:${active ? 700 : 500};` +
-        'cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px',
-    };
-  });
+  const levels: Priority[] = ['low', 'medium', 'high'];
+  return levels.map(id => ({ id, label: PRIORITY_CONFIG[id].label, active: id === current }));
 }

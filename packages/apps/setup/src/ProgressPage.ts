@@ -1,4 +1,5 @@
-import { view } from '@duyojs/duyo';
+import { t } from '@pyxis/app-sdk';
+import { view } from '@pyxis/app-sdk/duyo';
 import type { SetupStep } from '@pyxis/app-sdk';
 import spec from './ProgressPage.view.json';
 import { STEP_LABELS } from './model';
@@ -42,9 +43,9 @@ export default view(spec, {
     $.spinner.setActive(!failed);
     $.failIcon.setShowing(failed);
     $.heading.setContent(
-      failed ? 'The install did not finish' : step ? STEP_LABELS[step] : info.accountOnly ? STEP_LABELS.account : 'Getting ready'
+      failed ? t('The install did not finish') : step ? STEP_LABELS[step] : info.accountOnly ? STEP_LABELS.account : t('Getting ready')
     );
-    $.count.setContent(!failed && order.length > 1 && at >= 0 ? `Step ${at + 1} of ${order.length}` : '');
+    $.count.setContent(!failed && order.length > 1 && at >= 0 ? t('Step {number} of {total}', { number: at + 1, total: order.length }) : '');
     $.count.setShowing(!failed && order.length > 1);
     $.bar.setShowing(!failed && !info.accountOnly);
     $.bar.setValue(pct);

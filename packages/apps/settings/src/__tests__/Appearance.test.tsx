@@ -39,7 +39,20 @@ describe('Settings: Appearance, the theme', () => {
     expect($(m.host, '[data-settings-group="theme"]')).not.toBeNull();
   });
 
-  it('writes the theme when a card is pressed, and the card follows the stored value', async () => {
+  it('uses a native Remochi radio group and accepts a single change from its hint', async () => {
+    m = await mountSettings();
+    const group = $(m.host, '[role="radiogroup"][aria-label="Theme"]')!;
+    const radios = group.querySelectorAll<HTMLInputElement>('label.mochi-radio-label input[type="radio"]');
+    expect(Array.from(radios, (input) => input.value)).toEqual(['light', 'dark', 'auto']);
+    expect(new Set(Array.from(radios, (input) => input.name))).toEqual(new Set(['settings-theme-choice']));
+    expect(group.querySelectorAll('.mochi-radio-box .mochi-radio-check')).toHaveLength(3);
+    await click($(group, '[data-theme-choice="auto"] .st-choice-hint')!);
+    expect(callsTo('settings', 'set')).toHaveLength(1);
+    expect(lastSet()).toEqual({ key: 'pyxis.theme', value: 'auto' });
+    expect(Array.from(radios, (input) => input.checked)).toEqual([false, false, true]);
+  });
+
+  it('writes the theme when a choice is pressed and follows the stored value', async () => {
     m = await mountSettings();
     await click($(m.host, '[data-theme-choice="dark"]')!);
     expect(lastSet()).toEqual({ key: 'pyxis.theme', value: 'dark' });
@@ -58,7 +71,7 @@ describe('Settings: Appearance, the theme', () => {
     m = await mountSettings();
     expect($(m.host, '[data-settings-error]')).toBeNull();
     await click($(m.host, '[data-theme-choice="dark"]')!);
-    expect(text(m.host, '[data-settings-error]')).toContain("Couldn't save pyxis.theme");
+    expect(text(m.host, '[data-settings-error]')).toContain("Could not save the change");
     expect(checked($(m.host, '[data-theme-choice="dark"]'))).toBe(false);
     echo.refuseSet.clear();
     await click($(m.host, '[data-theme-choice="dark"]')!);
@@ -110,27 +123,28 @@ describe('Settings: Appearance, the launch bar', () => {
     echo.refuseSet.add('pyxis.launchBar.position');
     m = await mountSettings();
     await click($(m.host, '[data-launch-bar-choice="left"]')!);
-    expect(text(m.host, '[data-settings-error]')).toContain("Couldn't save pyxis.launchBar.position");
+    expect(text(m.host, '[data-settings-error]')).toContain("Could not save the change");
     expect(checked($(m.host, '[data-launch-bar-choice="left"]'))).toBe(false);
   });
 });
 
 describe('Settings: Appearance, the wallpaper', () => {
-  it('lists every wallpaper (data-wallpaper) with the stored one checked and Active', async () => {
+  it('lists wallpaper choices as one radio group with one checked selection', async () => {
     echo.settings.set('pyxis.wallpaper', 'sunset');
     m = await mountSettings();
     expect($$(m.host, '[data-wallpaper]').map((b) => b.dataset.wallpaper)).toEqual([
       'daylight', 'aurora', 'sunset', 'forest', 'mochi',
     ]);
     expect(checked($(m.host, '[data-wallpaper="sunset"]'))).toBe(true);
-    expect($(m.host, '[data-wallpaper="sunset"]')!.textContent).toContain('Active');
-    expect($(m.host, '[data-wallpaper="aurora"]')!.textContent).not.toContain('Active');
+    const choices = $$(m.host, '[role="radiogroup"][aria-label="Wallpaper"] .mochi-radio-label input[type="radio"]');
+    expect(choices).toHaveLength(5);
+    expect(choices.filter((input) => input.matches(':checked'))).toHaveLength(1);
     expect($(m.host, '[data-settings-group="wallpaper"]')).not.toBeNull();
   });
 
   it('draws each thumbnail with the css backend and the large preview with webgl', async () => {
     m = await mountSettings();
-    const grid = $$(m.host, '[data-wallpaper] [data-mock-wallpaper]');
+    const grid = $$(m.host, '[role="radiogroup"][aria-label="Wallpaper"] [data-mock-wallpaper]');
     expect(grid).toHaveLength(5);
     expect(grid.every((w) => w.dataset.backend === 'css')).toBe(true);
     expect($(m.host, '[data-wallpaper-preview] [data-mock-wallpaper]')!.dataset.backend).toBe('webgl');
@@ -206,6 +220,9 @@ describe('Settings: Appearance, Daylight', () => {
     expect(text(m.host, '[data-daylight-desktop]')).toContain('Pinned at 06:30 AM');
     expect($(m.host, '[data-daylight-scrub-reset]')!.textContent).toContain('Back to pinned');
 
+    await slideTo($(m.host, '[data-daylight-scrubber]')!, 420);
+    await click($(m.host, '[data-daylight-time="pin"]')!);
+    expect(lastSet()).toEqual({ key: 'pyxis.wallpaper.pinnedTime', value: 420 });
     await click($(m.host, '[data-daylight-time="follow"]')!);
     expect(lastSet()).toEqual({ key: 'pyxis.wallpaper.pinnedTime', value: null });
     expect(checked($(m.host, '[data-daylight-time="follow"]'))).toBe(true);
@@ -228,6 +245,6 @@ describe('Settings: Appearance, Daylight', () => {
     await openSection(m.host, 'accessibility');
     expect($(m.host, '[data-mock-wallpaper]')).toBeNull();
     expect(shown($(m.host, '[data-settings-stage]'))).toBe(true);
-    expect(visibleText(m.host)).toContain('ANIMATIONS');
+    expect(visibleText(m.host)).toContain('Animations');
   });
 });

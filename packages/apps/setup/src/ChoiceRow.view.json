@@ -1,10 +1,14 @@
 {
   "name": "Setup.ChoiceRow",
   "kind": "pyxis.Row",
-  "tag": "button",
-  "classes": "su-choice",
   "published": { "selected": false, "attrName": "" },
+  "events": { "onChoose": "" },
   "components": [
-    { "name": "option", "kind": "remochi.Item", "variant": "default", "hoverable": true }
+    { "name": "option", "kind": "remochi.Radio", "classes": "su-choice", "controlled": true, "onChange": "choose", "components": [
+      { "kind": "pyxis.Control", "tag": "span", "classes": "su-wrap", "components": [
+        { "name": "title", "kind": "pyxis.Control", "tag": "span" },
+        { "name": "detail", "kind": "pyxis.Control", "tag": "span", "classes": "su-detail" }
+      ] }
+    ] }
   ]
 }

@@ -1,4 +1,4 @@
-import { view, type Component, type ComponentEvent } from '@duyojs/duyo';
+import { type Component, type ComponentEvent } from '@duyojs/duyo';
 import {
   DEFAULT_WALLPAPER_ID,
   SETTING_KEYS,
@@ -18,8 +18,10 @@ import {
   type SettingParser,
   type ThemePreference,
   type WallpaperMotion,
+  t,
+  errorReason,
 } from '@pyxis/app-sdk';
-import { bindClock, bindSetting } from '@pyxis/app-sdk/duyo';
+import { bindClock, bindSetting, view } from '@pyxis/app-sdk/duyo';
 import { bindLocation } from '../bindLocation';
 import { present } from '../parts/present';
 import { PHASE_NAMES, autoSwitchText, formatMinutes, geoOf, todaySun, todaySunText } from '../sunInfo';
@@ -96,12 +98,12 @@ export default view(spec, {
   write(key: string, value: unknown) {
     this.setFailure('');
     setSetting(key, value).catch((err: unknown) => {
-      if (!this.destroyed) this.setFailure(`Couldn't save ${key}: ${err instanceof Error ? err.message : String(err)}`);
+      if (!this.destroyed) this.setFailure(t('Could not save the change: {reason}', { reason: errorReason(err) }));
     });
   },
 
   pickTheme(sender: Component) {
-    this.write(SETTING_KEYS.theme, sender['option']);
+    this.write(SETTING_KEYS.theme, sender['value']);
     return true;
   },
   wallpaperPicked(_sender, event) {
@@ -109,11 +111,11 @@ export default view(spec, {
     return true;
   },
   pickBar(sender: Component) {
-    this.write(SETTING_KEYS.launchBarPosition, sender['option']);
+    this.write(SETTING_KEYS.launchBarPosition, sender['value']);
     return true;
   },
   pickMotion(sender: Component) {
-    this.write(SETTING_KEYS.wallpaperMotion, sender['option']);
+    this.write(SETTING_KEYS.wallpaperMotion, sender['value']);
     return true;
   },
   scrubbed(_sender: Component, event: ComponentEvent) {
@@ -176,7 +178,9 @@ export default view(spec, {
     preview.setWallpaper(selected.id);
     preview.setMotion(motion);
     preview.setTime(isDaylight ? (scrub ?? pinned) : null);
-    preview.setLabel(`${selected.name} preview${isDaylight ? ` at ${formatMinutes(shown, hour24)}` : ''}`);
+    preview.setLabel(isDaylight
+        ? t('{name} preview at {time}', { name: selected.name, time: formatMinutes(shown, hour24) })
+        : t('{name} preview', { name: selected.name }));
     preview.setPill(isDaylight ? `${formatMinutes(shown, hour24)} · ${phaseAt(shown)}` : '');
 
     // Daylight's controls exist only while Daylight is the wallpaper (their `data-daylight-*` with them).
@@ -205,13 +209,15 @@ export default view(spec, {
 
     motionFlow.setChecked(motion === 'flow');
     motionStill.setChecked(motion === 'still');
-    motionStill.setHint(isDaylight ? 'Colours still follow the day' : '');
+    this.$.motionStillHint.setContent(isDaylight ? t('Colours still follow the day') : '');
 
     const note = animationMode !== 'full' && motion === 'flow';
     present(motionNote, note, { 'data-wallpaper-motion-note': true });
     if (note) {
       motionNote.setContent(
-        `Animations are ${animationMode === 'off' ? 'off' : 'reduced'}, so the wallpaper stands still.`
+        animationMode === 'off'
+          ? t('Animations are off, so the wallpaper stands still.')
+          : t('Animations are reduced, so the wallpaper stands still.')
       );
     }
 

@@ -1,4 +1,4 @@
-import { view } from '@duyojs/duyo';
+import { view } from '@pyxis/app-sdk/duyo';
 import { getSessionState, listAccounts, type Account } from '@pyxis/app-sdk';
 import { present } from '../parts/present';
 import type { UserSummary } from '../usersModel';

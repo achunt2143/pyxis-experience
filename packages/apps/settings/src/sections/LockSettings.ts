@@ -1,8 +1,7 @@
-import { view, type Component, type ComponentEvent } from '@duyojs/duyo';
-import { SETTING_KEYS, lock, logout, oneOf, setSetting } from '@pyxis/app-sdk';
-import { bindSetting } from '@pyxis/app-sdk/duyo';
-import { forwardAriaLabel, present } from '../parts/present';
-import '../parts/Choice';
+import { type Component, type ComponentEvent } from '@duyojs/duyo';
+import { SETTING_KEYS, lock, logout, oneOf, setSetting, t } from '@pyxis/app-sdk';
+import { bindSetting, view } from '@pyxis/app-sdk/duyo';
+import { present } from '../parts/present';
 import {
   LOCK_NEVER,
   errorMessage,
@@ -34,12 +33,6 @@ export default view(spec, {
     this.draw();
   },
 
-  rendered() {
-    this.inherited();
-    forwardAriaLabel(this.$.afterDropdown, '[role="combobox"]', 'Lock after');
-    forwardAriaLabel(this.$.sleepToggle, '[role="switch"]', 'Lock when the device sleeps');
-  },
-
   afterChanged() {
     this.draw();
   },
@@ -62,7 +55,9 @@ export default view(spec, {
     this.setStatus('');
     setSetting(key, value).catch((err: unknown) => {
       if (this.destroyed) return;
-      this.setError(`Couldn't save ${key}: ${errorMessage(err)}`);
+      // Echo's reason names the setting's key: that is for the log.
+      console.error(`could not save ${key}: ${errorMessage(err)}`);
+      this.setError(t('Could not save this setting. Try again.'));
       this.draw();
     });
   },
@@ -77,7 +72,7 @@ export default view(spec, {
     return true;
   },
   pickNotifications(sender: Component) {
-    this.write(SETTING_KEYS.lockNotifications, sender['option']);
+    this.write(SETTING_KEYS.lockNotifications, sender['value']);
     return true;
   },
 
@@ -86,8 +81,8 @@ export default view(spec, {
     this.setStatus('');
     const locked = await lock();
     if (this.destroyed) return true;
-    if (locked) this.setStatus('Locking…');
-    else this.setError("Couldn't lock the screen.");
+    if (locked) this.setStatus(t('Locking…'));
+    else this.setError(t('Could not lock the screen.'));
     return true;
   },
   async logoutNow() {
@@ -95,8 +90,8 @@ export default view(spec, {
     this.setStatus('');
     const signedOut = await logout();
     if (this.destroyed) return true;
-    if (signedOut) this.setStatus('Signing out…');
-    else this.setError("Couldn't log out.");
+    if (signedOut) this.setStatus(t('Logging out…'));
+    else this.setError(t('Could not log out.'));
     return true;
   },
 
@@ -115,7 +110,7 @@ export default view(spec, {
     sleepToggle.setValue(this.onSleep);
     notificationGroup.setAttributes({
       role: 'radiogroup',
-      'aria-label': 'Notifications on the lock screen',
+      'aria-label': t('Notifications on the lock screen'),
       'data-lock-notifications': notifications,
     });
     notifyHidden.setChecked(notifications === 'hidden');

@@ -1,6 +1,7 @@
 // The Contacts data model and the pure functions over it: no Duyo, DOM only in the vCard downloads.
 // The document shape and STORE name are what users already have on disk (and what Bloom's
 // desktop search reads through `filesystem:apps`): do not change them.
+import { t } from '@pyxis/app-sdk';
 
 export interface Contact {
   id: string;
@@ -29,39 +30,13 @@ export type CategoryFilter = (typeof CATEGORIES)[number];
 
 export const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('');
 
-const AVATAR_GRADIENTS = [
-  'linear-gradient(135deg, #6aaedb 0%, #4a8bc2 100%)',
-  'linear-gradient(135deg, #81c784 0%, #43a047 100%)',
-  'linear-gradient(135deg, #ba68c8 0%, #8e24aa 100%)',
-  'linear-gradient(135deg, #ffb74d 0%, #f57c00 100%)',
-  'linear-gradient(135deg, #4dd0e1 0%, #0097a7 100%)',
-  'linear-gradient(135deg, #e57373 0%, #d32f2f 100%)',
-  'linear-gradient(135deg, #aed581 0%, #689f38 100%)',
-  'linear-gradient(135deg, #ffd54f 0%, #ffa000 100%)',
-];
-
-export function getAvatarGradient(name: string): string {
-  let hash = 0;
-  for (let i = 0; i < (name || '').length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const index = Math.abs(hash) % AVATAR_GRADIENTS.length;
-  return AVATAR_GRADIENTS[index];
-}
-
-export function getInitials(name: string): string {
-  const parts = (name || '').trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '?';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
 
 /** A new contact belongs where the user is looking: the picked category, starred under Starred. */
 export function newContact(filter: string = 'All'): Contact {
   const real = filter !== 'All' && filter !== 'Starred';
   return {
     id: Math.random().toString(36).slice(2, 11),
-    name: 'New contact',
+    name: t('New contact'),
     email: '',
     phone: '',
     starred: filter === 'Starred',
@@ -116,16 +91,6 @@ export function groupByLetter(contacts: Contact[]): Array<{ letter: string; cont
   return Object.keys(groups)
     .sort((a, b) => (a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b)))
     .map((letter) => ({ letter, contacts: groups[letter] }));
-}
-
-/** A category pill's colours (active: filled primary). */
-export function pillStyle(active: boolean): string {
-  return (
-    `background:${active ? 'var(--mochi-primary)' : 'var(--mochi-surface)'};` +
-    `color:${active ? 'var(--mochi-primary-text)' : 'var(--mochi-text)'};` +
-    `border-color:${active ? 'var(--mochi-primary)' : 'var(--mochi-border)'};` +
-    `font-weight:${active ? 600 : 500}`
-  );
 }
 
 /** A vCard text value, escaped as RFC 6350 §3.4 asks (backslash, comma, semicolon, newline). */

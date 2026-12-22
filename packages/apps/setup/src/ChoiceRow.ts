@@ -1,4 +1,4 @@
-import { view } from '@duyojs/duyo';
+import { view } from '@pyxis/app-sdk/duyo';
 import spec from './ChoiceRow.view.json';
 import type { CodeBehind } from './ChoiceRow.view.gen';
 
@@ -11,11 +11,6 @@ export interface ChoiceItem {
   note?: string;
 }
 
-/**
- * One option of a pick-one list: a Remochi Item (its own selected look) inside a radio
- * button, as Settings' choices are. A row that can't be chosen shows the reason. `attrName` is the `data-*` attribute that carries the id (the Disk page
- * uses `data-setup-disk`), set by the page from `onSetupItem`.
- */
 export default view(spec, {
   create() {
     this.inherited();
@@ -30,24 +25,23 @@ export default view(spec, {
   attrNameChanged() {
     this.paint();
   },
+  choose() {
+    this.doChoose();
+    return true;
+  },
   paint() {
     const item = this.item as ChoiceItem | null;
     if (!item) return;
     const disabled = item.disabled === true;
-    const selected = this.selected && !disabled;
-    const { option } = this.$;
-    option.setTitle(item.title);
-    // A row that can't be chosen says why where its detail would be.
-    option.setSubtitle((disabled && item.note ? [item.subtitle, item.note].filter(Boolean).join(' · ') : item.subtitle) || undefined);
-    option.setSelected(selected);
+    const { option, title, detail } = this.$;
+    title.setContent(item.title);
+    detail.setContent([item.subtitle, disabled && item.note].filter(Boolean).join(' · '));
+    // Each wizard page has its own row attribute and native radio group.
+    const group = this.attrName || 'data-setup-choice';
+    option.setGroup(group);
+    option.setValue(item.id);
+    option.setChecked(this.selected && !disabled);
     option.setDisabled(disabled);
-    this.setDisabled(disabled);
-    const name = this.attrName as string;
-    this.setAttributes({
-      role: 'radio',
-      'aria-checked': selected,
-      'aria-disabled': disabled,
-      ...(name !== '' ? { [name]: item.id } : {}),
-    });
+    option.setAttributes({ [group]: item.id });
   },
 } satisfies CodeBehind);

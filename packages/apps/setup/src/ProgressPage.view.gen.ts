@@ -7,10 +7,10 @@ export type Named = {
   spinner: Instance<"remochi.Spinner">;
   /** pyxis.Icon */
   failIcon: Instance<"pyxis.Icon">;
-  /** pyxis.Control */
-  heading: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  count: Instance<"pyxis.Control">;
+  /** remochi.WizardText */
+  heading: Instance<"remochi.WizardText">;
+  /** remochi.WizardText */
+  count: Instance<"remochi.WizardText">;
   /** remochi.ProgressBar */
   bar: Instance<"remochi.ProgressBar">;
   /** pyxis.Control */

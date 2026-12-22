@@ -235,6 +235,36 @@ describe('Files: search, sort, view', () => {
 });
 
 describe('Files: preview', () => {
+  it('prepares only an empty sheet at idle, reuses it and cancels the next idle request on exit', async () => {
+    let prepare: IdleRequestCallback | undefined;
+    vi.stubGlobal('requestIdleCallback', (cb: IdleRequestCallback) => {
+      prepare = cb;
+      return 123;
+    });
+    const cancel = vi.fn();
+    vi.stubGlobal('cancelIdleCallback', cancel);
+    try {
+      fake.files['~/notes.txt'] = 'hello files';
+      m = await mountFiles();
+      await act(async () => { prepare!({ didTimeout: false, timeRemaining: () => 40 }); });
+      const parked = $(m.host, '.repanel__panel[data-role="ahead"]');
+      expect(parked?.getAttribute('aria-hidden')).toBe('true');
+      expect(callsOf('stat')).toHaveLength(0);
+      expect(callsOf('readFile')).toHaveLength(0);
+      await click(entryRow(m.host, '~/notes.txt'));
+      await flush();
+      expect($(m.host, '.repanel__panel[data-active]')).toBe(parked);
+      expect($(m.host, 'pre')!.textContent).toBe('hello files');
+      await click($(m.host, 'button[aria-label="Close Inspector"]'));
+      expect($(m.host, 'pre')).toBeNull();
+    } finally {
+      m?.unmount();
+      m = undefined;
+      vi.unstubAllGlobals();
+    }
+    expect(cancel).toHaveBeenCalledWith(123);
+  });
+
   it('previews a text file: stat, then readFile as utf-8 under the size cap; Close puts it away', async () => {
     fake.files['~/notes.txt'] = 'hello files';
     m = await mountFiles();
@@ -243,7 +273,7 @@ describe('Files: preview', () => {
     expect(callsOf('stat')[0]!.args).toEqual({ path: '~/notes.txt' });
     expect(callsOf('readFile')[0]!.args).toEqual({ path: '~/notes.txt', encoding: 'utf-8', maxBytes: 512 * 1024 });
     expect($(m.host, 'pre')!.textContent).toBe('hello files');
-    expect(m.host.textContent).toContain('PREVIEW');
+    expect(m.host.textContent).toContain('Preview');
     expect(m.host.textContent).toContain('rw-r--r--');
     expect(m.host.textContent).toContain('1.2 KB'); // stat's size wins over the listing's
     // The selected row is the previewed one.
@@ -298,7 +328,7 @@ describe('Files: preview', () => {
     await flush();
     await click(entryRow(m.host, '/vmlinuz'));
     await flush();
-    expect(m.host.textContent).toContain('PATH');
+    expect(m.host.textContent).toContain('Path');
     expect(shown(buttonText(m.host, 'Rename'))).toBe(false);
     expect(shown(buttonText(m.host, 'Delete'))).toBe(false);
   });
@@ -355,7 +385,7 @@ describe('Files: changing things', () => {
     expect(entryNames(m.host)).toContain('journal.txt');
     expect(entryNames(m.host)).not.toContain('notes.txt');
     expect($(m.host, 'pre')).toBeNull();
-    expect(m.host.textContent).not.toContain('PATH');
+    expect(m.host.textContent).not.toContain('Path');
   });
 
   it('renaming to the same name does nothing', async () => {
@@ -444,7 +474,7 @@ describe('Files: context menu', () => {
     expect(document.body.textContent).toContain('~/notes.txt');
     await click(menuItem('Preview'));
     await flush();
-    expect(m.host.textContent).toContain('PATH');
+    expect(m.host.textContent).toContain('Path');
   });
 
   it('a folder offers Open Folder, and a system entry only the view action', async () => {
@@ -483,7 +513,7 @@ describe('Files: leaving', () => {
     await click(entryRow(m.host, '~/Documents')); // navigates before the preview's reads settle
     await flush();
     expect(crumbs(m.host)).toEqual(['Home', 'Documents']);
-    expect(m.host.textContent).not.toContain('PATH');
+    expect(m.host.textContent).not.toContain('Path');
   });
 });
 
@@ -873,10 +903,10 @@ describe('Files: Wave A polish, validation, cache, navigation & keyboard', () =>
     notesRow.focus();
     await press(notesRow, 'Enter');
     await flush();
-    expect(m.host.textContent).toContain('PATH');
+    expect(m.host.textContent).toContain('Path');
     await press(document, 'Escape');
     await flush();
-    expect(m.host.textContent).not.toContain('PATH');
+    expect(m.host.textContent).not.toContain('Path');
 
     // F2 opens Rename, Delete opens Confirm Delete
     notesRow.focus();

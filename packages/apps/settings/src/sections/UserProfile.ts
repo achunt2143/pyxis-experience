@@ -1,5 +1,6 @@
-import { view, type Component } from '@duyojs/duyo';
-import { setProfile, type ProfileUpdate } from '@pyxis/app-sdk';
+import { view } from '@pyxis/app-sdk/duyo';
+import { type Component } from '@duyojs/duyo';
+import { setProfile, type ProfileUpdate, t } from '@pyxis/app-sdk';
 import { present } from '../parts/present';
 import '../parts/Field';
 import '../parts/Swatch';
@@ -45,12 +46,12 @@ export default view(spec, {
     const name = String(this.$.nameField.text).trim();
     if (name === '') {
       this.setStatus('');
-      this.setError("Your name can't be empty.");
+      this.setError(t('Your name can\'t be empty.'));
     } else if (name === account.display_name) {
       this.setError('');
       this.setStatus('');
     } else {
-      await this.commit({ display_name: name }, 'Name saved.');
+      await this.commit({ display_name: name }, t('Name saved.'));
     }
     return true;
   },
@@ -58,7 +59,7 @@ export default view(spec, {
   async pickAccent(sender: Component) {
     const account = this.account as UserSummary | null;
     const hex = (sender['item'] as SwatchItem).hex;
-    if (account && accentOf(account.accent) !== hex) await this.commit({ accent: hex }, 'Accent saved.');
+    if (account && accentOf(account.accent) !== hex) await this.commit({ accent: hex }, t('Accent saved.'));
     return true;
   },
 
@@ -74,7 +75,7 @@ export default view(spec, {
       this.setStatus(done);
       this.doChanged();
     } catch (err) {
-      if (!this.destroyed) this.setError(`Couldn't save: ${errorMessage(err)}`);
+      if (!this.destroyed) this.setError(t('Could not save: {reason}', { reason: errorMessage(err) }));
     }
   },
 
@@ -83,8 +84,8 @@ export default view(spec, {
     const name = account?.display_name ?? '';
     const accent = accentOf(account?.accent);
     const { avatar, nameField, swatches, statusLine, errorLine } = this.$;
-    avatar.setStyle(avatarStyle(72, accent));
-    avatar.setContent(initialOf(name));
+    avatar.setStyle(avatarStyle(accent));
+    avatar.setInitials(initialOf(name));
     if (account && name !== this._seeded) {
       nameField.setText(name);
       this._seeded = name;

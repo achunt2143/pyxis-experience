@@ -15,8 +15,8 @@ export type Named = {
   detail: Instance<"Contacts.Detail">;
   /** remochi.Dialog */
   deleteDialog: Instance<"remochi.Dialog">;
-  /** pyxis.Control */
-  deleteName: Instance<"pyxis.Control">;
+  /** pyxis.Sentence */
+  deleteText: Instance<"pyxis.Sentence">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

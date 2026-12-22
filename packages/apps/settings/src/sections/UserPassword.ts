@@ -1,6 +1,6 @@
-import { view, type Component } from '@duyojs/duyo';
-import { setPassword } from '@pyxis/app-sdk';
-import { onDestroy } from '@pyxis/app-sdk/duyo';
+import { type Component } from '@duyojs/duyo';
+import { setPassword, t } from '@pyxis/app-sdk';
+import { onDestroy, view } from '@pyxis/app-sdk/duyo';
 import { present } from '../parts/present';
 import '../parts/Field';
 import { errorMessage, refusalText, validatePasswordForm, waitText, type UserSummary } from '../usersModel';
@@ -64,7 +64,7 @@ export default view(spec, {
         current?.setText('');
         newField.setText('');
         confirmField.setText('');
-        this.say(hasPassword ? 'Password changed.' : 'Password set.', 'ok');
+        this.say(hasPassword ? t('Password changed.') : t('Password set.'), 'ok');
         this.doChanged();
       } else {
         current?.setText('');
@@ -80,7 +80,7 @@ export default view(spec, {
     } catch (err) {
       if (!this.destroyed) {
         current?.setText('');
-        this.say(`Couldn't change the password: ${errorMessage(err)}`, 'error');
+        this.say(t('Could not change the password: {reason}', { reason: errorMessage(err) }), 'error');
       }
     } finally {
       this._busy = false;
@@ -117,10 +117,10 @@ export default view(spec, {
     const { setState, setIcon, setText, hint, saveButton } = this.$;
     setState.setAttributes({ 'data-password-set': has });
     setIcon.setIcon(has ? 'ShieldCheck' : 'ShieldAlert');
-    setText.setContent(has ? 'A password is set.' : 'No password is set.');
-    hint.setContent('Anyone can unlock the screen.');
+    setText.setContent(has ? t('A password is set.') : t('No password is set.'));
+    hint.setContent(t('Anyone can unlock the screen.'));
     hint.setShowing(!has);
-    saveButton.setContent(has ? 'Change password' : 'Set password');
+    saveButton.setContent(has ? t('Change password') : t('Set password'));
 
     // The current password is asked for only while one is set.
     const current = this._current as Component | null;
@@ -128,7 +128,7 @@ export default view(spec, {
       this._current = this.$.currentHost.createComponent(
         {
           kind: 'Settings.Field',
-          label: 'Current password',
+          label: t('Current password'),
           attr: 'data-password-current',
           inputType: 'password',
           onEnter: 'save',

@@ -10,55 +10,81 @@
     "inputVolume": null,
     "inputMuted": false,
     "inputList": [],
-    "error": ""
+    "error": "",
+    "alertVolume": 100,
+    "startupSound": true,
+    "windowSounds": false,
+    "visualAlerts": false
   },
   "components": [
-    { "kind": "Settings.Groupbox", "title": "Volume", "glyph": "Volume2", "glyphColor": "#3b82f6", "components": [
+    { "kind": "Settings.Groupbox", "title": "Volume", "components": [
       { "name": "noAudio", "kind": "remochi.Subheader", "content": "No audio output", "showing": false },
-      { "name": "controls", "kind": "pyxis.Control", "classes": "st-mochi-card", "style": "gap:12px", "components": [
+      { "name": "controls", "kind": "pyxis.Control", "classes": "st-mochi-card st-volume", "components": [
         { "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:12px;width:100%;min-width:0", "components": [
-          { "name": "mute", "kind": "pyxis.Control", "tag": "button", "classes": "st-mute", "attributes": { "aria-label": "Mute" }, "ontap": "toggleMute", "components": [
+          { "name": "mute", "kind": "remochi.ToolButton", "classes": "st-mute", "attributes": { "aria-label": "Mute" }, "ontap": "toggleMute", "components": [
             { "name": "muteIcon", "kind": "pyxis.Icon", "icon": "Volume2", "size": 20 }
           ] },
           { "kind": "pyxis.Control", "style": "flex:1;min-width:0;padding:0 14px;box-sizing:border-box", "components": [
-            { "name": "slider", "kind": "remochi.Slider", "min": 0, "max": 100, "width": "100%", "style": "width:100%;min-width:0", "onChange": "volumeMoved" }
+            { "name": "slider", "kind": "remochi.Slider", "compact": true, "attributes": { "aria-label": "Master volume" }, "min": 0, "max": 100, "width": "100%", "style": "width:100%;min-width:0", "onChange": "volumeMoved" }
           ] },
           { "name": "level", "kind": "pyxis.Control", "tag": "span", "style": "min-width:48px;flex-shrink:0;text-align:right;font-size:0.82rem;font-weight:600" }
         ] },
         { "kind": "pyxis.Control", "style": "display:flex;justify-content:flex-end", "components": [
-          { "kind": "remochi.Button", "ontap": "playTone", "components": [
-            { "kind": "pyxis.Icon", "icon": "Play", "size": 13, "style": "margin-right:6px;vertical-align:middle" },
-            { "kind": "pyxis.Control", "tag": "span", "content": "Play test tone" }
-          ] }
+          { "name": "tone", "kind": "remochi.Button", "ontap": "playTone", "content": "Play test tone" }
         ] }
       ] }
     ] },
-    { "kind": "Settings.Groupbox", "title": "Output", "glyph": "Sparkles", "glyphColor": "#3b82f6", "components": [
+    { "kind": "Settings.Groupbox", "title": "Output", "components": [
       { "name": "outputs", "kind": "pyxis.Repeater", "itemKind": "Settings.OutputRow", "keyField": "id", "itemProps": { "ontap": "pickOutput" }, "style": "display:flex;flex-direction:column;gap:6px;width:100%;min-width:0" }
     ] },
-    { "kind": "Settings.Groupbox", "title": "Input", "glyph": "Mic", "glyphColor": "#10b981", "attributes": { "data-sound-input": true }, "components": [
+    { "kind": "Settings.Groupbox", "title": "Input", "attributes": { "data-sound-input": true }, "components": [
       { "name": "noInputAudio", "kind": "remochi.Subheader", "content": "No microphone", "showing": false },
       { "name": "inputControls", "kind": "pyxis.Control", "classes": "st-mochi-card", "style": "flex-direction:row;align-items:center;gap:12px;width:100%;min-width:0", "components": [
-        { "name": "inputMute", "kind": "pyxis.Control", "tag": "button", "classes": "st-mute", "attributes": { "data-input-mute": true, "aria-label": "Mute microphone" }, "ontap": "toggleInputMute", "components": [
+        { "name": "inputMute", "kind": "remochi.ToolButton", "classes": "st-mute", "attributes": { "data-input-mute": true, "aria-label": "Mute microphone" }, "ontap": "toggleInputMute", "components": [
           { "name": "inputMuteIcon", "kind": "pyxis.Icon", "icon": "Mic", "size": 20 }
         ] },
         { "kind": "pyxis.Control", "style": "flex:1;min-width:0;padding:0 14px;box-sizing:border-box", "components": [
-          { "name": "inputSlider", "kind": "remochi.Slider", "min": 0, "max": 100, "width": "100%", "style": "width:100%;min-width:0", "onChange": "inputVolumeMoved" }
+          { "name": "inputSlider", "kind": "remochi.Slider", "compact": true, "attributes": { "aria-label": "Microphone input volume" }, "min": 0, "max": 100, "width": "100%", "style": "width:100%;min-width:0", "onChange": "inputVolumeMoved" }
         ] },
         { "name": "inputLevel", "kind": "pyxis.Control", "tag": "span", "attributes": { "data-input-level": true }, "style": "min-width:48px;flex-shrink:0;text-align:right;font-size:0.82rem;font-weight:600" }
       ] },
       { "name": "inputs", "kind": "pyxis.Repeater", "itemKind": "Settings.OutputRow", "keyField": "id", "itemProps": { "ontap": "pickInput" }, "attributes": { "data-input-devices": true }, "style": "display:flex;flex-direction:column;gap:6px;width:100%;min-width:0" }
     ] },
-    { "kind": "Settings.Groupbox", "title": "System sounds", "glyph": "Bell", "glyphColor": "#8b5cf6", "attributes": { "data-system-sounds": true }, "components": [
+    { "kind": "Settings.Groupbox", "title": "Alerts", "attributes": { "data-system-sounds": true }, "components": [
+      { "kind": "pyxis.Control", "classes": "st-sound-setting", "components": [
+        { "kind": "pyxis.Control", "classes": "st-sound-label", "components": [
+          { "kind": "pyxis.Control", "content": "Alert volume" },
+          { "name": "alertLevel", "kind": "pyxis.Control", "tag": "span", "classes": "st-secondary" }
+        ] },
+        { "name": "alertSlider", "kind": "remochi.Slider", "compact": true, "attributes": { "aria-label": "Alert volume" }, "min": 0, "max": 100, "width": "100%", "style": "width:100%;min-width:0", "onChange": "alertVolumeMoved" }
+      ] },
+      { "kind": "pyxis.Control", "classes": "st-sound-setting", "attributes": { "data-startup-sound": true }, "components": [
+        { "kind": "pyxis.Control", "content": "Startup sound" }, { "name": "startupToggle", "kind": "remochi.Toggle", "attributes": { "aria-label": "Startup sound" }, "onChange": "toggleStartup" }
+      ] },
+      { "kind": "pyxis.Control", "classes": "st-sound-setting", "attributes": { "data-window-sounds": true }, "components": [
+        { "kind": "pyxis.Control", "components": [
+          { "kind": "pyxis.Control", "content": "Window sounds" },
+          { "kind": "pyxis.Control", "classes": "st-secondary", "content": "Minimize, restore, maximize and close" }
+        ] }, { "name": "windowToggle", "kind": "remochi.Toggle", "attributes": { "aria-label": "Window sounds" }, "onChange": "toggleWindows" }
+      ] },
+      { "kind": "pyxis.Control", "classes": "st-sound-setting", "attributes": { "data-visual-alerts": true }, "components": [
+        { "kind": "pyxis.Control", "components": [
+          { "kind": "pyxis.Control", "content": "Visual alerts" },
+          { "kind": "pyxis.Control", "classes": "st-secondary", "content": "Mark notifications in colour, and flash the screen for critical ones" }
+        ] }, { "name": "visualToggle", "kind": "remochi.Toggle", "attributes": { "aria-label": "Visual alerts" }, "onChange": "toggleVisual" }
+      ] },
       { "kind": "pyxis.Control", "style": "display:flex;flex-wrap:wrap;gap:8px", "components": [
         { "kind": "pyxis.Control", "tag": "span", "attributes": { "data-sound-preview": "notification" }, "components": [
-          { "kind": "remochi.Button", "content": "Notification", "soundName": "notification", "ontap": "previewSound" }
+          { "name": "previewNotification", "kind": "remochi.Button", "content": "Notification", "soundName": "notification", "ontap": "previewSound" }
         ] },
         { "kind": "pyxis.Control", "tag": "span", "attributes": { "data-sound-preview": "boot" }, "components": [
-          { "kind": "remochi.Button", "content": "Startup", "soundName": "boot", "ontap": "previewSound" }
+          { "name": "previewBoot", "kind": "remochi.Button", "content": "Startup", "soundName": "boot", "ontap": "previewSound" }
         ] },
         { "kind": "pyxis.Control", "tag": "span", "attributes": { "data-sound-preview": "error" }, "components": [
-          { "kind": "remochi.Button", "content": "Error", "soundName": "error", "ontap": "previewSound" }
+          { "name": "previewError", "kind": "remochi.Button", "content": "Error", "soundName": "error", "ontap": "previewSound" }
+        ] },
+        { "kind": "pyxis.Control", "tag": "span", "attributes": { "data-sound-preview": "success" }, "components": [
+          { "name": "previewSuccess", "kind": "remochi.Button", "content": "Success", "soundName": "success", "ontap": "previewSound" }
         ] },
         { "kind": "pyxis.Control", "tag": "span", "attributes": { "data-sound-preview": "shutdown" }, "components": [
           { "kind": "remochi.Button", "content": "Shutdown", "soundName": "shutdown", "ontap": "previewSound" }

@@ -1,5 +1,5 @@
-import { view } from '@duyojs/duyo';
-import { getNetworkStatus, type NetworkStatus } from '@pyxis/app-sdk';
+import { view } from '@pyxis/app-sdk/duyo';
+import { getNetworkStatus, type NetworkStatus, t } from '@pyxis/app-sdk';
 import { present } from '../parts/present';
 import spec from './Network.view.json';
 import type { CodeBehind } from './Network.view.gen';
@@ -22,7 +22,7 @@ export default view(spec, {
         this.setLoadState('ready');
       } else {
         this.setStatus(null);
-        this.setError('The network service didn’t answer.');
+        this.setError(t('The network service didn’t answer.'));
         this.setLoadState('error');
       }
     } catch (err) {
@@ -59,7 +59,7 @@ export default view(spec, {
       };color:${ok ? 'var(--mochi-success)' : 'var(--mochi-error)'}`
     );
     netIcon.setIcon(ok ? 'Wifi' : 'WifiOff');
-    headline.setContent(ok ? (network.ssid ? `Connected to ${network.ssid}` : 'Connected') : 'Disconnected');
+    headline.setContent(ok ? (network.ssid ? t('Connected to {ssid}', { ssid: network.ssid }) : t('Connected')) : t('Disconnected'));
     const type = ok ? network.type || '' : '';
     detail.setContent(type);
     detail.setShowing(type !== '');

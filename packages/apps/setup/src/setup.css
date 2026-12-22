@@ -22,24 +22,16 @@
   min-width: 0;
 }
 
-/* A pick-one row: a Remochi Item inside a radio button, as Settings' choices are. */
 .su-choice {
+  min-height: 54px;
+  box-sizing: border-box;
+}
+.su-choice .su-detail {
   display: block;
-  width: 100%;
-  padding: 0;
-  margin: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
-  font: inherit;
-  color: inherit;
+  font-size: .85rem;
+  line-height: 1.35;
+  color: var(--mochi-text-muted);
 }
-.su-choice:disabled {
-  cursor: not-allowed;
-}
-.su-choice .mochi-item-title,
-.su-choice .mochi-item-subtitle,
 .su-wrap {
   white-space: normal;
   overflow-wrap: anywhere;
@@ -109,3 +101,64 @@
 .su-stage-body > [data-duyo-kind="remochi.ProgressBar"] {
   width: 100%;
 }
+
+/* A single sheet, with a stable action edge. */
+.su-wizard .mochi-wizard,
+.su-wizard.mochi-wizard {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.su-wizard .mochi-wizard-header,
+.su-wizard .mochi-wizard-actions { background: none; padding: 10px 4px; }
+.su-wizard .mochi-wizard-step-indicator {
+  box-sizing: border-box;
+  height: 32px;
+  width: 32px;
+  border-width: 1px;
+  box-shadow: none !important;
+}
+.su-wizard .mochi-wizard-step-connector { top: 16px; height: 1px; }
+.su-wizard .mochi-wizard-step-label { margin-top: 4px; }
+.su-wizard .mochi-wizard-content { padding: 16px 4px; }
+.su-review {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.su-eyebrow {
+  color: var(--mochi-panel-text-muted);
+  text-transform: uppercase;
+  font: 0.8rem 'Mochi Bold', sans-serif;
+  letter-spacing: .09em;
+  margin-bottom: 6px;
+}
+.su-destination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 16px;
+}
+.su-destination .su-eyebrow { flex-basis: 100%; }
+.su-disk-name { font-size: 1.45rem; line-height: 1.2; }
+.su-disk-detail { font-size: 1rem; }
+.su-warning { color: var(--mochi-error); font-size: .95rem; margin-bottom: 6px; }
+.su-review .mochi-list,
+.su-review .mochi-list-container { background: transparent; border: 0; padding: 0; }
+.su-review .su-fact .mochi-item {
+  border: none;
+  border-bottom: 1px solid var(--mochi-border);
+  border-radius: 0;
+  padding: 6px 0;
+  background: transparent;
+  min-height: 0;
+}
+.su-review .su-fact .mochi-item-title { font-size: .94rem; }
+.su-review .su-fact .mochi-item-right { color: var(--mochi-text); font-size: .94rem; }
+
+.su-brand { --px-brand-width: 300px; }
+
+.su-encrypt .mochi-item-subtitle { white-space: normal; overflow-wrap: anywhere; }

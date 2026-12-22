@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- Vite development entry only. The production build starts at index.html. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pyxis · Panel motion</title>
+    <style>
+      * { box-sizing: border-box }
+      body { margin: 0; background: #e7ebee; color: #28343e; font: 15px "Mochi Regular", sans-serif }
+      main { display: flex; flex-direction: column; height: 100dvh; min-height: 640px; padding: 24px clamp(16px, 3vw, 48px); gap: 18px; max-width: 1440px; margin: auto }
+      header, form, label, #actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px }
+      header, form { justify-content: space-between }
+      h1 { font: 32px "Mochi Light", sans-serif; text-transform: uppercase; margin: 0 }
+      p { margin: 4px 0 0; color: #475966; line-height: 1.45 }
+      form { padding: 12px 18px; background: #fff; border-radius: 16px 4px 16px 16px }
+      input { margin: 0; accent-color: #32759c }
+      label { gap: 8px; font-weight: 600 }
+      output { color: #22658e; font-variant-numeric: tabular-nums; min-width: 7ch }
+      #root { width: 100%; flex: 1; min-height: 410px; align-self: center; overflow: clip; border-radius: 16px 4px 16px 16px; box-shadow: 0 1px 5px #1d374727; background: var(--mochi-bg, #f5f5f5) }
+      #root > .mochi-theme-wrapper, #root > .mochi-theme-wrapper > div { width: 100% !important; height: 100% !important; min-height: 0 !important }
+      #root.compact { max-width: 480px }
+      @media(max-width: 820px) { main { height: auto } #root { flex: none; height: 72vh } }
+      @media(prefers-color-scheme: dark) {
+        body { background: #1b242c; color: #f5f7fa }
+        form { background: #28343e }
+        p, output { color: #afd5ec }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Panel motion</h1>
+          <p>Open README.md and close it again. Try dragging the handle halfway back.</p>
+        </div>
+        <div id="actions"></div>
+      </header>
+      <form id="timing" autocomplete="off">
+        <label>Open <input type="range" name="enter" min="180" max="600" step="10" value="360" /><output id="openTime"></output></label>
+        <label>Return <input type="range" name="leave" min="150" max="600" step="10" value="300" /><output id="closeTime"></output></label>
+        <label><input type="checkbox" name="original" />Earlier curve</label>
+        <label><input type="checkbox" name="compact" />Narrow window</label>
+      </form>
+      <div id="root"></div>
+      <p id="status" role="status">Changes apply to this preview only. Your system motion preference still applies.</p>
+    </main>
+    <script type="module">
+      import { createElement } from 'react';
+      import { createRoot } from 'react-dom/client';
+      import { Button } from 'remochi';
+      import './src/main.tsx';
+
+      const app = document.querySelector('#root');
+      const form = document.querySelector('#timing');
+      const status = document.querySelector('#status');
+      const fields = form.elements;
+      function apply() {
+        for (const [key, token, output] of [['enter', 'stack', 'openTime'], ['leave', 'return', 'closeTime']]) {
+          const value = fields[key].value;
+          app.style.setProperty('--mochi-duration-' + token, value + 'ms');
+          document.getElementById(output).value = value + ' ms';
+        }
+        app.style.setProperty('--mochi-ease-stack', fields.original.checked ? 'cubic-bezier(0.16, 1, 0.3, 1)' : '');
+        app.classList.toggle('compact', fields.compact.checked);
+      }
+      form.addEventListener('input', apply);
+      apply();
+      const action = (label, onClick) => createElement(Button, { key: label, onClick }, label);
+      createRoot(document.querySelector('#actions')).render([
+        action('Open details', () => {
+          const row = Array.from(app.querySelectorAll('.files-entry')).find(item =>
+            item.querySelector('.files-entry-name')?.textContent === 'README.md');
+          if (row) row.click();
+          else status.textContent = 'Go back to Home or select a file in the current folder.';
+        }),
+        action('Close details', () => app.querySelector('[aria-label="Close Inspector"]')?.click()),
+        action('Reset timing', () => { form.reset(); apply(); }),
+      ]);
+    </script>
+  </body>
+</html>

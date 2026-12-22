@@ -170,6 +170,8 @@ describe('Settings: Users & Lock, you', () => {
     const host = await openUsers();
     const avatar = $(host, '[data-user-avatar]')!;
     expect(avatar.textContent).toBe('A');
+    expect(avatar.classList.contains('mochi-avatar')).toBe(true);
+    expect(avatar.style.width).toBe('72px');
     expect(avatar.style.borderRadius).toBe('16px 4px 16px 16px');
     expect(avatar.style.background).toContain('rgb(239, 68, 68)');
     expect((($(host, '[data-profile-name]')) as HTMLInputElement).value).toBe('ada');
@@ -226,7 +228,7 @@ describe('Settings: Users & Lock, you', () => {
     acc.refuse.set('accounts.setProfile', 'Pyxis capability denied: settings:write');
     const host = await openUsers();
     await click($(host, '[data-profile-accent="#ef4444"]')!);
-    expect(text(host, '[data-profile-error]')).toBe("Couldn't save: Pyxis capability denied: settings:write");
+    expect(text(host, '[data-profile-error]')).toBe("Could not save: Pyxis capability denied: settings:write");
     expect($(host, '[data-profile-status]')).toBeNull();
     expect(checked($(host, '[data-profile-accent="#7c6cf0"]'))).toBe(true);
   });
@@ -328,7 +330,7 @@ describe('Settings: Users & Lock, the password', () => {
     const host = await openUsers();
     await fill(host, 'pyxis', 'fresh', 'fresh');
     await press(host, '[data-password-save]');
-    expect(status(host)).toBe("Couldn't change the password: Pyxis capability denied: settings:write");
+    expect(status(host)).toBe("Could not change the password: Pyxis capability denied: settings:write");
     expect($(host, '[data-password-status]')!.dataset.passwordStatus).toBe('error');
   });
 
@@ -407,7 +409,7 @@ describe('Settings: Users & Lock, the lock', () => {
 
     echo.refuseSet.add('pyxis.lock.onSleep');
     await key('ArrowRight');
-    expect(text(host, '[data-lock-error]')).toContain("Couldn't save pyxis.lock.onSleep:");
+    expect(text(host, '[data-lock-error]')).toBe('Could not save this setting. Try again.');
     expect(checked($(host, '[data-lock-on-sleep] [role="switch"]'))).toBe(false);
   });
 
@@ -426,7 +428,7 @@ describe('Settings: Users & Lock, the lock', () => {
     echo.refuseSet.add('pyxis.lock.notifications');
     const host = await openUsers();
     await click($(host, '[data-lock-notifications-option="full"]')!);
-    expect(text(host, '[data-lock-error]')).toContain("Couldn't save pyxis.lock.notifications:");
+    expect(text(host, '[data-lock-error]')).toBe('Could not save this setting. Try again.');
     expect(checked($(host, '[data-lock-notifications-option="count"]'))).toBe(true);
     echo.refuseSet.delete('pyxis.lock.notifications');
     await click($(host, '[data-lock-notifications-option="full"]')!);
@@ -445,7 +447,7 @@ describe('Settings: Users & Lock, the lock', () => {
     acc.lockFails = true;
     const host = await openUsers();
     await press(host, '[data-lock-now]');
-    expect(text(host, '[data-lock-error]')).toContain("Couldn't lock the screen");
+    expect(text(host, '[data-lock-error]')).toContain("Could not lock the screen");
     expect($(host, '[data-lock-status]')).toBeNull();
   });
 });

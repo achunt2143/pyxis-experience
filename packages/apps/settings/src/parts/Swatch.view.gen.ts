@@ -3,12 +3,14 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
+  /** remochi.Radio */
+  option: Instance<"remochi.Radio">;
   /** pyxis.Control */
-  dot: Instance<"pyxis.Control">;
+  sample: Instance<"pyxis.Control">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = never;
+export type Handlers = 'choose';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

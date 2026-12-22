@@ -1,4 +1,4 @@
-import { view } from '@duyojs/duyo';
+import { view } from '@pyxis/app-sdk/duyo';
 import { createElement } from 'react';
 import { SettingGlyph } from '../glyph';
 import spec from './Fact.view.json';

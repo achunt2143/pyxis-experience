@@ -7,30 +7,25 @@
   "components": [
     { "kind": "pyxis.Control", "style": "flex:1;min-height:0;position:relative", "components": [
       { "name": "stack", "kind": "remochi.RepanelStack", "keepPast": false, "activeIndex": 1, "peek": 260, "components": [
-        { "kind": "remochi.Repanel", "components": [
+        { "kind": "remochi.Repanel", "classes": "px-rail", "components": [
           { "kind": "pyxis.Control", "style": "position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;min-width:0", "components": [
             { "kind": "remochi.Header", "content": "Settings" },
-            { "kind": "pyxis.Control", "style": "padding:0 32px", "components": [
-              { "kind": "remochi.Divider" }
-            ] },
-            { "kind": "pyxis.Control", "attributes": { "data-settings-rail": true }, "style": "flex:1;overflow-y:auto;overflow-x:hidden;min-height:0;min-width:0;padding:4px 8px", "components": [
+            { "kind": "pyxis.Control", "attributes": { "data-settings-rail": true }, "style": "flex:1;overflow-y:auto;overflow-x:hidden;min-height:0;min-width:0;padding:8px 0", "components": [
               { "kind": "remochi.List", "components": [
-                { "name": "rail", "kind": "pyxis.Repeater", "itemKind": "Settings.RailRow", "keyField": "id", "itemProps": { "ontap": "pickSection", "onkeydown": "railKey" } }
+                { "name": "rail", "kind": "pyxis.Repeater", "itemKind": "Settings.RailRow", "keyField": "id", "itemProps": { "ontap": "pickSection" } }
               ] }
             ] },
-            { "name": "footer", "kind": "pyxis.Control", "style": "padding:12px 16px;border-top:1px solid var(--mochi-border);font-size:0.72rem;color:var(--mochi-text-muted);background:var(--mochi-hover)" }
+            { "name": "footer", "kind": "pyxis.Control", "style": "padding:12px 52px 14px var(--px-gutter);font-size:0.82rem;font-style:italic;color:var(--mochi-panel-text-muted)" }
           ] }
         ] },
-        { "kind": "remochi.Repanel", "components": [
-          { "name": "stage", "kind": "pyxis.Control", "style": "position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;min-width:0", "components": [
-            { "name": "stageHeader", "kind": "remochi.Header", "components": [
-              { "name": "backButton", "kind": "remochi.Button", "content": "← Sections", "classes": "st-back-btn", "attributes": { "data-settings-back": true }, "ontap": "backToRail" }
+        { "kind": "remochi.Repanel", "classes": "px-sheet", "components": [
+          { "name": "stage", "kind": "pyxis.Control", "classes": "st-stage", "style": "position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;min-width:0", "components": [
+            { "name": "stageHeader", "kind": "remochi.Header", "customClasses": "px-wrap-title", "components": [
+              { "name": "backButton", "kind": "remochi.Button", "content": "Sections", "classes": "st-back-btn", "attributes": { "data-settings-back": true, "aria-label": "Back to sections" }, "ontap": "backToRail" }
             ] },
-            { "kind": "pyxis.Control", "style": "padding:0 32px", "components": [
-              { "kind": "remochi.Divider" }
-            ] },
+            { "kind": "remochi.NubbinDivider", "orientation": "horizontal", "nubbin": "up", "nubbinOffset": "calc(var(--st-edge) + 36px)" },
             { "name": "stageTitle", "kind": "pyxis.Control", "tag": "h1", "classes": "st-sr-only" },
-            { "kind": "pyxis.Control", "style": "flex:1;overflow-y:auto;overflow-x:hidden;min-height:0;min-width:0;padding:16px 32px 28px;display:flex;flex-direction:column;gap:20px", "components": [
+            { "kind": "pyxis.Control", "classes": "st-page", "name": "page", "components": [
               { "name": "host", "kind": "pyxis.Control", "style": "min-width:0;width:100%;max-width:100%;box-sizing:border-box" }
             ] }
           ] }

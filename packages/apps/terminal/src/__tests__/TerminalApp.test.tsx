@@ -2,7 +2,7 @@
 import { act, fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { echoClient } from '@pyxis/app-sdk';
-import { DEFAULT_PROFILE, type TerminalDoc, type TerminalProfile } from '../model';
+import { DEFAULT_PROFILE, device, type TerminalDoc, type TerminalProfile } from '../model';
 import {
   $,
   $$,
@@ -1392,6 +1392,24 @@ describe('Terminal: PTY lifecycle', () => {
     expect(live()[0]!.text).toContain('Pyxis Terminal');
     expect(screenSubheader(m.host)).toBe('~ · Mock shell · 80 × 24');
     expect($(m.host, '.term-screen')!.getAttribute('data-terminal-mode')).toBe('mock');
+  });
+
+  it('on a device says the shell did not start, and Enter tries again', async () => {
+    const protocol = vi.spyOn(device, 'isPyxis').mockReturnValue(true);
+    let fail = true;
+    vi.mocked(echoClient.callMethod).mockImplementation(async (_service, iface, method, args = {}) => {
+      if (iface !== TERMINAL) return undefined;
+      calls.push({ method, args });
+      if (method === 'Open') return fail ? undefined : { terminalId: 'pty-second' };
+      return undefined;
+    });
+    m = await mountTerminal();
+    expect(live()[0]!.text).toContain("The shell didn't start. Press Enter to try again.");
+    expect(live()[0]!.text).not.toContain('Pyxis Terminal');
+    fail = false;
+    await act(async () => { live()[0]!.onDataCb?.('\r'); });
+    expect($(m.host, '.term-screen')!.getAttribute('data-terminal-mode')).toBe('pty');
+    protocol.mockRestore();
   });
 
   it('marks the screen as a PTY when the native shell is connected, with scrollback of 5000', async () => {

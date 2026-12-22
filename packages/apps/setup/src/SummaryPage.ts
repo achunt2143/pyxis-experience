@@ -1,4 +1,6 @@
-import { view, type Component } from '@duyojs/duyo';
+import { t } from '@pyxis/app-sdk';
+import { view } from '@pyxis/app-sdk/duyo';
+import { type Component } from '@duyojs/duyo';
 import spec from './SummaryPage.view.json';
 import type { CodeBehind } from './SummaryPage.view.gen';
 import './Fact';
@@ -44,11 +46,11 @@ export default view(spec, {
     const info = this.info as Partial<SummaryInfo>;
     const live = info.mode !== 'first-boot';
     const $ = this.$;
-    $.disk.setShowing(live);
+    $.destination.setShowing(live);
     $.enc.setShowing(live);
-    $.disk.setText(info.diskName ?? '');
-    $.disk.setSub(info.diskDetail ?? '');
-    $.enc.setText(info.encrypted ? 'On (passphrase at every start)' : 'Off');
+    $.diskName.setContent(info.diskName ?? '');
+    $.diskDetail.setContent(info.diskDetail ?? '');
+    $.enc.setText(info.encrypted ? t('On (passphrase at every start)') : t('Off'));
     $.who.setText(info.account ?? '');
     $.who.setSub(info.accountSub ?? '');
     $.language.setText(info.language ?? '');
@@ -57,13 +59,13 @@ export default view(spec, {
     $.erase.setShowing(live);
     $.firstBootNote.setShowing(!live);
     $.eraseText.setContent(
-      `Everything on ${info.diskName ?? 'the disk'} (${info.diskDetail ?? ''}) will be erased.`
+      t('Everything on {disk} ({detail}) will be erased. This cannot be undone.', { disk: info.diskName ?? t('the disk'), detail: info.diskDetail ?? '' })
     );
-    $.confirm.setLabel(`Type “${info.model ?? ''}” to confirm`);
+    $.confirm.setLabel(t('Type “{model}” to confirm', { model: info.model ?? '' }));
     $.confirm.setText(info.confirm ?? '');
     $.confirm.setPrompt(info.model ?? '');
     $.confirm.setInvalid(Boolean(info.confirmMissed) && !info.canGo);
-    $.confirm.setHint(info.confirmMissed && !info.canGo ? 'Doesn’t match yet.' : '');
+    $.confirm.setHint(info.confirmMissed && !info.canGo ? t('Doesn’t match yet.') : '');
     const error = info.error ?? '';
     $.errorRow.setShowing(error !== '');
     $.errorRow.setAttributes(error !== '' ? { role: 'alert', 'data-setup-error': true } : {});

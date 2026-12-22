@@ -1,12 +1,14 @@
-import { view } from '@duyojs/duyo';
+
 import { loadAppData, saveAppData } from '@pyxis/app-sdk';
-import { onDestroy, registerIcons } from '@pyxis/app-sdk/duyo';
-import { AlertCircle, Check, CircleCheck, Copy, FileText, Pin, Plus, Search, Share2, Trash2, X } from 'lucide-react';
+import { nameWindow, onDestroy, registerIcons, view } from '@pyxis/app-sdk/duyo';
+import { AlertCircle, CircleCheck, Pin, Search, X } from 'lucide-react';
+import { DocumentGlyph as FileText } from '@pyxis/app-sdk/glyphs';
 import spec from './NotesApp.view.json';
 import {
   AUTOSAVE_MS,
   STORE,
   categoryCounts,
+  displayTitle,
   filterNotes,
   newNote,
   type Note,
@@ -18,7 +20,7 @@ import './NoteEditor';
 import './notes.css';
 
 // Every icon the Notes views name (specs, and NoteEditor's Copy/Check swap).
-registerIcons({ AlertCircle, Check, CircleCheck, Copy, FileText, Pin, Plus, Search, Share2, Trash2, X });
+registerIcons({ AlertCircle, CircleCheck, FileText, Pin, Search, X });
 
 function hasOpenModalOrPopup(): boolean {
   return Boolean(
@@ -43,6 +45,7 @@ export default view(spec, {
     this._saveTimer = null as ReturnType<typeof setTimeout> | null;
     this._saveSeq = 0;
     this._dirty = false;
+    this._draftIds = new Set<string>();
     this._countsKey = '';
 
     // Save what is pending when the page goes (a closing window) or the app is destroyed.
@@ -117,14 +120,28 @@ export default view(spec, {
 
   // Handlers for the panels' events.
   addNote() {
+    if (!this.loaded) return true;
+    // Replace only untouched, in-memory drafts. A user-cleared saved note stays.
+    const existing = (this.notes as Note[]).filter(n => !this._draftIds.has(n.id));
+    this._draftIds.clear();
     const note = newNote(this.category);
+    this._draftIds.add(note.id);
     const q = (this.search as string).trim().toLowerCase();
     if (q && !note.title.toLowerCase().includes(q) && !note.body.toLowerCase().includes(q)) {
       this.setSearch('');
     }
-    this.mutate((prev: Note[]) => [note, ...prev]);
+    // Keep a new draft local until the writer makes a meaningful edit.
+    this.setNotes([note, ...existing]);
+    this.sync();
     this.select(note.id);
     this.$.list.scrollToId(note.id);
+    // New notes are for writing: land the caret in the body as soon as the editor
+    // panel has been rendered, without making the title field a required first step.
+    setTimeout(() => {
+      if (this.destroyed || this.selectedId !== note.id) return;
+      const host = document.querySelector(`[data-duyo-id="${this.$.editor.id}"]`);
+      host?.querySelector<HTMLTextAreaElement>('textarea')?.focus({ preventScroll: true });
+    }, 0);
     return true;
   },
   selectNote(_sender, event) {
@@ -138,7 +155,7 @@ export default view(spec, {
   askDelete() {
     const note = this.selected() as Note | null;
     if (!note) return true;
-    this.$.deleteName.setContent(note.title || 'Untitled note');
+    this.$.deleteText.setNames({ name: displayTitle(note) });
     this.$.deleteDialog.setOpen(true);
     return true;
   },
@@ -157,6 +174,7 @@ export default view(spec, {
     const id = this.selectedId as string | null;
     if (id === null) return true;
     const patch = event['patch'] as Partial<Note>;
+    if (patch.title?.trim() || patch.body?.trim()) this._draftIds.delete(id);
     this.mutate((prev: Note[]) => prev.map((n) => (n.id === id ? { ...n, ...patch, updatedAt: Date.now() } : n)));
     this.sync();
     return true;
@@ -189,6 +207,10 @@ export default view(spec, {
 
   /** Selecting brings the editor panel forward. */
   select(id: string) {
+    const previous = this.selectedId;
+    if (id !== previous && this._draftIds.delete(previous)) {
+      this.setNotes((this.notes as Note[]).filter(n => n.id !== previous));
+    }
     this.setSelectedId(id);
     this.$.stack.setActiveIndex(1);
     this.sync();
@@ -197,7 +219,8 @@ export default view(spec, {
   async persist(seq: number) {
     let ok = false;
     try {
-      ok = await saveAppData(STORE, { notes: this.notes } satisfies NotesDoc);
+      const notes = (this.notes as Note[]).filter((note) => !(this._draftIds as Set<string>).has(note.id));
+      ok = await saveAppData(STORE, { notes } satisfies NotesDoc);
     } catch {
       ok = false;
     }
@@ -220,8 +243,15 @@ export default view(spec, {
     }, AUTOSAVE_MS);
   },
 
+  /** The footer's words. An untouched draft is not stored, so it must not read "Saved". */
+  pushSaveStatus() {
+    const draft = (this._draftIds as Set<string>).has(this.selectedId);
+    this.$.editor.setSaveStatus(draft ? 'draft' : this.saveStatus);
+  },
+
   /** Pushes what the panels show. Setting a value a panel already has changes nothing. */
   sync() {
+    this.pushSaveStatus();
     const { list, editor } = this.$;
     const notes = this.notes as Note[];
     const items = filterNotes(notes, this.search, this.category);
@@ -241,13 +271,15 @@ export default view(spec, {
     list.setItems(items);
 
     editor.setLoaded(this.loaded);
-    editor.setNote(this.selected());
+    const open = this.selected();
+    editor.setNote(open);
+    nameWindow(open && displayTitle(open));
   },
 
   saveStatusChanged() {
     const isError = this.saveStatus === 'error';
     this.$.saveErrorBanner.setAttributes(isError ? { role: 'alert' } : {});
     this.$.saveErrorBanner.setShowing(isError);
-    this.$.editor.setSaveStatus(this.saveStatus);
+    this.pushSaveStatus();
   },
 } satisfies CodeBehind);

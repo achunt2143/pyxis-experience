@@ -52,6 +52,31 @@ const inspectorOpen = (host: HTMLElement) => !!nameInput(host);
 const badgeFor = (host: HTMLElement, label: string) => listEntry(host, label).textContent;
 
 describe('Tasks: loading and views', () => {
+  it('keeps a prepared inspector empty and inert until a task is selected', async () => {
+    let prepare: IdleRequestCallback | undefined;
+    vi.stubGlobal('requestIdleCallback', (cb: IdleRequestCallback) => {
+      prepare = cb;
+      return 1;
+    });
+    vi.stubGlobal('cancelIdleCallback', vi.fn());
+    try {
+      m = await mountTasks([seedTask(0)]);
+      await act(async () => { prepare!({ didTimeout: false, timeRemaining: () => 40 }); });
+      const field = nameInput(m.host);
+      expect(field.value).toBe('');
+      expect(field.closest('[aria-hidden="true"]')).toBeTruthy();
+      open(m.host, 'Task number 0');
+      expect(nameInput(m.host)).toBe(field);
+      expect(field.value).toBe('Task number 0');
+      click($(m.host, 'button[aria-label="Close Inspector"]')!);
+      expect(nameInput(m.host)).toBeNull();
+    } finally {
+      m?.unmount();
+      m = undefined;
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('lists stored tasks newest first, done ones last, with nothing selected', async () => {
     m = await mountTasks([
       seedTask(0),
@@ -173,13 +198,15 @@ describe('Tasks: quick add', () => {
     m = await mountTasks([]);
     click(chip(m.host, 'Tomorrow'));
     click(chip(m.host, 'High'));
+    expect(chip(m.host, 'High').getAttribute('aria-pressed')).toBe('true');
+    expect(chip(m.host, 'Low').getAttribute('aria-pressed')).toBe('false');
     type(draftInput(m.host), 'Plan');
     act(() => {
       fireEvent.submit($(m!.host, 'form')!);
     });
     await advance(600);
     expect(storage.saves[0]!.tasks[0]).toMatchObject({ dueDate: getTomorrowString(), priority: 'high' });
-    // draft chips reset
+    expect(chip(m.host, 'High').getAttribute('aria-pressed')).toBe('false');
     click(chip(m.host, 'Today'));
     click(chip(m.host, 'Today'));
     type(draftInput(m.host), 'Other');
@@ -229,7 +256,8 @@ describe('Tasks: stream and inspector', () => {
     expect(nameInput(m.host).value).toBe('Task number 0');
     type(nameInput(m.host), 'Renamed');
     type(notesArea(m.host), 'details');
-    click($$($(m.host, '[data-duyo-id="' + m.app.root.$['inspector']!.$['priorities']!.id + '"]')!, '[data-duyo-kind="Tasks.Pill"]').find((p) => p.textContent === 'Medium')!);
+    const priority = m.app.root.$['inspector']!.$['priorities']!;
+    act(() => priority.doChange({ value: 'medium' }));
     const category = m.app.root.$['inspector']!.$['category']!;
     act(() => category.doChange({ value: 'Work' }));
     expect(rowTexts(m.host)).toEqual(['Renamed']);

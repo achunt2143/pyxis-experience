@@ -25,10 +25,8 @@ export type Named = {
   renameDo: Instance<"remochi.Button">;
   /** remochi.Dialog */
   remove: Instance<"remochi.Dialog">;
-  /** pyxis.Control */
-  removeName: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  removeTail: Instance<"pyxis.Control">;
+  /** pyxis.Sentence */
+  removeText: Instance<"pyxis.Sentence">;
   /** remochi.Dialog */
   alert: Instance<"remochi.Dialog">;
   /** pyxis.Control */

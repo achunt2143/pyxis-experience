@@ -1,29 +1,26 @@
-import { view } from '@duyojs/duyo';
+import { view } from '@pyxis/app-sdk/duyo';
 import type { SwatchItem } from '../usersModel';
 import spec from './Swatch.view.json';
 import type { CodeBehind } from './Swatch.view.gen';
 
-/**
- * One accent colour of the profile's choice: a round swatch, ringed when it is the user's.
- * A Repeater row (`item` is a SwatchItem); the profile handles `ontap` (the sender's `item`
- * says which). `data-profile-accent` is the hex, for suites.
- */
+/** The colour sample belongs to the label. Remochi owns the selection mark. */
 export default view(spec, {
   create() {
     this.inherited();
     this.itemChanged();
   },
+  choose() {
+    this.doChoose();
+    return true;
+  },
   itemChanged() {
     const item = this.item as SwatchItem | null;
     if (!item) return;
-    this.$.dot.setStyle(`background:${item.hex}`);
-    this.addRemoveClass('checked', item.checked);
-    this.setAttributes({
-      role: 'radio',
-      'aria-checked': item.checked,
-      'aria-label': item.name,
-      title: item.name,
-      'data-profile-accent': item.hex,
-    });
+    const { option, sample } = this.$;
+    sample.setContent(item.name);
+    sample.setStyle(`border-inline-start:.65rem solid ${item.hex};padding-inline-start:6px`);
+    option.setValue(item.hex);
+    option.setChecked(item.checked);
+    option.setAttributes({ 'data-profile-accent': item.hex });
   },
 } satisfies CodeBehind);

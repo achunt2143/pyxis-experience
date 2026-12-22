@@ -1,6 +1,6 @@
-import { view, type Component, type ComponentEvent } from '@duyojs/duyo';
-import { loadAppData, playSystemSound, saveAppData } from '@pyxis/app-sdk';
-import { onDestroy } from '@pyxis/app-sdk/duyo';
+import { type Component, type ComponentEvent } from '@duyojs/duyo';
+import { loadAppData, playSystemSound, saveAppData, t } from '@pyxis/app-sdk';
+import { nameWindow, onDestroy, view } from '@pyxis/app-sdk/duyo';
 import spec from './TerminalApp.view.json';
 import {
   DEFAULT_PROFILE,
@@ -89,6 +89,10 @@ export default view(spec, {
     }, 1000);
 
     const narrow = typeof matchMedia === 'function' ? matchMedia('(max-width: 768px), (pointer: coarse)') : null;
+    // Keep at least a column for Profile when all three panes are open.
+    const fitColumns = () => this.$.stack.setPeek(Math.max(224, Math.min(320, Math.floor((window.innerWidth - 320) / 2))));
+    fitColumns();
+    window.addEventListener('resize', fitColumns);
     const onMedia = () => this.syncKeys();
     narrow?.addEventListener?.('change', onMedia);
     this._touchy = narrow;
@@ -135,6 +139,7 @@ export default view(spec, {
     document.addEventListener('keydown', onKeyDown);
     onDestroy(this, () => {
       clearInterval(tick);
+      window.removeEventListener('resize', fitColumns);
       narrow?.removeEventListener?.('change', onMedia);
       document.removeEventListener('keydown', onKeyDown);
       if (this._glowTimer) clearTimeout(this._glowTimer as ReturnType<typeof setTimeout>);
@@ -149,13 +154,6 @@ export default view(spec, {
     });
 
     this.sync();
-  },
-
-  /** remochi.Button takes no aria attributes: label the inner <button> once drawn. */
-  rendered() {
-    this.inherited();
-    const host = document.querySelector(`[data-duyo-id="${this.$.sessionButton.id}"]`);
-    host?.querySelector('button')?.setAttribute('aria-label', 'Session menu');
   },
 
   // Sessions.
@@ -286,8 +284,8 @@ export default view(spec, {
       this._closing = id;
       const name = sessionName(s);
       const job = s.job.command.split(/\s+/).slice(0, 2).join(' ');
-      this.$.closeDialog.setTitle(`Close ${name}?`);
-      this.$.closeText.setContent(`${job} is still running and will be stopped.`);
+      this.$.closeDialog.setTitle(t('Close {name}?', { name }));
+      this.$.closeText.setContent(t('{job} is still running and will be stopped.', { job }));
       this.$.closeDialog.setOpen(true);
       return;
     }
@@ -456,6 +454,7 @@ export default view(spec, {
     if (!s) return;
     const size = (this._hub as TerminalHub).size(s.id) ?? { cols: 80, rows: 24 };
     this.$.screenHeader.setContent(sessionName(s));
+    nameWindow(sessionName(s));
     this.$.screenSub.setContent(subheader(s, 'Shell', size.cols, size.rows));
   },
   /** One peek, or none: the first session whose job finished while you were elsewhere. */
@@ -486,7 +485,7 @@ export default view(spec, {
     const p = this.profile as TerminalProfile;
     const $ = this.$;
     $.sizeSlider.setValue(p.fontSize);
-    $.sizeValue.setContent(`${p.fontSize} px`);
+    $.sizeValue.setContent(t('{fontSize} px', { fontSize: p.fontSize }));
     $.cursorBlock.setChecked(p.cursor === 'block');
     $.cursorBar.setChecked(p.cursor === 'bar');
     $.cursorUnderline.setChecked(p.cursor === 'underline');

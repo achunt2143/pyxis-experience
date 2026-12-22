@@ -5,67 +5,62 @@
   "published": { "preview": null, "copiedPath": false, "copiedText": false, "privileged": false },
   "events": { "onClosePreview": "", "onRenameEntry": "", "onDeleteEntry": "", "onCopyError": "" },
   "components": [
-    { "name": "header", "kind": "remochi.Header", "components": [
+    { "name": "header", "kind": "remochi.Header", "customClasses": "px-wrap-title", "components": [
       { "name": "badge", "kind": "remochi.Badge" }
     ] },
     { "kind": "pyxis.Control", "style": "padding:0 32px", "components": [
       { "kind": "remochi.Divider" }
     ] },
-    { "kind": "pyxis.Control", "classes": "files-pane-body", "style": "padding:16px 24px", "components": [
+    { "kind": "pyxis.Control", "classes": "files-pane-body files-preview", "components": [
       { "name": "loading", "kind": "pyxis.Control", "style": "display:flex;justify-content:center;padding:32px", "components": [
-        { "kind": "remochi.Spinner", "active": true, "size": "normal" }
+        { "name": "busySpinner", "kind": "remochi.Spinner", "active": false, "size": "normal" }
       ] },
       { "name": "imageBox", "kind": "remochi.FloatingPanel", "look": "default", "showing": false, "classes": "files-inspector-card files-inspector-card--image", "style": "margin-bottom:14px;box-sizing:border-box;min-width:0;max-width:100%", "components": [
         { "name": "image", "kind": "pyxis.Control", "tag": "img", "style": "max-width:100%;max-height:220px;object-fit:contain;border-radius:8px" }
       ] },
       { "name": "textBox", "kind": "pyxis.Control", "showing": false, "style": "margin-bottom:14px", "components": [
         { "kind": "pyxis.Control", "style": "display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.75rem;color:var(--mochi-text-muted)", "components": [
-          { "kind": "pyxis.Control", "tag": "span", "content": "PREVIEW" },
-          { "kind": "pyxis.Control", "tag": "button", "classes": "files-link", "ontap": "copyText", "attributes": { "type": "button", "aria-label": "Copy Text Preview" }, "style": "font-size:0.72rem", "components": [
-            { "name": "textIcon", "kind": "pyxis.Icon", "icon": "Copy", "size": 12 },
-            { "name": "textLabel", "kind": "pyxis.Control", "tag": "span", "content": "Copy" }
-          ] }
+          { "kind": "pyxis.Control", "tag": "span", "content": "Preview", "classes": "files-label" },
+          { "kind": "remochi.Button", "classes": "files-copy", "ontap": "copyText", "attributes": {"aria-label": "Copy Text Preview"}, "components": [{"name": "textLabel", "kind": "pyxis.Control", "tag": "span", "content": "Copy text"}] }
         ] },
         { "name": "text", "kind": "pyxis.Control", "tag": "pre", "classes": "files-text" }
       ] },
       { "name": "audioBox", "kind": "remochi.FloatingPanel", "look": "default", "showing": false, "classes": "files-inspector-card files-inspector-card--center", "style": "margin-bottom:14px;box-sizing:border-box;min-width:0;max-width:100%", "components": [
-        { "kind": "pyxis.Icon", "icon": "Music", "size": 40, "color": "#a855f7", "style": "margin-bottom:8px" },
+        { "kind": "pyxis.Icon", "icon": "Music", "size": 40, "color": "color-mix(in srgb, #9277ba 54%, var(--mochi-text))", "style": "margin-bottom:8px" },
         { "kind": "pyxis.Control", "content": "Audio", "style": "font-size:0.82rem;font-weight:600;color:var(--mochi-text)" },
         { "name": "audioSize", "kind": "pyxis.Control", "style": "font-size:0.75rem;color:var(--mochi-text-muted)" }
       ] },
       { "name": "metaBox", "kind": "remochi.FloatingPanel", "look": "default", "showing": false, "classes": "files-inspector-card files-inspector-card--center", "style": "margin-bottom:14px;box-sizing:border-box;min-width:0;max-width:100%", "components": [
-        { "kind": "pyxis.Icon", "icon": "File", "size": 36, "style": "opacity:0.5;margin-bottom:6px;color:var(--mochi-text-muted)" },
+        { "name": "entryIcon", "kind": "pyxis.Icon", "icon": "File", "size": 36, "style": "opacity:0.5;margin-bottom:6px;color:var(--mochi-text-muted)" },
         { "name": "metaText", "kind": "pyxis.Control", "style": "font-size:0.82rem;font-weight:500;color:var(--mochi-text)" }
       ] },
       { "kind": "remochi.NubbinDivider", "orientation": "horizontal", "nubbin": "up" },
-      { "kind": "remochi.FloatingPanel", "look": "default", "classes": "files-inspector-card files-inspector-card--details", "style": "box-sizing:border-box;min-width:0;max-width:100%", "components": [
+      { "kind": "pyxis.Control", "classes": "files-facts", "components": [
         { "kind": "pyxis.Control", "style": "display:flex;flex-direction:column;gap:3px", "components": [
-          { "kind": "pyxis.Control", "tag": "span", "content": "PATH", "classes": "files-label" },
-          { "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:6px;background:var(--mochi-hover);padding:6px 8px;border-radius:8px;font-size:0.75rem;word-break:break-all;color:var(--mochi-text)", "components": [
-            { "name": "path", "kind": "pyxis.Control", "tag": "span", "style": "flex:1" },
-            { "name": "copyPathButton", "kind": "pyxis.Control", "tag": "button", "classes": "files-link", "ontap": "copyPath", "attributes": { "type": "button", "title": "Copy Path", "aria-label": "Copy Path" }, "components": [
-              { "name": "pathIcon", "kind": "pyxis.Icon", "icon": "Copy", "size": 14 }
-            ] }
+          { "kind": "pyxis.Control", "tag": "span", "content": "Path", "classes": "files-label" },
+          { "kind": "pyxis.Control", "classes": "files-path", "components": [
+            { "name": "path", "kind": "pyxis.Control", "tag": "span", "style": "flex:1;min-width:0" },
+            { "name": "copyPathButton", "kind": "remochi.Button", "classes": "files-copy", "ontap": "copyPath", "attributes": {"title": "Copy Path", "aria-label": "Copy Path"}, "content": "Copy path" }
           ] }
         ] },
-        { "kind": "pyxis.Control", "style": "display:grid;grid-template-columns:1fr 1fr;gap:8px", "components": [
+        { "kind": "pyxis.Control", "style": "display:grid;grid-template-columns:repeat(auto-fit,minmax(min(116px,100%),1fr));gap:8px", "components": [
           { "kind": "pyxis.Control", "components": [
-            { "kind": "pyxis.Control", "tag": "span", "content": "SIZE", "classes": "files-label" },
-            { "name": "size", "kind": "pyxis.Control", "style": "font-size:0.8rem;margin-top:2px;color:var(--mochi-text)" }
+            { "kind": "pyxis.Control", "tag": "span", "content": "Size", "classes": "files-label" },
+            { "name": "size", "kind": "pyxis.Control", "style": "font-size:0.94rem;margin-top:4px;color:var(--mochi-text)" }
           ] },
           { "kind": "pyxis.Control", "components": [
-            { "kind": "pyxis.Control", "tag": "span", "content": "PERMISSIONS", "classes": "files-label" },
-            { "name": "permissions", "kind": "pyxis.Control", "style": "font-size:0.8rem;margin-top:2px;font-family:monospace;color:var(--mochi-text)" }
+            { "kind": "pyxis.Control", "tag": "span", "content": "Permissions", "classes": "files-label" },
+            { "name": "permissions", "kind": "pyxis.Control", "style": "font-size:0.94rem;margin-top:4px;font-family:monospace;color:var(--mochi-text)" }
           ] }
         ] },
         { "kind": "pyxis.Control", "components": [
-          { "kind": "pyxis.Control", "tag": "span", "content": "MODIFIED", "classes": "files-label" },
-          { "name": "modified", "kind": "pyxis.Control", "style": "font-size:0.8rem;margin-top:2px;color:var(--mochi-text)" }
+          { "kind": "pyxis.Control", "tag": "span", "content": "Modified", "classes": "files-label" },
+          { "name": "modified", "kind": "pyxis.Control", "style": "font-size:0.94rem;margin-top:4px;color:var(--mochi-text)" }
         ] }
       ] }
     ] },
-    { "kind": "pyxis.Control", "classes": "files-pane-foot", "components": [
-      { "name": "closeButton", "kind": "remochi.Button", "content": "Close", "ontap": "close" },
+    { "kind": "pyxis.Control", "classes": "files-pane-foot px-ledge", "components": [
+      { "name": "closeButton", "kind": "remochi.Button", "attributes": { "aria-label": "Close Inspector" }, "content": "Close", "ontap": "close" },
       { "name": "editActions", "kind": "pyxis.Control", "classes": "files-foot-group", "components": [
         { "kind": "remochi.Button", "content": "Rename", "ontap": "rename" },
         { "kind": "remochi.Button", "variant": "warning", "content": "Delete", "ontap": "remove" }

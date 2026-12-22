@@ -1,7 +1,7 @@
-import { view, type Component, type ComponentEvent } from '@duyojs/duyo';
-import { loadAppData, saveAppData } from '@pyxis/app-sdk';
-import { onDestroy, registerIcons } from '@pyxis/app-sdk/duyo';
-import { AlertCircle, Calendar, Check, CircleCheck, Clock, Flag, Plus, Trash2, X } from 'lucide-react';
+import { type Component, type ComponentEvent } from '@duyojs/duyo';
+import { loadAppData, saveAppData, t, tn, } from '@pyxis/app-sdk';
+import { afterPanelExit, idlePanelPreparation, nameWindow, onDestroy, registerIcons, view } from '@pyxis/app-sdk/duyo';
+import { AlertCircle, Check, CircleCheck } from 'lucide-react';
 import spec from './TasksApp.view.json';
 import {
   ALL_LISTS,
@@ -27,7 +27,7 @@ import './TaskInspector';
 import './tasks.css';
 
 // Every icon the Tasks specs name (the React rows import theirs directly).
-registerIcons({ AlertCircle, Calendar, Check, CircleCheck, Clock, Flag, Plus, Trash2, X });
+registerIcons({ AlertCircle, Check, CircleCheck });
 
 /** A dialog or open menu has the keyboard: the app's shortcuts stand aside. */
 function hasOpenModalOrPopup(): boolean {
@@ -40,7 +40,8 @@ function hasOpenModalOrPopup(): boolean {
 
 const INSPECTOR_PANEL = {
   kind: 'remochi.Repanel',
-  look: 'shadow',
+  look: 'default',
+  classes: 'px-sheet',
   components: [
     {
       name: 'inspector',
@@ -55,8 +56,8 @@ const INSPECTOR_PANEL = {
 /**
  * Tasks: a three-panel task manager (lists, task stream, inspector). This kind owns the
  * data, the selection and the persistence; the panels are views of it. The inspector
- * panel exists only while a task is selected (made and destroyed here, as the React app
- * mounted it conditionally). A change goes: handler -> `mutate` -> `sync`.
+ * can prepare an empty panel at idle. Only selection fills it, and closing destroys it.
+ * A change goes: handler -> `mutate` -> `sync`.
  */
 export default view(spec, {
   create() {
@@ -67,6 +68,7 @@ export default view(spec, {
     this._dirty = false;
     this._countsKey = '';
     this._panel = null as Component | null;
+    this._prepareInspector = idlePanelPreparation(this, () => this.ensureInspector());
 
     // Save what is pending when the page goes (a closing window) or the app is destroyed.
     const flush = () => {
@@ -81,16 +83,26 @@ export default view(spec, {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!this.destroyed) this.handleKeyDown(e);
     };
+    // In the three-column layout both parent panels use the same reveal.
+    // Leave at least 280 px for the detail at the desktop breakpoint.
+    const fitColumns = () => {
+      const peek = Math.max(244, Math.min(320, Math.round(window.innerWidth * 0.268)));
+      this.$.stack.setPeek(peek);
+    };
+    fitColumns();
+    window.addEventListener('resize', fitColumns);
     window.addEventListener('beforeunload', flush);
     window.addEventListener('pagehide', flush);
     document.addEventListener('keydown', onKeyDown);
     onDestroy(this, () => {
+      window.removeEventListener('resize', fitColumns);
       window.removeEventListener('beforeunload', flush);
       window.removeEventListener('pagehide', flush);
       document.removeEventListener('keydown', onKeyDown);
       flush();
     });
 
+    this._prepareInspector();
     void loadAppData<TasksDoc>(STORE, { tasks: [] }).then((doc) => {
       if (this.destroyed) return;
       this.setTasks(doc.tasks);
@@ -214,6 +226,7 @@ export default view(spec, {
   },
   /** The stack moved (a drag, or our own change coming back): leaving the inspector deselects. */
   stackMoved(_sender, event) {
+    if (event['index'] === 2 && !this.selectedId) this.$.stack.setActiveIndex(1);
     if ((event['index'] as number) < 2 && this.selectedId) {
       this.setSelectedId(null);
       this.sync();
@@ -223,7 +236,7 @@ export default view(spec, {
 
   askDelete() {
     const task = this.selectedTask();
-    this.$.deleteName.setContent(task ? taskTitle(task) : 'this task');
+    this.$.deleteText.setNames({ name: task ? taskTitle(task) : t('Untitled task') });
     this.$.deleteDialog.setOpen(true);
     return true;
   },
@@ -237,7 +250,10 @@ export default view(spec, {
     return true;
   },
   askClear() {
-    this.$.clearCount.setContent(String(countTasks(this.tasks, getTodayString()).done));
+    this.$.clearText.setSentence(tn(countTasks(this.tasks, getTodayString()).done, {
+      one: '{count} completed task will be deleted for good.',
+      other: '{count} completed tasks will be deleted for good.',
+    }));
     this.$.clearDialog.setOpen(true);
     return true;
   },
@@ -294,7 +310,9 @@ export default view(spec, {
     }, AUTOSAVE_MS);
   },
 
-  /** Pushes what the panels show; the inspector panel is made or dropped to match the selection. */
+  ensureInspector() {
+    if (!this._panel) this._panel = this.$.stack.createComponent(INSPECTOR_PANEL, { owner: this });
+  },
   sync() {
     const { lists, stream } = this.$;
     const tasks = this.tasks as Task[];
@@ -304,7 +322,7 @@ export default view(spec, {
     const def = ALL_LISTS.find((l) => l.id === this.selectedList) ?? SMART_LISTS[0];
     const total = visible.length;
     const completed = visible.filter((t) => t.done).length;
-    const progress = total === 0 ? 0 : Math.round((completed / total) * 100);
+    const progress = counts.all === 0 ? 0 : Math.round((counts.done / counts.all) * 100);
 
     const countsKey = JSON.stringify(counts);
     lists.update({
@@ -313,6 +331,7 @@ export default view(spec, {
       progress,
     });
     this._countsKey = countsKey;
+    nameWindow(def.label);
     stream.update({
       items: visible,
       selectedId: this.selectedId,
@@ -326,16 +345,19 @@ export default view(spec, {
     });
 
     const task = this.selectedTask() as Task | null;
-    if (task && !this._panel) {
-      this._panel = this.$.stack.createComponent(INSPECTOR_PANEL, { owner: this });
-    } else if (!task && this._panel) {
-      this._panel.destroy();
-      this._panel = null;
-    }
+    if (task) this.ensureInspector();
     const inspector = (this.$ as Record<string, Component | undefined>)['inspector'];
     if (task && inspector) {
       inspector.set('saveStatus', this.saveStatus);
       inspector.set('task', task);
+    } else if (this._panel && inspector?.get('task')) {
+      const panel = this._panel as Component;
+      afterPanelExit(panel, () => {
+        if (this.selectedTask() || this._panel !== panel) return;
+        this._panel = null;
+        panel.destroy();
+        this._prepareInspector();
+      });
     }
   },
 

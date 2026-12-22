@@ -9,10 +9,12 @@ export type Named = {
   sun: Instance<"pyxis.Control">;
   /** pyxis.Control */
   desktop: Instance<"pyxis.Control">;
-  /** Settings.Choice */
-  follow: Instance<"Settings.Choice">;
-  /** Settings.Choice */
-  pin: Instance<"Settings.Choice">;
+  /** remochi.Radio */
+  follow: Instance<"remochi.Radio">;
+  /** remochi.Radio */
+  pin: Instance<"remochi.Radio">;
+  /** pyxis.Control */
+  pinHint: Instance<"pyxis.Control">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

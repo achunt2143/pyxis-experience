@@ -49,6 +49,43 @@ afterEach(() => {
 // n0 (Personal, newest), n1 Work, n2 Ideas, n3 General, n4 Personal, pinned n4.
 const five = () => [0, 1, 2, 3, 4].map((i) => seedNote(i, i === 4 ? { pinned: true } : {}));
 
+it('shows Earlier exactly at the first older unpinned result and removes it on filtering', async () => {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  m = await mountNotes([
+    seedNote(1, { updatedAt: yesterday.getTime(), title: 'Archive', pinned: false }),
+    seedNote(2, { updatedAt: Date.now(), title: 'Current', pinned: false }),
+    seedNote(3, { updatedAt: yesterday.getTime(), title: 'Favourite', pinned: true }),
+  ]);
+  const dividers = () => $$(m!.host, '.remochi-word-divider');
+  expect(dividers()).toHaveLength(1);
+  expect(dividers()[0]!.textContent).toBe('Earlier');
+  expect(dividers()[0]!.nextElementSibling?.textContent).toContain('Archive');
+  click(rows(m.host)[0]!);
+  expect(titleInput(m.host).value).toBe('Favourite');
+  click(dividers()[0]!);
+  expect(titleInput(m.host).value).toBe('Favourite');
+  type(searchInput(m.host), 'Archive');
+  expect(dividers()).toHaveLength(0);
+  type(searchInput(m.host), '');
+  expect(dividers()).toHaveLength(1);
+});
+
+it('retires the date break and updates times while the page stays open overnight', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  vi.setSystemTime(new Date(2026, 2, 8, 23, 59, 59));
+  m = await mountNotes([
+    seedNote(1, { updatedAt: Date.now() }),
+    seedNote(2, { updatedAt: new Date(2026, 2, 7).getTime() }),
+  ]);
+  const stamp = () => $(m!.host, '.notes-stamp')!.textContent;
+  const before = stamp();
+  expect($$(m.host, '.remochi-word-divider')).toHaveLength(1);
+  await advance(1000);
+  expect($$(m.host, '.remochi-word-divider')).toHaveLength(0);
+  expect(stamp()).not.toEqual(before);
+});
+
 describe('Notes: loading', () => {
   it('shows the stored notes, pinned first then newest, with the first one open', async () => {
     m = await mountNotes(five());
@@ -61,7 +98,7 @@ describe('Notes: loading', () => {
     ]);
     // The first stored note (not the first row) is selected, and the row says so.
     expect(titleInput(m.host).value).toBe('Note number 0');
-    expect(rows(m.host).filter((r) => r.classList.contains('selected')).map((r) => $(r, '.notes-title')!.textContent)).toEqual([
+    expect(rows(m.host).filter((r) => r.getAttribute('aria-pressed') === 'true').map((r) => $(r, '.notes-title')!.textContent)).toEqual([
       'Note number 0',
     ]);
     expect(bodyArea(m.host).value).toContain('# Heading 0');
@@ -72,13 +109,17 @@ describe('Notes: loading', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     m = await mountNotes(five());
     expect(warn.mock.calls.filter(([text]) => String(text).startsWith('pyxis.Icon'))).toEqual([]);
-    const svgs = $$(m.host, 'svg[data-duyo-kind="pyxis.Icon"]');
-    // AlertCircle (save banner), Plus, Search, X (clear search), 6 pill pins, 5 row pins, FileText x2, 4 action icons, the saved tick.
-    expect(svgs.length).toBe(22);
+    expect($(m.host, 'svg[data-duyo-kind="pyxis.Icon"]')).toBeTruthy();
+    expect($(m.host, '.mochi-button svg')).toBeNull();
   });
 
-  it('counts per pill, the list heading and its badge', async () => {
+  it('reveals category counts from the list filter', async () => {
     m = await mountNotes(five());
+    const filter = $(m.host, '.notes-filters button')!;
+    const pills = m.app.root.$['list']!.$['pills']!;
+    expect(pills.get('showing')).toBe(false);
+    click(filter);
+    expect(pills.get('showing')).toBe(true);
     const counts = Object.fromEntries(
       $$(m.host, '.notes-pill').map((p) => [p.children[p.children.length - 2]!.textContent, p.lastElementChild!.textContent])
     );
@@ -116,33 +157,61 @@ describe('Notes: creating', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
   });
 
-  it('adds an untitled General note on top, opens it, and saves after 500 ms', async () => {
+  it('opens a local blank General draft and does not persist it before writing', async () => {
     m = await mountNotes(five());
     click(titled(m.host, 'New note'));
     expect(rows(m.host).length).toBe(6);
-    expect(titleInput(m.host).value).toBe('Untitled note');
-    expect(rows(m.host).find((r) => r.classList.contains('selected'))!.textContent).toContain('Untitled note');
-    expect(m.host.textContent).toContain('Saving…');
+    expect(titleInput(m.host).value).toBe('');
+    expect(titleInput(m.host).placeholder).toBe('Add a title');
+    expect(rows(m.host).find((r) => r.getAttribute('aria-pressed') === 'true')!.textContent).toContain('New note');
     await advance(499);
     expect(storage.saves).toHaveLength(0);
     await advance(1);
+    expect(storage.saves).toHaveLength(0);
+  });
+
+  it('says "Saved" only once there is something stored', async () => {
+    vi.useFakeTimers();
+    const m = await mountNotes([]);
+    const saved = () =>
+      [...m.host.querySelectorAll<HTMLElement>('*')].some(
+        (e) => e.childElementCount === 0 && e.textContent === 'Saved' && !e.closest('[style*="display: none"]')
+      );
+    await act(async () => { m.host.querySelector<HTMLElement>('[aria-label="New note"]')!.click(); });
+    expect(saved()).toBe(false);
+    const body = m.host.querySelector<HTMLTextAreaElement>('textarea')!;
+    await act(async () => { fireEvent.input(body, { target: { value: 'milk' } }); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(600); });
     expect(storage.saves).toHaveLength(1);
-    expect(storage.saves[0]!.notes).toHaveLength(6);
-    const saved = storage.saves[0]!.notes[0]!;
-    expect(saved).toMatchObject({ title: 'Untitled note', body: '', pinned: false, category: 'General' });
-    expect(Object.keys(saved).sort()).toEqual(['body', 'category', 'id', 'pinned', 'title', 'updatedAt']);
-    expect(m.host.textContent).toContain('Saved');
+    expect(saved()).toBe(true);
+    m.unmount();
+    vi.useRealTimers();
+  });
+
+  it('keeps one blank draft and never overwrites an explicit title', async () => {
+    m = await mountNotes(five());
+    click(titled(m.host, 'New note'));
+    click(titled(m.host, 'New note'));
+    expect(rows(m.host)).toHaveLength(6);
+    type(bodyArea(m.host), 'First line\nSecond line');
+    expect(rowTitles(m.host)).toContain('First line');
+    type(titleInput(m.host), 'My title');
+    type(bodyArea(m.host), 'Edited line');
+    expect(rowTitles(m.host)).toContain('My title');
+    expect(titleInput(m.host).value).toBe('My title');
   });
 
   it('files the new note under the active category pill, and pins when viewing Pinned', async () => {
     m = await mountNotes(five());
     click(pill(m.host, 'Work'));
+    expect(pill(m.host, 'Work').getAttribute('aria-pressed')).toBe('true');
+    expect(pill(m.host, 'All').getAttribute('aria-pressed')).toBe('false');
     click(titled(m.host, 'New note'));
     expect(m.app.root.$['editor']!.get('note')).toMatchObject({ category: 'Work', pinned: false });
     click(pill(m.host, 'Pinned'));
     click(titled(m.host, 'New note'));
     expect(m.app.root.$['editor']!.get('note')).toMatchObject({ category: 'General', pinned: true });
-    expect(rowTitles(m.host)).toContain('Untitled note');
+    expect(rowTitles(m.host)).toContain('New note');
   });
 
   it('clears search when a new note would be hidden and scrolls it into view', async () => {
@@ -154,7 +223,7 @@ describe('Notes: creating', () => {
     click(titled(m.host, 'New note'));
     await advance(0);
     expect(searchInput(m.host).value).toBe('');
-    expect(rowTitles(m.host)).toContain('Untitled note');
+    expect(rowTitles(m.host)).toContain('New note');
     expect(scrollSpy).toHaveBeenCalled();
   });
 });
@@ -184,9 +253,9 @@ describe('Notes: editing and autosave', () => {
     m = await mountNotes(five());
     type(bodyArea(m.host), 'one two three');
     expect(bodyArea(m.host).value).toBe('one two three');
-    expect(m.host.textContent).toContain('3 words · 13 chars');
+    expect(m.host.textContent).toContain('3 words · 13 characters');
     expect(rowTitles(m.host)[1]).toBe('Note number 0'); // pinned n4 stays first; n0 newest after it
-    expect(rows(m.host).find((r) => r.classList.contains('selected'))!.textContent).toContain('one two three');
+    expect(rows(m.host).find((r) => r.getAttribute('aria-pressed') === 'true')!.textContent).toContain('one two three');
     await advance(500);
     expect(storage.saves.at(-1)!.notes.find((n) => n.id === 'n0')!.body).toBe('one two three');
   });
@@ -194,9 +263,9 @@ describe('Notes: editing and autosave', () => {
   it('says "1 word" for one, and counts an empty body as 0 words', async () => {
     m = await mountNotes(five());
     type(bodyArea(m.host), 'hello');
-    expect(m.host.textContent).toContain('1 word · 5 chars');
+    expect(m.host.textContent).toContain('1 word · 5 characters');
     type(bodyArea(m.host), '');
-    expect(m.host.textContent).toContain('0 words · 0 chars');
+    expect(m.host.textContent).toContain('0 words · 0 characters');
   });
 
   it('changes the category from the dropdown', async () => {
@@ -294,7 +363,7 @@ describe('Notes: opening and deleting', () => {
     m = await mountNotes(five());
     click(rows(m.host).find((r) => r.textContent!.includes('Note number 3'))!);
     expect(titleInput(m.host).value).toBe('Note number 3');
-    expect(rows(m.host).find((r) => r.classList.contains('selected'))!.textContent).toContain('Note number 3');
+    expect(rows(m.host).find((r) => r.getAttribute('aria-pressed') === 'true')!.textContent).toContain('Note number 3');
   });
 
   it('asks via warning Dialog, can be cancelled, and deletes on Confirm returning stack to 0', async () => {
@@ -330,7 +399,7 @@ describe('Notes: opening and deleting', () => {
 });
 
 describe('Notes: copy and export', () => {
-  it('copies "title, blank line, body" and shows a tick for two seconds only after resolution', async () => {
+  it('copies "title, blank line, body" and shows Copied for two seconds only after resolution', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
     const writeText = vi.fn(async () => {});
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
@@ -338,9 +407,9 @@ describe('Notes: copy and export', () => {
     click(titled(m.host, 'Copy'));
     expect(writeText).toHaveBeenCalledWith('T\n\nB');
     await act(async () => {});
-    expect(m.app.root.$['editor']!.$['copyIcon']!.get('icon')).toBe('Check');
+    expect(m.app.root.$['editor']!.$['copyButton']!.get('content')).toBe('Copied');
     await advance(2000);
-    expect(m.app.root.$['editor']!.$['copyIcon']!.get('icon')).toBe('Copy');
+    expect(m.app.root.$['editor']!.$['copyButton']!.get('content')).toBe('Copy');
     Reflect.deleteProperty(navigator, 'clipboard');
   });
 
@@ -353,7 +422,7 @@ describe('Notes: copy and export', () => {
     m = await mountNotes([seedNote(0, { title: 'T', body: 'B' })]);
     click(titled(m.host, 'Copy'));
     await act(async () => {});
-    expect(m.app.root.$['editor']!.$['copyIcon']!.get('icon')).toBe('Copy');
+    expect(m.app.root.$['editor']!.$['copyButton']!.get('content')).toBe('Copy');
     expect($(m.host, '[role="alert"]')!.textContent).toContain('Could not copy');
     Reflect.deleteProperty(navigator, 'clipboard');
   });
@@ -460,6 +529,13 @@ describe('Notes: Wave B regression, save failure, accessibility & shortcuts', ()
       fireEvent.keyDown(document, { key: 'n', ctrlKey: true });
     });
     expect(rows(m.host)).toHaveLength(6);
-    expect(titleInput(m.host).value).toBe('Untitled note');
+    expect(titleInput(m.host).value).toBe('');
+    expect(titleInput(m.host).placeholder).toBe('Add a title');
+    await advance(0);
+    expect(document.activeElement).toBe(bodyArea(m.host));
+    type(bodyArea(m.host), 'A provisional title\nMore detail');
+    expect(rowTitles(m.host)).toContain('A provisional title');
+    act(() => window.dispatchEvent(new Event('pagehide')));
+    expect(storage.saves.at(-1)!.notes.some((n) => n.body === 'A provisional title\nMore detail' && n.title === '')).toBe(true);
   });
 });

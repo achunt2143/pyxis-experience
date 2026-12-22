@@ -4,35 +4,26 @@
   "published": { "status": "" },
   "events": { "onRequest": "" },
   "components": [
-    { "kind": "Settings.Groupbox", "title": "Power", "glyph": "Power", "glyphColor": "#ef4444", "components": [
+    { "kind": "Settings.Groupbox", "title": "Power", "components": [
       { "kind": "pyxis.Control", "style": "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(96px, 100%), 1fr));gap:10px;width:100%;min-width:0", "components": [
-        { "kind": "pyxis.Control", "tag": "button", "classes": "st-power-button", "ontap": "askSleep", "components": [
-          { "kind": "pyxis.Icon", "icon": "Moon", "size": 18, "color": "var(--mochi-primary)" },
-          { "kind": "pyxis.Control", "tag": "span", "content": "Sleep", "style": "font-size:0.78rem;font-weight:600" }
-        ] },
-        { "kind": "pyxis.Control", "tag": "button", "classes": "st-power-button", "ontap": "askReboot", "components": [
-          { "kind": "pyxis.Icon", "icon": "RotateCcw", "size": 18, "color": "var(--mochi-primary)" },
-          { "kind": "pyxis.Control", "tag": "span", "content": "Restart", "style": "font-size:0.78rem;font-weight:600" }
-        ] },
-        { "kind": "pyxis.Control", "tag": "button", "classes": "st-power-button danger", "ontap": "askShutdown", "components": [
-          { "kind": "pyxis.Icon", "icon": "Power", "size": 18, "color": "var(--mochi-error)" },
-          { "kind": "pyxis.Control", "tag": "span", "content": "Shut down", "style": "font-size:0.78rem;font-weight:700;color:var(--mochi-error)" }
-        ] }
+        { "kind": "remochi.Button", "ontap": "askSleep", "content": "Sleep" },
+        { "kind": "remochi.Button", "ontap": "askReboot", "content": "Restart" },
+        { "kind": "remochi.Button", "ontap": "askShutdown", "variant": "warning", "content": "Shut down" }
       ] },
       { "name": "statusBox", "kind": "pyxis.Control", "showing": false, "style": "margin-top:6px", "components": [
         { "name": "badge", "kind": "remochi.Badge", "background": "var(--mochi-primary)", "color": "var(--mochi-primary-text, #ffffff)" }
       ] }
     ] },
-    { "kind": "Settings.Groupbox", "title": "Preferences", "glyph": "Sun", "glyphColor": "#f59e0b", "components": [
+    { "kind": "Settings.Groupbox", "title": "Preferences", "components": [
       { "name": "powerBrightness", "kind": "Settings.PowerBrightnessCard" }
     ] },
-    { "kind": "Settings.Groupbox", "title": "Displays", "glyph": "Monitor", "glyphColor": "#2563eb", "components": [
+    { "kind": "Settings.Groupbox", "title": "Displays", "components": [
       { "name": "displayOutputs", "kind": "Settings.DisplayCard" }
     ] },
-    { "kind": "Settings.Groupbox", "title": "Privileged access", "glyph": "Shield", "glyphColor": "#f59e0b", "components": [
+    { "kind": "Settings.Groupbox", "title": "Privileged access", "components": [
       { "name": "privilegedAccess", "kind": "Settings.PrivilegedAccessCard" }
     ] },
-    { "kind": "Settings.Groupbox", "title": "App permissions", "glyph": "KeyRound", "glyphColor": "#0ea5e9", "components": [
+    { "kind": "Settings.Groupbox", "title": "App permissions", "components": [
       { "name": "appPermissions", "kind": "Settings.AppPermissionsCard" }
     ] }
   ]

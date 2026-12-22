@@ -7,9 +7,8 @@
   "events": { "onStart": "", "onTry": "" },
   "components": [
     { "kind": "pyxis.Control", "classes": "su-stage-body", "components": [
-      { "name": "icon", "kind": "pyxis.Control", "tag": "img", "style": "width:96px;height:96px" },
-      { "name": "heading", "kind": "pyxis.Control", "tag": "h2", "classes": "mochi-wizard-title" },
-      { "name": "lead", "kind": "pyxis.Control", "classes": "mochi-wizard-description" },
+      { "kind": "pyxis.Control", "classes": "px-brand su-brand", "attributes": { "role": "img", "aria-label": "Pyxis" } },
+      { "name": "lead", "kind": "remochi.WizardText", "part": "description" },
       { "kind": "pyxis.Control", "style": "display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px", "components": [
         { "name": "try", "kind": "remochi.Button", "variant": "normal", "content": "Try Pyxis", "ontap": "tryTap", "showing": false, "attributes": { "data-setup-try": true } },
         { "name": "start", "kind": "remochi.Button", "variant": "affirmative", "ontap": "startTap", "attributes": { "data-setup-start": true }, "components": [

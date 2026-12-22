@@ -1,4 +1,6 @@
-import { view, type Component, type ComponentEvent } from '@duyojs/duyo';
+import { t, tn } from '@pyxis/app-sdk';
+import { type Component, type ComponentEvent } from '@duyojs/duyo';
+import { focusPanelInput, view } from '@pyxis/app-sdk/duyo';
 import spec from './FilesBrowser.view.json';
 import type { CodeBehind } from './FilesBrowser.view.gen';
 import { getCrumbsForPath, isReadOnly, type DirState, type FsEntry, type SortBy } from './model';
@@ -24,22 +26,8 @@ export default view(spec, {
     this.updateBody();
   },
 
-  /** remochi's Button takes aria attributes as props, which a Duyo kind cannot pass: set them on the element. */
-  rendered() {
-    this.inherited();
-    const label = (component: Component, text: string) =>
-      document.querySelector(`[data-duyo-id="${component.id}"] button`)?.setAttribute('aria-label', text);
-    label(this.$.placesBtn, 'Places');
-    label(this.$.goButton, 'Go menu');
-    label(this.$.viewButton, 'View menu');
-  },
-
   focusSearch() {
-    const input = document.querySelector<HTMLInputElement>(
-      `input[data-duyo-id="${this.$.search.id}"], [data-duyo-id="${this.$.search.id}"] input`
-    );
-    input?.focus();
-    input?.select();
+    focusPanelInput(this.$.search, true);
   },
 
   // Events from the controls, re-raised for the app.
@@ -63,11 +51,11 @@ export default view(spec, {
   /** Opened a tick later: the popup closes on any click outside it, the opening one included. */
   openGoMenu() {
     const actions: Array<{ label: string; action: string }> = [];
-    if (this.canBack) actions.push({ label: 'Back', action: 'back' });
-    if (this.canForward) actions.push({ label: 'Forward', action: 'forward' });
+    if (this.canBack) actions.push({ label: t('Back'), action: 'back' });
+    if (this.canForward) actions.push({ label: t('Forward'), action: 'forward' });
     const folder = this.folder as string;
-    if (folder !== '/' && folder !== '~') actions.push({ label: 'Parent Folder', action: 'up' });
-    actions.push({ label: 'Refresh', action: 'reload' });
+    if (folder !== '/' && folder !== '~') actions.push({ label: t('Parent Folder'), action: 'up' });
+    actions.push({ label: t('Refresh'), action: 'reload' });
     this.$.goMenu.setActions(actions);
     this.openMenu(this.$.goMenu);
     return true;
@@ -77,16 +65,16 @@ export default view(spec, {
     const arrow = this.sortOrder === 'asc' ? '↑' : '↓';
     const actions: Array<{ label: string; action: string }> = [
       this.viewMode === 'list'
-        ? { label: 'Show as Grid', action: 'grid' }
-        : { label: 'Show as List', action: 'list' },
+        ? { label: t('Show as Grid'), action: 'grid' }
+        : { label: t('Show as List'), action: 'list' },
     ];
     for (const key of Object.keys(SORT_LABELS) as SortBy[]) {
       actions.push({
-        label: `Sort by ${SORT_LABELS[key]}${key === by ? ` ${arrow}` : ''}`,
+        label: t('Sort by {field}', { field: SORT_LABELS[key] }) + (key === by ? ` ${arrow}` : ''),
         action: `sort:${key}`,
       });
     }
-    actions.push({ label: this.showHidden ? 'Hide Hidden Files' : 'Show Hidden Files', action: 'hidden' });
+    actions.push({ label: this.showHidden ? t('Hide Hidden Files') : t('Show Hidden Files'), action: 'hidden' });
     this.$.viewMenu.setActions(actions);
     this.openMenu(this.$.viewMenu);
     return true;
@@ -145,7 +133,7 @@ export default view(spec, {
   folderChanged() {
     const path = this.folder as string;
     const crumbs = getCrumbsForPath(path);
-    this.$.header.setContent(crumbs[crumbs.length - 1]?.label ?? 'Browse');
+    this.$.header.setContent(crumbs[crumbs.length - 1]?.label ?? t('Browse'));
     this.$.crumbs.setItems(
       crumbs.map((c, i): CrumbItem => ({ ...c, first: i === 0, last: i === crumbs.length - 1 }))
     );
@@ -195,13 +183,13 @@ export default view(spec, {
     const privileged = !!this.privileged;
     const suffix = outsideHome
       ? privileged
-        ? ' · Unlocked'
-        : ' · Read-only'
+        ? ` · ${t('Unlocked')}`
+        : ` · ${t('Read-only')}`
       : '';
     this.$.status.setContent(
-      `${count} ${count === 1 ? 'item' : 'items'}` +
-        (query ? ` matching "${query}"` : '') +
-        suffix
+      (query
+        ? tn(count, { one: '{count} item matching "{query}"', other: '{count} items matching "{query}"' }, { query })
+        : tn(count, { one: '{count} item', other: '{count} items' })) + suffix
     );
     this.$.unlockBtn.setShowing(outsideHome && !privileged);
     this.$.lockBtn.setShowing(outsideHome && privileged);
@@ -215,11 +203,12 @@ export default view(spec, {
     const empty = !loading && !error && count === 0;
     const { loading: l, error: e, empty: m, listing } = this.$;
     l.setShowing(loading);
+    this.$.busySpinner.setActive(loading);
     e.setShowing(error);
     m.setShowing(empty);
     listing.setShowing(!loading && !error && !empty);
     if (error) this.$.errorText.setContent(dir?.error ?? '');
     const searching = this.query !== '';
-    this.$.emptyTitle.setContent(searching ? 'No matches' : 'Empty folder');
+    this.$.emptyTitle.setContent(searching ? t('No matches') : t('Empty folder'));
   },
 } satisfies CodeBehind);

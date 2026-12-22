@@ -1,8 +1,9 @@
-import { view, type Component, type ComponentEvent } from '@duyojs/duyo';
-import { formatLocalDate, parseLocalDate } from '@pyxis/app-sdk';
-import { onDestroy } from '@pyxis/app-sdk/duyo';
+import { initials, monogramFill } from '@pyxis/app-sdk/marks';
+import { type Component, type ComponentEvent } from '@duyojs/duyo';
+import { formatLocalDate, parseLocalDate, t } from '@pyxis/app-sdk';
+import { focusPanelInput, onDestroy, view } from '@pyxis/app-sdk/duyo';
 import spec from './ContactDetail.view.json';
-import { exportVCard, getAvatarGradient, getInitials, type Contact } from './model';
+import { exportVCard, type Contact } from './model';
 import type { CodeBehind } from './ContactDetail.view.gen';
 
 const COPIED_MS = 2000;
@@ -19,6 +20,7 @@ const fieldKey = (name: string) => name.replace(/Field$/, '');
 export default view(spec, {
   create() {
     this.inherited();
+    this._copyToken = 0;
     this._copiedTimer = null as ReturnType<typeof setTimeout> | null;
     onDestroy(this, () => {
       if (this._copiedTimer) clearTimeout(this._copiedTimer);
@@ -33,11 +35,31 @@ export default view(spec, {
     this.doAddContact();
     return true;
   },
+  toggleEdit() {
+    this.setEditing(!this.editing);
+    return true;
+  },
+  editingChanged() {
+    const editing = !!this.editing;
+    this.$.editor.setShowing(editing);
+    this.$.reader.setShowing(!editing);
+    this.$.editButton.setContent(editing ? t('Done') : t('Edit'));
+    this.$.editButton.setVariant(editing ? 'blue' : 'normal');
+    if (editing) requestAnimationFrame(() => {
+      if (!this.destroyed && this.editing) focusPanelInput(this.$.nameField, true);
+    });
+    else this.resetScroll();
+  },
+  resetScroll() {
+    const host = document.querySelector(`[data-duyo-id="${this.$.scroll.id}"]`);
+    if (host) host.scrollTop = 0;
+  },
   askDelete() {
     this.doAskDelete();
     return true;
   },
   back() {
+    this.setEditing(false);
     this.doBack();
     return true;
   },
@@ -80,37 +102,64 @@ export default view(spec, {
   copyPhone() {
     return this.copy('phone');
   },
-  copy(field: 'email' | 'phone') {
-    const c = this.contact as Contact | null;
-    if (!c) return true;
-    void navigator.clipboard?.writeText(c[field])?.catch(() => {});
-    this.setCopied(field);
-    if (this._copiedTimer) clearTimeout(this._copiedTimer);
-    this._copiedTimer = setTimeout(() => {
-      this._copiedTimer = null;
-      if (!this.destroyed) this.setCopied('');
-    }, COPIED_MS);
+  copyAddress() {
+    return this.copy('address');
+  },
+  copy(field: 'email' | 'phone' | 'address') {
+    const text = (this.contact as Contact | null)?.[field];
+    if (!text) return true;
+    const token = ++this._copyToken;
+    const report = (ok: boolean) => {
+      if (this.destroyed || token !== this._copyToken) return;
+      this.setCopied(ok ? field : 'failed-' + field);
+      if (this._copiedTimer) clearTimeout(this._copiedTimer);
+      this._copiedTimer = setTimeout(() => {
+        this._copiedTimer = null;
+        if (!this.destroyed) this.setCopied('');
+      }, COPIED_MS);
+    };
+    if (!navigator.clipboard?.writeText) report(false);
+    else void navigator.clipboard.writeText(text).then(() => report(true), () => report(false));
     return true;
   },
 
   contactChanged() {
     const c = this.contact as Contact | null;
     const d = this.$;
+    if (this._lastId !== c?.id) {
+      this._lastId = c?.id;
+      this._copyToken++;
+      this.setCopied('');
+      this.setEditing(false);
+      this.resetScroll();
+    }
     d.headerActions.setShowing(!!c);
     d.pane.setShowing(!!c);
     d.empty.setShowing(!c);
     if (!c) return;
-    d.avatar.setStyle(`background:${getAvatarGradient(c.name)}`);
-    d.avatar.setContent(getInitials(c.name));
+    d.avatar.setStyle(
+      `background:${monogramFill(c.name)};width:var(--portrait);height:var(--portrait);font-size:calc(var(--portrait) * .4)`,
+    );
+    d.avatar.setInitials(initials(c.name));
+    d.displayName.setContent(c.name || t('Unnamed'));
     d.nameField.setValue(c.name);
-    d.badge.setContent(c.category || 'Personal');
+    d.badge.setContent(c.category || t('Personal'));
     d.subtitle.setContent((c.jobTitle ? `${c.jobTitle} ` : '') + (c.company ? `@ ${c.company}` : ''));
-    d.starWrap.setAttributes({ title: c.starred ? 'Unstar' : 'Star' });
-    d.starButton.setVariant(c.starred ? 'warning' : 'normal');
-    d.starIcon.setColor(c.starred ? 'var(--mochi-selected)' : 'currentColor');
-    d.starIcon.setStyle(c.starred ? 'vertical-align:middle;fill:var(--mochi-selected)' : 'vertical-align:middle');
+    d.starWrap.setAttributes({ title: c.starred ? t('Unstar') : t('Star') });
+    d.starButton.setContent(c.starred ? t('Unstar') : t('Star'));
+    d.starButton.setVariant(c.starred ? 'blue' : 'normal');
 
-    d.quick.setShowing(!!(c.email || c.phone));
+    const birthday = parseLocalDate(c.birthday || '');
+    d.emailRow.setShowing(!!c.email);
+    d.emailText.setContent(c.email);
+    d.phoneRow.setShowing(!!c.phone);
+    d.phoneText.setContent(c.phone);
+    d.addressRow.setShowing(!!c.address);
+    d.addressText.setContent(c.address || '');
+    d.birthdayRow.setShowing(!!birthday);
+    d.birthdayText.setContent(birthday?.toLocaleDateString(undefined, { dateStyle: 'long' }) ?? '');
+    d.notesRow.setShowing(!!c.notes);
+    d.notesText.setContent(c.notes);
     d.mail.setShowing(!!c.email);
     d.mail.set('href', c.email ? `mailto:${c.email}` : '');
     d.call.setShowing(!!c.phone);
@@ -125,12 +174,12 @@ export default view(spec, {
     d.addressField.setValue(c.address || '');
     d.category.setValue(c.category || 'Personal');
     // A Date, not the string: the picker reads a 'YYYY-MM-DD' string as UTC midnight.
-    d.birthday.setValue(parseLocalDate(c.birthday || '') ?? '');
+    d.birthday.setValue(birthday ?? '');
     d.clearBirthday.setShowing(!!c.birthday);
     d.notes.setValue(c.notes);
   },
   loadedChanged() {
-    this.$.emptyText.setContent(this.loaded ? 'No contact selected' : 'Loading…');
+    this.$.emptyText.setContent(this.loaded ? t('No contact selected') : t('Loading…'));
   },
   saveStatusChanged() {
     this.$.saving.setShowing(this.saveStatus === 'saving');
@@ -139,14 +188,14 @@ export default view(spec, {
   },
   copiedChanged() {
     const d = this.$;
-    for (const [field, icon, label, text] of [
-      ['email', d.copyEmailIcon, d.copyEmailLabel, 'Email'],
-      ['phone', d.copyPhoneIcon, d.copyPhoneLabel, 'Phone'],
+    for (const [field, label, text] of [
+      ['email', d.copyEmailLabel, 'Email'],
+      ['phone', d.copyPhoneLabel, 'Phone'],
+      ['address', d.copyAddress, 'Address'],
     ] as const) {
       const copied = this.copied === field;
-      icon.setIcon(copied ? 'Check' : 'Copy');
-      icon.setColor(copied ? 'var(--mochi-success)' : undefined);
-      label.setContent(copied ? `Copied ${text}` : `Copy ${text}`);
+      const failed = this.copied === 'failed-' + field;
+      label.setContent(failed ? t('Copy failed') : copied ? t('Copied {text}', { text }) : t('Copy {text}', { text }));
     }
   },
 } satisfies CodeBehind);

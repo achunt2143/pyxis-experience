@@ -1,73 +1,70 @@
 {
   "name": "Tasks.Inspector",
+  "classes": "tasks-inspector",
   "kind": "pyxis.Control",
   "style": "position:absolute;inset:0;display:flex;flex-direction:column;min-width:0;min-height:0",
-  "published": { "task": null, "saveStatus": "saved" },
-  "events": { "onEditTask": "", "onCloseInspector": "", "onAskDelete": "" },
+  "published": {"task": null, "saveStatus": "saved"},
+  "events": {"onEditTask": "", "onCloseInspector": "", "onAskDelete": ""},
   "components": [
-    { "kind": "remochi.Header", "content": "Task", "components": [
-      { "name": "closeButton", "kind": "remochi.Button", "ontap": "close", "components": [
-        { "kind": "pyxis.Icon", "icon": "X", "size": 14 }
-      ] }
-    ] },
-    { "kind": "pyxis.Control", "style": "padding:0 32px", "components": [
-      { "kind": "remochi.Divider" }
-    ] },
-    { "kind": "pyxis.Control", "style": "flex:1;overflow-y:auto;overflow-x:hidden;min-width:0;min-height:0;padding:16px 24px;display:flex;flex-direction:column;gap:12px", "components": [
-      { "kind": "pyxis.Control", "style": "display:flex;align-items:flex-start;gap:10px", "components": [
-        { "kind": "pyxis.Control", "style": "margin-top:6px", "components": [
-          { "name": "done", "kind": "remochi.Checkbox", "onChange": "doneToggled" }
+    { "kind": "pyxis.Control", "classes": "tasks-fields", "components": [
+      { "kind": "pyxis.Control", "classes": "tasks-title", "components": [
+        { "kind": "pyxis.Control", "name": "heading", "attributes": {"aria-hidden": "true"}, "classes": "tasks-title-label" },
+        { "name": "text", "kind": "remochi.Input", "placeholder": "Task name", "width": "100%", "classes": "tasks-name-input", "style": "display:block", "oninput": "textInput", "attributes": {"aria-label": "Task name"} }
+      ] },
+      { "kind": "remochi.NubbinDivider", "orientation": "horizontal", "nubbin": "up", "nubbinOffset": "65px" },
+      { "kind": "pyxis.Control", "classes": "tasks-options", "components": [
+        { "kind": "pyxis.Control", "classes": "tasks-field", "components": [
+          { "kind": "pyxis.Control", "classes": "tasks-due-label", "components": [
+            { "kind": "pyxis.Control", "tag": "h3", "content": "Due date" },
+            { "name": "clearDue", "kind": "remochi.Button", "showing": false, "ontap": "clearDue", "attributes": {"aria-label": "Clear Due Date", "title": "Clear Due Date"}, "content": "Clear" }
+          ] },
+          { "name": "due", "kind": "remochi.DateInput", "classes": "px-date-field", "attributes": {"aria-label": "Due date"}, "placeholder": "Not set", "onChange": "dueInput" }
         ] },
-        { "kind": "pyxis.Control", "style": "flex:1;min-width:0", "components": [
-          { "name": "text", "kind": "remochi.Input", "placeholder": "Task name", "width": "100%", "classes": "tasks-name-input", "style": "display:block", "oninput": "textInput" }
-        ] }
-      ] },
-      { "kind": "remochi.NubbinDivider", "orientation": "horizontal", "nubbin": "up" },
-      { "kind": "remochi.ListHeader", "content": "PRIORITY", "style": "padding:6px 4px 2px" },
-      { "kind": "remochi.FloatingPanel", "look": "default", "classes": "tasks-group", "components": [
-        { "name": "priorities", "kind": "pyxis.Repeater", "itemKind": "Tasks.Pill", "keyField": "id", "itemProps": { "ontap": "pickPriority" },
-          "style": "display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:6px" }
-      ] },
-      { "kind": "remochi.ListHeader", "content": "SCHEDULE", "style": "padding:6px 4px 2px" },
-      { "kind": "remochi.FloatingPanel", "look": "default", "classes": "tasks-group", "components": [
-        { "kind": "pyxis.Control", "components": [
-          { "kind": "pyxis.Control", "tag": "span", "content": "DUE DATE", "classes": "tasks-group-label", "style": "display:block;margin-bottom:4px" },
-          { "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:6px;min-width:0", "components": [
-            { "name": "due", "kind": "remochi.DateInput", "placeholder": "Not set", "onChange": "dueInput" },
-            { "name": "clearDue", "kind": "remochi.Button", "variant": "normal", "showing": false, "ontap": "clearDue", "attributes": { "aria-label": "Clear Due Date", "title": "Clear Due Date" }, "components": [
-              { "kind": "pyxis.Control", "tag": "span", "content": "Clear", "style": "font-size:11px;font-weight:600" }
-            ] }
+        { "kind": "pyxis.Control", "classes": "tasks-field", "components": [
+          { "kind": "pyxis.Control", "tag": "h3", "content": "Priority" },
+          { "kind": "remochi.Dropdown", "name": "priorities", "attributes": {"aria-label": "Priority"}, "onChange": "priorityInput", "options": [
+            { "value": "none", "label": "None" },
+            { "value": "low", "label": "Low" },
+            { "value": "medium", "label": "Medium" },
+            { "value": "high", "label": "High" }
           ] }
         ] },
-        { "kind": "pyxis.Control", "components": [
-          { "name": "category", "kind": "remochi.Dropdown", "label": "List", "onChange": "categoryInput", "options": [
+        { "kind": "pyxis.Control", "classes": "tasks-field", "components": [
+          { "kind": "pyxis.Control", "tag": "h3", "content": "List" },
+          { "name": "category", "kind": "remochi.Dropdown", "attributes": {"aria-label": "List"}, "onChange": "categoryInput", "options": [
             { "value": "Inbox", "label": "Inbox" },
             { "value": "Work", "label": "Work" },
             { "value": "Personal", "label": "Personal" },
             { "value": "Shopping", "label": "Shopping" }
           ] }
-        ] }
-      ] },
-      { "kind": "remochi.ListHeader", "content": "NOTES", "style": "padding:6px 4px 2px" },
-      { "kind": "remochi.FloatingPanel", "look": "default", "classes": "tasks-group", "components": [
-        { "name": "notes", "kind": "remochi.TextArea", "rows": 4, "oninput": "notesInput" }
-      ] },
-      { "kind": "pyxis.Control", "style": "display:flex;align-items:center;justify-content:center;gap:6px;font-size:0.74rem;color:var(--mochi-text-muted);margin-top:auto;padding:4px 0", "components": [
-        { "name": "saved", "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:6px", "components": [
-          { "kind": "pyxis.Icon", "icon": "Check", "size": 12, "color": "var(--mochi-success)" },
-          { "kind": "pyxis.Control", "tag": "span", "content": "Saved" }
         ] },
-        { "name": "saving", "kind": "pyxis.Control", "showing": false, "style": "display:flex;align-items:center;gap:6px", "components": [
-          { "kind": "remochi.Spinner", "styleType": "light", "size": "normal" },
-          { "kind": "pyxis.Control", "tag": "span", "content": "Saving…" }
+        { "kind": "pyxis.Control", "classes": "tasks-field tasks-notes", "components": [
+          { "kind": "pyxis.Control", "tag": "h3", "content": "Notes" },
+          { "name": "notes", "kind": "remochi.TextArea", "attributes": {"aria-label": "Notes"}, "rows": 4, "oninput": "notesInput" }
+        ] },
+        { "kind": "pyxis.Control", "classes": "tasks-record", "components": [
+          { "name": "created", "kind": "pyxis.Control", "tag": "span", "style": "font-size:0.72rem;color:var(--mochi-text-muted)" },
+          { "kind": "pyxis.Control", "style": "display:flex;align-items:center;justify-content:center;gap:6px;font-size:0.74rem;color:var(--mochi-text-muted);margin-top:auto;padding:4px 0", "components": [
+            { "name": "saved", "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:6px", "components": [
+              { "kind": "pyxis.Icon", "icon": "Check", "size": 12, "color": "var(--mochi-success)" },
+              { "kind": "pyxis.Control", "tag": "span", "content": "Saved" }
+            ] },
+            { "name": "saving", "kind": "pyxis.Control", "showing": false, "style": "display:flex;align-items:center;gap:6px", "components": [
+              { "kind": "remochi.Spinner", "styleType": "light", "size": "normal" },
+              { "kind": "pyxis.Control", "tag": "span", "content": "Saving…" }
+            ] }
+          ] }
         ] }
       ] }
     ] },
-    { "kind": "pyxis.Control", "style": "padding:12px 24px;border-top:1px solid var(--mochi-border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--mochi-surface)", "components": [
-      { "name": "created", "kind": "pyxis.Control", "tag": "span", "style": "font-size:0.72rem;color:var(--mochi-text-muted)" },
-      { "kind": "remochi.Button", "variant": "warning", "ontap": "askDelete", "components": [
-        { "kind": "pyxis.Icon", "icon": "Trash2", "size": 13, "style": "margin-right:4px;vertical-align:middle" },
-        { "kind": "pyxis.Control", "tag": "span", "content": "Delete" }
+    { "kind": "pyxis.Control", "classes": "px-ledge tasks-commands", "components": [
+      { "kind": "pyxis.Control", "classes": "tasks-complete", "components": [
+        { "name": "done", "kind": "remochi.Checkbox", "attributes": {"aria-label": "Task complete"}, "onChange": "doneToggled" },
+        { "kind": "pyxis.Control", "name": "completeLabel", "tag": "span" }
+      ] },
+      { "kind": "pyxis.Control", "classes": "px-text-actions", "components": [
+        { "kind": "remochi.Button", "variant": "warning", "ontap": "askDelete", "content": "Delete" },
+        { "name": "closeButton", "kind": "remochi.Button", "attributes": { "aria-label": "Close Inspector" }, "ontap": "close", "content": "Close" }
       ] }
     ] }
   ]

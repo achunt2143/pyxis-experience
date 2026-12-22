@@ -35,9 +35,9 @@ describe('networkValidation', () => {
 
   it('validates RFC-1123 hostnames', () => {
     expect(validateHostname('  ').error).toBe('Hostname cannot be empty.');
-    expect(validateHostname('-leading').error).toContain('RFC-1123');
-    expect(validateHostname('trailing-').error).toContain('RFC-1123');
-    expect(validateHostname('has space').error).toContain('RFC-1123');
+    expect(validateHostname('-leading').error).toContain('letters, digits and hyphens');
+    expect(validateHostname('trailing-').error).toContain('letters, digits and hyphens');
+    expect(validateHostname('has space').error).toContain('letters, digits and hyphens');
     expect(validateHostname('pyxis-node.local')).toEqual({
       hostname: 'pyxis-node.local',
       error: null,

@@ -1,4 +1,6 @@
-import { view, type Component } from '@duyojs/duyo';
+import { t } from '@pyxis/app-sdk';
+import { view } from '@pyxis/app-sdk/duyo';
+import { type Component } from '@duyojs/duyo';
 import spec from './FilesSidebar.view.json';
 import type { CodeBehind } from './FilesSidebar.view.gen';
 import { PLACES, SYSTEM_PLACES, formatBytes, placeSelected, type StorageSummary } from './model';
@@ -12,13 +14,6 @@ export default view(spec, {
     this.$.favorites.setItems(PLACES.map((p): PlaceItem => ({ ...p, system: false })));
     this.$.storage.setItems(SYSTEM_PLACES.map((p): PlaceItem => ({ ...p, system: true })));
     this.storageInfoChanged();
-  },
-
-  rendered() {
-    this.inherited();
-    document
-      .querySelector(`[data-duyo-id="${this.$.closePlaces.id}"] button`)
-      ?.setAttribute('aria-label', 'Back to folder');
   },
 
   pickPlace(sender: Component) {
@@ -47,7 +42,7 @@ export default view(spec, {
     const info = this.storageInfo as StorageSummary | null;
     const d = this.$;
     if (!info || info.total <= 0) {
-      d.storageStatus.setContent('Unavailable');
+      d.storageStatus.setContent(t('Unavailable'));
       d.storageStatus.setStyle('font-size:0.75rem;color:var(--mochi-text-muted);font-weight:500');
       d.storageBar.setValue(0);
       d.storageBar.setShowing(false);
@@ -55,7 +50,7 @@ export default view(spec, {
       d.storageDetail.setShowing(false);
       return;
     }
-    d.storageStatus.setContent(`${formatBytes(info.available)} free`);
+    d.storageStatus.setContent(t('{size} free', { size: formatBytes(info.available) }));
     d.storageStatus.setStyle('font-size:0.75rem;color:var(--mochi-primary);font-weight:600');
     d.storageBar.setValue(info.pct);
     d.storageBar.setShowing(true);

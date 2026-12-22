@@ -1,124 +1,99 @@
-/* Notes: what a Duyo `style` string cannot say (pseudo-classes, a library's inner elements)
-   and the fixed look of the kinds whose dynamic look is set from code. */
-
-/* The body fills the editor pane. remochi's TextArea draws inside the kind's wrapper. */
-.pyxis-notes-body,
-.pyxis-notes-body > *,
-.pyxis-notes-body textarea {
-  width: 100%;
-  height: 100%;
-  font-family: inherit;
-}
-
-/* The title field is bold and large. */
-input.notes-title-input {
-  font-weight: 700;
-  font-size: 1.1rem;
-}
-
-/* The search icon sits over the field's left edge; clear button sits on the right. */
-input.notes-search {
-  padding-left: 30px;
-  padding-right: 28px;
-}
-
 .notes-search-clear {
   position: absolute;
   right: 6px;
   top: 50%;
   transform: translateY(-50%);
-  width: 20px;
-  height: 20px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
   color: var(--mochi-text-muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 0;
-  z-index: 1;
 }
-.notes-search-clear:hover {
-  background: var(--mochi-hover);
-  color: var(--mochi-text);
+.notes-row:hover { background: var(--mochi-hover); }
+.px-search-bar input.notes-search { padding-inline: 30px 34px; }
+.notes-empty { padding: 36px var(--px-gutter); font-size: 1.15rem; color: var(--mochi-panel-text-muted); }
+.notes-entry .remochi-word-divider {
+  box-sizing: border-box;
+  padding: 10px var(--px-gutter);
+  cursor: default;
 }
-
-.notes-back-btn {
-  display: none !important;
-}
-.repanel[data-narrow="true"] .notes-back-btn {
-  display: inline-block !important;
-}
-@media (max-width: 768px) {
-  .notes-back-btn {
-    display: inline-block !important;
-  }
-}
-.notes-back-btn .mochi-button {
-  font-size: 0.82rem;
-  padding: 4px 8px;
-}
-
-.notes-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 16px;
-  border: 1px solid;
-  font-size: 12px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.15s ease;
-}
-
 .notes-row {
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--mochi-border);
-  border-left: 3px solid transparent;
+  padding: 14px var(--px-gutter);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color var(--mochi-duration-control) var(--mochi-ease-forward);
+}
+.notes-row:focus-visible { outline: 2px solid var(--mochi-focus-ring); outline-offset: -3px; }
+.notes-row[aria-pressed=true] { background: var(--mochi-primary-soft); }
+.notes-line { display: flex; align-items: baseline; gap: 8px; }
+.notes-title {
+  font: 1.1rem/1.35 var(--px-font-accent);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.notes-stamp { font-size: .82rem; font-style: italic; color: var(--mochi-panel-text-muted); }
+.notes-snippet {
+  margin-top: 4px;
+  font: .95rem/1.38 var(--px-font-ui);
+  color: var(--mochi-panel-text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.notes-snippet.empty { font-style: italic; }
+.notes-actions { gap: 4px; }
+.notes-actions .mochi-button { font-size: .96rem; }
+.notes-editor { container: editor / inline-size; }
+.notes-date, .notes-writing, .notes-status { --px-gutter: clamp(22px, 7cqi, 40px); }
+.notes-date {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--mochi-panel-text-muted);
+  font: 1.04rem/1.4 var(--px-font-accent);
+  margin: 28px var(--px-gutter) 6px;
 }
-.notes-row:hover {
-  background: var(--mochi-hover);
+.notes-category { font-family: var(--px-font-ui); }
+.notes-writing {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px var(--px-gutter);
 }
-.notes-row:focus-visible {
-  outline: 2px solid var(--mochi-primary);
-  outline-offset: -2px;
+.pyxis-notes-body, .pyxis-notes-body > *, .pyxis-notes-body textarea { width: 100%; height: 100%; }
+.pyxis-notes-body { max-width: 64ch; }
+.notes-editor input.notes-title-input,
+.pyxis-notes-body textarea, .pyxis-notes-body textarea:focus {
+  box-sizing: border-box;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  color: var(--mochi-text);
+  box-shadow: none;
 }
-.notes-row.selected,
-.notes-row.selected:hover {
-  border-left-color: var(--mochi-primary);
-  background: var(--mochi-primary-soft);
+.notes-editor input.notes-title-input {
+  --edge: clamp(22px, 7cqi, 40px);
+  margin-inline: var(--edge);
+  width: calc(100% - 2 * var(--edge));
+  height: 1.32em;
+  font: 400 clamp(1.65rem, 6cqi, 2.2rem)/1.1 var(--px-font-display);
+  letter-spacing: -.025em;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
 }
-.notes-row .notes-title {
-  font-weight: 600;
+.notes-editor input.notes-title-input::placeholder { color: var(--mochi-panel-text-muted); opacity: 1; font-style: normal; }
+.pyxis-notes-body textarea { font: 1.125rem/1.68 var(--px-font-ui); resize: none; }
+.notes-editor input.notes-title-input:focus, .notes-editor .pyxis-notes-body textarea:focus {
+  outline: none;
+  box-shadow: -8px 0 var(--mochi-surface), -10px 0 var(--mochi-primary);
 }
-.notes-row.selected .notes-title {
-  font-weight: 700;
-}
-.notes-row .notes-snippet.empty {
-  font-style: italic;
-  opacity: 0.6;
-}
-.notes-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-.notes-pill-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-.notes-pill-count {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 10px;
+.notes-status { font-size: .8rem; color: var(--mochi-panel-text-muted); }
+.notes-metadata { display: grid; gap: 3px; }
+@container editor (max-width: 570px) {
+  .notes-date { margin-top: 6px; }
+  .notes-status .px-text-actions { flex: 1 0 100%; justify-content: space-between; gap: 0; }
+  .notes-status .mochi-button { font-size: .87rem; }
+  .notes-metadata { justify-items: end; }
+  .pyxis-notes-body textarea { font-size: 1.04rem; }
 }

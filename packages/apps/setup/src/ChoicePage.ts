@@ -1,4 +1,6 @@
-import { view, type Component } from '@duyojs/duyo';
+import { t } from '@pyxis/app-sdk';
+import { view } from '@pyxis/app-sdk/duyo';
+import { type Component } from '@duyojs/duyo';
 import spec from './ChoicePage.view.json';
 import type { ChoiceItem } from './ChoiceRow';
 import type { CodeBehind } from './ChoicePage.view.gen';
@@ -28,7 +30,7 @@ export interface ChoiceInfo {
 
 /**
  * A pick-one page: Language, Keyboard, Disk and Time zone are this kind with different
- * `info`, drawn as a Remochi List of Items (the Wizard step gives the heading). The app pushes `info`; the page raises onPick {id}, onSearch {value} and onRetry.
+ * `info`, drawn as a Remochi List of Radios (the Wizard step gives the heading). The app pushes `info`; the page raises onPick {id}, onSearch {value} and onRetry.
  * The id of the row is also on the row, under `rowAttr` (`data-setup-disk` on the Disk page).
  */
 export default view(spec, {
@@ -62,8 +64,9 @@ export default view(spec, {
     const items = info.items ?? [];
     const $ = this.$;
     $.listHeader.setContent(info.listTitle ?? '');
+    $.rows.setAttributes({ role: 'radiogroup', 'aria-label': info.listTitle });
     $.search.setShowing(Boolean(info.searchable));
-    $.search.setPlaceholder(info.searchPlaceholder ?? 'Search');
+    $.search.setPlaceholder(info.searchPlaceholder ?? t('Search'));
     if ($.search.value !== (info.searchValue ?? '')) $.search.setValue(info.searchValue ?? '');
     const error = info.error ?? '';
     $.errorRow.setShowing(error !== '');
@@ -75,7 +78,7 @@ export default view(spec, {
     $.rows.refresh(); // selection moves without the items changing
     const showEmpty = !info.loading && error === '' && items.length === 0;
     $.empty.setShowing(showEmpty);
-    $.empty.setContent(info.emptyText ?? 'Nothing to choose from.');
+    $.empty.setContent(info.emptyText ?? t('Nothing to choose from.'));
     $.test.setShowing(Boolean(info.test));
     $.problem.setContent(info.problem ?? '');
     $.problem.setShowing((info.problem ?? '') !== '');

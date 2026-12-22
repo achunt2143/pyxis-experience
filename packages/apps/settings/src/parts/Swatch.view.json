@@ -1,9 +1,10 @@
 {
   "name": "Settings.Swatch",
   "kind": "pyxis.Row",
-  "tag": "button",
-  "classes": "st-swatch",
+  "events": { "onChoose": "" },
   "components": [
-    { "name": "dot", "kind": "pyxis.Control", "tag": "span", "classes": "st-swatch-dot" }
+    { "name": "option", "kind": "remochi.Radio", "classes": "st-choice", "group": "settings-accent", "controlled": true, "onChange": "choose", "components": [
+      { "name": "sample", "kind": "pyxis.Control", "tag": "span" }
+    ] }
   ]
 }

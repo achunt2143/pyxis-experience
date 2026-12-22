@@ -3,6 +3,7 @@
  * what the page shows. Pure, so the wording and the state machine are tested
  * without mounting anything.
  */
+import { t } from '@pyxis/app-sdk';
 import type { RolledBack, UpdateChannel, UpdateHistoryEntry, UpdateState } from '@pyxis/app-sdk';
 import { formatBytes } from './about';
 
@@ -34,9 +35,9 @@ export function pageState(info: UpdateState | null | undefined, op: PendingOp): 
 }
 
 export const CHANNELS: ReadonlyArray<{ id: UpdateChannel; label: string; hint: string }> = [
-  { id: 'stable', label: 'Stable', hint: 'Most tested' },
-  { id: 'beta', label: 'Beta', hint: 'Ahead of stable' },
-  { id: 'dev', label: 'Dev', hint: 'Every build; may break' },
+  { id: 'stable', label: t('Stable'), hint: t('Most tested') },
+  { id: 'beta', label: t('Beta'), hint: t('Ahead of stable') },
+  { id: 'dev', label: t('Dev'), hint: t('Every build; may break') },
 ];
 
 export function channelLabel(channel: string): string {
@@ -59,7 +60,7 @@ export function percent(progress: number): number {
 export function whenText(ms: number | null, now: number): string {
   if (ms === null || ms <= 0) return 'Never';
   const ago = now - ms;
-  if (ago < 60_000) return 'Just now';
+  if (ago < 60_000) return t('Just now');
   if (ago < 60 * 60_000) return `${Math.floor(ago / 60_000)} min ago`;
   if (ago < 24 * 60 * 60_000) return `${Math.floor(ago / (60 * 60_000))} h ago`;
   return new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -72,26 +73,26 @@ export function headline(state: UpdatePageState, info: UpdateState | null | unde
     case 'asking':
       return 'Loading…';
     case 'unavailable':
-      return 'The update service didn’t answer.';
+      return t('The update service didn’t answer.');
     case 'idle':
-      return 'Up to date';
+      return t('Up to date');
     case 'checking':
-      return 'Checking for updates…';
+      return t('Checking for updates…');
     case 'available':
       return `Pyxis ${next} is available.`;
     case 'downloading':
-      return `Installing Pyxis ${next}…`;
+      return t('Installing Pyxis {next}…', { next });
     case 'ready':
       return `Pyxis ${next} is ready.`;
     case 'error':
-      return 'The last check didn’t finish.';
+      return t('The last check didn’t finish.');
   }
 }
 
 /** "Pyxis went back to 0.7.0 because <reason>." */
 export function rolledBackText(rb: RolledBack): string {
   const reason = rb.reason.trim().replace(/[.\s]+$/, '');
-  const back = rb.to ? `Pyxis went back to ${rb.to}` : 'Pyxis went back to the previous version';
+  const back = rb.to ? t('Pyxis went back to {to}', { to: rb.to }) : t('Pyxis went back to the previous version');
   return `${back} because ${reason || 'the new version didn’t start properly'}.`;
 }
 
@@ -101,7 +102,7 @@ export function rolledBackDetail(rb: RolledBack): string {
 
 const RESULT_WORD: Record<UpdateHistoryEntry['result'], string> = {
   installed: 'Installed',
-  'rolled-back': 'Rolled back',
+  'rolled-back': t('Rolled back'),
   failed: 'Failed',
 };
 
@@ -133,7 +134,7 @@ export function sizeText(bytes: number | null | undefined): string {
 
 /** The power dialog's words when it is asking about restarting into an update. */
 export const RESTART_COPY = {
-  title: 'Restart to update?',
+  title: t('Restart to update?'),
   confirm: 'Restart',
-  body: 'Open apps will close. If the new version doesn’t start, Pyxis goes back to this one.',
+  body: t('Open apps will close. If the new version doesn’t start, Pyxis goes back to this one.'),
 } as const;

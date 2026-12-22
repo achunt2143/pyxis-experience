@@ -71,9 +71,9 @@ describe('usersModel: the avatar and accents', () => {
     expect(hexes.every((h) => /^#[0-9a-f]{6}$/.test(h))).toBe(true);
     expect(hexes).toContain(DEFAULT_ACCENT);
   });
-  it("draws the waterdrop at the size's own radii", () => {
-    expect(avatarStyle(40, '#ef4444')).toContain('border-radius:12px 3px 12px 12px');
-    expect(avatarStyle(108, '#ef4444')).toContain('border-radius:16px 4px 16px 16px');
+  it('tints the portrait with the account accent and rejects invalid colours', () => {
+    expect(avatarStyle('#ef4444')).toContain('#ef4444 55%');
+    expect(avatarStyle('invalid')).not.toContain('invalid');
   });
 });
 
