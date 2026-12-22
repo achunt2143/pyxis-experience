@@ -13,6 +13,11 @@ export function stubCanvas() {
   })) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 }
 
+/** jsdom lays out nothing, and a 0 px stack is the narrow, one-pane layout. */
+export function stubWidth(width = 1280) {
+  HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, width, 800);
+}
+
 export const storage = {
   doc: { contacts: [] as Contact[] },
   saves: [] as Array<{ contacts: Contact[] }>,
@@ -70,14 +75,18 @@ export async function mountContacts(contacts: Contact[]): Promise<Mounted> {
 export const $ = (host: HTMLElement, selector: string) => host.querySelector<HTMLElement>(selector);
 export const $$ = (host: HTMLElement, selector: string) => [...host.querySelectorAll<HTMLElement>(selector)];
 
-/** The directory's rows (remochi Items), by their drawn titles. */
-export const rowTitles = (host: HTMLElement) =>
-  $$(host, '.contacts-scroll [data-mochi-item], .contacts-scroll .mochi-item').map((r) => r.textContent ?? '');
-export const searchInput = (host: HTMLElement) => $(host, 'input[placeholder="Search"]') as HTMLInputElement;
-export const nameInput = (host: HTMLElement) => $(host, 'input[placeholder="Ada Lovelace"]') as HTMLInputElement;
-export const titled = (host: HTMLElement, title: string) => $(host, `[title="${title}"] button`)!;
-export const pill = (host: HTMLElement, label: string) =>
-  $$(host, '.contacts-pill').find((p) => p.textContent?.includes(label))!;
+export const searchInput = (host: HTMLElement) => $(host, 'input[aria-label="Search contacts…"]') as HTMLInputElement;
+export const nameInput = (host: HTMLElement) => $(host, 'input[aria-label="Contact name"]') as HTMLInputElement;
+export const place = (host: HTMLElement, id: string) => $(host, `[data-place="${id}"]`)!;
+/** A button by its label; caps Buttons carry their brackets in the text. */
+export const button = (host: HTMLElement, label: string) =>
+  $$(host, 'button').filter((b) => b.textContent === label || b.textContent === `(${label})`).at(-1)!;
+/** Opens the Contact menu and picks a row. */
+export async function menu(host: HTMLElement, label: string, settle: () => Promise<void>) {
+  click(button(host, 'Contact'));
+  await settle();
+  click($$(document.body, '[role="menuitem"]').find((row) => row.textContent === label)!);
+}
 
 export const type = (el: HTMLInputElement | HTMLTextAreaElement, value: string) =>
   act(() => {

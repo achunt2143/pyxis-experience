@@ -3,38 +3,26 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** remochi.Header */
-  emptyHeading: Instance<"remochi.Header">;
-  /** pyxis.Control */
-  switcher: Instance<"pyxis.Control">;
-  /** pyxis.Repeater */
-  pills: Instance<"pyxis.Repeater">;
-  /** remochi.Button */
-  groupButton: Instance<"remochi.Button">;
-  /** pyxis.Control */
-  searchBar: Instance<"pyxis.Control">;
-  /** remochi.Input */
-  search: Instance<"remochi.Input">;
-  /** pyxis.Control */
-  notice: Instance<"pyxis.Control">;
+  /** pyxis.SearchField */
+  searchBar: Instance<"pyxis.SearchField">;
   /** pyxis.Control */
   loading: Instance<"pyxis.Control">;
   /** pyxis.Control */
   empty: Instance<"pyxis.Control">;
   /** pyxis.Control */
   emptyText: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  emptyHint: Instance<"pyxis.Control">;
   /** Contacts.Directory */
   directory: Instance<"Contacts.Directory">;
+  /** pyxis.SaveAlert */
+  alert: Instance<"pyxis.SaveAlert">;
   /** remochi.Button */
   newButton: Instance<"remochi.Button">;
-  /** remochi.Button */
-  importButton: Instance<"remochi.Button">;
-  /** pyxis.Control */
-  exportWrap: Instance<"pyxis.Control">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'add' | 'directoryPicked' | 'exportAll' | 'importPick' | 'pickCategory' | 'searchInput' | 'toggleGroups';
+export type Handlers = 'add' | 'directoryPicked' | 'retry' | 'searchInput';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

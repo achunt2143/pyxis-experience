@@ -1,160 +1,355 @@
 {
   "name": "Contacts.Detail",
   "kind": "pyxis.Control",
-  "style": "position:absolute;inset:0;display:flex;flex-direction:column;min-width:0;min-height:0",
-  "published": {"contact": null, "loaded": false, "saveStatus": "saved", "copied": "", "editing": false},
-  "events": {"onAddContact": "", "onEdit": "", "onAskDelete": "", "onBack": ""},
+  "classes": "px-pane contacts-detail",
+  "published": {
+    "contact": null,
+    "saveState": "saved",
+    "feedback": ""
+  },
+  "events": {
+    "onEdit": "",
+    "onAskDelete": "",
+    "onRetrySave": ""
+  },
   "components": [
-    { "name": "backButton", "kind": "remochi.Button", "content": "Contacts", "classes": "px-panel-back", "ontap": "back", "attributes": {"aria-label": "Back to Contacts"} },
-    { "kind": "pyxis.Control", "components": [
-      { "name": "pane", "kind": "pyxis.Control", "showing": false, "components": [
-        { "kind": "pyxis.Control", "classes": "contacts-card", "style": "min-width:0", "components": [
-          { "name": "avatar", "kind": "remochi.Avatar", "size": "xl", "classes": "contacts-avatar-big px-monogram", "attributes": {"aria-hidden": true} },
-          { "kind": "pyxis.Control", "components": [
-            { "kind": "pyxis.Control", "tag": "h2", "name": "displayName", "classes": "contacts-name" },
-            { "kind": "pyxis.Control", "components": [
-              { "name": "subtitle", "kind": "pyxis.Control", "tag": "span" }
-            ], "classes": "contacts-description" }
-          ] }
-        ] },
-        { "kind": "remochi.NubbinDivider", "orientation": "horizontal", "nubbin": "up", "nubbinOffset": "calc(var(--px-gutter) + var(--portrait) / 2)" },
-        { "kind": "pyxis.Control", "name": "reader", "tag": "dl", "classes": "contacts-read", "components": [
-          { "kind": "pyxis.Control", "name": "emailRow", "classes": "contacts-fact", "components": [
-            { "kind": "pyxis.Control", "tag": "dt", "content": "Email" },
-            { "kind": "pyxis.Control", "name": "emailText", "tag": "dd" },
-            { "kind": "pyxis.Control", "classes": "contacts-links", "components": [
-              { "name": "mail", "kind": "pyxis.Control", "tag": "a", "classes": "contacts-link", "showing": false, "components": [
-                { "kind": "pyxis.Control", "tag": "span", "content": "Email" }
-              ] },
-              { "name": "copyEmail", "kind": "remochi.Button", "ontap": "copyEmail", "showing": false, "components": [
-                { "name": "copyEmailLabel", "kind": "pyxis.Control", "tag": "span", "content": "Copy Email" }
-              ] }
-            ] }
-          ] },
-          { "kind": "pyxis.Control", "name": "phoneRow", "classes": "contacts-fact", "components": [
-            { "kind": "pyxis.Control", "tag": "dt", "content": "Phone" },
-            { "kind": "pyxis.Control", "name": "phoneText", "tag": "dd" },
-            { "kind": "pyxis.Control", "classes": "contacts-links", "components": [
-              { "name": "call", "kind": "pyxis.Control", "tag": "a", "classes": "contacts-link", "showing": false, "components": [
-                { "kind": "pyxis.Control", "tag": "span", "content": "Call" }
-              ] },
-              { "name": "copyPhone", "kind": "remochi.Button", "ontap": "copyPhone", "showing": false, "components": [
-                { "name": "copyPhoneLabel", "kind": "pyxis.Control", "tag": "span", "content": "Copy Phone" }
-              ] }
-            ] }
-          ] },
-          { "kind": "pyxis.Control", "name": "addressRow", "classes": "contacts-fact", "components": [
-            { "kind": "pyxis.Control", "tag": "dt", "content": "Address" },
-            { "kind": "pyxis.Control", "name": "addressText", "tag": "dd" },
-            { "kind": "pyxis.Control", "classes": "contacts-links", "components": [
-              { "kind": "remochi.Button", "content": "Copy Address", "ontap": "copyAddress", "name": "copyAddress" }
-            ] }
-          ] },
-          { "kind": "pyxis.Control", "name": "birthdayRow", "classes": "contacts-fact", "components": [
-            { "kind": "pyxis.Control", "tag": "dt", "content": "Birthday" },
-            { "kind": "pyxis.Control", "name": "birthdayText", "tag": "dd" }
-          ] },
-          { "kind": "pyxis.Control", "classes": "contacts-fact", "components": [
-            { "kind": "pyxis.Control", "tag": "dt", "content": "Group" },
-            { "kind": "pyxis.Control", "tag": "dd", "name": "badge" }
-          ] },
-          { "kind": "pyxis.Control", "name": "notesRow", "classes": "contacts-fact", "components": [
-            { "kind": "pyxis.Control", "tag": "dt", "content": "Notes" },
-            { "kind": "pyxis.Control", "name": "notesText", "tag": "dd" }
-          ] }
-        ] },
-        { "kind": "pyxis.Control", "name": "editor", "showing": false, "classes": "contacts-form", "components": [
-          { "kind": "pyxis.Control", "tag": "label", "classes": "contacts-label", "components": [
-            { "kind": "pyxis.Control", "tag": "span", "content": "Name" },
-            { "name": "nameField", "kind": "remochi.Input", "placeholder": "Ada Lovelace", "width": "100%", "classes": "contacts-name-input", "oninput": "fieldInput", "attributes": {"aria-label": "Contact name"} }
-          ] },
-          { "kind": "pyxis.Control", "classes": "contacts-group", "components": [
-            { "kind": "pyxis.Control", "content": "CONTACT", "tag": "h3" },
-            { "kind": "pyxis.Control", "components": [
-              { "kind": "pyxis.Control", "tag": "label", "classes": "contacts-label", "style": "min-width:0", "components": [
-                { "kind": "pyxis.Control", "tag": "span", "content": "Email" },
-                { "name": "emailField", "kind": "remochi.Input", "placeholder": "name@example.com", "width": "100%", "style": "display:block", "oninput": "fieldInput", "type": "email" }
-              ] },
-              { "kind": "pyxis.Control", "tag": "label", "classes": "contacts-label", "style": "min-width:0", "components": [
-                { "kind": "pyxis.Control", "tag": "span", "content": "Phone" },
-                { "name": "phoneField", "kind": "remochi.Input", "placeholder": "+1 555 000 0000", "width": "100%", "style": "display:block", "oninput": "fieldInput", "type": "tel" }
-              ] }
-            ], "classes": "contacts-pair" }
-          ] },
-          { "kind": "pyxis.Control", "classes": "contacts-group", "components": [
-            { "kind": "pyxis.Control", "content": "WORK", "tag": "h3" },
-            { "kind": "pyxis.Control", "components": [
-              { "kind": "pyxis.Control", "tag": "label", "classes": "contacts-label", "style": "min-width:0", "components": [
-                { "kind": "pyxis.Control", "tag": "span", "content": "Company" },
-                { "name": "companyField", "kind": "remochi.Input", "placeholder": "Analytical Engines Ltd", "width": "100%", "style": "display:block", "oninput": "fieldInput" }
-              ] },
-              { "kind": "pyxis.Control", "tag": "label", "classes": "contacts-label", "style": "min-width:0", "components": [
-                { "kind": "pyxis.Control", "tag": "span", "content": "Job Title" },
-                { "name": "jobTitleField", "kind": "remochi.Input", "placeholder": "Software Engineer", "width": "100%", "style": "display:block", "oninput": "fieldInput" }
-              ] }
-            ], "classes": "contacts-pair" },
-            { "kind": "pyxis.Control", "tag": "label", "classes": "contacts-label", "style": "min-width:0", "components": [
-              { "kind": "pyxis.Control", "tag": "span", "content": "Address" },
-              { "name": "addressField", "kind": "remochi.Input", "placeholder": "12 Main Street, Springfield", "width": "100%", "style": "display:block", "oninput": "fieldInput" }
-            ] }
-          ] },
-          { "kind": "pyxis.Control", "classes": "contacts-group", "components": [
-            { "kind": "pyxis.Control", "content": "PERSONAL", "tag": "h3" },
-            { "kind": "pyxis.Control", "components": [
-              { "kind": "pyxis.Control", "classes": "contacts-label", "components": [
-                { "kind": "pyxis.Control", "tag": "span", "content": "Category" },
-                { "name": "category", "kind": "remochi.Dropdown", "attributes": { "aria-label": "Group" }, "style": "min-width:0", "onChange": "categoryInput", "options": [
-                  { "value": "Personal", "label": "Personal" },
-                  { "value": "Work", "label": "Work" },
-                  { "value": "Family", "label": "Family" },
-                  { "value": "Other", "label": "Other" }
-                ], "attributes": {"aria-label": "Category"} }
-              ] },
-              { "kind": "pyxis.Control", "components": [
-                { "kind": "pyxis.Control", "classes": "contacts-date-label", "components": [
-                  { "kind": "pyxis.Control", "tag": "span", "content": "Birthday" },
-                  { "name": "clearBirthday", "kind": "remochi.Button", "variant": "normal", "showing": false, "ontap": "clearBirthday", "attributes": {"aria-label": "Clear Birthday", "title": "Clear Birthday"}, "content": "Clear" }
-                ] },
-                { "name": "birthday", "kind": "remochi.DateInput", "classes": "px-date-field", "style": "min-width:0;flex:1", "placeholder": "Not set", "onChange": "birthdayInput", "attributes": {"aria-label": "Birthday"} }
-              ], "classes": "contacts-label" }
-            ], "classes": "contacts-pair" },
-            { "kind": "pyxis.Control", "components": [
-              { "kind": "pyxis.Control", "tag": "span", "content": "Notes" },
-              { "name": "notes", "kind": "remochi.TextArea", "rows": 3, "oninput": "notesInput", "attributes": {"aria-label": "Notes"} }
-            ], "tag": "label", "classes": "contacts-label" }
-          ] }
-        ] }
-      ], "classes": "contacts-pane" },
-      { "name": "empty", "kind": "pyxis.Control", "style": "min-height:100%;padding:24px;text-align:center;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--mochi-text-muted)", "components": [
-        { "kind": "pyxis.Icon", "icon": "User", "size": 48, "style": "opacity:0.3" },
-        { "name": "emptyText", "kind": "pyxis.Control", "tag": "span", "style": "font-size:0.92rem;font-weight:500" },
-        { "kind": "remochi.Button", "variant": "blue", "ontap": "add", "content": "New contact" }
-      ] }
-    ], "classes": "contacts-fields", "name": "scroll" },
-    { "name": "headerActions", "classes": "px-ledge contacts-actions", "kind": "pyxis.Control", "showing": false, "components": [
-      { "name": "starWrap", "kind": "pyxis.Control", "tag": "span", "attributes": {"title": "Star"}, "components": [
-        { "name": "starButton", "kind": "remochi.Button", "ontap": "toggleStar", "content": "Star" }
-      ] },
-      { "kind": "pyxis.Control", "style": "display:flex;align-items:center;justify-content:center;gap:6px;font-size:0.76rem;color:var(--mochi-text-muted);padding:6px 0", "components": [
-        { "name": "saved", "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:6px", "components": [
-          { "kind": "pyxis.Icon", "icon": "Check", "size": 13, "color": "var(--mochi-success)" },
-          { "kind": "pyxis.Control", "tag": "span", "content": "Saved" }
-        ] },
-        { "name": "saving", "kind": "pyxis.Control", "showing": false, "style": "display:flex;align-items:center;gap:6px", "components": [
-          { "kind": "remochi.Spinner", "styleType": "light", "size": "normal" },
-          { "kind": "pyxis.Control", "tag": "span", "content": "Saving…" }
-        ] }
-      ] },
-      { "kind": "pyxis.Control", "classes": "px-text-actions", "components": [
-        { "name": "exportWrap", "kind": "pyxis.Control", "tag": "span", "attributes": {"title": "Export vCard"}, "components": [
-          { "kind": "remochi.Button", "variant": "normal", "ontap": "exportOne", "content": "Export" }
-        ] },
-        { "name": "deleteWrap", "kind": "pyxis.Control", "tag": "span", "attributes": {"title": "Delete"}, "components": [
-          { "kind": "remochi.Button", "variant": "warning", "ontap": "askDelete", "content": "Delete" }
-        ] },
-        { "kind": "remochi.Button", "content": "Edit", "ontap": "toggleEdit", "name": "editButton" }
-      ] }
-    ] }
-  ],
-  "classes": "contacts-detail"
+    {
+      "name": "scroll",
+      "kind": "pyxis.Control",
+      "classes": "px-pane-body",
+      "components": [
+        {
+          "kind": "pyxis.Control",
+          "classes": "contacts-card",
+          "components": [
+            {
+              "kind": "pyxis.Control",
+              "classes": "contacts-who",
+              "components": [
+                {
+                  "name": "avatar",
+                  "kind": "remochi.Avatar",
+                  "size": "lg",
+                  "classes": "px-monogram",
+                  "attributes": {
+                    "aria-hidden": true
+                  }
+                },
+                {
+                  "kind": "pyxis.Control",
+                  "tag": "label",
+                  "components": [
+                    {
+                      "kind": "pyxis.Control",
+                      "tag": "span",
+                      "classes": "px-field-name",
+                      "content": "Name"
+                    },
+                    {
+                      "name": "nameField",
+                      "kind": "remochi.Input",
+                      "placeholder": "Ada Lovelace",
+                      "width": "100%",
+                      "oninput": "fieldInput",
+                      "attributes": {
+                        "aria-label": "Contact name"
+                      }
+                    }
+                  ],
+                  "classes": "contacts-name"
+                }
+              ]
+            },
+            {
+              "kind": "pyxis.Control",
+              "classes": "contacts-group",
+              "components": [
+                {
+                  "kind": "remochi.Label",
+                  "content": "Reach"
+                },
+                {
+                  "kind": "pyxis.Control",
+                  "tag": "label",
+                  "components": [
+                    {
+                      "kind": "pyxis.Control",
+                      "tag": "span",
+                      "classes": "px-field-name",
+                      "content": "Email"
+                    },
+                    {
+                      "name": "emailField",
+                      "kind": "remochi.Input",
+                      "placeholder": "name@example.com",
+                      "width": "100%",
+                      "oninput": "fieldInput",
+                      "type": "email"
+                    }
+                  ]
+                },
+                {
+                  "kind": "pyxis.Control",
+                  "tag": "label",
+                  "components": [
+                    {
+                      "kind": "pyxis.Control",
+                      "tag": "span",
+                      "classes": "px-field-name",
+                      "content": "Phone"
+                    },
+                    {
+                      "name": "phoneField",
+                      "kind": "remochi.Input",
+                      "placeholder": "+1 555 000 0000",
+                      "width": "100%",
+                      "oninput": "fieldInput",
+                      "type": "tel"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "pyxis.Control",
+              "classes": "contacts-group",
+              "components": [
+                {
+                  "kind": "remochi.Label",
+                  "content": "Work"
+                },
+                {
+                  "kind": "pyxis.Control",
+                  "tag": "label",
+                  "components": [
+                    {
+                      "kind": "pyxis.Control",
+                      "tag": "span",
+                      "classes": "px-field-name",
+                      "content": "Company"
+                    },
+                    {
+                      "name": "companyField",
+                      "kind": "remochi.Input",
+                      "placeholder": "Analytical Engines Ltd",
+                      "width": "100%",
+                      "oninput": "fieldInput"
+                    }
+                  ]
+                },
+                {
+                  "kind": "pyxis.Control",
+                  "tag": "label",
+                  "components": [
+                    {
+                      "kind": "pyxis.Control",
+                      "tag": "span",
+                      "classes": "px-field-name",
+                      "content": "Job title"
+                    },
+                    {
+                      "name": "jobTitleField",
+                      "kind": "remochi.Input",
+                      "placeholder": "Software Engineer",
+                      "width": "100%",
+                      "oninput": "fieldInput"
+                    }
+                  ]
+                },
+                {
+                  "kind": "pyxis.Control",
+                  "tag": "label",
+                  "components": [
+                    {
+                      "kind": "pyxis.Control",
+                      "tag": "span",
+                      "classes": "px-field-name",
+                      "content": "Address"
+                    },
+                    {
+                      "name": "addressField",
+                      "kind": "remochi.Input",
+                      "placeholder": "12 Main Street, Springfield",
+                      "width": "100%",
+                      "oninput": "fieldInput"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "pyxis.Control",
+              "classes": "contacts-group",
+              "components": [
+                {
+                  "kind": "remochi.Label",
+                  "content": "Details"
+                },
+                {
+                  "kind": "pyxis.Control",
+                  "classes": "px-pair",
+                  "components": [
+                    {
+                      "kind": "pyxis.Control",
+                      "tag": "span",
+                      "content": "Category"
+                    },
+                    {
+                      "name": "category",
+                      "kind": "remochi.Dropdown",
+                      "attributes": {
+                        "aria-label": "Category"
+                      },
+                      "onChange": "categoryInput",
+                      "options": [
+                        {
+                          "value": "Personal",
+                          "label": "Personal"
+                        },
+                        {
+                          "value": "Work",
+                          "label": "Work"
+                        },
+                        {
+                          "value": "Family",
+                          "label": "Family"
+                        },
+                        {
+                          "value": "Other",
+                          "label": "Other"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "pyxis.Control",
+                  "classes": "px-pair",
+                  "components": [
+                    {
+                      "kind": "pyxis.Control",
+                      "tag": "span",
+                      "content": "Starred"
+                    },
+                    {
+                      "name": "starred",
+                      "kind": "remochi.Toggle",
+                      "attributes": {
+                        "aria-label": "Starred",
+                        "title": "Star Contact"
+                      },
+                      "onChange": "starInput"
+                    }
+                  ]
+                },
+                {
+                  "kind": "pyxis.Control",
+                  "classes": "px-pair",
+                  "components": [
+                    {
+                      "kind": "pyxis.Control",
+                      "tag": "span",
+                      "content": "Birthday"
+                    },
+                    {
+                      "name": "birthday",
+                      "kind": "remochi.DateInput",
+                      "classes": "px-date-field",
+                      "placeholder": "Not set",
+                      "onChange": "birthdayInput",
+                      "attributes": {
+                        "aria-label": "Birthday"
+                      }
+                    },
+                    {
+                      "name": "clearBirthday",
+                      "kind": "remochi.Button",
+                      "showing": false,
+                      "ontap": "clearBirthday",
+                      "attributes": {
+                        "aria-label": "Clear Birthday",
+                        "title": "Clear Birthday"
+                      },
+                      "content": "Clear"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "pyxis.Control",
+              "classes": "contacts-group",
+              "components": [
+                {
+                  "kind": "remochi.Label",
+                  "content": "Notes"
+                },
+                {
+                  "name": "notes",
+                  "kind": "remochi.TextArea",
+                  "rows": 6,
+                  "oninput": "notesInput",
+                  "attributes": {
+                    "aria-label": "Notes"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-foot",
+      "components": [
+        {
+          "name": "alert",
+          "kind": "pyxis.SaveAlert",
+          "onRetry": "retry"
+        },
+        {
+          "kind": "pyxis.Control",
+          "classes": "px-pane-acts",
+          "components": [
+            {
+              "name": "mail",
+              "kind": "remochi.Button",
+              "content": "Email",
+              "ontap": "sendMail",
+              "showing": false
+            },
+            {
+              "name": "call",
+              "kind": "remochi.Button",
+              "content": "Call",
+              "ontap": "makeCall",
+              "showing": false
+            },
+            {
+              "name": "menuButton",
+              "kind": "remochi.Button",
+              "variant": "dropdown",
+              "content": "Contact",
+              "ontap": "openMenu",
+              "attributes": {
+                "aria-label": "Contact menu",
+                "aria-haspopup": "menu"
+              }
+            },
+            {
+              "name": "save",
+              "kind": "pyxis.SaveState"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "menu",
+      "kind": "pyxis.ActionMenu",
+      "anchor": "menuButton",
+      "onPick": "menuAction"
+    }
+  ]
 }

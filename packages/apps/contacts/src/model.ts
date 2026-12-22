@@ -1,7 +1,7 @@
 // The Contacts data model and the pure functions over it: no Duyo, DOM only in the vCard downloads.
 // The document shape and STORE name are what users already have on disk (and what Bloom's
 // desktop search reads through `filesystem:apps`): do not change them.
-import { t } from '@pyxis/app-sdk';
+import { t, tn } from '@pyxis/app-sdk';
 
 export interface Contact {
   id: string;
@@ -25,11 +25,58 @@ export interface ContactsDoc {
 export const STORE = 'contacts';
 export const AUTOSAVE_MS = 600;
 
-export const CATEGORIES = ['All', 'Starred', 'Personal', 'Work', 'Family', 'Other'] as const;
-export type CategoryFilter = (typeof CATEGORIES)[number];
+/** The first pane: where to look, then what contacts are filed under. */
+export const PLACES = ['All', 'Starred'] as const;
+export const CATEGORIES = ['Personal', 'Work', 'Family', 'Other'] as const;
+export type CategoryFilter = (typeof PLACES)[number] | (typeof CATEGORIES)[number];
 
 export const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('');
 
+/** The words for a place or a category. Its id is what is stored. */
+export function categoryName(id: string): string {
+  switch (id) {
+    case 'All':
+      return t('All Contacts');
+    case 'Starred':
+      return t('Starred');
+    case 'Personal':
+      return t('Personal');
+    case 'Work':
+      return t('Work');
+    case 'Family':
+      return t('Family');
+    case 'Other':
+      return t('Other');
+    default:
+      return id;
+  }
+}
+
+/** A name to show: never blank. */
+export function contactName(c: Pick<Contact, 'name'>): string {
+  return c.name.trim() || t('Unnamed');
+}
+
+/** What a row says under the name: who they are, else how to reach them. */
+export function captionOf(c: Contact): string {
+  if (c.jobTitle && c.company) return t('{job}, {company}', { job: c.jobTitle, company: c.company });
+  return c.company || c.jobTitle || c.email || c.phone || t('No details');
+}
+
+/** A contact's Subheader: "Design lead at Lumen Labs · Work · starred". */
+export function subline(c: Contact): string {
+  const role = c.jobTitle && c.company ? t('{job} at {company}', { job: c.jobTitle, company: c.company }) : c.jobTitle || c.company;
+  return [role, categoryName(c.category || 'Personal'), c.starred && t('starred')].filter(Boolean).join(' · ');
+}
+
+/** The list's Subheader. */
+export function listSummary(shown: number, starred: number, category: string, search: string): string {
+  const query = search.trim();
+  if (query) return shown ? tn(shown, { one: '{count} contact matches “{query}”', other: '{count} contacts match “{query}”' }, { query }) : t('Nothing matches “{query}”', { query });
+  if (!shown) return t('No contacts yet');
+  const count = tn(shown, { one: '{count} contact', other: '{count} contacts' });
+  return category === 'All' && starred ? t('{contacts}, {count} starred', { contacts: count, count: starred }) : count;
+}
 
 /** A new contact belongs where the user is looking: the picked category, starred under Starred. */
 export function newContact(filter: string = 'All'): Contact {
@@ -74,7 +121,7 @@ export function filterContacts(contacts: Contact[], search: string, category: Ca
 
 export function categoryCounts(contacts: Contact[]): Record<string, number> {
   const counts: Record<string, number> = { All: contacts.length, Starred: contacts.filter((c) => c.starred).length };
-  for (const cat of CATEGORIES.slice(2)) {
+  for (const cat of CATEGORIES) {
     counts[cat] = contacts.filter((c) => (c.category || 'Personal') === cat).length;
   }
   return counts;
@@ -210,7 +257,7 @@ export function parseVCards(text: string): Contact[] {
         break;
       case 'CATEGORIES': {
         const first = unescapeVcard(splitUnescaped(value, ',')[0] ?? '').trim();
-        const known = CATEGORIES.slice(2).find((c) => c.toLowerCase() === first.toLowerCase());
+        const known = CATEGORIES.find((c) => c.toLowerCase() === first.toLowerCase());
         if (known) card.category = known;
         break;
       }

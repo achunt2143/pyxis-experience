@@ -3,58 +3,10 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** remochi.Button */
-  backButton: Instance<"remochi.Button">;
   /** pyxis.Control */
   scroll: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  pane: Instance<"pyxis.Control">;
   /** remochi.Avatar */
   avatar: Instance<"remochi.Avatar">;
-  /** pyxis.Control */
-  displayName: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  subtitle: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  reader: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  emailRow: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  emailText: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  mail: Instance<"pyxis.Control">;
-  /** remochi.Button */
-  copyEmail: Instance<"remochi.Button">;
-  /** pyxis.Control */
-  copyEmailLabel: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  phoneRow: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  phoneText: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  call: Instance<"pyxis.Control">;
-  /** remochi.Button */
-  copyPhone: Instance<"remochi.Button">;
-  /** pyxis.Control */
-  copyPhoneLabel: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  addressRow: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  addressText: Instance<"pyxis.Control">;
-  /** remochi.Button */
-  copyAddress: Instance<"remochi.Button">;
-  /** pyxis.Control */
-  birthdayRow: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  birthdayText: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  badge: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  notesRow: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  notesText: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  editor: Instance<"pyxis.Control">;
   /** remochi.Input */
   nameField: Instance<"remochi.Input">;
   /** remochi.Input */
@@ -69,36 +21,30 @@ export type Named = {
   addressField: Instance<"remochi.Input">;
   /** remochi.Dropdown */
   category: Instance<"remochi.Dropdown">;
-  /** remochi.Button */
-  clearBirthday: Instance<"remochi.Button">;
+  /** remochi.Toggle */
+  starred: Instance<"remochi.Toggle">;
   /** remochi.DateInput */
   birthday: Instance<"remochi.DateInput">;
+  /** remochi.Button */
+  clearBirthday: Instance<"remochi.Button">;
   /** remochi.TextArea */
   notes: Instance<"remochi.TextArea">;
-  /** pyxis.Control */
-  empty: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  emptyText: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  headerActions: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  starWrap: Instance<"pyxis.Control">;
+  /** pyxis.SaveAlert */
+  alert: Instance<"pyxis.SaveAlert">;
   /** remochi.Button */
-  starButton: Instance<"remochi.Button">;
-  /** pyxis.Control */
-  saved: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  saving: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  exportWrap: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  deleteWrap: Instance<"pyxis.Control">;
+  mail: Instance<"remochi.Button">;
   /** remochi.Button */
-  editButton: Instance<"remochi.Button">;
+  call: Instance<"remochi.Button">;
+  /** remochi.Button */
+  menuButton: Instance<"remochi.Button">;
+  /** pyxis.SaveState */
+  save: Instance<"pyxis.SaveState">;
+  /** pyxis.ActionMenu */
+  menu: Instance<"pyxis.ActionMenu">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'add' | 'askDelete' | 'back' | 'birthdayInput' | 'categoryInput' | 'clearBirthday' | 'copyAddress' | 'copyEmail' | 'copyPhone' | 'exportOne' | 'fieldInput' | 'notesInput' | 'toggleEdit' | 'toggleStar';
+export type Handlers = 'birthdayInput' | 'categoryInput' | 'clearBirthday' | 'fieldInput' | 'makeCall' | 'menuAction' | 'notesInput' | 'openMenu' | 'retry' | 'sendMail' | 'starInput';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

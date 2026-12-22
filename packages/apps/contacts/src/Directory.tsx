@@ -2,9 +2,8 @@ import { t } from '@pyxis/app-sdk';
 import { initials, monogramFill } from '@pyxis/app-sdk/marks';
 import { useLayoutEffect, useRef } from 'react';
 import { adaptIsland } from '@pyxis/app-sdk/duyo';
-import { Star } from 'lucide-react';
-import { Avatar, IndexBar, Item, List, ListHeader } from 'remochi';
-import { ALPHABET, groupByLetter, type Contact } from './model';
+import { Avatar, IndexBar, Item, Label } from 'remochi';
+import { ALPHABET, captionOf, contactName, groupByLetter, type Contact } from './model';
 import { registerIsland } from './islands';
 
 interface DirectoryProps {
@@ -20,13 +19,6 @@ interface DirectoryProps {
  */
 export function DirectoryView({ contacts, selectedId, onSelect }: DirectoryProps) {
   const groups = groupByLetter(contacts);
-  // Give identical or missing names a second line without crowding the whole directory.
-  const nameCounts = new Map<string, number>();
-  const keyFor = (name: string) => name.trim().toLocaleLowerCase();
-  for (const { name } of contacts) {
-    const key = keyFor(name);
-    nameCounts.set(key, (nameCounts.get(key) ?? 0) + 1);
-  }
   const activeLetters = new Set(groups.map((g) => g.letter));
   // Looked up inside this island only: a second Contacts window has the same section ids.
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -35,8 +27,8 @@ export function DirectoryView({ contacts, selectedId, onSelect }: DirectoryProps
   const selectedLetter = contacts[selectedIndex]?.name?.trim().charAt(0).toUpperCase();
   useLayoutEffect(() => {
     if (selectedIndex < 0) return;
-    const list = scrollRef.current?.querySelector<HTMLElement>('.mochi-list');
-    const row = list?.querySelector('.mochi-item.selected');
+    const list = scrollRef.current;
+    const row = list?.querySelector('.px-row.on');
     if (!list || !row) return;
     row.scrollIntoView?.({ block: 'nearest' });
     if (typeof ResizeObserver === 'undefined') return;
@@ -64,32 +56,33 @@ export function DirectoryView({ contacts, selectedId, onSelect }: DirectoryProps
       });
   };
   return (
-    <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', position: 'relative', height: '100%' }}>
-      <div ref={scrollRef} className="contacts-scroll" style={{ flex: 1, minWidth: 0, overflowY: 'auto', overflowX: 'hidden', minHeight: 0, padding: '4px 0 12px' }}>
-        <List>
-          {groups.map(({ letter, contacts: group }) => (
-            <div key={letter} id={`letter-group-${letter}`} data-letter={letter} style={{ scrollMarginTop: '8px' }}>
-              <ListHeader>{letter}</ListHeader>
-              {group.map((c) => (
-                <Item
-                  key={c.id}
-                  title={c.name.trim() || t('Unnamed')}
-                  subtitle={!c.name.trim() || (nameCounts.get(keyFor(c.name)) ?? 0) > 1
-                    ? c.email || c.phone || c.company : undefined}
-                  selected={c.id === selectedId}
-                  hoverable
-                  variant="compact"
-                  onClick={() => onSelect(c.id)}
-                  icon={
-                    <Avatar size={38} initials={initials(c.name)} className="px-monogram"
-                      style={{ background: monogramFill(c.name), fontSize: 13 }} />
-                  }
-                  rightContent={c.starred ? <Star size={14} fill="var(--mochi-selected)" color="var(--mochi-selected)" style={{ flexShrink: 0 }} /> : null}
-                />
-              ))}
-            </div>
-          ))}
-        </List>
+    <div className="contacts-directory">
+      <div ref={scrollRef} className="contacts-scroll">
+        {groups.map(({ letter, contacts: group }) => (
+          <div key={letter} id={`letter-group-${letter}`} data-letter={letter}>
+            <Label>{letter}</Label>
+            {group.map((c) => (
+              <Item
+                key={c.id}
+                variant="plain"
+                className={c.id === selectedId ? 'px-row on' : 'px-row'}
+                aria-current={c.id === selectedId}
+                onClick={() => onSelect(c.id)}
+              >
+                <Avatar size="md" initials={initials(c.name)} className="px-monogram" style={{ background: monogramFill(c.name) }} />
+                <span className="px-row-text">
+                  <span className="px-row-title">{contactName(c)}</span>
+                  <span className="px-row-caption">{captionOf(c)}</span>
+                </span>
+                {c.starred && (
+                  <svg className="contacts-star" width="14" height="14" viewBox="0 0 24 24" role="img" aria-label={t('Starred')}>
+                    <path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z" />
+                  </svg>
+                )}
+              </Item>
+            ))}
+          </div>
+        ))}
       </div>
 
       {contacts.length > 5 && (

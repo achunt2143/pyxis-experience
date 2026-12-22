@@ -1,39 +1,23 @@
 {
   "name": "Contacts.List",
   "kind": "pyxis.Control",
-  "style": "position:absolute;inset:0;display:flex;flex-direction:column;min-width:0;min-height:0",
-  "published": {"items": [], "counts": {}, "category": "All", "search": "", "selectedId": null, "loaded": false, "total": 0, "notice": "", "groupsOpen": false},
-  "events": {"onAddContact": "", "onExportAll": "", "onSearchChange": "", "onCategoryChange": "", "onSelectContact": "", "onImportFile": ""},
+  "classes": "px-pane",
+  "published": { "items": [], "search": "", "selectedId": null, "loaded": false, "failed": false },
+  "events": { "onAddContact": "", "onSearchChange": "", "onSelectContact": "", "onRetrySave": "" },
   "components": [
-    { "kind": "remochi.Header", "content": "Contacts", "name": "emptyHeading" },
-    { "kind": "pyxis.Control", "name": "switcher", "classes": "contacts-switch", "components": [
-      { "name": "pills", "kind": "pyxis.Repeater", "classes": "px-filters contacts-filters", "itemKind": "Contacts.Pill", "keyField": "id", "itemProps": {"ontap": "pickCategory"} },
-      { "kind": "remochi.Button", "content": "Groups", "ontap": "toggleGroups", "name": "groupButton", "expanded": false }
+    { "name": "searchBar", "kind": "pyxis.SearchField", "prompt": "", "onSearch": "searchInput" },
+    { "name": "loading", "kind": "pyxis.Control", "classes": "px-pane-body", "style": "display:flex;justify-content:center;padding:24px", "components": [
+      { "kind": "remochi.Spinner", "styleType": "light", "size": "normal", "alt": "Loading contacts" }
     ] },
-    { "name": "searchBar", "kind": "pyxis.Control", "components": [
-      { "kind": "pyxis.Control", "style": "flex:1;min-width:0;position:relative", "components": [
-        { "name": "search", "kind": "remochi.Input", "type": "search", "placeholder": "Search", "width": "100%", "classes": "contacts-search", "attributes": {"aria-label": "Search contacts"}, "style": "display:block", "oninput": "searchInput" }
-      ] }
-    ], "classes": "px-search-bar" },
-    { "name": "notice", "kind": "pyxis.Control", "showing": false, "attributes": {"role": "status"}, "style": "padding:6px 16px;font-size:12px;color:var(--mochi-text-muted);background:var(--mochi-surface);border-bottom:1px solid var(--mochi-border)" },
-    { "kind": "pyxis.Control", "style": "flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative", "components": [
-      { "name": "loading", "kind": "pyxis.Control", "style": "display:flex;justify-content:center;padding:32px", "components": [
-        { "kind": "remochi.Spinner", "styleType": "light", "size": "normal", "alt": "Loading contacts" }
-      ] },
-      { "name": "empty", "kind": "pyxis.Control", "showing": false, "style": "padding:36px 32px;color:var(--mochi-panel-text-muted);font-size:1.15rem", "components": [
-        { "name": "emptyText", "kind": "pyxis.Control", "tag": "span" }
-      ] },
-      { "name": "directory", "kind": "Contacts.Directory", "showing": false, "style": "flex:1;min-width:0;min-height:0", "onSelectContact": "directoryPicked" }
+    { "name": "empty", "kind": "pyxis.Control", "classes": "px-pane-body", "showing": false, "components": [
+      { "name": "emptyText", "kind": "pyxis.Control", "tag": "p", "classes": "px-pane-text" },
+      { "name": "emptyHint", "kind": "pyxis.Control", "tag": "p", "classes": "px-pane-text" }
     ] },
-    { "kind": "pyxis.Control", "classes": "px-ledge contacts-commands", "components": [
-      { "kind": "pyxis.Control", "tag": "span", "attributes": {"title": "New contact"}, "components": [
-        { "name": "newButton", "kind": "remochi.Button", "variant": "blue", "ontap": "add", "attributes": {"aria-label": "New contact"}, "content": "New" }
-      ] },
-      { "kind": "pyxis.Control", "tag": "span", "attributes": {"title": "Import"}, "components": [
-        { "name": "importButton", "kind": "remochi.Button", "variant": "normal", "ontap": "importPick", "attributes": {"aria-label": "Import contacts"}, "content": "Import" }
-      ] },
-      { "name": "exportWrap", "kind": "pyxis.Control", "tag": "span", "showing": false, "attributes": {"title": "Export all"}, "components": [
-        { "kind": "remochi.Button", "variant": "normal", "ontap": "exportAll", "attributes": {"aria-label": "Export all contacts"}, "content": "Export" }
+    { "name": "directory", "kind": "Contacts.Directory", "showing": false, "style": "flex:1;min-width:0;min-height:0", "onSelectContact": "directoryPicked" },
+    { "kind": "pyxis.Control", "classes": "px-pane-foot px-behind", "components": [
+      { "name": "alert", "kind": "pyxis.SaveAlert", "onRetry": "retry" },
+      { "kind": "pyxis.Control", "classes": "px-pane-acts", "components": [
+        { "name": "newButton", "kind": "remochi.Button", "ontap": "add", "content": "New Contact", "attributes": { "title": "New Contact" } }
       ] }
     ] }
   ]

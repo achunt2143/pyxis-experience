@@ -1,7 +1,0 @@
-{
-  "name": "Contacts.Pill",
-  "kind": "remochi.FilterButton",
-  "classes": "contacts-pill",
-  "appearance": "line",
-  "published": { "item": null, "index": 0 }
-}

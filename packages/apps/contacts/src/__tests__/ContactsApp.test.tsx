@@ -1,20 +1,22 @@
 // @vitest-environment jsdom
-import { act } from '@testing-library/react';
+import { act, fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Contact } from '../model';
-import { parseVCards, vcardOf } from '../model';
+import { captionOf, listSummary, parseVCards, subline, vcardOf } from '../model';
 import {
   $,
   $$,
+  button,
   click,
+  menu,
   mountContacts,
   nameInput,
-  pill,
+  place,
   searchInput,
   seedContact,
   storage,
   stubCanvas,
-  titled,
+  stubWidth,
   type,
   type Mounted,
 } from './testUtils';
@@ -29,6 +31,7 @@ vi.mock('../../../../app-sdk/src/appStorage', () => ({
 vi.mock('../../../../app-sdk/src/usePyxisTheme', () => ({ usePyxisTheme: () => 'light' }));
 
 stubCanvas();
+beforeEach(() => stubWidth());
 
 const advance = (ms: number) =>
   act(async () => {
@@ -60,18 +63,17 @@ describe('Contacts: loading and listing', () => {
     expect(m.host.textContent).toContain('Email');
   });
 
-  it('opens a reader, edits in place and returns to reading without losing changes', async () => {
-    m = await mountContacts(five());
-    const detail = m.app.root.$['detail']!;
-    expect(detail.$['editor']!.getShowing()).toBe(false);
-    click($(m.host, '.contacts-actions .px-text-actions > :last-child button')!);
-    expect(detail.$['editor']!.getShowing()).toBe(true);
-    type(nameInput(m.host), 'Ada Byron');
-    click($(m.host, '.contacts-actions .px-text-actions > :last-child button')!);
-    expect(detail.$['reader']!.getShowing()).toBe(true);
-    expect($(m.host, '.contacts-name')!.textContent).toBe('Ada Byron');
-    click(titled(m.host, 'New contact'));
-    expect(detail.$['editor']!.getShowing()).toBe(true);
+  it('says who they are: caption, Subheader and the count', () => {
+    const c = seedContact(0, { company: 'Acme', jobTitle: 'Engineer', starred: true });
+    expect(captionOf(c)).toBe('Engineer, Acme');
+    expect(captionOf({ ...c, jobTitle: '' })).toBe('Acme');
+    expect(captionOf({ ...c, jobTitle: '', company: '' })).toBe('p0@example.com');
+    expect(captionOf({ ...c, jobTitle: '', company: '', email: '', phone: '' })).toBe('No details');
+    expect(subline(c)).toBe('Engineer at Acme · Personal · starred');
+    expect(subline(seedContact(1))).toBe('Work');
+    expect(listSummary(9, 2, 'All', '')).toBe('9 contacts, 2 starred');
+    expect(listSummary(1, 2, 'Work', '')).toBe('1 contact');
+    expect(listSummary(0, 0, 'All', 'x')).toBe('Nothing matches “x”');
   });
 
   it('shows the scrubber only above 5 contacts, with letters disabled when empty', async () => {
@@ -85,47 +87,44 @@ describe('Contacts: loading and listing', () => {
     expect((rail.find((b) => b.textContent === 'A') as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it('category pills count and filter; Starred and a search narrow further', async () => {
+  it('places count and filter; Starred and a search narrow further', async () => {
     m = await mountContacts(five());
-    const counts = Object.fromEntries($$(m.host, '.contacts-pill').map((p) => [p.firstElementChild!.textContent, p.lastElementChild!.textContent]));
+    const counts = Object.fromEntries($$(m.host, '[data-place]').map((p) => [p.dataset['place'], $(p, '.px-row-count')!.textContent]));
     expect(counts).toEqual({ All: '5', Starred: '1', Personal: '2', Work: '1', Family: '1', Other: '1' });
-    click(pill(m.host, 'Starred'));
-    expect(pill(m.host, 'Starred').getAttribute('aria-pressed')).toBe('true');
-    expect(pill(m.host, 'All').getAttribute('aria-pressed')).toBe('false');
+    click(place(m.host, 'Starred'));
+    expect(place(m.host, 'Starred').getAttribute('aria-current')).toBe('true');
+    expect(place(m.host, 'All').getAttribute('aria-current')).toBe('false');
     expect(dirText(m.host)).toContain('Cleo Carter');
     expect(dirText(m.host)).not.toContain('Ada Lovelace');
-    click(pill(m.host, 'All'));
+    click(place(m.host, 'All'));
     type(searchInput(m.host), 'bob');
     expect(dirText(m.host)).toContain('Bob Brown');
     expect(dirText(m.host)).not.toContain('Ada');
     type(searchInput(m.host), 'zzz');
-    expect(m.host.textContent).toContain('No matches');
+    expect(m.host.textContent).toContain('Nothing matches “zzz”');
     type(searchInput(m.host), '');
-    click(pill(m.host, 'Other'));
-    click(pill(m.host, 'Work'));
+    click(place(m.host, 'Other'));
+    click(place(m.host, 'Work'));
     expect(dirText(m.host)).toContain('Bob Brown');
   });
 
-  it('with nothing stored: empty list message, card placeholder and no export button', async () => {
+  it('with nothing stored: the list says how to start, and there is nothing to export', async () => {
     m = await mountContacts([]);
     expect(m.host.textContent).toContain('No contacts');
-    expect(pill(m.host, 'All').closest('.contacts-switch')?.getAttribute('style')).toContain('display: none');
-    expect(m.host.textContent).toContain('No contact selected');
-    expect($(m.host, '[title="Export all"]')!.style.display).toBe('none');
+    expect(m.host.textContent).toContain('Ctrl+N adds a contact');
+    expect(nameInput(m.host)).toBeNull();
+    expect(m.app.root.$['exportButton']!.getShowing()).toBe(false);
   });
 
-  it('draws every icon it names', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  it('one pane at a time: a place shows its list, with the open contact waiting at the edge', async () => {
+    stubWidth(390);
     m = await mountContacts(five());
-    expect(warn.mock.calls.filter(([t]) => String(t).startsWith('pyxis.Icon'))).toEqual([]);
-  });
-
-  it('keeps the title wrappers the old app had', async () => {
-    m = await mountContacts(five());
-    for (const t of ['New contact', 'Export all', 'Star', 'Export vCard', 'Delete']) {
-      expect($(m.host, `[title="${t}"]`), t).toBeTruthy();
-    }
-    expect($(m.host, '[data-window-id]')).toBeTruthy();
+    const stack = m.app.root.$['stack']!;
+    expect(stack.get('activeIndex')).toBe(2);
+    click(place(m.host, 'Work'));
+    expect([stack.get('activeIndex'), stack.get('upcoming')]).toEqual([1, 'detailPanel']);
+    click($(m.host, 'button[aria-label="Open Ada Lovelace"]')!);
+    expect([stack.get('activeIndex'), stack.get('upcoming')]).toEqual([2, '']);
   });
 });
 
@@ -136,7 +135,7 @@ describe('Contacts: editing', () => {
 
   it('New appends a contact, opens it, and saves after 600 ms', async () => {
     m = await mountContacts(five());
-    click(titled(m.host, 'New contact'));
+    click(button(m.host, 'New Contact'));
     expect(nameInput(m.host).value).toBe('New contact');
     expect(storage.saves).toEqual([]);
     await advance(600);
@@ -156,7 +155,7 @@ describe('Contacts: editing', () => {
     expect(saved).toMatchObject({ name: 'Zed', email: 'zed@x.io', company: 'Acme', notes: 'hi' });
     expect(saved.updatedAt).toBeGreaterThan(1_700_000_000_000);
     expect(m.host.textContent).toContain('Saved');
-    expect(m.host.textContent).toContain('@ Acme');
+    expect(m.host.textContent).toContain('Acme · Personal');
   });
 
   it('category, birthday and star', async () => {
@@ -164,27 +163,35 @@ describe('Contacts: editing', () => {
     const d = m.app.root.$['detail']!.$;
     act(() => d['category']!.doChange({ value: 'Family' }));
     act(() => d['birthday']!.doChange({ value: new Date('1990-02-03T12:00:00Z') }));
-    click(titled(m.host, 'Star'));
+    act(() => void fireEvent.keyDown($(m!.host, '[role="switch"]')!, { key: ' ' }));
     await advance(600);
     expect(storage.saves.at(-1)!.contacts[0]).toMatchObject({ category: 'Family', birthday: '1990-02-03', starred: true });
-    expect($(m.host, '[title="Unstar"]')).toBeTruthy();
+    expect(m.host.textContent).toContain('Family · starred');
   });
 
   it('copy shows feedback for 2 s', async () => {
     const writeText = vi.fn(async () => {});
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     m = await mountContacts(five());
-    click($$(m.host, 'button').find((b) => b.textContent?.includes('Copy Email'))!);
+    await menu(m.host, 'Copy Email', () => advance(0));
     expect(writeText).toHaveBeenCalledWith('p0@example.com');
     await advance(0);
-    expect(m.host.textContent).toContain('Copied Email');
+    expect(m.host.textContent).toContain('Email copied');
     await advance(2000);
-    expect(m.host.textContent).toContain('Copy Email');
+    expect(m.host.textContent).not.toContain('Email copied');
   });
 
-  it('email and phone become mailto / tel links', async () => {
-    m = await mountContacts(five());
-    expect($$(m.host, 'a').map((a) => a.getAttribute('href'))).toEqual(['mailto:p0@example.com', 'tel:555-0000']);
+  it('Email and Call open mailto and tel links, and are there only with something to open', async () => {
+    const followed: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      followed.push(this.href);
+    });
+    m = await mountContacts([seedContact(0)]);
+    click(button(m.host, 'Email'));
+    click(button(m.host, 'Call'));
+    expect(followed).toEqual(['mailto:p0@example.com', 'tel:555-0000']);
+    type($(m.host, 'input[placeholder="name@example.com"]') as HTMLInputElement, '');
+    expect(m.app.root.$['detail']!.$['mail']!.getShowing()).toBe(false);
   });
 
   it('export vCard builds the old file', () => {
@@ -196,10 +203,10 @@ describe('Contacts: editing', () => {
 
   it('delete asks first, then removes the contact', async () => {
     m = await mountContacts(five());
-    click(titled(m.host, 'Delete'));
-    expect(document.body.textContent).toContain('will be deleted for good.');
+    await menu(m.host, 'Delete Contact…', () => advance(0));
+    expect(document.body.textContent).toContain('Ada Lovelace is removed from your address book');
     expect(storage.saves).toEqual([]);
-    click($$(document.body, 'button').filter((b) => b.textContent === '(Delete)').at(-1)!);
+    click($$(document.body, 'button').filter((b) => b.textContent === '(Delete Contact)').at(-1)!);
     expect(dirText(m.host)).not.toContain('Ada Lovelace');
     // The card moves on to the next contact in the list rather than going blank.
     expect(nameInput(m.host).value).toBe('Bob Brown');
@@ -210,7 +217,7 @@ describe('Contacts: editing', () => {
   it('cancelling the dialog does not close the app', async () => {
     const close = vi.spyOn(window, 'close').mockImplementation(() => {});
     m = await mountContacts(five());
-    click(titled(m.host, 'Delete'));
+    await menu(m.host, 'Delete Contact…', () => advance(0));
     click($$(document.body, 'button').filter((b) => b.textContent === '(Cancel)').at(-1)!);
     expect(close).not.toHaveBeenCalled();
     expect(nameInput(m.host).value).toBe('Ada Lovelace');
@@ -245,7 +252,7 @@ describe('Contacts: Wave B fixes', () => {
     act(() => d['birthday']!.doChange({ value: new Date(2001, 6, 9) }));
     await advance(600);
     expect(storage.saves.at(-1)!.contacts[0]!.birthday).toBe('2001-07-09');
-    click($(m.host, 'button[aria-label="Clear Birthday"]') ?? titled(m.host, 'Clear Birthday'));
+    click($(m.host, 'button[aria-label="Clear Birthday"]')!);
     await advance(600);
     expect(storage.saves.at(-1)!.contacts[0]!.birthday).toBe('');
   });
@@ -255,25 +262,25 @@ describe('Contacts: Wave B fixes', () => {
     storage.fail = true;
     type(nameInput(m.host), 'Zed');
     await advance(600);
-    // Hidden Duyo components stay in the DOM, so ask what is showing.
-    const root = m.app.root.$;
-    const saved = root['detail']!.$['saved']!;
-    expect(root['saveErrorBanner']!.getShowing()).toBe(true);
-    expect(saved.getShowing()).toBe(false);
+    const saved = () => $(m!.host, '.px-save')!.textContent;
+    // One line, on the pane in front.
+    expect($$(m.host, '[role="alert"]')).toHaveLength(1);
+    expect($(m.host, '.contacts-detail [role="alert"]')!.textContent).toContain('Not saved');
+    expect(saved()).toBe('');
     storage.fail = false;
     click($$(m.host, 'button').find((b) => b.textContent?.includes('Retry'))!);
     await advance(0);
     expect(storage.saves.at(-1)!.contacts.some((c) => c.name === 'Zed')).toBe(true);
-    expect(root['saveErrorBanner']!.getShowing()).toBe(false);
-    expect(saved.getShowing()).toBe(true);
+    expect($(m.host, '[role="alert"]')).toBeNull();
+    expect(saved()).toBe('Saved');
   });
 
   it('a new contact takes the category being shown, and is starred under Starred', async () => {
     m = await mountContacts(five());
-    click(pill(m.host, 'Work'));
-    click(titled(m.host, 'New contact'));
-    click(pill(m.host, 'Starred'));
-    click(titled(m.host, 'New contact'));
+    click(place(m.host, 'Work'));
+    click(button(m.host, 'New Contact'));
+    click(place(m.host, 'Starred'));
+    click(button(m.host, 'New Contact'));
     await advance(600);
     const made = storage.saves.at(-1)!.contacts.filter((c) => c.name === 'New contact');
     expect(made.map((c) => [c.category, c.starred])).toEqual([
@@ -285,7 +292,7 @@ describe('Contacts: Wave B fixes', () => {
   it('a new contact clears a search it would not match', async () => {
     m = await mountContacts(five());
     type(searchInput(m.host), 'ada');
-    click(titled(m.host, 'New contact'));
+    click(button(m.host, 'New Contact'));
     expect(searchInput(m.host).value).toBe('');
     expect(dirText(m.host)).toContain('New contact');
   });
