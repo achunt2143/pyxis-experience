@@ -1,71 +1,184 @@
 {
   "name": "Tasks.Inspector",
-  "classes": "tasks-inspector",
   "kind": "pyxis.Control",
-  "style": "position:absolute;inset:0;display:flex;flex-direction:column;min-width:0;min-height:0",
-  "published": {"task": null, "saveStatus": "saved"},
-  "events": {"onEditTask": "", "onCloseInspector": "", "onAskDelete": ""},
+  "classes": "px-pane",
+  "published": {
+    "task": null,
+    "saveState": "saved"
+  },
+  "events": {
+    "onEditTask": "",
+    "onAskDelete": "",
+    "onRetrySave": ""
+  },
   "components": [
-    { "kind": "pyxis.Control", "classes": "tasks-fields", "components": [
-      { "kind": "pyxis.Control", "classes": "tasks-title", "components": [
-        { "kind": "pyxis.Control", "name": "heading", "attributes": {"aria-hidden": "true"}, "classes": "tasks-title-label" },
-        { "name": "text", "kind": "remochi.Input", "placeholder": "Task name", "width": "100%", "classes": "tasks-name-input", "style": "display:block", "oninput": "textInput", "attributes": {"aria-label": "Task name"} }
-      ] },
-      { "kind": "remochi.NubbinDivider", "orientation": "horizontal", "nubbin": "up", "nubbinOffset": "65px" },
-      { "kind": "pyxis.Control", "classes": "tasks-options", "components": [
-        { "kind": "pyxis.Control", "classes": "tasks-field", "components": [
-          { "kind": "pyxis.Control", "classes": "tasks-due-label", "components": [
-            { "kind": "pyxis.Control", "tag": "h3", "content": "Due date" },
-            { "name": "clearDue", "kind": "remochi.Button", "showing": false, "ontap": "clearDue", "attributes": {"aria-label": "Clear Due Date", "title": "Clear Due Date"}, "content": "Clear" }
-          ] },
-          { "name": "due", "kind": "remochi.DateInput", "classes": "px-date-field", "attributes": {"aria-label": "Due date"}, "placeholder": "Not set", "onChange": "dueInput" }
-        ] },
-        { "kind": "pyxis.Control", "classes": "tasks-field", "components": [
-          { "kind": "pyxis.Control", "tag": "h3", "content": "Priority" },
-          { "kind": "remochi.Dropdown", "name": "priorities", "attributes": {"aria-label": "Priority"}, "onChange": "priorityInput", "options": [
-            { "value": "none", "label": "None" },
-            { "value": "low", "label": "Low" },
-            { "value": "medium", "label": "Medium" },
-            { "value": "high", "label": "High" }
-          ] }
-        ] },
-        { "kind": "pyxis.Control", "classes": "tasks-field", "components": [
-          { "kind": "pyxis.Control", "tag": "h3", "content": "List" },
-          { "name": "category", "kind": "remochi.Dropdown", "attributes": {"aria-label": "List"}, "onChange": "categoryInput", "options": [
-            { "value": "Inbox", "label": "Inbox" },
-            { "value": "Work", "label": "Work" },
-            { "value": "Personal", "label": "Personal" },
-            { "value": "Shopping", "label": "Shopping" }
-          ] }
-        ] },
-        { "kind": "pyxis.Control", "classes": "tasks-field tasks-notes", "components": [
-          { "kind": "pyxis.Control", "tag": "h3", "content": "Notes" },
-          { "name": "notes", "kind": "remochi.TextArea", "attributes": {"aria-label": "Notes"}, "rows": 4, "oninput": "notesInput" }
-        ] },
-        { "kind": "pyxis.Control", "classes": "tasks-record", "components": [
-          { "name": "created", "kind": "pyxis.Control", "tag": "span", "style": "font-size:0.72rem;color:var(--mochi-text-muted)" },
-          { "kind": "pyxis.Control", "style": "display:flex;align-items:center;justify-content:center;gap:6px;font-size:0.74rem;color:var(--mochi-text-muted);margin-top:auto;padding:4px 0", "components": [
-            { "name": "saved", "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:6px", "components": [
-              { "kind": "pyxis.Icon", "icon": "Check", "size": 12, "color": "var(--mochi-success)" },
-              { "kind": "pyxis.Control", "tag": "span", "content": "Saved" }
-            ] },
-            { "name": "saving", "kind": "pyxis.Control", "showing": false, "style": "display:flex;align-items:center;gap:6px", "components": [
-              { "kind": "remochi.Spinner", "styleType": "light", "size": "normal" },
-              { "kind": "pyxis.Control", "tag": "span", "content": "Saving…" }
-            ] }
-          ] }
-        ] }
-      ] }
-    ] },
-    { "kind": "pyxis.Control", "classes": "px-ledge tasks-commands", "components": [
-      { "kind": "pyxis.Control", "classes": "tasks-complete", "components": [
-        { "name": "done", "kind": "remochi.Checkbox", "attributes": {"aria-label": "Task complete"}, "onChange": "doneToggled" },
-        { "kind": "pyxis.Control", "name": "completeLabel", "tag": "span" }
-      ] },
-      { "kind": "pyxis.Control", "classes": "px-text-actions", "components": [
-        { "kind": "remochi.Button", "variant": "warning", "ontap": "askDelete", "content": "Delete" },
-        { "name": "closeButton", "kind": "remochi.Button", "attributes": { "aria-label": "Close Inspector" }, "ontap": "close", "content": "Close" }
-      ] }
-    ] }
+    {
+      "name": "scroll",
+      "kind": "pyxis.Control",
+      "classes": "px-pane-body tasks-fields",
+      "components": [
+        {
+          "kind": "pyxis.Control",
+          "classes": "px-pair",
+          "components": [
+            {
+              "name": "done",
+              "kind": "remochi.Checkbox",
+              "attributes": {
+                "aria-label": "Task complete"
+              },
+              "onChange": "doneToggled"
+            },
+            {
+              "name": "text",
+              "kind": "remochi.Input",
+              "placeholder": "Task name",
+              "width": "100%",
+              "oninput": "textInput",
+              "attributes": {
+                "aria-label": "Task name"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "remochi.Label",
+          "content": "Priority"
+        },
+        {
+          "name": "level",
+          "kind": "Tasks.Choices",
+          "onPick": "levelPicked",
+          "items": [
+            {
+              "content": "None",
+              "value": "none"
+            },
+            {
+              "content": "Low",
+              "value": "low"
+            },
+            {
+              "content": "Medium",
+              "value": "medium"
+            },
+            {
+              "content": "High",
+              "value": "high"
+            }
+          ],
+          "label": "Priority",
+          "value": "none"
+        },
+        {
+          "kind": "remochi.Label",
+          "content": "Due"
+        },
+        {
+          "kind": "pyxis.Control",
+          "classes": "px-pair",
+          "components": [
+            {
+              "name": "due",
+              "kind": "remochi.DateInput",
+              "classes": "px-date-field",
+              "attributes": {
+                "aria-label": "Due date"
+              },
+              "placeholder": "Not set",
+              "onChange": "dueInput"
+            },
+            {
+              "name": "clearDue",
+              "kind": "remochi.Button",
+              "showing": false,
+              "ontap": "clearDue",
+              "attributes": {
+                "aria-label": "Clear Due Date",
+                "title": "Clear Due Date"
+              },
+              "content": "Clear"
+            }
+          ]
+        },
+        {
+          "kind": "remochi.Label",
+          "content": "List"
+        },
+        {
+          "name": "category",
+          "kind": "remochi.Dropdown",
+          "attributes": {
+            "aria-label": "List"
+          },
+          "onChange": "categoryInput",
+          "options": [
+            {
+              "value": "Inbox",
+              "label": "Inbox"
+            },
+            {
+              "value": "Work",
+              "label": "Work"
+            },
+            {
+              "value": "Personal",
+              "label": "Personal"
+            },
+            {
+              "value": "Shopping",
+              "label": "Shopping"
+            }
+          ]
+        },
+        {
+          "kind": "remochi.Label",
+          "content": "Notes"
+        },
+        {
+          "name": "notes",
+          "kind": "remochi.TextArea",
+          "attributes": {
+            "aria-label": "Notes"
+          },
+          "rows": 5,
+          "oninput": "notesInput"
+        }
+      ]
+    },
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-foot",
+      "components": [
+        {
+          "name": "alert",
+          "kind": "pyxis.SaveAlert",
+          "onRetry": "retry"
+        },
+        {
+          "kind": "pyxis.Control",
+          "classes": "px-pane-acts",
+          "components": [
+            {
+              "kind": "remochi.Button",
+              "variant": "warning",
+              "content": "Delete Task",
+              "ontap": "askDelete"
+            },
+            {
+              "name": "created",
+              "kind": "pyxis.Control",
+              "tag": "span",
+              "classes": "px-row-state px-end"
+            },
+            {
+              "name": "save",
+              "kind": "pyxis.SaveState",
+              "classes": "px-save tasks-save"
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

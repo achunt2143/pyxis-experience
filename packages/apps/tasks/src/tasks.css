@@ -1,157 +1,37 @@
-/* Places, the stream, then the open task. Each pane owns its scroll position. */
-.tasks-lists .mochi-list-header {
-  padding: 16px var(--px-gutter) 6px;
-  font: 1.23rem/1.4 var(--px-font-accent);
-  color: var(--mochi-text);
-}
-.tasks-lists .mochi-item.mochi-item-compact {
-  padding: 11px var(--px-gutter);
-  border: 0;
-  min-height: 44px;
-}
-.tasks-lists .mochi-item .mochi-item-title { font: italic 1rem/1.35 var(--px-font-ui); }
-.tasks-lists .mochi-item.selected .mochi-item-title { font: 1rem/1.35 var(--px-font-accent); }
-.tasks-list-count { font-size: .93rem; font-variant-numeric: tabular-nums; color: var(--mochi-panel-text-muted); }
-.tasks-progress { flex-direction: column; justify-content: center; align-items: stretch; text-align: center; font: .96rem var(--px-font-accent); color: var(--mochi-panel-text-muted); }
-
-.tasks-stream { container: task-stream / inline-size; }
-.tasks-stream .mochi-header .mochi-header-content { font-size: 1.65rem; }
-.tasks-filter, .tasks-draft-options {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 14px 12px;
-}
-.tasks-filter input.mochi-input {
-  padding-inline: 12px;
-  font-size: .91rem;
-  height: 36px;
-  border: 1px solid var(--mochi-pane-edge);
-  background: transparent;
-}
-.tasks-results { flex: 1; overflow: auto; min-height: 0; }
-.tasks-row {
-  display: flex;
-  align-items: center;
-  padding-inline-start: 18px;
-  cursor: pointer;
-  transition: background-color var(--mochi-duration-control) var(--mochi-ease-forward);
-}
-.tasks-row:hover { background: var(--mochi-hover); }
-.tasks-row[data-selected=true] { background: var(--mochi-primary-soft); }
+/* Tasks: what is its own. Panes, rows and the foot are the SDK's panes.css. */
+/* The row's text is one button beside its Checkbox, as tall as the row. */
 .tasks-open {
   flex: 1;
-  padding: 14px 12px 14px 18px;
   min-width: 0;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   cursor: pointer;
-  color: inherit;
-  background: none;
-  text-align: start;
-  border: none;
-  font-family: inherit;
 }
-.tasks-open:focus-visible { outline: 2px solid var(--mochi-focus-ring); outline-offset: -3px; }
-.tasks-row-text {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  font: 1.07rem/1.32 var(--px-font-accent);
-}
-.tasks-row-text.done, .tasks-title .done { text-decoration: line-through; color: var(--mochi-panel-text-muted); }
-.tasks-meta {
-  display: flex;
-  gap: 3px 9px;
-  margin-top: 5px;
-  align-items: center;
-  flex-wrap: wrap;
+.tasks-open:focus-visible { outline: 2px solid var(--mochi-focus-ring); outline-offset: 2px; }
+.tasks-row .tasks-done {
+  font-weight: 400;
+  text-decoration: line-through;
   color: var(--mochi-panel-text-muted);
-  font-size: .87rem;
 }
-.tasks-priority { font-weight: 600; }
-.tasks-clear { text-align: end; padding: 6px var(--px-gutter); }
-.tasks-clear .mochi-button { font-size: .91rem; }
-.tasks-compose { padding-inline: 16px; flex-wrap: nowrap; }
-.tasks-compose input.tasks-draft { font-size: .96rem; padding-inline: 12px; height: 36px; }
-.tasks-draft-options { justify-content: center; padding-block: 6px; }
-.tasks-dates, .tasks-levels { display: flex; flex: 1; background: var(--mochi-hover); border-radius: 11px; }
-.tasks-choice { flex: 1; }
-@container task-stream (max-width: 400px) {
-  .tasks-dates, .tasks-levels { flex-basis: 100%; }
-  .tasks-draft-options { gap: 4px; }
-}
-/* A parent column loses the overlap to the inspector. Measure against
-   that resting width throughout travel, keeping the entire row clickable.
-   Leave room for the checkbox, row padding and scrollbar. */
-.repanel:not([data-single]) .tasks-stream {
-  --tasks-measure: calc(var(--repanel-column) - var(--repanel-overlap) - 73px);
-}
-.tasks-row-text, .tasks-meta { max-inline-size: var(--tasks-measure, none); }
+.tasks-row .tasks-overdue { color: var(--px-error-ink); }
 
-/* Use the resting column width, independent of the in-flight container. */
-@media (max-width: 1016px) {
-  .tasks-stream .mochi-header .mochi-header-content { font-size: 1.49rem; }
-  .tasks-meta { font-size: .815rem; }
-}
+/* Where new tasks are typed. */
+.tasks-compose { display: flex; align-items: center; gap: 8px; margin: 0; padding-left: 8px; }
+.tasks-compose > :first-child { flex: 1; min-width: 0; }
+.tasks-compose input { padding-inline: 16px; font-size: 14px; }
+.tasks-draft-options { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.tasks-sort { width: 130px; }
 
-.tasks-inspector { container: task-detail / inline-size; }
-.tasks-fields { flex: 1; overflow: auto; min-height: 0; }
-.tasks-fields, .tasks-commands { --px-gutter: clamp(20px, 7cqi, 32px); }
-/* Wrap the full title at rest. Focus turns the same area into a single-line editor. */
-.tasks-title { display: grid; padding: 34px var(--px-gutter) 18px; align-items: start; }
-.tasks-title-label, .tasks-title input.mochi-input {
-  grid-area: 1 / 1;
-  min-width: 0;
-  font: 400 clamp(1.65rem, 7cqi, 2rem)/1.15 var(--px-font-display);
-  letter-spacing: -.025em;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
-}
-.tasks-title input.mochi-input {
-  height: 100%;
-  min-height: 1.15em;
-  padding: 0;
-  border: none;
-  background: transparent;
-  border-radius: 0;
-  opacity: 0;
-  cursor: text;
-}
-.tasks-title:focus-within .tasks-title-label { visibility: hidden; }
-.tasks-title input.mochi-input:focus { opacity: 1; outline: 2px solid var(--mochi-focus-ring); outline-offset: 4px; }
-.tasks-options { padding: 18px var(--px-gutter); }
-.tasks-field {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 56px;
-}
-.tasks-field h3, .tasks-complete { font: 1.03rem/1.4 var(--px-font-accent); margin: 0; }
-.tasks-due-label, .tasks-complete { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.tasks-due-label .mochi-button { font-size: .91rem; }
-.tasks-field .mochi-dropdown, .tasks-field .px-date-field { width: 146px; }
-.tasks-field .px-date-field > div { width: 100%; }
-.tasks-field .px-date-field input { width: 100% !important; font-size: .91rem; padding-inline: 12px; }
-.tasks-notes { margin-top: 20px; flex-direction: column; align-items: stretch; }
-.tasks-notes textarea.mochi-textarea {
-  padding: 2px 0;
-  width: 100%;
-  color: var(--mochi-text);
-  font: 1rem/1.6 var(--px-font-ui);
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  resize: vertical;
-}
-.tasks-notes textarea:focus { outline: 2px solid var(--mochi-focus-ring); outline-offset: 4px; }
-.tasks-record { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
-.tasks-complete { gap: 16px; color: var(--mochi-panel-text-muted); }
-@container task-detail (max-width: 350px) {
-  .tasks-due-label { flex-direction: column; align-items: start; gap: 2px; }
-  .tasks-commands { gap: 3px; }
-  .tasks-complete { font-size: .88rem; gap: 12px; }
-  .tasks-commands .mochi-button { font-size: .87rem; }
-}
+/* The open task. */
+.tasks-fields { padding: 12px 24px 8px 32px; }
+.tasks-fields .mochi-label { padding-inline: 0; margin-top: 24px; }
+.tasks-fields > .px-pair { max-width: 640px; }
+.tasks-fields > .px-pair > .mochi-checkbox { flex: none; }
+.tasks-fields .mochi-dropdown { width: 200px; }
+.tasks-fields .px-date-field { width: 200px; }
+.tasks-fields .px-date-field > div { width: 100%; }
+.tasks-fields .px-date-field input { width: 100% !important; padding-inline: 16px; font-size: 14px; }
+.tasks-fields textarea { box-sizing: border-box; font: 14px/21px var(--px-font-ui); }
+.px-save.tasks-save { margin-left: 8px; }

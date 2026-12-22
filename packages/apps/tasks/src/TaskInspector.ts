@@ -1,22 +1,24 @@
+import type { Component } from '@duyojs/duyo';
 import { view } from '@pyxis/app-sdk/duyo';
 import { formatLocalDate, parseLocalDate, t } from '@pyxis/app-sdk';
 import spec from './TaskInspector.view.json';
-import { type Task } from './model';
+import type { Task } from './model';
 import type { CodeBehind } from './TaskInspector.view.gen';
+import './Choices';
 
 /**
- * The right-hand inspector for one task. The app pushes `task` and `saveStatus`; edits go
- * out as onEditTask {patch}, plus onCloseInspector and onAskDelete (the app owns the dialog).
+ * The open task, under its Header. The app pushes `task` and `saveState`; edits go out as
+ * onEditTask {patch}, plus onAskDelete (the app owns the dialog) and onRetrySave.
  */
 export default view(spec, {
   create() {
     this.inherited();
-    this.saveStatusChanged();
+    this.saveStateChanged();
     this.taskChanged();
   },
 
-  close() {
-    this.doCloseInspector();
+  retry() {
+    this.doRetrySave();
     return true;
   },
   askDelete() {
@@ -37,7 +39,7 @@ export default view(spec, {
     this.doEditTask({ patch: { notes: String(event['value'] ?? '') } });
     return true;
   },
-  priorityInput(_sender, event) {
+  levelPicked(_sender, event) {
     this.doEditTask({ patch: { priority: event['value'] } });
     return true;
   },
@@ -59,24 +61,28 @@ export default view(spec, {
   taskChanged() {
     const task = this.task as Task | null;
     if (!task) return;
-    const { done, text, priorities, due, category, notes, created } = this.$;
-    done.setChecked(task.done);
-    this.$.completeLabel.setContent(task.done ? t('Completed') : t('Mark complete'));
-    this.$.heading.setContent(task.text);
-    this.$.heading.addRemoveClass('done', task.done);
-    text.setValue(task.text);
-    text.addRemoveClass('done', task.done);
-    priorities.setValue(task.priority || 'none');
+    const $ = this.$;
+    if (this._lastId !== task.id) {
+      this._lastId = task.id;
+      const level = $.level as Component;
+      level.set('value', task.priority || 'none');
+      level.set('revision', Number(level.get('revision')) + 1);
+      const host = document.querySelector(`[data-duyo-id="${$.scroll.id}"]`);
+      if (host) host.scrollTop = 0;
+    }
+    $.done.setChecked(task.done);
+    $.text.setValue(task.text);
     // A Date, not the string: the picker reads a 'YYYY-MM-DD' string as UTC midnight.
-    due.setValue(parseLocalDate(task.dueDate || '') ?? '');
-    this.$.clearDue.setShowing(!!task.dueDate);
-    category.setValue(task.category || 'Inbox');
-    notes.setValue(task.notes || '');
-    created.setContent(t('Created {date}', { date: new Date(task.createdAt).toLocaleDateString() }));
+    $.due.setValue(parseLocalDate(task.dueDate || '') ?? '');
+    $.clearDue.setShowing(!!task.dueDate);
+    $.category.setValue(task.category || 'Inbox');
+    $.notes.setValue(task.notes || '');
+    const date = new Date(task.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    $.created.setContent(t('Created {date}', { date }));
   },
-  saveStatusChanged() {
-    this.$.saving.setShowing(this.saveStatus === 'saving');
-    // Never "Saved" after a failed save: the app shows the error and a Retry.
-    this.$.saved.setShowing(this.saveStatus === 'saved');
+  saveStateChanged() {
+    // Never "Saved" after a failed save: the line above says what happened, with a Retry.
+    this.$.save.setState(this.saveState);
+    this.$.alert.setFailed(this.saveState === 'error');
   },
 } satisfies CodeBehind);

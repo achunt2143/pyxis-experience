@@ -3,42 +3,42 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** remochi.Button */
-  backButton: Instance<"remochi.Button">;
-  /** remochi.Header */
-  header: Instance<"remochi.Header">;
-  /** remochi.Badge */
-  badge: Instance<"remochi.Badge">;
-  /** remochi.Input */
-  search: Instance<"remochi.Input">;
-  /** remochi.Dropdown */
-  sort: Instance<"remochi.Dropdown">;
+  /** pyxis.SearchField */
+  searchBar: Instance<"pyxis.SearchField">;
   /** pyxis.Control */
   loading: Instance<"pyxis.Control">;
   /** pyxis.Control */
   empty: Instance<"pyxis.Control">;
   /** pyxis.Control */
   emptyText: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  emptyHint: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  results: Instance<"pyxis.Control">;
   /** pyxis.Repeater */
   rows: Instance<"pyxis.Repeater">;
-  /** pyxis.Control */
-  clearWrap: Instance<"pyxis.Control">;
+  /** pyxis.SaveAlert */
+  alert: Instance<"pyxis.SaveAlert">;
   /** pyxis.Control */
   draftOptions: Instance<"pyxis.Control">;
-  /** pyxis.Repeater */
-  chips: Instance<"pyxis.Repeater">;
-  /** pyxis.Repeater */
-  priorityChips: Instance<"pyxis.Repeater">;
+  /** Tasks.Choices */
+  draftDue: Instance<"Tasks.Choices">;
+  /** Tasks.Choices */
+  draftLevel: Instance<"Tasks.Choices">;
   /** pyxis.Control */
   form: Instance<"pyxis.Control">;
   /** remochi.Input */
   draft: Instance<"remochi.Input">;
   /** remochi.Button */
   addButton: Instance<"remochi.Button">;
+  /** remochi.Button */
+  clearButton: Instance<"remochi.Button">;
+  /** remochi.Dropdown */
+  sort: Instance<"remochi.Dropdown">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'back' | 'clearDone' | 'draftInput' | 'pickChip' | 'pickTask' | 'searchInput' | 'setupRow' | 'sortInput' | 'submitDraft' | 'toggleRow';
+export type Handlers = 'clearDone' | 'draftInput' | 'duePicked' | 'levelPicked' | 'pickTask' | 'retry' | 'searchInput' | 'setupRow' | 'sortInput' | 'submitDraft' | 'toggleRow';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

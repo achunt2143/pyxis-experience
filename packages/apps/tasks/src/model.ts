@@ -1,5 +1,5 @@
 // The Tasks data model and the pure functions over it: no Duyo, no DOM.
-import { formatLocalDate, t } from '@pyxis/app-sdk';
+import { formatLocalDate, parseLocalDate, t, tn } from '@pyxis/app-sdk';
 // The document shape and STORE name are what users already have on disk (and what Bloom's
 // desktop search reads through `filesystem:apps`): do not change them.
 
@@ -42,25 +42,25 @@ export type ListId = (typeof ALL_LISTS)[number]['id'];
 
 export type SortOption = 'createdAt' | 'dueDate' | 'priority';
 
-export const SORT_OPTIONS = [
-  { value: 'createdAt', label: t('Date Added') },
-  { value: 'dueDate', label: t('Due Date') },
-  { value: 'priority', label: t('Priority') },
-];
+/** The word for a priority; none has no word. */
+export function priorityWord(priority?: Priority): string {
+  switch (priority) {
+    case 'high':
+      return t('High');
+    case 'medium':
+      return t('Medium');
+    case 'low':
+      return t('Low');
+    default:
+      return '';
+  }
+}
 
-export const CATEGORY_OPTIONS = [
-  { value: 'Inbox', label: t('Inbox') },
-  { value: 'Work', label: t('Work') },
-  { value: 'Personal', label: t('Personal') },
-  { value: 'Shopping', label: t('Shopping') },
-];
-
-export const PRIORITY_CONFIG: Record<Priority, { label: string; color: string }> = {
-  high: { label: t('High'), color: 'color-mix(in srgb, var(--mochi-error) 48%, var(--mochi-text))' },
-  medium: { label: t('Medium'), color: 'color-mix(in srgb, var(--mochi-warning) 58%, var(--mochi-text))' },
-  low: { label: t('Low'), color: 'color-mix(in srgb, var(--mochi-primary) 70%, var(--mochi-text))' },
-  none: { label: t('None'), color: 'var(--mochi-text-muted)' },
-};
+/** The word for the list a task is filed under. What is stored is its id, capitalised. */
+export function categoryName(category?: string): string {
+  const id = (category || 'Inbox').toLowerCase();
+  return CUSTOM_LISTS.find((list) => list.id === id)?.label ?? category ?? '';
+}
 
 export function newTaskId(): string {
   return Math.random().toString(36).slice(2, 11);
@@ -90,17 +90,55 @@ export function searchTasks(tasks: Task[], search: string): Task[] {
   return tasks.filter((t) => t.text.toLowerCase().includes(q) || (t.notes ?? '').toLowerCase().includes(q));
 }
 
-export function fmtDisplayDate(dateStr?: string, todayStr = getTodayString()): string {
-  if (!dateStr) return '';
-  if (dateStr === todayStr) return 'Today';
-  const tomorrowStr = getTomorrowString();
-  if (dateStr === tomorrowStr) return 'Tomorrow';
-  const parts = dateStr.split('-');
-  if (parts.length === 3) {
-    const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+/** When a task is due, in words; nothing for a task without a day, or a done one. */
+export function dueWord(task: Pick<Task, 'dueDate' | 'done'>, today = getTodayString()): string {
+  const { dueDate } = task;
+  if (!dueDate || task.done) return '';
+  if (dueDate === today) return t('Due today');
+  if (dueDate === getTomorrowString()) return t('Due tomorrow');
+  const day = parseLocalDate(dueDate);
+  const date = day ? day.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : dueDate;
+  return dueDate < today ? t('Overdue since {date}', { date }) : t('Due {date}', { date });
+}
+
+export function isOverdue(task: Pick<Task, 'dueDate' | 'done'>, today = getTodayString()): boolean {
+  return !!task.dueDate && !task.done && task.dueDate < today;
+}
+
+/** What a row says under the task. `smart` views mix lists, so they name each task's. */
+export function captionOf(task: Task, smart: boolean, today = getTodayString()): string {
+  if (task.done) return t('Done');
+  const words = [dueWord(task, today), smart && categoryName(task.category), task.notes?.trim() && t('Notes')];
+  return words.filter(Boolean).join(' · ') || t('No date');
+}
+
+/** The open task's Subheader: "Due tomorrow · Work · High priority". */
+export function subline(task: Task, today = getTodayString()): string {
+  const when = task.done ? t('Done') : dueWord(task, today) || t('No date');
+  const level = priorityWord(task.priority);
+  return [when, categoryName(task.category), level && t('{level} priority', { level })].filter(Boolean).join(' · ');
+}
+
+/** The stream's Subheader. */
+export function streamSummary(shown: Task[], list: ListId, search: string): string {
+  const query = search.trim();
+  const count = shown.length;
+  if (query) {
+    return count
+      ? tn(count, { one: '{count} task matches “{query}”', other: '{count} tasks match “{query}”' }, { query })
+      : t('Nothing matches “{query}”', { query });
   }
-  return dateStr;
+  if (!count) return t('No tasks yet');
+  if (list === 'today' || list === 'upcoming') return tn(count, { one: '{count} task open', other: '{count} tasks open' });
+  return t('{done} of {count} done', { done: shown.filter((task) => task.done).length, count });
+}
+
+/** The open task after this one in the stream, and its place there: what waits at the right edge. */
+export function nextOpen(shown: Task[], selectedId: string | null): { task: Task; at: number } | null {
+  const from = shown.findIndex((task) => task.id === selectedId);
+  if (from < 0) return null;
+  const at = shown.findIndex((task, i) => i > from && !task.done);
+  return at < 0 ? null : { task: shown[at]!, at: at + 1 };
 }
 
 export type Counts = Record<'all' | 'today' | 'upcoming' | 'completed' | 'inbox' | 'work' | 'personal' | 'shopping' | 'done', number>;
@@ -166,24 +204,4 @@ export function categoryForList(selectedList: ListId): string {
   return ['work', 'personal', 'shopping'].includes(selectedList)
     ? selectedList.charAt(0).toUpperCase() + selectedList.slice(1)
     : 'Inbox';
-}
-
-// ---- Pills: quick-add chips -------------------------
-
-export interface PillItem {
-  id: string;
-  label: string;
-  active: boolean;
-}
-
-export function datePills(date: string, today: string, tomorrow: string): PillItem[] {
-  return [
-    { id: 'today', label: t('Today'), active: date === today },
-    { id: 'tomorrow', label: t('Tomorrow'), active: date === tomorrow },
-  ];
-}
-
-export function priorityPills(current: Priority): PillItem[] {
-  const levels: Priority[] = ['low', 'medium', 'high'];
-  return levels.map(id => ({ id, label: PRIORITY_CONFIG[id].label, active: id === current }));
 }

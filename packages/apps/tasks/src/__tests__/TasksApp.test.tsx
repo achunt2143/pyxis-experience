@@ -1,23 +1,24 @@
 // @vitest-environment jsdom
 import { act, fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getTodayString, getTomorrowString, type Task } from '../model';
+import { captionOf, getTodayString, getTomorrowString, nextOpen, streamSummary, subline, type Task } from '../model';
 import {
   $,
   $$,
-  buttonText,
-  chip,
+  button,
+  choice,
   click,
   draftInput,
-  listEntry,
   mountTasks,
   nameInput,
   notesArea,
+  place,
   rowTexts,
   rows,
   seedTask,
   storage,
   stubCanvas,
+  stubWidth,
   type,
   type Mounted,
 } from './testUtils';
@@ -32,6 +33,7 @@ vi.mock('../../../../app-sdk/src/appStorage', () => ({
 vi.mock('../../../../app-sdk/src/usePyxisTheme', () => ({ usePyxisTheme: () => 'light' }));
 
 stubCanvas();
+beforeEach(() => stubWidth());
 
 const advance = (ms: number) =>
   act(async () => {
@@ -47,34 +49,27 @@ afterEach(() => {
 });
 
 const today = () => getTodayString();
-const open = (host: HTMLElement, text: string) => click(rows(host).find((r) => r.textContent?.includes(text))!);
+const open = (host: HTMLElement, text: string) => click($(rows(host).find((r) => r.textContent?.includes(text))!, '.tasks-open')!);
 const inspectorOpen = (host: HTMLElement) => !!nameInput(host);
-const badgeFor = (host: HTMLElement, label: string) => listEntry(host, label).textContent;
+const countFor = (host: HTMLElement, id: string) => place(host, id).getAttribute('aria-label');
+const submit = (host: HTMLElement) => act(() => void fireEvent.submit($(host, 'form')!));
 
 describe('Tasks: loading and views', () => {
-  it('keeps a prepared inspector empty and inert until a task is selected', async () => {
-    let prepare: IdleRequestCallback | undefined;
-    vi.stubGlobal('requestIdleCallback', (cb: IdleRequestCallback) => {
-      prepare = cb;
-      return 1;
-    });
-    vi.stubGlobal('cancelIdleCallback', vi.fn());
-    try {
-      m = await mountTasks([seedTask(0)]);
-      await act(async () => { prepare!({ didTimeout: false, timeRemaining: () => 40 }); });
-      const field = nameInput(m.host);
-      expect(field.value).toBe('');
-      expect(field.closest('[aria-hidden="true"]')).toBeTruthy();
-      open(m.host, 'Task number 0');
-      expect(nameInput(m.host)).toBe(field);
-      expect(field.value).toBe('Task number 0');
-      click($(m.host, 'button[aria-label="Close Inspector"]')!);
-      expect(nameInput(m.host)).toBeNull();
-    } finally {
-      m?.unmount();
-      m = undefined;
-      vi.unstubAllGlobals();
-    }
+  it('says it in words: captions, Subheaders and what comes next', () => {
+    const now = '2030-01-31';
+    const t = seedTask(0, { dueDate: '2030-01-31', category: 'Work', priority: 'high', notes: 'x' });
+    expect(captionOf(t, true, now)).toBe('Due today · Work · Notes');
+    expect(captionOf(t, false, now)).toBe('Due today · Notes');
+    expect(captionOf(seedTask(0), false, now)).toBe('No date');
+    expect(captionOf({ ...t, done: true }, true, now)).toBe('Done');
+    expect(captionOf({ ...t, dueDate: '2029-11-27' }, false, now)).toContain('Overdue since');
+    expect(subline(t, now)).toBe('Due today · Work · High priority');
+    const list = [seedTask(0), seedTask(1), seedTask(2, { done: true })];
+    expect(streamSummary(list, 'all', '')).toBe('1 of 3 done');
+    expect(streamSummary(list.slice(0, 2), 'today', '')).toBe('2 tasks open');
+    expect(streamSummary([], 'all', 'zz')).toBe('Nothing matches “zz”');
+    expect(nextOpen(list, 't0')).toMatchObject({ task: { id: 't1' }, at: 2 });
+    expect(nextOpen(list, 't1')).toBeNull();
   });
 
   it('lists stored tasks newest first, done ones last, with nothing selected', async () => {
@@ -86,13 +81,13 @@ describe('Tasks: loading and views', () => {
     expect(rowTexts(m.host)).toEqual(['Task number 2', 'Task number 0', 'Task number 1']);
     expect(inspectorOpen(m.host)).toBe(false);
     expect(m.host.textContent).toContain('All Tasks');
-    expect(m.host.textContent).toContain('1/3');
+    expect(m.host.textContent).toContain('1 of 3 done');
   });
 
   it('empty store shows the empty message', async () => {
     m = await mountTasks([]);
     expect(rows(m.host)).toEqual([]);
-    expect(m.host.textContent).toContain('No tasks');
+    expect(m.host.textContent).toContain('Type a task below and press Enter');
   });
 
   it('shows a spinner until the load lands', async () => {
@@ -118,18 +113,18 @@ describe('Tasks: loading and views', () => {
       seedTask(2, { category: 'Work' }),
       seedTask(3, { category: 'Work', done: true }),
     ]);
-    expect(badgeFor(m.host, 'All Tasks')).toContain('4');
-    expect(badgeFor(m.host, 'Today')).toContain('1');
-    expect(badgeFor(m.host, 'Upcoming')).toContain('1');
-    expect(badgeFor(m.host, 'Completed')).toContain('1');
-    expect(badgeFor(m.host, 'Inbox')).toContain('2');
-    expect(badgeFor(m.host, 'Work')).toContain('1');
-    click(listEntry(m.host, 'Work'));
+    expect(countFor(m.host, 'all')).toBe('All Tasks, 4');
+    expect(countFor(m.host, 'today')).toBe('Today, 1 due today');
+    expect(countFor(m.host, 'upcoming')).toBe('Upcoming, 1');
+    expect(countFor(m.host, 'completed')).toBe('Completed, 1');
+    expect(countFor(m.host, 'inbox')).toBe('Inbox, 2');
+    expect(countFor(m.host, 'work')).toBe('Work, 1');
+    click(place(m.host, 'work'));
     expect(rowTexts(m.host)).toEqual(['Task number 2', 'Task number 3']);
-    expect(m.host.textContent).toContain('1/2');
-    click(listEntry(m.host, 'Completed'));
+    expect(m.host.textContent).toContain('1 of 2 done');
+    click(place(m.host, 'completed'));
     expect(rowTexts(m.host)).toEqual(['Task number 3']);
-    click(listEntry(m.host, 'Today'));
+    click(place(m.host, 'today'));
     expect(rowTexts(m.host)).toEqual(['Task number 0']);
   });
 
@@ -149,11 +144,27 @@ describe('Tasks: loading and views', () => {
     expect(rowTexts(m.host)).toEqual(['Task number 2', 'Task number 0', 'Task number 1']);
   });
 
-  it('draws every icon it names', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    m = await mountTasks([seedTask(0)]);
+  it('the next open task waits at the right edge, and opening it selects it', async () => {
+    m = await mountTasks([seedTask(0), seedTask(1), seedTask(2, { done: true })]);
+    const stack = m.app.root.$['stack']!;
+    open(m.host, 'Task number 1');
+    expect(stack.get('upcoming')).toBe('nextPanel');
+    click($(m.host, 'button[aria-label^="Open the next open task, Task number 0"]')!);
+    expect(nameInput(m.host).value).toBe('Task number 0');
+    // Nothing open is left after it.
+    expect([stack.get('activeIndex'), stack.get('upcoming')]).toEqual([2, '']);
+  });
+
+  it('one pane at a time: a list shows its tasks, with the open one waiting at the edge', async () => {
+    stubWidth(390);
+    m = await mountTasks([seedTask(0), seedTask(1)]);
+    const stack = m.app.root.$['stack']!;
     open(m.host, 'Task number 0');
-    expect(warn.mock.calls.filter(([text]) => String(text).startsWith('pyxis.Icon'))).toEqual([]);
+    expect([stack.get('activeIndex'), stack.get('upcoming')]).toEqual([2, '']);
+    click(place(m.host, 'inbox'));
+    expect([stack.get('activeIndex'), stack.get('upcoming')]).toEqual([1, 'inspectorPanel']);
+    click($(m.host, 'button[aria-label="Open Task number 0"]')!);
+    expect(stack.get('activeIndex')).toBe(2);
   });
 });
 
@@ -163,18 +174,12 @@ describe('Tasks: quick add', () => {
   });
 
   it('adds on submit into Inbox, opens it in the inspector, saves after 600 ms, clears the draft', async () => {
-    // A wide window: jsdom lays out nothing, and a 0 px stack is the narrow, one-panel layout.
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
-      x: 0, y: 0, top: 0, left: 0, right: 1200, bottom: 800, width: 1200, height: 800, toJSON: () => ({}),
-    } as DOMRect);
     m = await mountTasks([]);
-    const submit = $(m.host, 'button[type="submit"]') as HTMLButtonElement;
-    expect(submit.disabled).toBe(true);
+    const add = $(m.host, 'button[type="submit"]') as HTMLButtonElement;
+    expect(add.disabled).toBe(true);
     type(draftInput(m.host), '  Buy milk ');
-    expect(submit.disabled).toBe(false);
-    act(() => {
-      fireEvent.submit($(m!.host, 'form')!);
-    });
+    expect(add.disabled).toBe(false);
+    submit(m.host);
     expect(rowTexts(m.host)).toEqual(['Buy milk']);
     expect(draftInput(m.host).value).toBe('');
     expect(nameInput(m.host).value).toBe('Buy milk');
@@ -188,47 +193,37 @@ describe('Tasks: quick add', () => {
   it('ignores an empty draft', async () => {
     m = await mountTasks([]);
     type(draftInput(m.host), '   ');
-    act(() => {
-      fireEvent.submit($(m!.host, 'form')!);
-    });
+    submit(m.host);
     expect(rows(m.host)).toEqual([]);
   });
 
-  it('chips set the due date and priority (and toggle off), the new task keeps them', async () => {
+  it('the choices over the field set the due date and priority, for that task only', async () => {
     m = await mountTasks([]);
-    click(chip(m.host, 'Tomorrow'));
-    click(chip(m.host, 'High'));
-    expect(chip(m.host, 'High').getAttribute('aria-pressed')).toBe('true');
-    expect(chip(m.host, 'Low').getAttribute('aria-pressed')).toBe('false');
+    const options = m.app.root.$['stream']!.$['draftOptions']!;
+    expect(options.getShowing()).toBe(false);
     type(draftInput(m.host), 'Plan');
-    act(() => {
-      fireEvent.submit($(m!.host, 'form')!);
-    });
+    expect(options.getShowing()).toBe(true);
+    click(choice(m.host, 'New task due date', 'Tomorrow'));
+    click(choice(m.host, 'New task priority', 'High'));
+    submit(m.host);
     await advance(600);
     expect(storage.saves[0]!.tasks[0]).toMatchObject({ dueDate: getTomorrowString(), priority: 'high' });
-    expect(chip(m.host, 'High').getAttribute('aria-pressed')).toBe('false');
-    click(chip(m.host, 'Today'));
-    click(chip(m.host, 'Today'));
     type(draftInput(m.host), 'Other');
-    act(() => {
-      fireEvent.submit($(m!.host, 'form')!);
-    });
+    expect(choice(m.host, 'New task priority', 'None').getAttribute('aria-checked')).toBe('true');
+    submit(m.host);
     await advance(600);
+    expect(storage.saves[1]!.tasks[0]).toMatchObject({ text: 'Other', priority: 'none' });
     expect(storage.saves[1]!.tasks[0]!.dueDate).toBeUndefined();
   });
 
   it('files into the open custom list, and Today gets today as due date', async () => {
     m = await mountTasks([]);
-    click(listEntry(m.host, 'Shopping'));
+    click(place(m.host, 'shopping'));
     type(draftInput(m.host), 'Eggs');
-    act(() => {
-      fireEvent.submit($(m!.host, 'form')!);
-    });
-    click(listEntry(m.host, 'Today'));
+    submit(m.host);
+    click(place(m.host, 'today'));
     type(draftInput(m.host), 'Call');
-    act(() => {
-      fireEvent.submit($(m!.host, 'form')!);
-    });
+    submit(m.host);
     await advance(600);
     const saved = storage.saves.at(-1)!.tasks;
     expect(saved.find((t) => t.text === 'Eggs')!.category).toBe('Shopping');
@@ -256,8 +251,7 @@ describe('Tasks: stream and inspector', () => {
     expect(nameInput(m.host).value).toBe('Task number 0');
     type(nameInput(m.host), 'Renamed');
     type(notesArea(m.host), 'details');
-    const priority = m.app.root.$['inspector']!.$['priorities']!;
-    act(() => priority.doChange({ value: 'medium' }));
+    click(choice(m.host, 'Priority', 'Medium'));
     const category = m.app.root.$['inspector']!.$['category']!;
     act(() => category.doChange({ value: 'Work' }));
     expect(rowTexts(m.host)).toEqual(['Renamed']);
@@ -279,23 +273,30 @@ describe('Tasks: stream and inspector', () => {
     expect(storage.saves.at(-1)!.tasks[0]!.dueDate).toBe('2031-05-04');
   });
 
-  it('close button gets its aria-label and closes the inspector', async () => {
+  it('the priority shown is the open task\'s, not the last one\'s', async () => {
+    m = await mountTasks([seedTask(0, { priority: 'high' }), seedTask(1)]);
+    const on = (label: string) => choice(m!.host, 'Priority', label).getAttribute('aria-checked');
+    open(m.host, 'Task number 0');
+    expect([on('High'), on('None')]).toEqual(['true', 'false']);
+    open(m.host, 'Task number 1');
+    expect([on('High'), on('None')]).toEqual(['false', 'true']);
+  });
+
+  it('Escape closes the open task', async () => {
     m = await mountTasks([seedTask(0)]);
     open(m.host, 'Task number 0');
-    const close = $(m.host, 'button[aria-label="Close Inspector"]')!;
-    expect(close).toBeTruthy();
-    click(close);
+    act(() => void document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
     expect(inspectorOpen(m.host)).toBe(false);
   });
 
   it('delete asks first, then removes the task and closes the inspector', async () => {
     m = await mountTasks([seedTask(0), seedTask(1)]);
     open(m.host, 'Task number 0');
-    click(buttonText(m.host, 'Delete'));
-    expect(document.body.textContent).toContain('will be deleted for good.');
+    click(button(m.host, 'Delete Task'));
+    expect(document.body.textContent).toContain('The task is removed from Pyxis storage.');
     expect(document.body.textContent).toContain('Task number 0');
     expect(rows(m.host).length).toBe(2);
-    click($$(document.body, 'button').filter((b) => b.textContent === '(Delete)').at(-1)!);
+    click($$(document.body, 'button').filter((b) => b.textContent === '(Delete Task)').at(-1)!);
     expect(rowTexts(m.host)).toEqual(['Task number 1']);
     expect(inspectorOpen(m.host)).toBe(false);
     await advance(600);
@@ -306,7 +307,7 @@ describe('Tasks: stream and inspector', () => {
     const post = vi.spyOn(window, 'close').mockImplementation(() => {});
     m = await mountTasks([seedTask(0)]);
     open(m.host, 'Task number 0');
-    click(buttonText(m.host, 'Delete'));
+    click(button(m.host, 'Delete Task'));
     click($$(document.body, 'button').filter((b) => b.textContent === '(Cancel)').at(-1)!);
     expect(post).not.toHaveBeenCalled();
     expect(rows(m.host).length).toBe(1);
@@ -314,21 +315,21 @@ describe('Tasks: stream and inspector', () => {
 
   it('Clear done is offered only with completed tasks and clears them after confirming', async () => {
     m = await mountTasks([seedTask(0), seedTask(1, { done: true }), seedTask(2, { done: true })]);
-    const wrap = $(m.host, '[title="Clear completed tasks"]')!;
-    expect(wrap.style.display).not.toBe('none');
-    click(buttonText(m.host, 'Clear done'));
-    expect(document.body.textContent).toContain('2 completed tasks will be deleted for good.');
-    click($$(document.body, 'button').filter((b) => b.textContent === '(Clear)').at(-1)!);
+    const clear = m.app.root.$['stream']!.$['clearButton']!;
+    expect(clear.getShowing()).toBe(true);
+    click(button(m.host, 'Clear Done'));
+    expect(document.body.textContent).toContain('Clear 2 completed tasks?');
+    click($$(document.body, 'button').filter((b) => b.textContent === '(Clear Done)').at(-1)!);
     expect(rowTexts(m.host)).toEqual(['Task number 0']);
-    expect($(m.host, '[title="Clear completed tasks"]')!.style.display).toBe('none');
+    expect(clear.getShowing()).toBe(false);
     await advance(600);
     expect(storage.saves.at(-1)!.tasks.map((t) => t.id)).toEqual(['t0']);
   });
 
   it('flags overdue and due-today rows', async () => {
     m = await mountTasks([seedTask(0, { dueDate: '2001-01-01' }), seedTask(1, { dueDate: today() })]);
-    expect(m.host.textContent).toContain('Overdue (');
-    expect(m.host.textContent).toContain('Today');
+    expect(m.host.textContent).toContain('Overdue since');
+    expect(m.host.textContent).toContain('Due today');
   });
 
   it('flushes a pending save when the app is destroyed', async () => {
@@ -383,20 +384,21 @@ describe('Tasks: Wave B fixes', () => {
     storage.fail = true;
     type(nameInput(m.host), 'Renamed');
     await advance(600);
-    const root = m.app.root.$;
-    expect(root['saveErrorBanner']!.getShowing()).toBe(true);
-    expect(root['inspector']!.$['saved']!.getShowing()).toBe(false);
+    const saved = () => $(m!.host, '.px-save')!.textContent;
+    // One line, on the pane in front.
+    expect($$(m.host, '[role="alert"]')).toHaveLength(1);
+    expect(saved()).toBe('');
     storage.fail = false;
     click($$(m.host, 'button').find((b) => b.textContent?.includes('Retry'))!);
     await advance(0);
     expect(storage.saves.at(-1)!.tasks[0]!.text).toBe('Renamed');
-    expect(root['saveErrorBanner']!.getShowing()).toBe(false);
-    expect(root['inspector']!.$['saved']!.getShowing()).toBe(true);
+    expect($(m.host, '[role="alert"]')).toBeNull();
+    expect(saved()).toBe('Saved');
   });
 
   it('search narrows the stream by title and notes, and Escape clears it', async () => {
     m = await mountTasks([seedTask(0), seedTask(1, { notes: 'call the plumber' }), seedTask(2)]);
-    const search = $(m.host, 'input[placeholder="Search"]') as HTMLInputElement;
+    const search = $(m.host, 'input[aria-label="Search tasks…"]') as HTMLInputElement;
     type(search, 'plumber');
     expect(rowTexts(m.host)).toEqual(['Task number 1']);
     type(search, 'number 2');
@@ -409,11 +411,10 @@ describe('Tasks: Wave B fixes', () => {
   });
 
   it('in the narrow layout quick add stays in the stream, with the field still focused', async () => {
+    stubWidth(390);
     m = await mountTasks([]);
     type(draftInput(m.host), 'First');
-    act(() => {
-      fireEvent.submit($(m!.host, 'form')!);
-    });
+    submit(m.host);
     expect(rowTexts(m.host)).toEqual(['First']);
     expect(inspectorOpen(m.host)).toBe(false);
     expect(document.activeElement).toBe(draftInput(m.host));

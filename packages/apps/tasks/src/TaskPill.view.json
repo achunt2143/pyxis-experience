@@ -1,6 +1,0 @@
-{
-  "name": "Tasks.Pill",
-  "kind": "remochi.FilterButton",
-  "classes": "tasks-choice",
-  "published": { "item": null, "index": 0 }
-}

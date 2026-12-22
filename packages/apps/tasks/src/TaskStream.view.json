@@ -1,51 +1,223 @@
 {
   "name": "Tasks.Stream",
   "kind": "pyxis.Control",
-  "classes": "tasks-stream",
-  "style": "position:absolute;inset:0;display:flex;flex-direction:column;min-width:0;min-height:0",
-  "published": {"items": [], "selectedId": null, "loaded": false, "heading": "All Tasks", "listTotal": 0, "listCompleted": 0, "doneCount": 0, "sortBy": "createdAt", "search": "", "draftText": "", "draftPriority": "none", "draftDueDate": ""},
-  "events": {"onAddTask": "", "onSelectTask": "", "onToggleTask": "", "onSortChange": "", "onClearDone": "", "onSearchChange": "", "onBack": ""},
+  "classes": "px-pane",
+  "published": {
+    "items": [],
+    "selectedId": null,
+    "loaded": false,
+    "smart": true,
+    "hasTasks": false,
+    "doneCount": 0,
+    "sortBy": "createdAt",
+    "search": "",
+    "failed": false,
+    "draftText": "",
+    "draftPriority": "none",
+    "draftDueDate": ""
+  },
+  "events": {
+    "onAddTask": "",
+    "onSelectTask": "",
+    "onToggleTask": "",
+    "onSortChange": "",
+    "onClearDone": "",
+    "onSearchChange": "",
+    "onRetrySave": ""
+  },
   "components": [
-    { "name": "backButton", "kind": "remochi.Button", "content": "Lists", "classes": "px-panel-back", "ontap": "back", "attributes": {"aria-label": "Back to Lists"} },
-    { "name": "header", "kind": "remochi.Header", "customClasses": "px-wrap-title", "content": "All Tasks", "components": [
-      { "name": "badge", "kind": "remochi.Badge", "content": "0/0" }
-    ] },
-    { "kind": "pyxis.Control", "classes": "tasks-filter", "components": [
-      { "kind": "pyxis.Control", "style": "flex:1 1 86px;min-width:86px", "components": [
-        { "name": "search", "kind": "remochi.Input", "type": "search", "placeholder": "Search", "width": "100%", "classes": "tasks-search", "style": "display:block", "oninput": "searchInput", "attributes": {"aria-label": "Search tasks"} }
-      ] },
-      { "kind": "pyxis.Control", "style": "width:116px;flex-shrink:0", "components": [
-        { "name": "sort", "kind": "remochi.Dropdown", "attributes": {"aria-label": "Sort tasks"}, "onChange": "sortInput", "options": [
-          { "value": "createdAt", "label": "Date Added" },
-          { "value": "dueDate", "label": "Due Date" },
-          { "value": "priority", "label": "Priority" }
-        ] }
-      ] }
-    ] },
-    { "kind": "pyxis.Control", "classes": "tasks-results", "components": [
-      { "name": "loading", "kind": "pyxis.Control", "style": "display:flex;justify-content:center;padding:36px", "components": [
-        { "kind": "remochi.Spinner", "styleType": "light", "size": "normal", "alt": "Loading tasks" }
-      ] },
-      { "name": "empty", "kind": "pyxis.Control", "showing": false, "style": "display:flex;flex-direction:column;align-items:center;justify-content:center;height:70%;gap:8px;color:var(--mochi-text-muted)", "components": [
-        { "kind": "pyxis.Icon", "icon": "CircleCheck", "size": 42, "style": "opacity:0.3" },
-        { "name": "emptyText", "kind": "pyxis.Control", "tag": "span", "style": "font-size:0.9rem;font-weight:500" }
-      ] },
-      { "kind": "remochi.List", "components": [
-        { "name": "rows", "kind": "pyxis.Repeater", "itemKind": "Tasks.Row", "keyField": "id", "showing": false, "itemProps": {"ontap": "pickTask", "onToggle": "toggleRow"}, "onSetupItem": "setupRow" },
-        { "name": "clearWrap", "kind": "pyxis.Control", "classes": "tasks-clear", "showing": false, "attributes": {"title": "Clear completed tasks"}, "components": [
-          { "kind": "remochi.Button", "variant": "warning", "ontap": "clearDone", "content": "Clear done" }
-        ] }
-      ] }
-    ] },
-    { "kind": "pyxis.Control", "classes": "tasks-draft-options", "components": [
-      { "name": "chips", "kind": "pyxis.Repeater", "itemKind": "Tasks.Pill", "keyField": "id", "itemProps": {"ontap": "pickChip"}, "classes": "tasks-dates", "attributes": {"role": "group", "aria-label": "New task due date"} },
-      { "name": "priorityChips", "kind": "pyxis.Repeater", "itemKind": "Tasks.Pill", "keyField": "id", "itemProps": {"ontap": "pickChip"}, "classes": "tasks-levels", "attributes": {"role": "group", "aria-label": "New task priority"} }
-    ], "name": "draftOptions" },
-    { "name": "form", "classes": "px-ledge tasks-compose", "kind": "pyxis.Control", "tag": "form", "onsubmit": "submitDraft", "components": [
-      { "kind": "pyxis.Control", "style": "flex:1;min-width:0", "components": [
-        { "name": "draft", "kind": "remochi.Input", "placeholder": "New task", "width": "100%", "classes": "tasks-draft", "style": "display:block", "oninput": "draftInput" }
-      ] },
-      { "name": "addButton", "kind": "remochi.Button", "variant": "blue", "htmlType": "submit", "disabled": true, "attributes": {"aria-label": "Add Task"}, "content": "Add" }
-    ] }
+    {
+      "name": "searchBar",
+      "kind": "pyxis.SearchField",
+      "prompt": "",
+      "onSearch": "searchInput"
+    },
+    {
+      "name": "loading",
+      "kind": "pyxis.Control",
+      "classes": "px-pane-body",
+      "style": "display:flex;justify-content:center;padding:24px",
+      "components": [
+        {
+          "kind": "remochi.Spinner",
+          "styleType": "light",
+          "size": "normal",
+          "alt": "Loading tasks"
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "kind": "pyxis.Control",
+      "classes": "px-pane-body",
+      "showing": false,
+      "components": [
+        {
+          "name": "emptyText",
+          "kind": "pyxis.Control",
+          "tag": "p",
+          "classes": "px-pane-text"
+        },
+        {
+          "name": "emptyHint",
+          "kind": "pyxis.Control",
+          "tag": "p",
+          "classes": "px-pane-text"
+        }
+      ]
+    },
+    {
+      "name": "results",
+      "kind": "pyxis.Control",
+      "classes": "px-pane-body",
+      "showing": false,
+      "components": [
+        {
+          "name": "rows",
+          "kind": "pyxis.Repeater",
+          "itemKind": "Tasks.Row",
+          "keyField": "id",
+          "itemProps": {
+            "ontap": "pickTask",
+            "onToggle": "toggleRow"
+          },
+          "onSetupItem": "setupRow"
+        }
+      ]
+    },
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-foot px-behind",
+      "components": [
+        {
+          "name": "alert",
+          "kind": "pyxis.SaveAlert",
+          "onRetry": "retry"
+        },
+        {
+          "name": "draftOptions",
+          "kind": "pyxis.Control",
+          "classes": "tasks-draft-options",
+          "showing": false,
+          "components": [
+            {
+              "name": "draftDue",
+              "kind": "Tasks.Choices",
+              "onPick": "duePicked",
+              "items": [
+                {
+                  "content": "No Date",
+                  "value": "none"
+                },
+                {
+                  "content": "Today",
+                  "value": "today"
+                },
+                {
+                  "content": "Tomorrow",
+                  "value": "tomorrow"
+                }
+              ],
+              "label": "New task due date",
+              "value": "none"
+            },
+            {
+              "name": "draftLevel",
+              "kind": "Tasks.Choices",
+              "onPick": "levelPicked",
+              "items": [
+                {
+                  "content": "None",
+                  "value": "none"
+                },
+                {
+                  "content": "Low",
+                  "value": "low"
+                },
+                {
+                  "content": "Medium",
+                  "value": "medium"
+                },
+                {
+                  "content": "High",
+                  "value": "high"
+                }
+              ],
+              "label": "New task priority",
+              "value": "none"
+            }
+          ]
+        },
+        {
+          "name": "form",
+          "kind": "pyxis.Control",
+          "tag": "form",
+          "classes": "tasks-compose",
+          "onsubmit": "submitDraft",
+          "components": [
+            {
+              "name": "draft",
+              "kind": "remochi.Input",
+              "placeholder": "Add a task…",
+              "width": "100%",
+              "oninput": "draftInput",
+              "attributes": {
+                "aria-label": "Add a task"
+              }
+            },
+            {
+              "name": "addButton",
+              "kind": "remochi.Button",
+              "htmlType": "submit",
+              "disabled": true,
+              "content": "Add",
+              "attributes": {
+                "aria-label": "Add Task"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "pyxis.Control",
+          "classes": "px-pane-acts",
+          "components": [
+            {
+              "name": "clearButton",
+              "kind": "remochi.Button",
+              "content": "Clear Done",
+              "ontap": "clearDone",
+              "showing": false,
+              "attributes": {
+                "title": "Clear completed tasks"
+              }
+            },
+            {
+              "name": "sort",
+              "kind": "remochi.Dropdown",
+              "value": "createdAt",
+              "classes": "px-end tasks-sort",
+              "attributes": {
+                "aria-label": "Sort tasks"
+              },
+              "onChange": "sortInput",
+              "options": [
+                {
+                  "value": "createdAt",
+                  "label": "Date Added"
+                },
+                {
+                  "value": "dueDate",
+                  "label": "Due Date"
+                },
+                {
+                  "value": "priority",
+                  "label": "Priority"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

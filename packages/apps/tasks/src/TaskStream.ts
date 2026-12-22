@@ -1,49 +1,26 @@
 import { t } from '@pyxis/app-sdk';
-import { type Component, type ComponentEvent } from '@duyojs/duyo';
+import type { Component, ComponentEvent } from '@duyojs/duyo';
 import { focusPanelInput, view } from '@pyxis/app-sdk/duyo';
 import spec from './TaskStream.view.json';
-import {
-  datePills,
-  priorityPills,
-  getTodayString,
-  getTomorrowString,
-  type Priority,
-  type Task,
-} from './model';
+import { getTodayString, getTomorrowString, type Priority, type Task } from './model';
 import type { CodeBehind } from './TaskStream.view.gen';
-import './TaskPill';
+import './Choices';
 import './TaskRow';
 
-type State = {
-  items?: Task[];
-  selectedId?: string | null;
-  loaded?: boolean;
-  heading?: string;
-  listTotal?: number;
-  listCompleted?: number;
-  doneCount?: number;
-  sortBy?: string;
-  search?: string;
-};
-
 /**
- * The middle panel: header with progress badge, sort and Clear Done, the quick-add form
- * with its chips, and the task rows. It owns the draft (text, priority, due date); the app
- * pushes the rest in through `update` and hears onAddTask / onSelectTask / onToggleTask /
- * onSortChange / onClearDone / onSearchChange / onBack.
+ * The stream pane under its Header: search, the tasks, and the line new ones are typed on.
+ * It owns the draft (text, priority, due date). The rest comes in through its properties;
+ * what the user did goes out.
  */
 export default view(spec, {
   create() {
     this.inherited();
-    this.draw();
+    this.$.searchBar.setPrompt(t('Search tasks…'));
+    this.itemsChanged();
+    this.drawDraft();
   },
 
-  update(state: State) {
-    for (const [key, value] of Object.entries(state)) this.set(key, value);
-    this.draw();
-  },
-
-  // Events from inside, re-raised as the panel's own.
+  // Events from inside, re-raised as the pane's own.
   pickTask(sender: Component) {
     this.doSelectTask({ id: (sender['item'] as Task).id });
     return true;
@@ -56,43 +33,46 @@ export default view(spec, {
     this.doClearDone();
     return true;
   },
-  back() {
-    this.doBack();
+  retry() {
+    this.doRetrySave();
     return true;
   },
   searchInput(_sender, event) {
-    this.doSearchChange({ value: String(event['value'] ?? '') });
+    this.doSearchChange({ value: event['value'] });
+    return true;
+  },
+  sortInput(_sender, event) {
+    this.doSortChange({ value: String(event['value']) });
     return true;
   },
   focusDraft() {
     focusPanelInput(this.$.draft);
   },
   focusSearch() {
-    focusPanelInput(this.$.search, true);
-  },
-  sortInput(_sender, event) {
-    this.doSortChange({ value: String(event['value']) });
-    return true;
+    this.$.searchBar.focusField();
   },
   setupRow(_sender, event) {
-    event['component'].setSelected(event['item'].id === this.selectedId);
+    const row = event['component'];
+    const task = event['item'] as Task;
+    row.setSelected(task.id === this.selectedId);
+    row.setSmart(this.smart);
+    row.setStartsDone(task.id === this._firstDone);
     return true;
   },
 
   // The draft.
   draftInput(_sender, event) {
     this.setDraftText(String(event['value'] ?? ''));
-    this.draw();
+    this.drawDraft();
     return true;
   },
-  pickChip(sender: Component) {
-    const id = (sender['item'] as { id: string }).id;
-    const today = getTodayString();
-    const tomorrow = getTomorrowString();
-    if (id === 'today') this.setDraftDueDate(this.draftDueDate === today ? '' : today);
-    else if (id === 'tomorrow') this.setDraftDueDate(this.draftDueDate === tomorrow ? '' : tomorrow);
-    else this.setDraftPriority(this.draftPriority === id ? 'none' : (id as Priority));
-    this.draw();
+  duePicked(_sender, event) {
+    const day = event['value'];
+    this.setDraftDueDate(day === 'today' ? getTodayString() : day === 'tomorrow' ? getTomorrowString() : '');
+    return true;
+  },
+  levelPicked(_sender, event) {
+    this.setDraftPriority(event['value'] as Priority);
     return true;
   },
   /** The form's submit (Enter in the field, or the Add button). */
@@ -104,36 +84,65 @@ export default view(spec, {
     this.setDraftText('');
     this.setDraftDueDate('');
     this.setDraftPriority('none');
-    this.draw();
+    for (const choices of [this.$.draftDue, this.$.draftLevel] as Component[]) {
+      choices.set('value', 'none');
+      choices.set('revision', Number(choices.get('revision')) + 1);
+    }
+    this.drawDraft();
     // Quick add stays quick: the field keeps the keyboard for the next task.
     this.focusDraft();
     return true;
   },
-
-  draw() {
-    const { header, badge, sort, clearWrap, draft, addButton, chips, loading, empty, emptyText, rows } = this.$;
-    const items = this.items as Task[];
-    header.setContent(this.heading);
-    badge.setContent(`${this.listCompleted}/${this.listTotal}`);
-    sort.setValue(this.sortBy);
-    if (this.$.search.getValue() !== this.search) this.$.search.setValue(this.search as string);
-    clearWrap.setShowing((this.doneCount as number) > 0);
-
+  drawDraft() {
+    const { draft, addButton, draftOptions } = this.$;
+    const typed = String(this.draftText).trim() !== '';
     draft.setValue(this.draftText);
-    addButton.setDisabled(!String(this.draftText).trim());
-    this.$.draftOptions.setShowing(!!String(this.draftText).trim() || !!this.draftDueDate || this.draftPriority !== 'none');
-    chips.setItems(datePills(this.draftDueDate, getTodayString(), getTomorrowString()));
-    this.$.priorityChips.setItems(priorityPills(this.draftPriority));
+    addButton.setDisabled(!typed);
+    draftOptions.setShowing(typed);
+  },
 
+  itemsChanged() {
+    const { loading, empty, results, rows } = this.$;
+    const items = this.items as Task[];
+    this._firstDone = items[0]?.done ? null : items.find((task) => task.done)?.id;
     loading.setShowing(!this.loaded);
     empty.setShowing(this.loaded && items.length === 0);
-    emptyText.setContent(
-      String(this.search).trim()
-        ? t('No matches')
-        : t('No tasks')
-    );
-    rows.setShowing(this.loaded && items.length > 0);
+    results.setShowing(this.loaded && items.length > 0);
     rows.setItems(items);
     rows.refresh();
+    const searching = String(this.search).trim() !== '';
+    this.$.emptyText.setContent(
+      searching
+        ? t('Search looks in task names and notes, in this view only.')
+        : this.hasTasks
+          ? t('Nothing left in this view.')
+          : t('Type a task below and press Enter. It saves to Pyxis storage straight away.')
+    );
+    this.$.emptyHint.setContent(
+      searching ? t('Escape clears the search.') : t('Ctrl+N puts the keyboard there from anywhere in Tasks.')
+    );
+    this.$.emptyHint.setShowing(searching || !this.hasTasks);
+  },
+  loadedChanged() {
+    this.itemsChanged();
+  },
+  smartChanged() {
+    this.$.rows.refresh();
+  },
+  selectedIdChanged() {
+    this.$.rows.refresh();
+  },
+  searchChanged() {
+    this.$.searchBar.setQuery(String(this.search ?? ''));
+    this.itemsChanged();
+  },
+  sortByChanged() {
+    this.$.sort.setValue(this.sortBy);
+  },
+  doneCountChanged() {
+    this.$.clearButton.setShowing(Number(this.doneCount) > 0);
+  },
+  failedChanged() {
+    this.$.alert.setFailed(!!this.failed);
   },
 } satisfies CodeBehind);

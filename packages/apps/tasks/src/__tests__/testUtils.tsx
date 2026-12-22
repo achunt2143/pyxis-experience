@@ -13,6 +13,12 @@ export function stubCanvas() {
   })) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 }
 
+/** jsdom lays out nothing, and a 0 px stack is the narrow, one-pane layout. */
+export function stubWidth(width = 1280) {
+  HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, width, 800);
+  window.innerWidth = width;
+}
+
 export const storage = {
   doc: { tasks: [] as Task[] },
   saves: [] as Array<{ tasks: Task[] }>,
@@ -63,18 +69,18 @@ export const $ = (host: HTMLElement, selector: string) => host.querySelector<HTM
 export const $$ = (host: HTMLElement, selector: string) => [...host.querySelectorAll<HTMLElement>(selector)];
 
 export const rows = (host: HTMLElement) => $$(host, '.tasks-row');
-export const rowTexts = (host: HTMLElement) => rows(host).map((r) => $(r, '.tasks-row-text')!.textContent);
+export const rowTexts = (host: HTMLElement) => rows(host).map((r) => $(r, '.px-row-title')!.textContent);
 export const draftInput = (host: HTMLElement) =>
-  $(host, 'input[placeholder="New task"]') as HTMLInputElement;
+  $(host, 'input[aria-label="Add a task"]') as HTMLInputElement;
 export const nameInput = (host: HTMLElement) => $(host, 'input[placeholder="Task name"]') as HTMLInputElement;
 export const notesArea = (host: HTMLElement) => $(host, 'textarea') as HTMLTextAreaElement;
-export const buttonText = (host: HTMLElement, text: string) =>
-  $$(host, 'button').find((b) => b.textContent?.includes(text))!;
-/** A sidebar entry by its title. */
-export const listEntry = (host: HTMLElement, label: string) =>
-  $$(host, '[data-duyo-kind="Tasks.ViewRow"]').find((r) => r.textContent?.includes(label))!;
-export const chip = (host: HTMLElement, label: string) =>
-  $$(host, '[data-duyo-kind="Tasks.Pill"]').find((p) => p.textContent === label)!;
+/** A button by its label; caps Buttons carry their brackets in the text. */
+export const button = (host: HTMLElement, label: string) =>
+  $$(host, 'button').filter((b) => b.textContent === label || b.textContent === `(${label})`).at(-1)!;
+export const place = (host: HTMLElement, id: string) => $(host, `[data-place="${id}"]`)!;
+/** One choice of a segmented control, by the group's name. */
+export const choice = (host: HTMLElement, group: string, label: string) =>
+  $$($(host, `[role="radiogroup"][aria-label="${group}"]`)!, '[role="radio"]').find((b) => b.textContent === label)!;
 
 export const type = (el: HTMLInputElement | HTMLTextAreaElement, value: string) =>
   act(() => {

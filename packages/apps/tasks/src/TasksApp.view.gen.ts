@@ -3,28 +3,38 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** pyxis.Control */
-  saveErrorBanner: Instance<"pyxis.Control">;
-  /** remochi.Button */
-  retrySaveBtn: Instance<"remochi.Button">;
   /** remochi.RepanelStack */
   stack: Instance<"remochi.RepanelStack">;
-  /** Tasks.Lists */
-  lists: Instance<"Tasks.Lists">;
+  /** remochi.Subheader */
+  total: Instance<"remochi.Subheader">;
+  /** pyxis.Repeater */
+  views: Instance<"pyxis.Repeater">;
+  /** pyxis.Repeater */
+  lists: Instance<"pyxis.Repeater">;
+  /** remochi.Header */
+  streamHeader: Instance<"remochi.Header">;
+  /** remochi.Subheader */
+  streamSub: Instance<"remochi.Subheader">;
   /** Tasks.Stream */
   stream: Instance<"Tasks.Stream">;
+  /** remochi.Repanel */
+  inspectorPanel: Instance<"remochi.Repanel">;
+  /** remochi.Header */
+  taskHeader: Instance<"remochi.Header">;
+  /** remochi.Subheader */
+  taskSub: Instance<"remochi.Subheader">;
+  /** Tasks.Inspector */
+  inspector: Instance<"Tasks.Inspector">;
+  /** remochi.Repanel */
+  nextPanel: Instance<"remochi.Repanel">;
   /** remochi.Dialog */
   clearDialog: Instance<"remochi.Dialog">;
-  /** pyxis.Sentence */
-  clearText: Instance<"pyxis.Sentence">;
   /** remochi.Dialog */
   deleteDialog: Instance<"remochi.Dialog">;
-  /** pyxis.Sentence */
-  deleteText: Instance<"pyxis.Sentence">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'addTask' | 'askClear' | 'backToLists' | 'clearConfirmed' | 'deleteConfirmed' | 'listPicked' | 'retrySave' | 'searchEdited' | 'selectTask' | 'sortPicked' | 'stackMoved' | 'toggleTask';
+export type Handlers = 'addTask' | 'askClear' | 'askDelete' | 'clearConfirmed' | 'comeForward' | 'deleteConfirmed' | 'editTask' | 'panelMoved' | 'pickList' | 'retrySave' | 'searchEdited' | 'selectTask' | 'setupPlace' | 'sortPicked' | 'toggleTask';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;
