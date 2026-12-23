@@ -17,6 +17,8 @@ Alpha 8 ("First impressions").
 - Vela's start page: open tabs, bookmarks, history and search suggestions, in
   Remochi's components (`packages/apps/browser/src/start`). It follows the
   theme setting and shows the desktop's wallpaper.
+- Now playing: a card in quick settings and on the lock screen (hidden there
+  when notifications are), and `useNowPlaying`, `mediaCommand` in the SDK.
 - `nameWindow` (`@pyxis/app-sdk/duyo`): the title bar and cards say what is open.
 - The message catalogue (`words/en`, `npm run words`) and its lint.
 - Settings → Sound: alert volume, start-up sound, visual alert, window sounds.

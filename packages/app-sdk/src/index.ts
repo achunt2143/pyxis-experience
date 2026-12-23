@@ -16,6 +16,8 @@ export * from './useSession';
 export * from './accounts';
 export * from './audio';
 export * from './useAudio';
+export * from './media';
+export * from './useNowPlaying';
 export * from './clock';
 export * from './overlay';
 export * from './thumbnails';

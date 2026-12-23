@@ -30,6 +30,7 @@
 import { safeGetItem, safeSetItem } from './safeStorage';
 import type { NovaAppInfo } from './types';
 import { SETTING_DEFAULTS, settingDefault, validateSetting } from './settingsSchema';
+import { mockMedia } from './mediaMock';
 import { mockTime } from './timeMock';
 import { mockUpdate } from './updateMock';
 import { mockSetup } from './setupMock';
@@ -1520,6 +1521,9 @@ function mockResponse(
   }
   if (iface === 'org.pyxis.setup') {
     return mockSetup(method, args, fanOut);
+  }
+  if (iface === 'org.pyxis.media') {
+    return mockMedia(method, args, fanOut);
   }
   if (iface === 'org.pyxis.audio') {
     return mockAudio(method, args, fanOut);

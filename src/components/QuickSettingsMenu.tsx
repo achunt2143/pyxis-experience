@@ -26,6 +26,7 @@ import {
   usePyxisTheme,
   useEcho,
   echoClient,
+  useNowPlaying,
   useOutputVolume,
   useClock,
   waterdrop,
@@ -40,6 +41,7 @@ import {
 import { useMotion } from '../useMotion';
 import { PANEL_ENTER, PANEL_REST, SCRIM_IN, SCRIM_OUT, TRANSITION } from '../motion';
 import { STATUS_STRIP_HEIGHT } from './TopSystemBar';
+import { NowPlayingCard } from './NowPlayingCard';
 import { ShellDialog, ShellPill } from './ShellDialog';
 import './QuickSettingsMenu.css';
 
@@ -115,6 +117,7 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
 
   // Output volume from PipeWire via Echo IPC
   const { volume, muted, changeVolume, toggleMute } = useOutputVolume(isOpen);
+  const nowPlaying = useNowPlaying(isOpen);
   // Live from the settings bus. The panel's contents mount when it opens, and
   // remochi's controlled Slider follows external value changes in place.
   const brightness = useSetting(SETTING_KEYS.brightness, 80, asNumber);
@@ -419,6 +422,12 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
             </header>
 
             <div className="px-qs-body">
+              {nowPlaying && nowPlaying.status !== 'stopped' && (
+                <NowPlayingCard now={nowPlaying} onOpen={onLaunchApp && (() => {
+                  onOpenChange(false);
+                  onLaunchApp(nowPlaying.appId);
+                })} />
+              )}
               <div className="px-qs-network" data-connected={network?.connected}>
                 {network?.connected ? <Wifi size={19} /> : <WifiOff size={19} />}
                 <span>{t('Wi-Fi')}</span>

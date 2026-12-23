@@ -21,6 +21,7 @@ import {
   useClock,
   useLocation,
   useNetworkStatus,
+  useNowPlaying,
   useOutputVolume,
   useSetting,
   type Account,
@@ -29,6 +30,7 @@ import {
   t,
 } from '@pyxis/app-sdk';
 import { AppDropIcon } from '../components/AppDropIcon';
+import { NowPlayingCard } from '../components/NowPlayingCard';
 import { useAppName } from '../hooks/useAppName';
 import { layoutBox } from '../overlay/useMinimizeTargets';
 import { useMotion } from '../useMotion';
@@ -125,6 +127,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ session, notifications, 
   const clock = useClock();
   const clock24h = useSetting(SETTING_KEYS.clock24h, false, asBoolean);
   const notesMode = useSetting<LockNotifications>(SETTING_KEYS.lockNotifications, 'count', asNotifications);
+  const nowPlaying = useNowPlaying();
 
   // ---- multi-user accounts and active picker selection ----
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -646,6 +649,11 @@ export const LockScreen: React.FC<LockScreenProps> = ({ session, notifications, 
         <Avatar className="lock-avatar lock-avatar-mini" size={30} initials={initial} style={{ fontSize: 30 / 2 }} />
         <span className="lock-mini-name">{displayName}</span>
       </div>
+
+      {/* The song is not a message, so 'count' shows it; 'hidden' means nothing from any app. */}
+      {notesMode !== 'hidden' && nowPlaying && nowPlaying.status !== 'stopped' && !ambient && (
+        <NowPlayingCard now={nowPlaying} className="lock-np lock-glass" />
+      )}
 
       {notesMode !== 'hidden' && notifications.length > 0 && (
         <LockNotes mode={notesMode} notifications={notifications} ambient={ambient} />

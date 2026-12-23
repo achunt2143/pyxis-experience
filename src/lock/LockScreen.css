@@ -276,6 +276,17 @@
   color: var(--lk-ink);
 }
 
+/* ---- what is playing, above whose screen it is ---- */
+.lock-np.lock-glass {
+  --np-ink: var(--lk-ink);
+  position: absolute;
+  left: 22px;
+  bottom: 66px;
+  width: min(340px, calc(100vw - 44px));
+  background: var(--lk-veil);
+}
+.lock-np .px-np-played { background: var(--lock-accent); }
+
 /* ---- notifications, bottom right ---- */
 .lock-notes {
   position: absolute;

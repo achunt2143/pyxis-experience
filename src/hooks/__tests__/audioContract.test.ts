@@ -65,6 +65,10 @@ describe('audio mock matches the Rust service', () => {
         'setDefaultInput',
         'setInputMute',
         'setInputVolume',
+        // The keyboard's, called by Evo and closed to apps.
+        'stepVolume',
+        'toggleMute',
+        'toggleInputMute',
       ].sort()
     );
     const signal = (constant: string) => rust.match(new RegExp(`pub const ${constant}: &str = "([^"]+)";`))?.[1];
