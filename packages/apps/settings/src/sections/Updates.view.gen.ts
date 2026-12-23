@@ -9,12 +9,12 @@ export type Named = {
   rolledBackText: Instance<"pyxis.Control">;
   /** pyxis.Control */
   rolledBackDetail: Instance<"pyxis.Control">;
-  /** pyxis.Repeater */
-  facts: Instance<"pyxis.Repeater">;
   /** pyxis.Icon */
   headlineIcon: Instance<"pyxis.Icon">;
   /** pyxis.Control */
   headline: Instance<"pyxis.Control">;
+  /** pyxis.Repeater */
+  facts: Instance<"pyxis.Repeater">;
   /** pyxis.Control */
   progressBox: Instance<"pyxis.Control">;
   /** remochi.ProgressBar */
@@ -27,18 +27,6 @@ export type Named = {
   shadowed: Instance<"pyxis.Control">;
   /** pyxis.Control */
   errorLine: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  checkWrap: Instance<"pyxis.Control">;
-  /** remochi.Button */
-  checkButton: Instance<"remochi.Button">;
-  /** pyxis.Control */
-  downloadWrap: Instance<"pyxis.Control">;
-  /** remochi.Button */
-  downloadButton: Instance<"remochi.Button">;
-  /** pyxis.Control */
-  restartWrap: Instance<"pyxis.Control">;
-  /** remochi.Button */
-  restartButton: Instance<"remochi.Button">;
   /** pyxis.Control */
   statusBox: Instance<"pyxis.Control">;
   /** remochi.Badge */
@@ -59,6 +47,18 @@ export type Named = {
   historyRows: Instance<"pyxis.Repeater">;
   /** pyxis.Control */
   historyEmpty: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  checkWrap: Instance<"pyxis.Control">;
+  /** remochi.Button */
+  checkButton: Instance<"remochi.Button">;
+  /** pyxis.Control */
+  downloadWrap: Instance<"pyxis.Control">;
+  /** remochi.Button */
+  downloadButton: Instance<"remochi.Button">;
+  /** pyxis.Control */
+  restartWrap: Instance<"pyxis.Control">;
+  /** remochi.Button */
+  restartButton: Instance<"remochi.Button">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

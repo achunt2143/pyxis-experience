@@ -17,12 +17,6 @@ export type Named = {
   barBottom: Instance<"remochi.Radio">;
   /** remochi.Radio */
   barLeft: Instance<"remochi.Radio">;
-  /** Settings.WallpaperGrid */
-  grid: Instance<"Settings.WallpaperGrid">;
-  /** Settings.WallpaperPreview */
-  preview: Instance<"Settings.WallpaperPreview">;
-  /** pyxis.Control */
-  daylightHost: Instance<"pyxis.Control">;
   /** remochi.Radio */
   motionFlow: Instance<"remochi.Radio">;
   /** remochi.Radio */
@@ -33,6 +27,12 @@ export type Named = {
   motionNote: Instance<"pyxis.Control">;
   /** pyxis.Control */
   errorLine: Instance<"pyxis.Control">;
+  /** Settings.WallpaperPreview */
+  preview: Instance<"Settings.WallpaperPreview">;
+  /** Settings.WallpaperGrid */
+  grid: Instance<"Settings.WallpaperGrid">;
+  /** pyxis.Control */
+  daylightHost: Instance<"pyxis.Control">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

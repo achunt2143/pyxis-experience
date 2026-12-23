@@ -22,7 +22,7 @@ export type Named = {
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'afterPicked' | 'lockNow' | 'logoutNow' | 'pickNotifications' | 'sleepToggled';
+export type Handlers = 'afterPicked' | 'pickNotifications' | 'sleepToggled';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

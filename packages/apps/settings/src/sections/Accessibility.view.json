@@ -10,36 +10,351 @@
     "error": ""
   },
   "components": [
-    { "kind": "Settings.Groupbox", "title": "Animations", "components": [
-      { "kind": "pyxis.Control", "attributes": { "role": "radiogroup", "aria-label": "Animations" }, "style": "display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:8px", "components": [
-        {"name": "full", "kind": "remochi.Radio", "group": "settings-animation-mode", "value": "full", "controlled": true, "classes": "st-choice", "attributes": {"data-animation-mode": "full"}, "onChange": "pick", "content": "Full"},
-        {"name": "reduced", "kind": "remochi.Radio", "group": "settings-animation-mode", "value": "reduced", "controlled": true, "classes": "st-choice", "attributes": {"data-animation-mode": "reduced"}, "onChange": "pick", "content": "Reduced"},
-        {"name": "off", "kind": "remochi.Radio", "group": "settings-animation-mode", "value": "off", "controlled": true, "classes": "st-choice", "attributes": {"data-animation-mode": "off"}, "onChange": "pick", "content": "Off"}
-      ] }
-    ] },
-    { "kind": "Settings.Groupbox", "title": "Text size", "components": [
-      { "kind": "pyxis.Control", "attributes": { "role": "radiogroup", "aria-label": "Text size" }, "style": "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(140px, 100%), 1fr));gap:8px;width:100%;min-width:0", "components": [
-        {"name": "scale75", "kind": "remochi.Radio", "group": "settings-text-scale", "value": "75", "controlled": true, "classes": "st-choice", "attributes": {"data-text-scale": "75"}, "onChange": "pickTextScale", "components": [{"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-copy", "components": [{"kind": "pyxis.Control", "tag": "span", "content": "Small"}, {"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-hint", "content": "75%"}]}]},
-        {"name": "scale100", "kind": "remochi.Radio", "group": "settings-text-scale", "value": "100", "controlled": true, "classes": "st-choice", "attributes": {"data-text-scale": "100"}, "onChange": "pickTextScale", "components": [{"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-copy", "components": [{"kind": "pyxis.Control", "tag": "span", "content": "Default"}, {"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-hint", "content": "100%"}]}]},
-        {"name": "scale125", "kind": "remochi.Radio", "group": "settings-text-scale", "value": "125", "controlled": true, "classes": "st-choice", "attributes": {"data-text-scale": "125"}, "onChange": "pickTextScale", "components": [{"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-copy", "components": [{"kind": "pyxis.Control", "tag": "span", "content": "Large"}, {"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-hint", "content": "125%"}]}]},
-        {"name": "scale150", "kind": "remochi.Radio", "group": "settings-text-scale", "value": "150", "controlled": true, "classes": "st-choice", "attributes": {"data-text-scale": "150"}, "onChange": "pickTextScale", "components": [{"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-copy", "components": [{"kind": "pyxis.Control", "tag": "span", "content": "Largest"}, {"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-hint", "content": "150%"}]}]}
-      ] }
-    ] },
-    { "kind": "Settings.Groupbox", "title": "Display", "components": [
-      {"kind": "remochi.Item", "childrenPlacement": "right", "title": "High contrast", "hoverable": false, "variant": "compact", "classes": "st-wrap-item", "components": [
-        {"kind": "pyxis.Control", "attributes": {"data-high-contrast": true}, "components": [{"name": "highContrastToggle", "kind": "remochi.Toggle", "attributes": { "aria-label": "High contrast" }, "onChange": "toggleHighContrast"}]}
-      ] },
-      {"kind": "remochi.Item", "childrenPlacement": "right", "title": "Reduce transparency", "hoverable": false, "variant": "compact", "classes": "st-wrap-item", "components": [
-        {"kind": "pyxis.Control", "attributes": {"data-reduce-transparency": true}, "components": [{"name": "reduceTransparencyToggle", "kind": "remochi.Toggle", "attributes": { "aria-label": "Reduce transparency" }, "onChange": "toggleReduceTransparency"}]}
-      ] }
-    ] },
-    { "kind": "Settings.Groupbox", "title": "Pointer size", "components": [
-      { "kind": "pyxis.Control", "attributes": { "role": "radiogroup", "aria-label": "Pointer size" }, "style": "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(150px, 100%), 1fr));gap:8px;width:100%;min-width:0", "components": [
-        {"name": "cursorDefault", "kind": "remochi.Radio", "group": "settings-cursor-size", "value": "default", "controlled": true, "classes": "st-choice", "attributes": {"data-cursor-size": "default"}, "onChange": "pickCursorSize", "content": "Default"},
-        {"name": "cursorLarge", "kind": "remochi.Radio", "group": "settings-cursor-size", "value": "large", "controlled": true, "classes": "st-choice", "attributes": {"data-cursor-size": "large"}, "onChange": "pickCursorSize", "content": "Large"},
-        {"name": "cursorXLarge", "kind": "remochi.Radio", "group": "settings-cursor-size", "value": "xlarge", "controlled": true, "classes": "st-choice", "attributes": {"data-cursor-size": "xlarge"}, "onChange": "pickCursorSize", "content": "Extra large"}
-      ] }
-    ] },
-    { "name": "errorRow", "kind": "pyxis.Control", "classes": "st-error st-alert-banner", "showing": false }
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-body",
+      "components": [
+        {
+          "name": "errorRow",
+          "kind": "pyxis.Control",
+          "classes": "st-error st-alert",
+          "showing": false
+        },
+        {
+          "kind": "pyxis.Control",
+          "classes": "st-cols",
+          "components": [
+            {
+              "kind": "pyxis.Control",
+              "classes": "st-col",
+              "components": [
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "Animations",
+                  "components": [
+                    {
+                      "kind": "pyxis.Control",
+                      "attributes": {
+                        "role": "radiogroup",
+                        "aria-label": "Animations"
+                      },
+                      "components": [
+                        {
+                          "name": "full",
+                          "kind": "remochi.Radio",
+                          "group": "settings-animation-mode",
+                          "value": "full",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-animation-mode": "full"
+                          },
+                          "onChange": "pick",
+                          "content": "Full"
+                        },
+                        {
+                          "name": "reduced",
+                          "kind": "remochi.Radio",
+                          "group": "settings-animation-mode",
+                          "value": "reduced",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-animation-mode": "reduced"
+                          },
+                          "onChange": "pick",
+                          "content": "Reduced"
+                        },
+                        {
+                          "name": "off",
+                          "kind": "remochi.Radio",
+                          "group": "settings-animation-mode",
+                          "value": "off",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-animation-mode": "off"
+                          },
+                          "onChange": "pick",
+                          "content": "Off"
+                        }
+                      ],
+                      "classes": "st-opts"
+                    }
+                  ]
+                },
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "Text size",
+                  "components": [
+                    {
+                      "kind": "pyxis.Control",
+                      "attributes": {
+                        "role": "radiogroup",
+                        "aria-label": "Text size"
+                      },
+                      "components": [
+                        {
+                          "name": "scale75",
+                          "kind": "remochi.Radio",
+                          "group": "settings-text-scale",
+                          "value": "75",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-text-scale": "75"
+                          },
+                          "onChange": "pickTextScale",
+                          "components": [
+                            {
+                              "kind": "pyxis.Control",
+                              "tag": "span",
+                              "classes": "st-choice-copy",
+                              "components": [
+                                {
+                                  "kind": "pyxis.Control",
+                                  "tag": "span",
+                                  "content": "Small"
+                                },
+                                {
+                                  "kind": "pyxis.Control",
+                                  "tag": "span",
+                                  "classes": "st-choice-hint",
+                                  "content": "75%"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "scale100",
+                          "kind": "remochi.Radio",
+                          "group": "settings-text-scale",
+                          "value": "100",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-text-scale": "100"
+                          },
+                          "onChange": "pickTextScale",
+                          "components": [
+                            {
+                              "kind": "pyxis.Control",
+                              "tag": "span",
+                              "classes": "st-choice-copy",
+                              "components": [
+                                {
+                                  "kind": "pyxis.Control",
+                                  "tag": "span",
+                                  "content": "Default"
+                                },
+                                {
+                                  "kind": "pyxis.Control",
+                                  "tag": "span",
+                                  "classes": "st-choice-hint",
+                                  "content": "100%"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "scale125",
+                          "kind": "remochi.Radio",
+                          "group": "settings-text-scale",
+                          "value": "125",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-text-scale": "125"
+                          },
+                          "onChange": "pickTextScale",
+                          "components": [
+                            {
+                              "kind": "pyxis.Control",
+                              "tag": "span",
+                              "classes": "st-choice-copy",
+                              "components": [
+                                {
+                                  "kind": "pyxis.Control",
+                                  "tag": "span",
+                                  "content": "Large"
+                                },
+                                {
+                                  "kind": "pyxis.Control",
+                                  "tag": "span",
+                                  "classes": "st-choice-hint",
+                                  "content": "125%"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "scale150",
+                          "kind": "remochi.Radio",
+                          "group": "settings-text-scale",
+                          "value": "150",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-text-scale": "150"
+                          },
+                          "onChange": "pickTextScale",
+                          "components": [
+                            {
+                              "kind": "pyxis.Control",
+                              "tag": "span",
+                              "classes": "st-choice-copy",
+                              "components": [
+                                {
+                                  "kind": "pyxis.Control",
+                                  "tag": "span",
+                                  "content": "Largest"
+                                },
+                                {
+                                  "kind": "pyxis.Control",
+                                  "tag": "span",
+                                  "classes": "st-choice-hint",
+                                  "content": "150%"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "classes": "st-opts"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "pyxis.Control",
+              "classes": "st-col",
+              "components": [
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "Pointer size",
+                  "components": [
+                    {
+                      "kind": "pyxis.Control",
+                      "attributes": {
+                        "role": "radiogroup",
+                        "aria-label": "Pointer size"
+                      },
+                      "components": [
+                        {
+                          "name": "cursorDefault",
+                          "kind": "remochi.Radio",
+                          "group": "settings-cursor-size",
+                          "value": "default",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-cursor-size": "default"
+                          },
+                          "onChange": "pickCursorSize",
+                          "content": "Default"
+                        },
+                        {
+                          "name": "cursorLarge",
+                          "kind": "remochi.Radio",
+                          "group": "settings-cursor-size",
+                          "value": "large",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-cursor-size": "large"
+                          },
+                          "onChange": "pickCursorSize",
+                          "content": "Large"
+                        },
+                        {
+                          "name": "cursorXLarge",
+                          "kind": "remochi.Radio",
+                          "group": "settings-cursor-size",
+                          "value": "xlarge",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-cursor-size": "xlarge"
+                          },
+                          "onChange": "pickCursorSize",
+                          "content": "Extra large"
+                        }
+                      ],
+                      "classes": "st-opts"
+                    }
+                  ]
+                },
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "Display",
+                  "components": [
+                    {
+                      "kind": "pyxis.Control",
+                      "classes": "st-set",
+                      "components": [
+                        {
+                          "kind": "pyxis.Control",
+                          "tag": "span",
+                          "classes": "px-row-title",
+                          "content": "High contrast"
+                        },
+                        {
+                          "kind": "pyxis.Control",
+                          "attributes": {
+                            "data-high-contrast": true
+                          },
+                          "components": [
+                            {
+                              "name": "highContrastToggle",
+                              "kind": "remochi.Toggle",
+                              "attributes": {
+                                "aria-label": "High contrast"
+                              },
+                              "onChange": "toggleHighContrast"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "pyxis.Control",
+                      "classes": "st-set",
+                      "components": [
+                        {
+                          "kind": "pyxis.Control",
+                          "tag": "span",
+                          "classes": "px-row-title",
+                          "content": "Reduce transparency"
+                        },
+                        {
+                          "kind": "pyxis.Control",
+                          "attributes": {
+                            "data-reduce-transparency": true
+                          },
+                          "components": [
+                            {
+                              "name": "reduceTransparencyToggle",
+                              "kind": "remochi.Toggle",
+                              "attributes": {
+                                "aria-label": "Reduce transparency"
+                              },
+                              "onChange": "toggleReduceTransparency"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

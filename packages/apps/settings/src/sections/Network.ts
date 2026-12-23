@@ -51,16 +51,10 @@ export default view(spec, {
     present(errorRow, loadState === 'error' && this.error !== '', { role: 'alert', 'data-network-error': true });
     if (loadState !== 'ready' || !network) return;
     const ok = network.connected;
-    badge.setStyle(
-      `width:42px;height:42px;flex-shrink:0;border-radius:12px;display:flex;align-items:center;justify-content:center;background:${
-        ok
-          ? 'color-mix(in srgb, var(--mochi-success) 15%, transparent)'
-          : 'color-mix(in srgb, var(--mochi-error) 15%, transparent)'
-      };color:${ok ? 'var(--mochi-success)' : 'var(--mochi-error)'}`
-    );
+    badge.addRemoveClass('off', !ok);
     netIcon.setIcon(ok ? 'Wifi' : 'WifiOff');
     headline.setContent(ok ? (network.ssid ? t('Connected to {ssid}', { ssid: network.ssid }) : t('Connected')) : t('Disconnected'));
-    const type = ok ? network.type || '' : '';
+    const type = !ok ? t('Check the cable, or join a Wi-Fi network below.') : /^wi-?fi$/i.test(network.type || '') ? t('Wi-Fi') : /^(ethernet|wired)$/i.test(network.type || '') ? t('Wired') : network.type || '';
     detail.setContent(type);
     detail.setShowing(type !== '');
   },

@@ -1,33 +1,151 @@
 {
   "name": "Settings.LockSettings",
   "kind": "pyxis.Control",
-  "published": { "after": 10, "onSleep": true, "notifications": "count", "error": "", "status": "" },
+  "published": {
+    "after": 10,
+    "onSleep": true,
+    "notifications": "count",
+    "error": "",
+    "status": ""
+  },
   "components": [
-    { "kind": "Settings.Groupbox", "title": "Lock", "group": "lock", "components": [
-      {"kind": "remochi.Item", "childrenPlacement": "right", "title": "Lock after", "hoverable": false, "variant": "compact", "classes": "st-wrap-item", "components": [
-        {"kind": "pyxis.Control", "attributes": {"data-lock-after": true}, "components": [{"name": "afterDropdown", "kind": "remochi.Dropdown", "attributes": { "aria-label": "Lock after" }, "onChange": "afterPicked"}], "classes": "st-lock-after"}
-      ] },
-      {"kind": "remochi.Item", "childrenPlacement": "right", "title": "Lock when the device sleeps", "hoverable": false, "variant": "compact", "classes": "st-wrap-item", "components": [
-        {"kind": "pyxis.Control", "attributes": {"data-lock-on-sleep": true}, "components": [{"name": "sleepToggle", "kind": "remochi.Toggle", "attributes": { "aria-label": "Lock when the device sleeps" }, "onChange": "sleepToggled"}]}
-      ] },
-      { "kind": "pyxis.Control", "style": "display:flex;flex-direction:column;gap:8px;margin-top:4px;min-width:0", "components": [
-        { "kind": "pyxis.Control", "classes": "st-field-label", "content": "Notifications on the lock screen" },
-        { "name": "notificationGroup", "kind": "pyxis.Control", "attributes": { "role": "radiogroup", "aria-label": "Notifications on the lock screen", "data-lock-notifications": "count" }, "style": "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(150px, 100%), 1fr));gap:8px;width:100%;min-width:0", "components": [
-          {"name": "notifyHidden", "kind": "remochi.Radio", "group": "settings-lock-notifications-option", "value": "hidden", "controlled": true, "classes": "st-choice", "attributes": {"data-lock-notifications-option": "hidden"}, "onChange": "pickNotifications", "content": "Hidden"},
-          {"name": "notifyCount", "kind": "remochi.Radio", "group": "settings-lock-notifications-option", "value": "count", "controlled": true, "classes": "st-choice", "attributes": {"data-lock-notifications-option": "count"}, "onChange": "pickNotifications", "content": "Count only"},
-          {"name": "notifyFull", "kind": "remochi.Radio", "group": "settings-lock-notifications-option", "value": "full", "controlled": true, "classes": "st-choice", "attributes": {"data-lock-notifications-option": "full"}, "onChange": "pickNotifications", "content": "Full"}
-        ] }
-      ] },
-      { "kind": "pyxis.Control", "style": "display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap", "components": [
-        { "name": "statusLine", "kind": "pyxis.Control", "classes": "st-status", "showing": false },
-        { "kind": "pyxis.Control", "tag": "span", "attributes": { "data-logout-now": true }, "components": [
-          { "kind": "remochi.Button", "content": "Log out", "ontap": "logoutNow" }
-        ] },
-        { "kind": "pyxis.Control", "tag": "span", "attributes": { "data-lock-now": true }, "components": [
-          { "kind": "remochi.Button", "content": "Lock now", "ontap": "lockNow" }
-        ] }
-      ] },
-      { "name": "errorLine", "kind": "pyxis.Control", "classes": "st-error", "showing": false }
-    ] }
+    {
+      "kind": "Settings.Groupbox",
+      "title": "Lock",
+      "group": "lock",
+      "components": [
+        {
+          "kind": "pyxis.Control",
+          "classes": "st-set",
+          "components": [
+            {
+              "kind": "pyxis.Control",
+              "tag": "span",
+              "classes": "px-row-title",
+              "content": "Lock after"
+            },
+            {
+              "kind": "pyxis.Control",
+              "attributes": {
+                "data-lock-after": true
+              },
+              "components": [
+                {
+                  "name": "afterDropdown",
+                  "kind": "remochi.Dropdown",
+                  "attributes": {
+                    "aria-label": "Lock after"
+                  },
+                  "onChange": "afterPicked"
+                }
+              ],
+              "classes": "st-lock-after"
+            }
+          ]
+        },
+        {
+          "kind": "pyxis.Control",
+          "classes": "st-set",
+          "components": [
+            {
+              "kind": "pyxis.Control",
+              "tag": "span",
+              "classes": "px-row-title",
+              "content": "Lock when the device sleeps"
+            },
+            {
+              "kind": "pyxis.Control",
+              "attributes": {
+                "data-lock-on-sleep": true
+              },
+              "components": [
+                {
+                  "name": "sleepToggle",
+                  "kind": "remochi.Toggle",
+                  "attributes": {
+                    "aria-label": "Lock when the device sleeps"
+                  },
+                  "onChange": "sleepToggled"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "pyxis.Control",
+          "components": [
+            {
+              "kind": "pyxis.Control",
+              "classes": "st-field-label",
+              "content": "Notifications on the lock screen"
+            },
+            {
+              "name": "notificationGroup",
+              "kind": "pyxis.Control",
+              "attributes": {
+                "role": "radiogroup",
+                "aria-label": "Notifications on the lock screen",
+                "data-lock-notifications": "count"
+              },
+              "components": [
+                {
+                  "name": "notifyHidden",
+                  "kind": "remochi.Radio",
+                  "group": "settings-lock-notifications-option",
+                  "value": "hidden",
+                  "controlled": true,
+                  "classes": "st-choice",
+                  "attributes": {
+                    "data-lock-notifications-option": "hidden"
+                  },
+                  "onChange": "pickNotifications",
+                  "content": "Hidden"
+                },
+                {
+                  "name": "notifyCount",
+                  "kind": "remochi.Radio",
+                  "group": "settings-lock-notifications-option",
+                  "value": "count",
+                  "controlled": true,
+                  "classes": "st-choice",
+                  "attributes": {
+                    "data-lock-notifications-option": "count"
+                  },
+                  "onChange": "pickNotifications",
+                  "content": "Count only"
+                },
+                {
+                  "name": "notifyFull",
+                  "kind": "remochi.Radio",
+                  "group": "settings-lock-notifications-option",
+                  "value": "full",
+                  "controlled": true,
+                  "classes": "st-choice",
+                  "attributes": {
+                    "data-lock-notifications-option": "full"
+                  },
+                  "onChange": "pickNotifications",
+                  "content": "Full"
+                }
+              ],
+              "classes": "st-opts"
+            }
+          ],
+          "classes": "st-stack"
+        },
+        {
+          "name": "statusLine",
+          "kind": "pyxis.Control",
+          "classes": "st-status",
+          "showing": false
+        },
+        {
+          "name": "errorLine",
+          "kind": "pyxis.Control",
+          "classes": "st-error",
+          "showing": false
+        }
+      ]
+    }
   ]
 }

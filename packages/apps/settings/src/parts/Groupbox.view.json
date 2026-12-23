@@ -3,8 +3,16 @@
   "kind": "pyxis.Control",
   "tag": "section",
   "classes": "st-groupbox",
-  "published": { "title": "", "group": "" },
+  "published": {
+    "title": "",
+    "group": ""
+  },
   "components": [
-    { "name": "label", "kind": "pyxis.Control", "tag": "h2", "classes": "st-groupbox-header" }
+    {
+      "name": "label",
+      "kind": "pyxis.Control",
+      "tag": "h2",
+      "classes": "mochi-label"
+    }
   ]
 }

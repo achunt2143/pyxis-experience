@@ -138,8 +138,9 @@ export default view(spec, {
     }
 
     actions.setShowing(!editing);
+    this.$.formActs.setShowing(editing);
     editWrap.setAttributes({ 'data-location-edit': true });
-    editButton.setContent(kind === 'manual' ? t('Change location…') : t('Set by hand…'));
+    editButton.setContent(kind === 'manual' ? t('Change…') : t('Set by Hand…'));
     present(useZone, !!stored, { 'data-location-use-zone': true });
     present(form, editing, { 'data-location-form': true });
 

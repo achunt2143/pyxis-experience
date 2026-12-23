@@ -1,14 +1,14 @@
 // Settings' adapted kinds, collected into Settings' own pack (registerIsland.ts).
 import { adaptIsland } from '@pyxis/app-sdk/duyo';
 import {
-  AccountRoster,
   AppPermissionsCard,
   DisplayCard,
   NetworkConfigCard,
   PowerBrightnessCard,
   PrivilegedAccessCard,
   Scrubber,
-  SystemDiagnosticsCard,
+  ServicesCard,
+  StorageCard,
   WallpaperGrid,
   WallpaperPreview,
   ZoneList,
@@ -77,23 +77,6 @@ export const zoneListEntry = adaptIsland({
 
 });
 
-export const accountRosterEntry = adaptIsland({
-  name: 'Settings.AccountRoster',
-  component: AccountRoster,
-  published: { accounts: [], activeUser: 'geckouser', busyUser: null, confirmingUser: null },
-  events: { onSwitch: '', onDelete: '', onAskDelete: '', onCancelDelete: '' },
-  props: (node): Props => ({
-    accounts: node.get('accounts'),
-    activeUser: node.get('activeUser'),
-    busyUser: node.get('busyUser'),
-    confirmingUser: node.get('confirmingUser'),
-    onSwitch: (user: string) => node['doSwitch']({ user }),
-    onDelete: (user: string) => node['doDelete']({ user }),
-    onAskDelete: (user: string) => node['doAskDelete']({ user }),
-    onCancelDelete: () => node['doCancelDelete']({}),
-  }),
-});
-
 export const privilegedAccessCardEntry = adaptIsland({
   name: 'Settings.PrivilegedAccessCard',
   component: PrivilegedAccessCard,
@@ -119,7 +102,8 @@ export const powerBrightnessCardEntry = adaptIsland({
   name: 'Settings.PowerBrightnessCard',
   component: PowerBrightnessCard,
   published: {},
-  props: (): Props => ({}),
+  events: { onReset: '' },
+  props: (node): Props => ({ onReset: (run: () => void) => node['doReset']({ run }) }),
 });
 
 export const networkConfigCardEntry = adaptIsland({
@@ -129,9 +113,16 @@ export const networkConfigCardEntry = adaptIsland({
   props: (): Props => ({}),
 });
 
-export const systemDiagnosticsCardEntry = adaptIsland({
-  name: 'Settings.SystemDiagnosticsCard',
-  component: SystemDiagnosticsCard,
+export const storageCardEntry = adaptIsland({
+  name: 'Settings.StorageCard',
+  component: StorageCard,
+  published: { revision: 0 },
+  props: (node): Props => ({ revision: node.get('revision') }),
+});
+
+export const servicesCardEntry = adaptIsland({
+  name: 'Settings.ServicesCard',
+  component: ServicesCard,
   published: {},
   props: (): Props => ({}),
 });
@@ -141,13 +132,13 @@ for (const entry of [
   wallpaperPreviewEntry,
   scrubberEntry,
   zoneListEntry,
-  accountRosterEntry,
   privilegedAccessCardEntry,
   appPermissionsCardEntry,
   displayCardEntry,
   powerBrightnessCardEntry,
   networkConfigCardEntry,
-  systemDiagnosticsCardEntry,
+  storageCardEntry,
+  servicesCardEntry,
 ]) {
   registerIsland(entry);
 }

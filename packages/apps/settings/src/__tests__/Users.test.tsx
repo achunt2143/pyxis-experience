@@ -3,7 +3,7 @@ import { act, fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { echoClient } from '../../../../app-sdk/src/EchoClient';
 import {
-  $, $$, callsTo, checked, click, echo, emit, installEcho, mountSettings, openSection, settle, stubCanvas, text, typeInto, shown, visibleText,
+  $, $$, callsTo, checked, click, echo, emit, installEcho, mountSettings, openDrill, inDialog, openSection, settle, stubCanvas, text, typeInto, shown, visibleText,
   type Call, type Mounted,
 } from './testUtils';
 
@@ -136,6 +136,16 @@ const openUsers = async () => {
   await openSection(m.host, 'users');
   return m.host;
 };
+const openProfile = async () => {
+  const host = await openUsers();
+  await openDrill(host, 'profile');
+  return host;
+};
+const openPassword = async () => {
+  const host = await openUsers();
+  await openDrill(host, 'password');
+  return host;
+};
 const press = (host: HTMLElement, selector: string) => click($(host, `${selector} button`)!);
 const pw = (host: HTMLElement, which: 'current' | 'new' | 'confirm') => $(host, `[data-password-${which}]`) as HTMLInputElement;
 const fill = async (host: HTMLElement, current: string | null, next: string, confirm: string) => {
@@ -146,19 +156,19 @@ const fill = async (host: HTMLElement, current: string | null, next: string, con
 const status = (host: HTMLElement) => text(host, '[data-password-status]');
 
 describe('Settings: Users & Lock, the section', () => {
-  it('is on the rail as data-settings-section="users" and opens three groups', async () => {
+  it('is on the rail as data-settings-section="users" and opens you, the people and the lock', async () => {
     const host = await openUsers();
     expect(text(host, '[data-settings-stage] h1')).toBe('Users & Lock');
     expect($(host, '[data-settings-stage]')!.dataset.settingsStage).toBe('users');
-    expect($$(host, '[data-settings-group]').map((g) => g.dataset.settingsGroup)).toEqual(['profile', 'password', 'lock']);
+    expect($$(host, '[data-settings-group]').map((g) => g.dataset.settingsGroup)).toEqual(['you', 'people', 'lock']);
   });
 
   it('says so, and keeps the lock settings, when the accounts service does not answer', async () => {
     acc.down = true;
     const host = await openUsers();
     expect($(host, '[data-users-unavailable]')).not.toBeNull();
-    expect(shown($(host, '[data-settings-group="profile"]'))).toBe(false);
-    expect(shown($(host, '[data-settings-group="password"]'))).toBe(false);
+    expect(shown($(host, '[data-settings-group="you"]'))).toBe(false);
+    expect(shown($(host, '[data-settings-group="people"]'))).toBe(false);
     expect(shown($(host, '[data-lock-now]'))).toBe(true);
   });
 });
@@ -167,11 +177,11 @@ describe('Settings: Users & Lock, you', () => {
   it("draws the user's waterdrop avatar with their initial on their accent, and their name", async () => {
     acc.account.accent = '#ef4444';
     acc.account.display_name = 'ada';
-    const host = await openUsers();
+    const host = await openProfile();
     const avatar = $(host, '[data-user-avatar]')!;
     expect(avatar.textContent).toBe('A');
     expect(avatar.classList.contains('mochi-avatar')).toBe(true);
-    expect(avatar.style.width).toBe('72px');
+    expect(avatar.style.width).toBe('96px');
     expect(avatar.style.borderRadius).toBe('16px 4px 16px 16px');
     expect(avatar.style.background).toContain('rgb(239, 68, 68)');
     expect((($(host, '[data-profile-name]')) as HTMLInputElement).value).toBe('ada');
@@ -180,7 +190,7 @@ describe('Settings: Users & Lock, you', () => {
   });
 
   it('saves a changed display name through setProfile, says so, and shows the new initial', async () => {
-    const host = await openUsers();
+    const host = await openProfile();
     await typeInto($(host, '[data-profile-name]') as HTMLInputElement, '  Grace ');
     await press(host, '[data-profile-save]');
     expect(strictCalls('accounts', 'setProfile').at(-1)?.args).toEqual({ user: 'geckouser', display_name: 'Grace' });
@@ -190,7 +200,7 @@ describe('Settings: Users & Lock, you', () => {
   });
 
   it('saves on Enter in the name field', async () => {
-    const host = await openUsers();
+    const host = await openProfile();
     const input = $(host, '[data-profile-name]') as HTMLInputElement;
     await typeInto(input, 'Grace');
     act(() => {
@@ -201,7 +211,7 @@ describe('Settings: Users & Lock, you', () => {
   });
 
   it('refuses an empty name before calling, and sends nothing for an unchanged one', async () => {
-    const host = await openUsers();
+    const host = await openProfile();
     await typeInto($(host, '[data-profile-name]') as HTMLInputElement, '   ');
     await press(host, '[data-profile-save]');
     expect(text(host, '[data-profile-error]')).toBe("Your name can't be empty.");
@@ -212,7 +222,7 @@ describe('Settings: Users & Lock, you', () => {
   });
 
   it('saves an accent from the swatches as #rrggbb, and the ring and avatar follow', async () => {
-    const host = await openUsers();
+    const host = await openProfile();
     expect($$(host, '[data-profile-accent]').length).toBeGreaterThanOrEqual(6);
     await click($(host, '[data-profile-accent="#14b8a6"]')!);
     expect(strictCalls('accounts', 'setProfile').at(-1)?.args).toEqual({ user: 'geckouser', accent: '#14b8a6' });
@@ -226,7 +236,7 @@ describe('Settings: Users & Lock, you', () => {
 
   it('shows a refused profile save instead of a silent success', async () => {
     acc.refuse.set('accounts.setProfile', 'Pyxis capability denied: settings:write');
-    const host = await openUsers();
+    const host = await openProfile();
     await click($(host, '[data-profile-accent="#ef4444"]')!);
     expect(text(host, '[data-profile-error]')).toBe("Could not save: Pyxis capability denied: settings:write");
     expect($(host, '[data-profile-status]')).toBeNull();
@@ -236,30 +246,29 @@ describe('Settings: Users & Lock, you', () => {
 
 describe('Settings: Users & Lock, the password', () => {
   it('says a password is set, and asks for the current one', async () => {
-    const host = await openUsers();
+    const host = await openPassword();
     expect($(host, '[data-password-set]')!.dataset.passwordSet).toBe('true');
     expect(text(host, '[data-password-set]')).toContain('A password is set.');
     expect(pw(host, 'current')).not.toBeNull();
-    expect(visibleText($(host, '[data-password-save]')!)).toContain('Change password');
+    expect(visibleText($(host, '[data-password-save]')!)).toContain('Change Password');
   });
 
   it('asks for no current password while none is set, and offers to set one', async () => {
     installAccounts(null);
-    const host = await openUsers();
+    const host = await openPassword();
     expect($(host, '[data-password-set]')!.dataset.passwordSet).toBe('false');
     expect(text(host, '[data-password-set]')).toContain('No password is set.');
     expect(pw(host, 'current')).toBeNull();
-    expect(visibleText($(host, '[data-password-save]')!)).toContain('Set password');
+    expect(visibleText($(host, '[data-password-save]')!)).toContain('Set Password');
   });
 
-  it('hides what is typed: the three fields are password inputs, and the name is not', async () => {
-    const host = await openUsers();
+  it('hides what is typed: the three fields are password inputs', async () => {
+    const host = await openPassword();
     expect(['current', 'new', 'confirm'].map((w) => pw(host, w as 'current').type)).toEqual(['password', 'password', 'password']);
-    expect(($(host, '[data-profile-name]') as HTMLInputElement).type).toBe('text');
   });
 
   it('catches an empty current password, an empty new one and a mismatch before calling', async () => {
-    const host = await openUsers();
+    const host = await openPassword();
     await press(host, '[data-password-save]');
     expect(status(host)).toBe('Enter your current password.');
     await fill(host, 'pyxis', '', '');
@@ -273,7 +282,7 @@ describe('Settings: Users & Lock, the password', () => {
   });
 
   it('changes the password, clears the fields, and says so', async () => {
-    const host = await openUsers();
+    const host = await openPassword();
     await fill(host, 'pyxis', 'fresh', 'fresh');
     await press(host, '[data-password-save]');
     expect(strictCalls('accounts', 'setPassword').at(-1)?.args).toEqual({ user: 'geckouser', current: 'pyxis', new: 'fresh' });
@@ -285,7 +294,7 @@ describe('Settings: Users & Lock, the password', () => {
 
   it('sets a first password with no current one, then asks for it, from the service not from memory', async () => {
     installAccounts(null);
-    const host = await openUsers();
+    const host = await openPassword();
     await fill(host, null, 'first', 'first');
     await press(host, '[data-password-save]');
     expect(strictCalls('accounts', 'setPassword').at(-1)?.args).toEqual({ user: 'geckouser', current: '', new: 'first' });
@@ -296,7 +305,7 @@ describe('Settings: Users & Lock, the password', () => {
   });
 
   it("answers a wrong current password with the lock screen's words, and empties it", async () => {
-    const host = await openUsers();
+    const host = await openPassword();
     await fill(host, 'nope', 'fresh', 'fresh');
     await press(host, '[data-password-save]');
     expect(status(host)).toBe("That's not the current password.");
@@ -307,7 +316,7 @@ describe('Settings: Users & Lock, the password', () => {
   });
 
   it('answers a wait with the time left, counting down, and stops when it is over', async () => {
-    const host = await openUsers();
+    const host = await openPassword();
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
     acc.waitUntil = Date.now() + 65_000;
     await fill(host, 'pyxis', 'fresh', 'fresh');
@@ -327,7 +336,7 @@ describe('Settings: Users & Lock, the password', () => {
 
   it('shows the reason when the service refuses the call outright', async () => {
     acc.refuse.set('accounts.setPassword', 'Pyxis capability denied: settings:write');
-    const host = await openUsers();
+    const host = await openPassword();
     await fill(host, 'pyxis', 'fresh', 'fresh');
     await press(host, '[data-password-save]');
     expect(status(host)).toBe("Could not change the password: Pyxis capability denied: settings:write");
@@ -336,7 +345,7 @@ describe('Settings: Users & Lock, the password', () => {
 
   it('never puts a password in the page, a log or the DOM beyond the fields', async () => {
     const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((k) => vi.spyOn(console, k).mockImplementation(() => {}));
-    const host = await openUsers();
+    const host = await openPassword();
     await fill(host, 'nope', 'secret-new', 'secret-new');
     await press(host, '[data-password-save]');
     await fill(host, 'pyxis', 'secret-new', 'secret-new');
@@ -455,9 +464,9 @@ describe('Settings: Users & Lock, the lock', () => {
 describe('Settings: Users & Lock, multi-user accounts', () => {
   it('adds a secondary user, switches to them, and removes them', async () => {
     const host = await openUsers();
-    expect($(host, '[data-account-row="geckouser"]')).not.toBeNull();
-    expect($(host, '[data-account-active="geckouser"]')).not.toBeNull();
-
+    // You are under "You", not in the list of the others.
+    expect($(host, '[data-account-row]')).toBeNull();
+    await openDrill(host, 'addPerson');
     await typeInto($(host, '[data-add-user-login]') as HTMLInputElement, 'maya');
     await typeInto($(host, '[data-add-user-name]') as HTMLInputElement, 'Maya');
     await typeInto($(host, '[data-add-user-password]') as HTMLInputElement, 'secret');
@@ -471,29 +480,22 @@ describe('Settings: Users & Lock, multi-user accounts', () => {
     expect(text(host, '[data-accounts-status]')).toBe('Added Maya.');
     expect($(host, '[data-account-row="maya"]')).not.toBeNull();
 
+    await click($(host, '[data-account-row="maya"]')!);
+    expect(text(host, '[data-settings-drill] h1')).toBe('Maya');
     await press(host, '[data-account-switch="maya"]');
     expect(strictCalls('session', 'switchUser').at(-1)?.args).toEqual({ user: 'maya' });
 
-    // Clicking Remove asks for inline confirmation first; Cancel & Escape abort without deleting.
+    // Remove asks first; Cancel leaves them.
     await press(host, '[data-account-delete="maya"]');
-    expect(strictCalls('accounts', 'delete')).toHaveLength(0);
-    expect($(host, '[data-account-confirm-delete="maya"]')).not.toBeNull();
-
-    await press(host, '[data-account-cancel-delete="maya"]');
-    expect($(host, '[data-account-confirm-delete="maya"]')).toBeNull();
+    expect($(document.body, '[role="dialog"]')!.textContent).toContain('Maya can no longer sign in on this device.');
+    await click(inDialog('Cancel'));
     expect(strictCalls('accounts', 'delete')).toHaveLength(0);
 
     await press(host, '[data-account-delete="maya"]');
-    await act(async () => {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    });
-    await settle();
-    expect($(host, '[data-account-confirm-delete="maya"]')).toBeNull();
-    expect(strictCalls('accounts', 'delete')).toHaveLength(0);
-
-    await press(host, '[data-account-delete="maya"]');
-    await press(host, '[data-account-confirm-delete="maya"]');
+    await click(inDialog('Remove'));
     expect(strictCalls('accounts', 'delete').at(-1)?.args).toEqual({ user: 'maya' });
+    // Nobody left for the pane to be about, so it closes with the row.
     expect($(host, '[data-account-row="maya"]')).toBeNull();
+    expect(m!.app.root.drill).toBe('');
   });
 });

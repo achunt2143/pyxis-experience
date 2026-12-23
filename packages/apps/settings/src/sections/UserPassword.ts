@@ -120,7 +120,7 @@ export default view(spec, {
     setText.setContent(has ? t('A password is set.') : t('No password is set.'));
     hint.setContent(t('Anyone can unlock the screen.'));
     hint.setShowing(!has);
-    saveButton.setContent(has ? t('Change password') : t('Set password'));
+    saveButton.setContent(has ? t('Change Password') : t('Set Password'));
 
     // The current password is asked for only while one is set.
     const current = this._current as Component | null;

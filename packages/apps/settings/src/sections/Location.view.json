@@ -1,37 +1,164 @@
 {
   "name": "Settings.Location",
   "kind": "pyxis.Control",
-  "published": { "clock": null, "location": null, "stored": null, "hour24": false, "editing": false, "saveError": "" },
+  "published": {
+    "clock": null,
+    "location": null,
+    "stored": null,
+    "hour24": false,
+    "editing": false,
+    "saveError": ""
+  },
   "components": [
-    { "kind": "Settings.Groupbox", "title": "Location", "group": "location", "components": [
-      { "kind": "pyxis.Control", "classes": "st-secondary", "content": "Sets sunrise and sunset for the wallpaper and Auto theme." },
-      { "name": "source", "kind": "Settings.Fact", "label": "Source" },
-      { "name": "coords", "kind": "Settings.Fact", "label": "Coordinates" },
-      { "name": "sun", "kind": "Settings.Fact", "label": "Today", "glyph": "Sunrise", "attributes": { "data-location-sun": true } },
-      { "name": "actions", "kind": "pyxis.Control", "style": "display:flex;gap:8px;flex-wrap:wrap", "components": [
-        { "name": "editWrap", "kind": "pyxis.Control", "tag": "span", "components": [
-          { "name": "editButton", "kind": "remochi.Button", "ontap": "startEditing" }
-        ] },
-        { "name": "useZone", "kind": "pyxis.Control", "tag": "span", "components": [
-          { "kind": "remochi.Button", "content": "Use the time zone's location", "ontap": "revertToZone" }
-        ] }
-      ] },
-      { "name": "form", "kind": "pyxis.Control", "classes": "st-mochi-card", "showing": false, "components": [
-        { "name": "fLabel", "kind": "Settings.Field", "label": "Name", "placeholder": "Home", "field": "label", "onEnter": "save" },
-        { "kind": "pyxis.Control", "style": "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(160px, 100%), 1fr));gap:10px;width:100%;min-width:0", "components": [
-          { "name": "fLat", "kind": "Settings.Field", "label": "Latitude", "placeholder": "34.05", "field": "lat", "onEnter": "save" },
-          { "name": "fLon", "kind": "Settings.Field", "label": "Longitude", "placeholder": "-118.24", "field": "lon", "onEnter": "save" }
-        ] },
-        { "kind": "pyxis.Control", "style": "display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap", "components": [
-          { "kind": "pyxis.Control", "tag": "span", "attributes": { "data-location-cancel": true }, "components": [
-            { "kind": "remochi.Button", "content": "Cancel", "ontap": "cancelEditing" }
-          ] },
-          { "kind": "pyxis.Control", "tag": "span", "attributes": { "data-location-save": true }, "components": [
-            { "kind": "remochi.Button", "content": "Save", "ontap": "save" }
-          ] }
-        ] }
-      ] },
-      { "name": "error", "kind": "pyxis.Control", "classes": "st-error", "showing": false }
-    ] }
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-body",
+      "components": [
+        {
+          "kind": "Settings.Groupbox",
+          "title": "",
+          "group": "location",
+          "components": [
+            {
+              "name": "source",
+              "kind": "Settings.Fact",
+              "label": "Source"
+            },
+            {
+              "name": "coords",
+              "kind": "Settings.Fact",
+              "label": "Coordinates"
+            },
+            {
+              "name": "sun",
+              "kind": "Settings.Fact",
+              "label": "Today",
+              "glyph": "Sunrise",
+              "attributes": {
+                "data-location-sun": true
+              }
+            },
+            {
+              "name": "form",
+              "kind": "pyxis.Control",
+              "classes": "st-form",
+              "showing": false,
+              "components": [
+                {
+                  "name": "fLabel",
+                  "kind": "Settings.Field",
+                  "label": "Name",
+                  "placeholder": "Home",
+                  "field": "label",
+                  "onEnter": "save"
+                },
+                {
+                  "kind": "pyxis.Control",
+                  "components": [
+                    {
+                      "name": "fLat",
+                      "kind": "Settings.Field",
+                      "label": "Latitude",
+                      "placeholder": "34.05",
+                      "field": "lat",
+                      "onEnter": "save"
+                    },
+                    {
+                      "name": "fLon",
+                      "kind": "Settings.Field",
+                      "label": "Longitude",
+                      "placeholder": "-118.24",
+                      "field": "lon",
+                      "onEnter": "save"
+                    }
+                  ],
+                  "classes": "st-two"
+                }
+              ]
+            },
+            {
+              "name": "error",
+              "kind": "pyxis.Control",
+              "classes": "st-error",
+              "showing": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-foot px-behind",
+      "components": [
+        {
+          "name": "actions",
+          "kind": "pyxis.Control",
+          "components": [
+            {
+              "name": "editWrap",
+              "kind": "pyxis.Control",
+              "tag": "span",
+              "components": [
+                {
+                  "name": "editButton",
+                  "kind": "remochi.Button",
+                  "ontap": "startEditing"
+                }
+              ]
+            },
+            {
+              "name": "useZone",
+              "kind": "pyxis.Control",
+              "tag": "span",
+              "components": [
+                {
+                  "kind": "remochi.Button",
+                  "content": "Use the Time Zone’s",
+                  "ontap": "revertToZone"
+                }
+              ]
+            }
+          ],
+          "classes": "px-pane-acts"
+        },
+        {
+          "kind": "pyxis.Control",
+          "components": [
+            {
+              "kind": "pyxis.Control",
+              "tag": "span",
+              "attributes": {
+                "data-location-save": true
+              },
+              "components": [
+                {
+                  "kind": "remochi.Button",
+                  "content": "Save",
+                  "ontap": "save",
+                  "variant": "affirmative"
+                }
+              ]
+            },
+            {
+              "kind": "pyxis.Control",
+              "tag": "span",
+              "attributes": {
+                "data-location-cancel": true
+              },
+              "components": [
+                {
+                  "kind": "remochi.Button",
+                  "content": "Cancel",
+                  "ontap": "cancelEditing"
+                }
+              ]
+            }
+          ],
+          "classes": "px-pane-acts",
+          "name": "formActs",
+          "showing": false
+        }
+      ]
+    }
   ]
 }

@@ -1,30 +1,111 @@
 {
   "name": "Settings.System",
   "kind": "pyxis.Control",
-  "published": { "status": "" },
-  "events": { "onRequest": "" },
+  "published": {
+    "status": "",
+    "drill": ""
+  },
+  "events": {
+    "onRequest": "",
+    "onDrill": "",
+    "onAsk": ""
+  },
   "components": [
-    { "kind": "Settings.Groupbox", "title": "Power", "components": [
-      { "kind": "pyxis.Control", "style": "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(96px, 100%), 1fr));gap:10px;width:100%;min-width:0", "components": [
-        { "kind": "remochi.Button", "ontap": "askSleep", "content": "Sleep" },
-        { "kind": "remochi.Button", "ontap": "askReboot", "content": "Restart" },
-        { "kind": "remochi.Button", "ontap": "askShutdown", "variant": "warning", "content": "Shut down" }
-      ] },
-      { "name": "statusBox", "kind": "pyxis.Control", "showing": false, "style": "margin-top:6px", "components": [
-        { "name": "badge", "kind": "remochi.Badge", "background": "var(--mochi-primary)", "color": "var(--mochi-primary-text, #ffffff)" }
-      ] }
-    ] },
-    { "kind": "Settings.Groupbox", "title": "Preferences", "components": [
-      { "name": "powerBrightness", "kind": "Settings.PowerBrightnessCard" }
-    ] },
-    { "kind": "Settings.Groupbox", "title": "Displays", "components": [
-      { "name": "displayOutputs", "kind": "Settings.DisplayCard" }
-    ] },
-    { "kind": "Settings.Groupbox", "title": "Privileged access", "components": [
-      { "name": "privilegedAccess", "kind": "Settings.PrivilegedAccessCard" }
-    ] },
-    { "kind": "Settings.Groupbox", "title": "App permissions", "components": [
-      { "name": "appPermissions", "kind": "Settings.AppPermissionsCard" }
-    ] }
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-body",
+      "components": [
+        {
+          "kind": "pyxis.Control",
+          "classes": "st-cols",
+          "components": [
+            {
+              "kind": "pyxis.Control",
+              "classes": "st-col",
+              "components": [
+                {
+                  "name": "powerBrightness",
+                  "kind": "Settings.PowerBrightnessCard",
+                  "onReset": "askReset"
+                }
+              ]
+            },
+            {
+              "kind": "pyxis.Control",
+              "classes": "st-col",
+              "components": [
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "On this device",
+                  "components": [
+                    {
+                      "name": "displays",
+                      "kind": "Settings.DrillRow",
+                      "label": "Displays",
+                      "caption": "Resolution, scale and position",
+                      "drill": "displays",
+                      "ontap": "openDrill"
+                    },
+                    {
+                      "name": "access",
+                      "kind": "Settings.DrillRow",
+                      "label": "System access",
+                      "caption": "Which apps can change system files",
+                      "drill": "access",
+                      "ontap": "openDrill"
+                    },
+                    {
+                      "name": "permissions",
+                      "kind": "Settings.DrillRow",
+                      "label": "App permissions",
+                      "caption": "What each app may use",
+                      "drill": "permissions",
+                      "ontap": "openDrill"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-foot px-behind",
+      "components": [
+        {
+          "kind": "pyxis.Control",
+          "classes": "px-pane-acts",
+          "components": [
+            {
+              "kind": "remochi.Button",
+              "ontap": "askSleep",
+              "content": "Sleep"
+            },
+            {
+              "kind": "remochi.Button",
+              "ontap": "askReboot",
+              "content": "Restart"
+            },
+            {
+              "kind": "remochi.Button",
+              "ontap": "askShutdown",
+              "variant": "warning",
+              "content": "Shut Down"
+            },
+            {
+              "name": "statusBox",
+              "kind": "pyxis.Control",
+              "classes": "px-foot-note",
+              "showing": false,
+              "attributes": {
+                "role": "status"
+              }
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

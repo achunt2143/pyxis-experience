@@ -1,21 +1,146 @@
 {
   "name": "Settings.About",
   "kind": "pyxis.Control",
-  "published": { "infoState": "asking", "info": null },
+  "published": {
+    "infoState": "asking",
+    "info": null,
+    "drill": ""
+  },
   "components": [
-    { "kind": "pyxis.Control", "classes": "px-brand", "style": "margin:4px auto 20px", "attributes": { "role": "img", "aria-label": "Pyxis", "data-about-brand": true } },
-    { "kind": "Settings.Groupbox", "title": "System", "group": "about", "components": [
-      { "name": "asking", "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:8px;padding:12px 0", "components": [
-        { "kind": "remochi.Spinner", "styleType": "light", "size": "normal" },
-        { "kind": "pyxis.Control", "tag": "span", "classes": "st-secondary", "content": "Loading…" }
-      ] },
-      { "name": "answer", "kind": "pyxis.Control", "showing": false, "style": "display:flex;flex-direction:column;gap:8px", "components": [
-        { "name": "rows", "kind": "pyxis.Repeater", "itemKind": "Settings.Fact", "keyField": "key", "style": "display:flex;flex-direction:column;gap:6px" },
-        { "name": "failed", "kind": "pyxis.Control", "classes": "st-secondary", "content": "Could not read system information.", "showing": false }
-      ] }
-    ] },
-    { "kind": "Settings.Groupbox", "title": "Storage & services", "components": [
-      { "name": "diagnostics", "kind": "Settings.SystemDiagnosticsCard" }
-    ] }
-  ]
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-body",
+      "components": [
+        {
+          "kind": "pyxis.Control",
+          "classes": "px-brand",
+          "attributes": {
+            "role": "img",
+            "aria-label": "Pyxis",
+            "data-about-brand": true
+          }
+        },
+        {
+          "kind": "pyxis.Control",
+          "classes": "st-cols",
+          "components": [
+            {
+              "kind": "pyxis.Control",
+              "classes": "st-col",
+              "components": [
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "System",
+                  "group": "about",
+                  "components": [
+                    {
+                      "name": "asking",
+                      "kind": "pyxis.Control",
+                      "components": [
+                        {
+                          "kind": "remochi.Spinner",
+                          "styleType": "light",
+                          "size": "normal"
+                        },
+                        {
+                          "kind": "pyxis.Control",
+                          "tag": "span",
+                          "classes": "st-note",
+                          "content": "Loading…"
+                        }
+                      ],
+                      "classes": "st-note st-loading"
+                    },
+                    {
+                      "name": "answer",
+                      "kind": "pyxis.Control",
+                      "showing": false,
+                      "components": [
+                        {
+                          "name": "rows",
+                          "kind": "pyxis.Repeater",
+                          "itemKind": "Settings.Fact",
+                          "keyField": "key"
+                        },
+                        {
+                          "name": "failed",
+                          "kind": "pyxis.Control",
+                          "classes": "st-note",
+                          "content": "Could not read system information.",
+                          "showing": false
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "pyxis.Control",
+              "classes": "st-col",
+              "components": [
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "Storage",
+                  "group": "storage",
+                  "components": [
+                    {
+                      "name": "storage",
+                      "kind": "Settings.StorageCard"
+                    }
+                  ]
+                },
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "Running",
+                  "components": [
+                    {
+                      "name": "services",
+                      "kind": "Settings.DrillRow",
+                      "label": "Services",
+                      "caption": "Everything Pyxis is made of, and whether it answers",
+                      "drill": "services",
+                      "ontap": "openDrill"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-foot px-behind",
+      "components": [
+        {
+          "kind": "pyxis.Control",
+          "classes": "px-pane-acts",
+          "components": [
+            {
+              "kind": "remochi.Button",
+              "content": "Refresh",
+              "ontap": "refreshAll",
+              "attributes": {
+                "data-diagnostics-refresh": true
+              }
+            },
+            {
+              "kind": "pyxis.Control",
+              "name": "checked",
+              "classes": "px-foot-note",
+              "attributes": {
+                "role": "status"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "events": {
+    "onDrill": "",
+    "onRefresh": ""
+  }
 }

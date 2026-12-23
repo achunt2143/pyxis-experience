@@ -1,0 +1,93 @@
+{
+  "name": "Settings.AddPerson",
+  "kind": "pyxis.Control",
+  "published": {
+    "accounts": [],
+    "status": "",
+    "error": ""
+  },
+  "events": {
+    "onChanged": ""
+  },
+  "components": [
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-body st-form-pane",
+      "attributes": {
+        "data-users-accounts": true
+      },
+      "components": [
+        {
+          "kind": "Settings.Groupbox",
+          "components": [
+            {
+              "name": "displayField",
+              "kind": "Settings.Field",
+              "label": "Name",
+              "attr": "data-add-user-name",
+              "onEnter": "addUser",
+              "placeholder": "Maya"
+            },
+            {
+              "name": "loginField",
+              "kind": "Settings.Field",
+              "label": "Username",
+              "attr": "data-add-user-login",
+              "onEnter": "addUser",
+              "placeholder": "maya"
+            },
+            {
+              "name": "passwordField",
+              "kind": "Settings.Field",
+              "label": "Password (optional)",
+              "attr": "data-add-user-password",
+              "onEnter": "addUser",
+              "inputType": "password"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-foot px-behind",
+      "components": [
+        {
+          "kind": "pyxis.Control",
+          "classes": "px-pane-acts",
+          "components": [
+            {
+              "kind": "pyxis.Control",
+              "name": "addWrap",
+              "tag": "span",
+              "attributes": {
+                "data-add-user-submit": true
+              },
+              "components": [
+                {
+                  "name": "addWrapButton",
+                  "kind": "remochi.Button",
+                  "content": "Add",
+                  "ontap": "addUser",
+                  "variant": "affirmative"
+                }
+              ]
+            },
+            {
+              "kind": "pyxis.Control",
+              "name": "statusLine",
+              "classes": "px-foot-note",
+              "showing": false
+            },
+            {
+              "kind": "pyxis.Control",
+              "name": "errorLine",
+              "classes": "st-error",
+              "showing": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

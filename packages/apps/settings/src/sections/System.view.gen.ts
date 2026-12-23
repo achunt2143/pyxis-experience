@@ -3,22 +3,20 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** pyxis.Control */
-  statusBox: Instance<"pyxis.Control">;
-  /** remochi.Badge */
-  badge: Instance<"remochi.Badge">;
   /** Settings.PowerBrightnessCard */
   powerBrightness: Instance<"Settings.PowerBrightnessCard">;
-  /** Settings.DisplayCard */
-  displayOutputs: Instance<"Settings.DisplayCard">;
-  /** Settings.PrivilegedAccessCard */
-  privilegedAccess: Instance<"Settings.PrivilegedAccessCard">;
-  /** Settings.AppPermissionsCard */
-  appPermissions: Instance<"Settings.AppPermissionsCard">;
+  /** Settings.DrillRow */
+  displays: Instance<"Settings.DrillRow">;
+  /** Settings.DrillRow */
+  access: Instance<"Settings.DrillRow">;
+  /** Settings.DrillRow */
+  permissions: Instance<"Settings.DrillRow">;
+  /** pyxis.Control */
+  statusBox: Instance<"pyxis.Control">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'askReboot' | 'askShutdown' | 'askSleep';
+export type Handlers = 'askReboot' | 'askReset' | 'askShutdown' | 'askSleep' | 'openDrill';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

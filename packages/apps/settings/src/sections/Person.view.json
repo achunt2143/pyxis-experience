@@ -1,0 +1,100 @@
+{
+  "name": "Settings.Person",
+  "kind": "pyxis.Control",
+  "published": {
+    "person": null,
+    "current": false,
+    "busy": false,
+    "status": "",
+    "error": ""
+  },
+  "events": {
+    "onChanged": "",
+    "onAsk": ""
+  },
+  "components": [
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-body st-form-pane",
+      "components": [
+        {
+          "kind": "Settings.Groupbox",
+          "components": [
+            {
+              "name": "avatar",
+              "kind": "remochi.Avatar",
+              "pixels": 96,
+              "classes": "st-portrait",
+              "attributes": {
+                "aria-hidden": true
+              }
+            },
+            {
+              "name": "login",
+              "kind": "Settings.Fact",
+              "label": "Username"
+            },
+            {
+              "name": "secret",
+              "kind": "Settings.Fact",
+              "label": "Password"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-foot px-behind",
+      "components": [
+        {
+          "kind": "pyxis.Control",
+          "classes": "px-pane-acts",
+          "components": [
+            {
+              "kind": "pyxis.Control",
+              "name": "switchWrap",
+              "tag": "span",
+              "attributes": {},
+              "components": [
+                {
+                  "name": "switchWrapButton",
+                  "kind": "remochi.Button",
+                  "content": "Switch User",
+                  "ontap": "switchTo"
+                }
+              ]
+            },
+            {
+              "kind": "pyxis.Control",
+              "name": "removeWrap",
+              "tag": "span",
+              "attributes": {},
+              "components": [
+                {
+                  "name": "removeWrapButton",
+                  "kind": "remochi.Button",
+                  "content": "Remove…",
+                  "ontap": "askRemove",
+                  "variant": "warning"
+                }
+              ]
+            },
+            {
+              "kind": "pyxis.Control",
+              "name": "statusLine",
+              "classes": "px-foot-note",
+              "showing": false
+            },
+            {
+              "kind": "pyxis.Control",
+              "name": "errorLine",
+              "classes": "st-error",
+              "showing": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

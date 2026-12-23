@@ -1,35 +1,275 @@
 {
   "name": "Settings.Appearance",
   "kind": "pyxis.Control",
-  "published": { "theme": "light", "wallpaper": "daylight", "motion": "flow", "pinned": null, "hour24": false, "animationMode": "full", "clock": null, "location": null, "scrub": null, "failure": "", "barPosition": "bottom" },
+  "published": {
+    "theme": "light",
+    "wallpaper": "daylight",
+    "motion": "flow",
+    "pinned": null,
+    "hour24": false,
+    "animationMode": "full",
+    "clock": null,
+    "location": null,
+    "scrub": null,
+    "failure": "",
+    "barPosition": "bottom"
+  },
   "components": [
-    { "kind": "Settings.Groupbox", "title": "Theme", "group": "theme", "components": [
-      { "kind": "pyxis.Control", "attributes": { "role": "radiogroup", "aria-label": "Theme" }, "style": "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(150px, 100%), 1fr));gap:8px;width:100%;min-width:0", "components": [
-        {"name": "themeLight", "kind": "remochi.Radio", "group": "settings-theme-choice", "value": "light", "controlled": true, "classes": "st-choice", "attributes": {"data-theme-choice": "light"}, "onChange": "pickTheme", "content": "Light"},
-        {"name": "themeDark", "kind": "remochi.Radio", "group": "settings-theme-choice", "value": "dark", "controlled": true, "classes": "st-choice", "attributes": {"data-theme-choice": "dark"}, "onChange": "pickTheme", "content": "Dark"},
-        {"name": "themeAuto", "kind": "remochi.Radio", "group": "settings-theme-choice", "value": "auto", "controlled": true, "classes": "st-choice", "attributes": {"data-theme-choice": "auto"}, "onChange": "pickTheme", "components": [{"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-copy", "components": [{"kind": "pyxis.Control", "tag": "span", "content": "Auto"}, {"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-hint", "content": "Dark from dusk to dawn"}]}]}
-      ] },
-      { "name": "autoNext", "kind": "pyxis.Control", "classes": "st-secondary st-row", "showing": false, "components": [
-        { "kind": "pyxis.Icon", "icon": "Clock", "size": 13 },
-        { "name": "autoNextText", "kind": "pyxis.Control", "tag": "span" }
-      ] }
-    ] },
-    { "kind": "Settings.Groupbox", "title": "Launch bar", "group": "launch-bar", "components": [
-      { "kind": "pyxis.Control", "attributes": { "role": "radiogroup", "aria-label": "Launch bar" }, "style": "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(150px, 100%), 1fr));gap:8px;width:100%;min-width:0", "components": [
-        {"name": "barBottom", "kind": "remochi.Radio", "group": "settings-launch-bar-choice", "value": "bottom", "controlled": true, "classes": "st-choice", "attributes": {"data-launch-bar-choice": "bottom"}, "onChange": "pickBar", "content": "Bottom"},
-        {"name": "barLeft", "kind": "remochi.Radio", "group": "settings-launch-bar-choice", "value": "left", "controlled": true, "classes": "st-choice", "attributes": {"data-launch-bar-choice": "left"}, "onChange": "pickBar", "content": "Left"}
-      ] }
-    ] },
-    { "kind": "Settings.Groupbox", "title": "Wallpaper", "group": "wallpaper", "components": [
-      { "name": "grid", "kind": "Settings.WallpaperGrid", "onPick": "wallpaperPicked" },
-      { "name": "preview", "kind": "Settings.WallpaperPreview" },
-      { "name": "daylightHost", "kind": "pyxis.Control", "style": "display:contents" },
-      { "kind": "pyxis.Control", "attributes": { "role": "radiogroup", "aria-label": "Wallpaper motion" }, "style": "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(160px, 100%), 1fr));gap:8px;width:100%;min-width:0", "components": [
-        {"name": "motionFlow", "kind": "remochi.Radio", "group": "settings-wallpaper-motion", "value": "flow", "controlled": true, "classes": "st-choice", "attributes": {"data-wallpaper-motion": "flow"}, "onChange": "pickMotion", "content": "Flowing"},
-        {"name": "motionStill", "kind": "remochi.Radio", "group": "settings-wallpaper-motion", "value": "still", "controlled": true, "classes": "st-choice", "attributes": {"data-wallpaper-motion": "still"}, "onChange": "pickMotion", "components": [{"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-copy", "components": [{"kind": "pyxis.Control", "tag": "span", "content": "Still"}, {"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-hint", "content": "", "name": "motionStillHint"}]}]}
-      ] },
-      { "name": "motionNote", "kind": "pyxis.Control", "classes": "st-secondary", "showing": false },
-      { "name": "errorLine", "kind": "pyxis.Control", "classes": "st-error", "showing": false }
-    ] }
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-body",
+      "components": [
+        {
+          "kind": "pyxis.Control",
+          "classes": "st-cols",
+          "components": [
+            {
+              "kind": "pyxis.Control",
+              "classes": "st-col",
+              "components": [
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "Theme",
+                  "group": "theme",
+                  "components": [
+                    {
+                      "kind": "pyxis.Control",
+                      "attributes": {
+                        "role": "radiogroup",
+                        "aria-label": "Theme"
+                      },
+                      "components": [
+                        {
+                          "name": "themeLight",
+                          "kind": "remochi.Radio",
+                          "group": "settings-theme-choice",
+                          "value": "light",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-theme-choice": "light"
+                          },
+                          "onChange": "pickTheme",
+                          "content": "Light"
+                        },
+                        {
+                          "name": "themeDark",
+                          "kind": "remochi.Radio",
+                          "group": "settings-theme-choice",
+                          "value": "dark",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-theme-choice": "dark"
+                          },
+                          "onChange": "pickTheme",
+                          "content": "Dark"
+                        },
+                        {
+                          "name": "themeAuto",
+                          "kind": "remochi.Radio",
+                          "group": "settings-theme-choice",
+                          "value": "auto",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-theme-choice": "auto"
+                          },
+                          "onChange": "pickTheme",
+                          "components": [
+                            {
+                              "kind": "pyxis.Control",
+                              "tag": "span",
+                              "classes": "st-choice-copy",
+                              "components": [
+                                {
+                                  "kind": "pyxis.Control",
+                                  "tag": "span",
+                                  "content": "Auto"
+                                },
+                                {
+                                  "kind": "pyxis.Control",
+                                  "tag": "span",
+                                  "classes": "st-choice-hint",
+                                  "content": "Dark from dusk to dawn"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "classes": "st-opts"
+                    },
+                    {
+                      "name": "autoNext",
+                      "kind": "pyxis.Control",
+                      "classes": "st-note",
+                      "showing": false,
+                      "components": [
+                        {
+                          "kind": "pyxis.Icon",
+                          "icon": "Clock",
+                          "size": 13
+                        },
+                        {
+                          "name": "autoNextText",
+                          "kind": "pyxis.Control",
+                          "tag": "span"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "Launch bar",
+                  "group": "launch-bar",
+                  "components": [
+                    {
+                      "kind": "pyxis.Control",
+                      "attributes": {
+                        "role": "radiogroup",
+                        "aria-label": "Launch bar"
+                      },
+                      "components": [
+                        {
+                          "name": "barBottom",
+                          "kind": "remochi.Radio",
+                          "group": "settings-launch-bar-choice",
+                          "value": "bottom",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-launch-bar-choice": "bottom"
+                          },
+                          "onChange": "pickBar",
+                          "content": "Bottom"
+                        },
+                        {
+                          "name": "barLeft",
+                          "kind": "remochi.Radio",
+                          "group": "settings-launch-bar-choice",
+                          "value": "left",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-launch-bar-choice": "left"
+                          },
+                          "onChange": "pickBar",
+                          "content": "Left"
+                        }
+                      ],
+                      "classes": "st-opts"
+                    }
+                  ]
+                },
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "Wallpaper motion",
+                  "group": "wallpaper-motion",
+                  "components": [
+                    {
+                      "kind": "pyxis.Control",
+                      "attributes": {
+                        "role": "radiogroup",
+                        "aria-label": "Wallpaper motion"
+                      },
+                      "components": [
+                        {
+                          "name": "motionFlow",
+                          "kind": "remochi.Radio",
+                          "group": "settings-wallpaper-motion",
+                          "value": "flow",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-wallpaper-motion": "flow"
+                          },
+                          "onChange": "pickMotion",
+                          "content": "Flowing"
+                        },
+                        {
+                          "name": "motionStill",
+                          "kind": "remochi.Radio",
+                          "group": "settings-wallpaper-motion",
+                          "value": "still",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-wallpaper-motion": "still"
+                          },
+                          "onChange": "pickMotion",
+                          "components": [
+                            {
+                              "kind": "pyxis.Control",
+                              "tag": "span",
+                              "classes": "st-choice-copy",
+                              "components": [
+                                {
+                                  "kind": "pyxis.Control",
+                                  "tag": "span",
+                                  "content": "Still"
+                                },
+                                {
+                                  "kind": "pyxis.Control",
+                                  "tag": "span",
+                                  "classes": "st-choice-hint",
+                                  "content": "",
+                                  "name": "motionStillHint"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "classes": "st-opts"
+                    },
+                    {
+                      "name": "motionNote",
+                      "kind": "pyxis.Control",
+                      "classes": "st-note",
+                      "showing": false
+                    }
+                  ]
+                },
+                {
+                  "name": "errorLine",
+                  "kind": "pyxis.Control",
+                  "classes": "st-error",
+                  "showing": false
+                }
+              ]
+            },
+            {
+              "kind": "pyxis.Control",
+              "classes": "st-col",
+              "components": [
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "Wallpaper",
+                  "group": "wallpaper",
+                  "components": [
+                    {
+                      "name": "preview",
+                      "kind": "Settings.WallpaperPreview"
+                    },
+                    {
+                      "name": "grid",
+                      "kind": "Settings.WallpaperGrid",
+                      "onPick": "wallpaperPicked"
+                    },
+                    {
+                      "name": "daylightHost",
+                      "kind": "pyxis.Control",
+                      "style": "display:contents"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

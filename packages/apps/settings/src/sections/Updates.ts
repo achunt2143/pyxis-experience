@@ -256,10 +256,10 @@ export default view(spec, {
     present(this.$.errorLine, problem !== '', { role: 'alert', 'data-update-error': true });
     this.$.errorLine.setContent(problem);
 
-    this.$.checkButton.setContent(state === 'checking' ? t('Checking…') : t('Check now'));
+    this.$.checkButton.setContent(state === 'checking' ? t('Checking…') : t('Check Now'));
     this.$.checkButton.setDisabled(!CAN_CHECK.has(state));
     present(this.$.downloadWrap, state === 'available', { 'data-update-action': 'download' });
-    this.$.downloadButton.setContent(size ? t('Download update ({size})', { size }) : t('Download update'));
+    this.$.downloadButton.setContent(size ? t('Download Update ({size})', { size }) : t('Download Update'));
     present(this.$.restartWrap, state === 'ready', { 'data-update-action': 'restart' });
 
     const current = info?.current.channel ?? '';

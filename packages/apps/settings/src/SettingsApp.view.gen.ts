@@ -5,22 +5,36 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 export type Named = {
   /** remochi.RepanelStack */
   stack: Instance<"remochi.RepanelStack">;
+  /** remochi.Subheader */
+  footer: Instance<"remochi.Subheader">;
   /** pyxis.Repeater */
   rail: Instance<"pyxis.Repeater">;
-  /** pyxis.Control */
-  footer: Instance<"pyxis.Control">;
+  /** remochi.Repanel */
+  stagePanel: Instance<"remochi.Repanel">;
   /** pyxis.Control */
   stage: Instance<"pyxis.Control">;
   /** remochi.Header */
   stageHeader: Instance<"remochi.Header">;
-  /** remochi.Button */
-  backButton: Instance<"remochi.Button">;
+  /** remochi.Subheader */
+  stageSub: Instance<"remochi.Subheader">;
   /** pyxis.Control */
   stageTitle: Instance<"pyxis.Control">;
   /** pyxis.Control */
-  page: Instance<"pyxis.Control">;
-  /** pyxis.Control */
   host: Instance<"pyxis.Control">;
+  /** remochi.Repanel */
+  drillPanel: Instance<"remochi.Repanel">;
+  /** pyxis.Control */
+  drillStage: Instance<"pyxis.Control">;
+  /** remochi.Header */
+  drillHeader: Instance<"remochi.Header">;
+  /** remochi.Subheader */
+  drillSub: Instance<"remochi.Subheader">;
+  /** pyxis.Control */
+  drillTitle: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  drillHost: Instance<"pyxis.Control">;
+  /** remochi.Repanel */
+  waitingPanel: Instance<"remochi.Repanel">;
   /** remochi.Dialog */
   powerDialog: Instance<"remochi.Dialog">;
   /** pyxis.Control */
@@ -28,7 +42,7 @@ export type Named = {
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'backToRail' | 'pickSection' | 'powerCancelled' | 'powerConfirmed';
+export type Handlers = 'panelMoved' | 'pickSection' | 'powerCancelled' | 'powerConfirmed' | 'waitingOpened';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

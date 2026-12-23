@@ -1,12 +1,10 @@
-/* Settings: what a Duyo `style` string cannot say, and the fixed look of kinds whose state is
-   set from code. The values are the old inline styles' (styles.ts holds the same ones for the
-   React islands). */
+/* Settings on Remochi's time line. The panes, rows and fields are the shared ones
+   (@pyxis/app-sdk/duyo/panes); this is only what Settings adds. */
 
 .st-app {
   width: 100%;
   height: 100%;
   min-width: 0;
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   background: var(--mochi-bg);
@@ -14,392 +12,195 @@
   overflow: hidden;
   user-select: none;
 }
-
-.st-app .mochi-header {
-  min-width: 0;
-  max-width: 100%;
-}
-
-.st-stage { container-type: inline-size; --st-edge: max(clamp(18px, 5cqi, 32px), (100cqi - 46rem) / 2); }
-.st-stage .mochi-header, .st-page {
-  padding-inline: var(--st-edge);
-}
-.st-app .st-stage .mochi-header:has(.px-wrap-title) {
-  min-height: 78px;
-  padding-bottom: 10px;
-}
-.st-page {
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding-block: 12px 32px;
-}
-
-.st-app .mochi-item {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-}
+.st-stage { container-type: inline-size; }
 
 .st-sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
-  padding: 0;
   margin: -1px;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
-  border: 0;
 }
 
-.st-groupbox {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-.st-groupbox-header {
-  margin: 0;
-  font: 1.22rem/1.35 var(--px-font-accent);
-  color: var(--mochi-text);
-  overflow-wrap: anywhere;
-}
-
-.st-mochi-card {
-  background: color-mix(in srgb, var(--mochi-bg) 70%, var(--mochi-panel-bg));
-  border-radius: var(--mochi-corner, 16px);
-  padding: 12px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
-.st-wrap,
-.st-wrap-item .mochi-item-title,
-.st-wrap-item .mochi-item-subtitle {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.st-wrap-item.mochi-item,
-.st-wrap-item > .mochi-item {
-  flex-wrap: wrap;
-  gap: 8px 12px;
-}
-.st-wrap-item .mochi-item-content {
-  flex: 1 1 180px;
-  min-width: 0;
-}
-.st-wrap-item .mochi-item-right {
-  max-width: 100%;
-  flex-wrap: wrap;
-}
-
-.st-avatar-item .mochi-item-icon {
-  background: transparent;
-  border: none;
-  width: auto;
-  height: auto;
-}
-
-.st-section {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
-.st-secondary {
-  font-size: 0.76rem;
-  color: var(--mochi-text-muted);
-  overflow-wrap: anywhere;
-}
-.st-field-label {
-  color: var(--mochi-text-muted);
-  font-size: 0.74rem;
-  font-weight: 600;
-}
-.st-error {
-  font-size: 0.78rem;
-  color: var(--mochi-error);
-  overflow-wrap: anywhere;
-}
-.st-alert-banner {
-  padding: 8px 12px;
-  border-radius: var(--mochi-corner-sm, 10px);
-  background: color-mix(in srgb, var(--mochi-error) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--mochi-error) 35%, transparent);
-}
-.st-back-btn {
-  display: none !important;
-}
-.repanel[data-narrow="true"] .st-back-btn {
-  display: inline-block !important;
-}
-@media (max-width: 768px) {
-  .st-back-btn {
-    display: inline-block !important;
-  }
-}
-.st-back-btn .mochi-button {
-  font-size: 0.85rem;
-  padding: 4px 8px;
-}
-.st-status {
-  font-size: 0.78rem;
-  color: var(--mochi-success);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.st-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  min-width: 0;
-  gap: 6px;
-}
-
-/* A text field: aligned with Remochi Input light & dark field tokens. */
-.st-input {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  margin-right: 0;
-  padding: 8px 10px;
-  border-radius: var(--mochi-corner-sm, 10px);
-  border: 1px solid var(--mochi-field-border, var(--mochi-border));
-  background: var(--mochi-field-bg, var(--mochi-surface));
-  color: var(--mochi-field-text, var(--mochi-text));
-  font: inherit;
-  font-size: 0.84rem;
-  user-select: text;
-  box-sizing: border-box;
-}
-.st-input.invalid {
-  border-color: var(--mochi-error) !important;
-}
-.st-input.search {
-  padding-left: 30px;
-}
-
-/* Keep the group on one plane. Remochi Radio owns every control state. */
-.st-groupbox [role=radiogroup]:has(> .st-choice) {
-  padding: 4px;
-  background: color-mix(in srgb, var(--mochi-bg) 75%, var(--mochi-panel-bg));
-  border-radius: var(--px-corner);
-  box-sizing: border-box;
-}
-.st-choice {
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: 54px;
-  overflow-wrap: anywhere;
-}
-.st-choice-copy {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.st-choice-hint {
-  font: .83rem/1.3 var(--px-font-ui);
-  color: var(--mochi-panel-text-muted);
-}
-.st-rail-row .mochi-item:focus-visible { outline: 2px solid var(--mochi-focus-ring); outline-offset: -2px; }
-
-/* A label / value row backed by Remochi compact Item. */
-.st-fact {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-.st-groupbox .st-fact .mochi-item, .st-section .mochi-item.st-wrap-item {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  border-bottom: 1px solid var(--mochi-border);
-  padding: 9px 2px;
-}
-.st-section .mochi-item.st-wrap-item.hoverable:hover { background: var(--mochi-hover); }
-.st-fact .mochi-item {
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-}
-.st-fact .mochi-item-content {
-  flex: 0 1 auto;
-  max-width: 100%;
-}
-.st-fact .mochi-item-right {
-  flex: 1;
-  justify-content: flex-end;
-  min-width: 0;
-  max-width: 100%;
-}
-.st-fact-label {
-  color: var(--mochi-panel-text-muted);
-  font-size: .96rem;
-  font-weight: 500;
-  flex-shrink: 1;
-  min-width: 0;
-  max-width: 100%;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.st-fact-value {
-  color: var(--mochi-text);
-  font-size: 0.82rem;
-  font-weight: 600;
-  text-align: right;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.st-fact-value.mono {
-  font-family: monospace;
-}
-
-/* Align the marks to the title and keep the selected strip edge to edge. */
+/* ---- The list of sections: a glyph on the 32px edge, the name, how it stands ---- */
 .st-rail-row .mochi-item {
   box-sizing: border-box;
+  width: 100%;
   min-height: 56px;
   min-width: 0;
-  padding: 9px var(--px-gutter);
+  padding: 6px 24px 6px 32px;
   background: transparent;
   border: 0;
+  border-radius: var(--mochi-corner-xs, 4px);
+}
+.st-rail-row .mochi-item-title { font: italic 700 15px/20px var(--px-font-ui); }
+.st-rail-row .mochi-item-icon { border: 0; background: none; width: 28px; }
+.st-rail-row .mochi-item-subtitle {
+  font: 13px/18px var(--px-font-ui);
+  color: var(--mochi-panel-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-rail-row .mochi-item:hover { background: var(--mochi-hover); }
+.st-rail-row [aria-current='page'] { background: var(--mochi-primary-soft); }
+.st-rail-row .mochi-item:focus-visible { outline: 2px solid var(--mochi-focus-ring); outline-offset: -2px; }
+
+/* ---- Groups: rows under a Label. Two columns when the page is wide enough ---- */
+.st-cols { display: grid; grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 820px) {
+  .st-cols:not(.st-single) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-single { max-width: 620px; }
+}
+.st-groupbox { box-sizing: border-box; min-width: 0; padding: 0 24px 16px 32px; }
+/* What reaches the pane's edges inside a group. */
+.st-groupbox :is(.mochi-label, .px-row, .st-output) { width: auto; margin-inline: -32px -24px; }
+.st-groupbox .mochi-label { margin-block: 8px; }
+
+/* A setting: its name, a line under it, the control. */
+.st-set {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  min-height: 54px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--mochi-border);
+}
+.st-set > :first-child { flex: 1; min-width: 0; }
+.st-set > :last-child:not(:first-child) { flex: none; }
+.st-set > .px-row-title { flex: 1; white-space: normal; }
+.st-set .px-two-lines { white-space: normal; }
+.st-lock-after > * { width: 150px; }
+/* The Slider's thumb stands past the end of its track. */
+.st-slider { flex: 1; min-width: 0; padding-inline: 14px; }
+.st-set-slider > :first-child { flex: 0 1 150px; }
+.st-set-slider > .st-slider:last-child:not(:first-child) { flex: 1; }
+.st-level { display: flex; align-items: center; gap: 12px; min-height: 54px; }
+.st-level-value { min-width: 48px; text-align: right; font: 300 22px/24px var(--px-font-display); }
+.st-mute { color: var(--mochi-primary); }
+.st-mute.muted { color: var(--px-error-ink); }
+/* In a narrow page the Slider has its own line. */
+@container (max-width: 400px) {
+  .st-set-slider { flex-wrap: wrap; gap: 0; }
+  .st-set-slider > :first-child, .st-set-slider > .st-slider:last-child:not(:first-child) { flex: 1 0 100%; box-sizing: border-box; }
+}
+/* Behind the pane one of its rows opened, a section shows that row first. */
+.st-narrowed :is(.st-system-section, .st-about-section) .st-cols > :last-child { order: -1; }
+.st-scrubber { display: flex; align-items: center; gap: 12px; }
+.st-disk { flex-wrap: wrap; gap: 6px; padding-block: 10px; }
+.st-disk > :last-child:not(:first-child) { flex: 1 0 100%; }
+
+/* One of a few: round Radios side by side. */
+.st-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(112px, 100%), 1fr)); gap: 4px 12px; }
+.st-opts .st-choice, .st-swatches .st-choice { box-sizing: border-box; min-width: 0; min-height: 48px; padding-inline: 0; }
+.st-choice-copy { display: flex; flex-direction: column; min-width: 0; }
+.st-choice-hint { font: 13px/18px var(--px-font-ui); color: var(--mochi-panel-text-muted); }
+
+.st-stack { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-block: 8px; }
+.st-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr)); gap: 12px; }
+.st-form { display: grid; gap: 4px; padding-top: 8px; }
+.st-field-label { font: 12px/16px var(--px-font-ui); color: var(--mochi-panel-text-muted); }
+.st-groupbox input.mochi-input { box-sizing: border-box; width: 100%; min-width: 0; margin-right: 0; }
+.st-groupbox input.invalid { border-color: var(--mochi-error); }
+.st-save-field { display: flex; align-items: flex-end; gap: 4px; }
+.st-save-field > label { flex: 1; }
+.st-save-field > :last-child { flex: none; margin-bottom: 10px; }
+.st-acts { display: flex; flex-wrap: wrap; gap: 4px; margin-left: -8px; }
+
+/* ---- Words ---- */
+.st-note { font: 13px/18px var(--px-font-ui); color: var(--mochi-panel-text-muted); padding-block: 8px; overflow-wrap: anywhere; }
+.st-loading { display: flex; align-items: center; gap: 12px; }
+.st-error { font: 13px/18px var(--px-font-ui); color: var(--px-error-ink); overflow-wrap: anywhere; }
+.st-status { font: 13px/18px var(--px-font-ui); color: var(--mochi-panel-text-muted); }
+.st-down { color: var(--px-error-ink); }
+.px-pane-body > :is(.st-error, .st-alert),
+.px-pane-body > div > :is(.st-error, .st-status) { margin: 0 24px 12px 32px; }
+.px-pane-foot :is(.st-error, .st-status) { flex: 1; min-width: 0; padding-left: 8px; }
+.st-headline { display: flex; align-items: center; gap: 12px; font: italic 700 18px/26px var(--px-font-ui); padding-block: 8px; }
+
+/* ---- Facts: a name and what it is, on a thin rule ---- */
+.st-fact .mochi-item {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 0;
+  gap: 4px 16px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--mochi-border);
   border-radius: 0;
 }
-.st-rail-row .mochi-item-title { font: italic 1.04rem/1.3 var(--px-font-ui); }
-.st-rail-row .mochi-item-icon { border: 0; background: none; width: 28px; }
-.st-rail-row .mochi-item-subtitle { white-space: normal; font-size: .8rem; line-height: 1.35; color: var(--mochi-panel-text-muted); }
-.st-rail-row .mochi-item:hover { background: var(--mochi-hover); }
-.st-rail-row [aria-current="page"] { background: var(--mochi-primary-soft); box-shadow: inset 3px 0 var(--mochi-primary); }
-.st-rail-row [aria-current="page"] .mochi-item-title { font: 1.04rem/1.3 var(--px-font-accent); }
+.st-fact .mochi-item-content { flex: 0 1 auto; }
+.st-fact .mochi-item-right { flex: 1; min-width: 0; justify-content: flex-end; }
 
-.st-output {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
+.st-fact-label { display: inline-flex; align-items: center; gap: 8px; font: 13px/18px var(--px-font-ui); color: var(--mochi-panel-text-muted); }
+.st-fact-value { font: italic 700 14px/20px var(--px-font-ui); text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.st-fact-value.mono { font-style: normal; font-weight: 400; font-family: monospace; }
+
+/* ---- Sound's devices ---- */
+.st-output { display: block; cursor: pointer; }
+.st-output .mochi-item {
   box-sizing: border-box;
-  cursor: pointer;
-}
-.st-output .mochi-item-content {
-  min-width: 0;
-}
-
-.st-mute { color: var(--mochi-primary); }
-.st-mute.muted {
-  color: var(--mochi-error);
-}
-
-/* Pad left/right inside flexible slider containers so the 28px thumb clears adjacent controls. */
-.st-slider-compact {
   width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  padding: 0 14px;
-  box-sizing: border-box;
+  min-height: 54px;
+  padding: 6px 24px 6px 32px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--mochi-corner-xs, 4px);
 }
+.st-output .mochi-item:hover { background: var(--mochi-hover); }
+.st-output .mochi-item-title { font: italic 700 15px/20px var(--px-font-ui); }
+.st-output .mochi-item-content { min-width: 0; }
 
-/* The lock group's dropdown sits at its natural width, not the row's. */
-.st-lock-after {
-  width: 180px;
-  max-width: 100%;
-  min-width: 0;
-  flex: 0 1 180px;
-}
-
-.st-wallpapers {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(6.6rem, 100%), 1fr));
-  gap: 12px;
-}
-.st-wallpaper-option {
-  --sample-height: 64px;
-  position: relative;
-  min-width: 0;
-}
+/* ---- Appearance: the wallpapers, each a picture with its Radio ---- */
+.st-wallpapers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(76px, 100%), 1fr)); gap: 8px; margin-top: 12px; }
+.st-wallpaper-option { --sample-height: 48px; position: relative; min-width: 0; }
 .st-wallpapers .st-wallpaper-tile {
   box-sizing: border-box;
   height: 100%;
-  min-height: calc(var(--sample-height) + 54px);
+  min-height: calc(var(--sample-height) + 44px);
   padding: var(--sample-height) 0 0;
-  justify-content: center;
 }
-.st-sample {
-  position: absolute;
-  inset: 0 0 auto;
-  height: var(--sample-height);
-  border-radius: var(--px-corner);
-  overflow: hidden;
-  pointer-events: none;
-}
-.st-sample-name {
-  font: italic .94rem/1.4 var(--px-font-ui);
-  overflow-wrap: anywhere;
-}
-.st-sound-setting { display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:54px; padding:8px 0; border-bottom:1px solid var(--mochi-border); background:transparent; color:var(--mochi-text); width:100%; min-width:0; box-sizing:border-box; }
-.st-sound-label { display:flex; flex-direction:column; gap:2px; min-width:120px; }
-/* Half the 54px thumb target projects past the end of the track. */
-.st-sound-setting:has(.st-sound-label) { padding-inline-end: 27px; }
-@container (max-width: 380px) {
-  .st-sound-setting:has(.st-sound-label) {
-    flex-direction: column;
-    gap: 0;
-    padding-inline: 27px;
-  }
-  .st-sound-label {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: baseline;
-    width: calc(100% + 54px);
-  }
-  .st-groupbox [role=radiogroup]:has(> .st-choice) {
-    grid-template-columns: 1fr !important;
-  }
-}
-.st-app .mochi-toggle-content-on { color: var(--mochi-on-selected-ink); }
-.st-sound-section .st-mochi-card { padding: 0; background: none; border: none; }
-.st-sound-section .st-volume { flex-direction: row; flex-wrap: wrap; align-items: center; }
-.st-volume > :first-child { flex: 1 1 260px; }
-.st-volume > :last-child { margin-left: auto; }
-.st-sound-section .st-groupbox { gap: 4px; }
-.st-sound-section .st-output .mochi-item {
-  border: none;
-  border-radius: 0;
-  border-bottom: 1px solid var(--mochi-border);
-}
-.st-sound-section .st-secondary { font-size: .82rem; color: var(--mochi-panel-text-muted); }
-.st-sound-section .mochi-subheader { padding: 0; min-height: 32px; height: auto; }
+.st-sample { position: absolute; inset: 0 0 auto; height: var(--sample-height); border-radius: var(--px-corner); overflow: hidden; pointer-events: none; }
+/* A Radio with no box of its own beside a short word. */
+.st-sample-name { font: italic 13px/18px var(--px-font-ui); }
 
-.st-compact-collapsable {
-  margin-bottom: 0;
+/* ---- Network: the connection, over what makes it ---- */
+.st-network-section > :last-child, .st-services-drill > :last-child { flex: 1; min-height: 0; display: flex; }
+.st-connection-box { flex: none; padding-top: 16px; }
+.st-connection { display: flex; align-items: center; gap: 16px; }
+.st-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--px-corner);
+  background: var(--mochi-primary-soft);
+  color: var(--mochi-primary);
 }
-.st-compact-collapsable .mochi-collapsable-header {
-  font-size: 0.78rem;
-  font-weight: 600;
-  font-style: normal;
-  padding: 6px 8px;
-  color: var(--mochi-text-muted);
-}
-.st-compact-collapsable .mochi-collapsable-content {
-  padding: 0 8px 6px;
-}
-.st-compact-collapsable .mochi-collapsable-footer {
-  display: none;
-}
+.st-badge.off { background: var(--mochi-hover); color: var(--px-error-ink); }
+.st-connection .px-row-title { font-size: 18px; line-height: 26px; }
+
+/* ---- Date & Time ---- */
+.st-clock { white-space: nowrap; font: 300 clamp(40px, 16cqi, 64px)/1.125 var(--px-font-display); font-variant-numeric: tabular-nums; }
+.st-current { display: flex; flex-direction: column; padding-bottom: 8px; }
+.st-zones { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+.st-zones > .st-groupbox { flex: none; }
+.st-zones > :last-child { flex: 1; min-height: 0; overflow: hidden auto; }
+
+/* ---- People ---- */
+.st-portrait { display: grid; place-items: center; margin-bottom: 16px; font: 300 44px/1 var(--px-font-display) !important; }
+.st-form-pane .st-groupbox label:has(input) { margin-bottom: 14px; }
+.st-form-pane .st-swatches label:has(input) { margin-bottom: 0; }
+.st-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 4px 12px; }
+.st-chevron { flex: none; color: var(--mochi-panel-text-muted); }
+
+.st-app .mochi-toggle-content-on { color: var(--mochi-on-selected-ink); }
+
+/* ---- About ---- */
+.st-about-section .px-brand { margin: 0 0 16px 32px; }
+.st-daylight { font: 13px/18px var(--px-font-ui); color: var(--mochi-panel-text-muted); }

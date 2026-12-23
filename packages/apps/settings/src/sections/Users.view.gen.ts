@@ -5,18 +5,24 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 export type Named = {
   /** pyxis.Control */
   unavailable: Instance<"pyxis.Control">;
-  /** Settings.UserProfile */
-  profile: Instance<"Settings.UserProfile">;
-  /** Settings.UserPassword */
-  password: Instance<"Settings.UserPassword">;
-  /** Settings.UserAccounts */
-  userAccounts: Instance<"Settings.UserAccounts">;
+  /** Settings.Groupbox */
+  you: Instance<"Settings.Groupbox">;
+  /** Settings.DrillRow */
+  profile: Instance<"Settings.DrillRow">;
+  /** Settings.DrillRow */
+  password: Instance<"Settings.DrillRow">;
+  /** Settings.Groupbox */
+  others: Instance<"Settings.Groupbox">;
+  /** pyxis.Repeater */
+  people: Instance<"pyxis.Repeater">;
+  /** Settings.DrillRow */
+  add: Instance<"Settings.DrillRow">;
   /** Settings.LockSettings */
   lockSettings: Instance<"Settings.LockSettings">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'reload';
+export type Handlers = 'lockNow' | 'logoutNow' | 'openDrill' | 'openPerson' | 'setupPerson';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

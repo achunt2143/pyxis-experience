@@ -10,14 +10,6 @@ export type Named = {
   /** Settings.Fact */
   sun: Instance<"Settings.Fact">;
   /** pyxis.Control */
-  actions: Instance<"pyxis.Control">;
-  /** pyxis.Control */
-  editWrap: Instance<"pyxis.Control">;
-  /** remochi.Button */
-  editButton: Instance<"remochi.Button">;
-  /** pyxis.Control */
-  useZone: Instance<"pyxis.Control">;
-  /** pyxis.Control */
   form: Instance<"pyxis.Control">;
   /** Settings.Field */
   fLabel: Instance<"Settings.Field">;
@@ -27,6 +19,16 @@ export type Named = {
   fLon: Instance<"Settings.Field">;
   /** pyxis.Control */
   error: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  actions: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  editWrap: Instance<"pyxis.Control">;
+  /** remochi.Button */
+  editButton: Instance<"remochi.Button">;
+  /** pyxis.Control */
+  useZone: Instance<"pyxis.Control">;
+  /** pyxis.Control */
+  formActs: Instance<"pyxis.Control">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

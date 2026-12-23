@@ -1,12 +1,140 @@
 {
   "name": "Settings.Users",
   "kind": "pyxis.Control",
-  "published": { "account": null, "accounts": [], "accountState": "asking" },
+  "published": {
+    "account": null,
+    "accounts": [],
+    "accountState": "asking",
+    "drill": ""
+  },
+  "events": {
+    "onDrill": ""
+  },
   "components": [
-    { "name": "unavailable", "kind": "pyxis.Control", "classes": "st-error", "showing": false, "content": "The accounts service didn't answer." },
-    { "name": "profile", "kind": "Settings.UserProfile", "onChanged": "reload" },
-    { "name": "password", "kind": "Settings.UserPassword", "onChanged": "reload" },
-    { "name": "userAccounts", "kind": "Settings.UserAccounts", "onChanged": "reload" },
-    { "name": "lockSettings", "kind": "Settings.LockSettings" }
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-body",
+      "components": [
+        {
+          "name": "unavailable",
+          "kind": "pyxis.Control",
+          "classes": "st-error st-alert",
+          "showing": false,
+          "content": "The accounts service didn't answer."
+        },
+        {
+          "kind": "pyxis.Control",
+          "classes": "st-cols",
+          "components": [
+            {
+              "kind": "pyxis.Control",
+              "classes": "st-col",
+              "components": [
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "You",
+                  "group": "you",
+                  "name": "you",
+                  "components": [
+                    {
+                      "name": "profile",
+                      "kind": "Settings.DrillRow",
+                      "label": "",
+                      "caption": "",
+                      "drill": "profile",
+                      "ontap": "openDrill"
+                    },
+                    {
+                      "name": "password",
+                      "kind": "Settings.DrillRow",
+                      "label": "Password",
+                      "caption": "",
+                      "drill": "password",
+                      "ontap": "openDrill"
+                    }
+                  ]
+                },
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "People on this device",
+                  "group": "people",
+                  "name": "others",
+                  "components": [
+                    {
+                      "name": "people",
+                      "kind": "pyxis.Repeater",
+                      "itemKind": "Settings.DrillRow",
+                      "keyField": "key",
+                      "itemProps": {
+                        "ontap": "openPerson"
+                      },
+                      "onSetupItem": "setupPerson"
+                    },
+                    {
+                      "name": "add",
+                      "kind": "Settings.DrillRow",
+                      "label": "Add a person…",
+                      "caption": "A name, a username and a password",
+                      "drill": "addPerson",
+                      "ontap": "openDrill"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "pyxis.Control",
+              "classes": "st-col",
+              "components": [
+                {
+                  "name": "lockSettings",
+                  "kind": "Settings.LockSettings"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-foot px-behind",
+      "components": [
+        {
+          "kind": "pyxis.Control",
+          "classes": "px-pane-acts",
+          "components": [
+            {
+              "kind": "pyxis.Control",
+              "tag": "span",
+              "attributes": {
+                "data-lock-now": true
+              },
+              "components": [
+                {
+                  "kind": "remochi.Button",
+                  "content": "Lock Now",
+                  "ontap": "lockNow"
+                }
+              ]
+            },
+            {
+              "kind": "pyxis.Control",
+              "tag": "span",
+              "attributes": {
+                "data-logout-now": true
+              },
+              "components": [
+                {
+                  "kind": "remochi.Button",
+                  "content": "Log Out",
+                  "ontap": "logoutNow"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

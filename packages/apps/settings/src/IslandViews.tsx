@@ -1,21 +1,19 @@
 // Settings' adapted React islands: what draws a canvas (the SDK's DynamicWallpaper), a native
 // range input that pyxis.Control cannot configure (no min/max/step), and the long time-zone
 // list (hundreds of rows; a Duyo row is several nodes and every change re-renders every node).
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import {
-  Avatar,
   Badge,
   Button,
   Radio,
-  Divider,
   Dropdown,
   Input,
   Item,
-  ListHeader,
   NumberInput,
   ProgressBar,
   Slider,
   Toggle,
+  WordDivider,
 } from 'remochi';
 import {
   DynamicWallpaper,
@@ -46,7 +44,6 @@ import {
   usePrivilegeState,
   useSetting,
   asBoolean,
-  type Account,
   type AppPermissionInfo,
   type BatteryStatus,
   type NetworkInterfaceInfo,
@@ -55,41 +52,42 @@ import {
   type WallpaperMotion,
   type WifiNetworkInfo,
   t,
+  tn,
 } from '@pyxis/app-sdk';
 import { formatBytes } from './about';
 import { validateDnsInput, validateHostname } from './networkValidation';
-import {
-  BORDER,
-  PRIMARY,
-  PRIMARY_SOFT,
-  SURFACE,
-  fieldLabelStyle,
-  mochiCardStyle,
-  secondaryText,
-} from './styles';
 import { formatMinutes } from './sunInfo';
 import { zoneDetail, type ZoneOption } from './timezones';
-import { accentOf, initialOf } from './usersModel';
 
-const compactInputStyle = {
-  width: '100%',
-  minWidth: 0,
-  marginRight: 0,
-  padding: '7px 12px',
-  fontSize: '0.84rem',
-  boxSizing: 'border-box' as const,
-};
-
+/** An error in words, where it happened. */
 function AlertBanner({ message, dataAttr }: { message: string; dataAttr: string }) {
   if (!message) return null;
   return (
-    <div
-      role="alert"
-      {...{ [dataAttr]: true }}
-      className="st-error st-alert-banner"
-      style={{ fontWeight: 600 }}
-    >
+    <div role="alert" {...{ [dataAttr]: true }} className="st-error">
       {message}
+    </div>
+  );
+}
+
+/** What Settings.Groupbox is, for an island: rows under Remochi's Label. */
+function Group({ title, children, ...rest }: { title?: string; children: ReactNode } & Record<string, unknown>) {
+  return (
+    <section className="st-groupbox" {...(title ? { 'aria-label': title } : {})} {...rest}>
+      {title && <h2 className="mochi-label">{title}</h2>}
+      {children}
+    </section>
+  );
+}
+
+/** A setting on a line: its name, a line under that, and the control. */
+function Setting({ title, caption, children, ...rest }: { title: string; caption?: string; children?: ReactNode } & Record<string, unknown>) {
+  return (
+    <div className="st-set" {...rest}>
+      <span className="px-row-text">
+        <span className="px-row-title">{title}</span>
+        {caption && <span className="px-row-caption px-two-lines">{caption}</span>}
+      </span>
+      {children}
     </div>
   );
 }
@@ -157,7 +155,7 @@ export function WallpaperPreview({ wallpaper, motion, time, label, pill }: Previ
         position: 'relative',
         width: '100%',
         aspectRatio: '16 / 9',
-        maxHeight: '300px',
+        maxHeight: '236px',
         borderRadius: 'var(--px-corner)',
         overflow: 'hidden',
         background: selected.css,
@@ -197,8 +195,8 @@ interface ScrubberProps {
 export function Scrubber({ shownMinutes, scrubbing, pinned, hour24, onScrub }: ScrubberProps) {
   const snapped = Math.min(1435, Math.round(shownMinutes / 5) * 5);
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', width: '100%', minWidth: 0 }}>
-      <div className="st-slider-compact" style={{ flex: '1 1 180px', minWidth: 0 }}>
+    <div className="st-scrubber">
+      <div className="st-slider">
         <Slider
           width="100%"
           min={0}
@@ -245,69 +243,38 @@ export function ZoneList({ results, loading, emptyText, grouped, currentZone, pe
       role="listbox"
       aria-label={t('Time zones')}
       data-timezone-list
-      style={{
-        width: '100%',
-        minWidth: 0,
-        maxWidth: '100%',
-        boxSizing: 'border-box',
-        maxHeight: '260px',
-        overflowY: 'auto',
-        overflowX: 'hidden',
-        border: `1px solid ${BORDER}`,
-        borderRadius: 'var(--mochi-corner-sm, 10px)',
-        background: SURFACE,
-      }}
+      className="st-zone-list"
     >
-      {loading && <div style={{ ...secondaryText, padding: '10px 12px' }}>{t('Loading time zones…')}</div>}
-      {!loading && results.length === 0 && <div style={{ ...secondaryText, padding: '10px 12px' }}>{emptyText}</div>}
+      {loading && <div className="px-pane-text">{t('Loading time zones…')}</div>}
+      {!loading && results.length === 0 && <div className="px-pane-text">{emptyText}</div>}
       {results.map((option, index) => {
         const isCurrent = option.id === currentZone;
         const heading = grouped && option.region !== results[index - 1]?.region ? option.region : null;
         return (
           <Fragment key={option.id}>
             {heading && (
-              <ListHeader
-                role="presentation"
-                className="st-zone-header"
-                style={{
-                  ...fieldLabelStyle,
-                  padding: '6px 12px 4px',
-                  position: 'sticky',
-                  top: 0,
-                  background: SURFACE,
-                  borderBottom: `1px solid ${BORDER}`,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                  fontStyle: 'normal',
-                  zIndex: 1,
-                }}
-              >
-                {heading}
-              </ListHeader>
+              <div role="presentation" className="px-divider">
+                <WordDivider content={heading} />
+              </div>
             )}
             <Item
-              variant="compact"
+              variant="plain"
               hoverable
-              selected={isCurrent}
+              className={`px-row${isCurrent ? ' on' : ''}`}
               disabled={pending !== null}
               role="option"
+              selected={isCurrent}
               data-timezone={option.id}
-              title={option.city}
-              subtitle={zoneDetail(option)}
-              rightContent={
-                <span style={{ ...secondaryText, whiteSpace: 'nowrap' }}>
-                  {pending === option.id ? t('Setting…') : isCurrent ? t('Current') : option.id}
-                </span>
-              }
               onClick={() => onChoose(option.id)}
-              style={{
-                borderRadius: 0,
-                border: 'none',
-                borderBottom: `1px solid ${BORDER}`,
-                borderLeft: `3px solid ${isCurrent ? PRIMARY : 'transparent'}`,
-                cursor: pending ? 'progress' : 'pointer',
-              }}
-            />
+            >
+              <span className="px-row-text">
+                <span className="px-row-title">{option.city}</span>
+                <span className="px-row-caption">{zoneDetail(option)}</span>
+              </span>
+              {(pending === option.id || isCurrent) && (
+                <span className="px-row-state">{pending === option.id ? t('Setting…') : t('Current')}</span>
+              )}
+            </Item>
           </Fragment>
         );
       })}
@@ -316,153 +283,13 @@ export function ZoneList({ results, loading, emptyText, grouped, currentZone, pe
 }
 
 // ---------------------------------------------------------------------------
-// The machine's user accounts roster
-
-export interface AccountRosterProps {
-  accounts: Account[];
-  activeUser: string;
-  busyUser: string | null;
-  confirmingUser?: string | null;
-  onSwitch: (user: string) => void;
-  onDelete: (user: string) => void;
-  onAskDelete?: (user: string) => void;
-  onCancelDelete?: () => void;
-}
-
-export function AccountRoster({
-  accounts,
-  activeUser,
-  busyUser,
-  confirmingUser,
-  onSwitch,
-  onDelete,
-  onAskDelete,
-  onCancelDelete,
-}: AccountRosterProps) {
-  const [localConfirm, setLocalConfirm] = useState<string | null>(null);
-  const controlled = confirmingUser !== undefined;
-  const activeConfirm = controlled ? confirmingUser : localConfirm;
-
-  const cancelConfirm = useCallback(() => {
-    if (controlled) onCancelDelete?.();
-    else setLocalConfirm(null);
-  }, [controlled, onCancelDelete]);
-
-  useEffect(() => {
-    if (!activeConfirm) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        cancelConfirm();
-      }
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [activeConfirm, cancelConfirm]);
-
-  if (!accounts || accounts.length === 0) return null;
-  return (
-    <div
-      data-accounts-roster=""
-      style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', minWidth: 0 }}
-    >
-      {accounts.map((acct) => {
-        const isCurrent = acct.user === activeUser;
-        const isPrimary = acct.user === 'geckouser' || acct.uid === 1000;
-        const label = acct.display_name || acct.user;
-        const busy = busyUser === acct.user;
-        const confirming = activeConfirm === acct.user;
-        return (
-          <Item
-            key={acct.user}
-            variant="compact"
-            hoverable={false}
-            className="st-avatar-item st-wrap-item"
-            data-account-row={acct.user}
-            title={label}
-            subtitle={`@${acct.user} · ${acct.has_password ? t('Password set') : t('No password')}`}
-            icon={
-              <Avatar size={36} initials={initialOf(label)}
-                style={{ color: '#fff', background: accentOf(acct.accent) }} />
-            }
-            rightContent={
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  flexWrap: 'wrap',
-                  justifyContent: 'flex-end',
-                  maxWidth: '100%',
-                }}
-              >
-                {isCurrent ? (
-                  <span data-account-active={acct.user}>
-                    <Badge content={t('Current session')} background={PRIMARY_SOFT} color={PRIMARY} />
-                  </span>
-                ) : (
-                  <>
-                    <span data-account-switch={acct.user}>
-                      <Button disabled={busy} onClick={() => onSwitch(acct.user)}>
-                        {t('Switch user')}
-                      </Button>
-                    </span>
-                    {!isPrimary &&
-                      (!confirming ? (
-                        <span data-account-delete={acct.user}>
-                          <Button
-                            disabled={busy}
-                            onClick={() => {
-                              if (controlled) onAskDelete?.(acct.user);
-                              else setLocalConfirm(acct.user);
-                            }}
-                          >
-                            {t('Remove')}
-                          </Button>
-                        </span>
-                      ) : (
-                        <div
-                          data-account-confirm-group={acct.user}
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}
-                        >
-                          <span data-account-confirm-delete={acct.user}>
-                            <Button
-                              type="warning"
-                              disabled={busy}
-                              onClick={() => {
-                                if (!controlled) setLocalConfirm(null);
-                                onDelete(acct.user);
-                              }}
-                            >
-                              {busy ? t('Removing…') : t('Remove')}
-                            </Button>
-                          </span>
-                          <span data-account-cancel-delete={acct.user}>
-                            <Button disabled={busy} onClick={cancelConfirm}>
-                              {t('Cancel')}
-                            </Button>
-                          </span>
-                        </div>
-                      ))}
-                  </>
-                )}
-              </div>
-            }
-          />
-        );
-      })}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Privileged access status, grants, and audit log (Settings → System)
+// Who can change system files now, and who did lately (System → System Access)
 
 function formatRemainingTime(secs: number): string {
   const clamped = Math.max(0, Math.floor(secs));
   const m = Math.floor(clamped / 60);
   const s = clamped % 60;
-  return `${m}:${String(s).padStart(2, '0')} left`;
+  return t('{time} left', { time: `${m}:${String(s).padStart(2, '0')}` });
 }
 
 export function PrivilegedAccessCard() {
@@ -489,85 +316,37 @@ export function PrivilegedAccessCard() {
   const recentAudit = (state.audit ?? []).slice(0, 5);
 
   return (
-    <div data-privilege-card="" style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%', minWidth: 0 }}>
+    <div data-privilege-card="">
       <AlertBanner message={errorMsg} dataAttr="data-privilege-error" />
-      {!state.active || state.grants.length === 0 ? (
-        <Item
-          data-privilege-status="locked"
-          variant="compact"
-          hoverable={false}
-          className="st-wrap-item"
-          title={t('System files')}
-          rightContent={
-            <Badge
-              content={t('Locked')}
-              background="var(--mochi-hover)"
-              color="var(--mochi-text-muted)"
-            />
-          }
-        />
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', minWidth: 0 }}>
-          {state.grants.map((g) => (
-            <Item
-              key={g.appId}
-              data-privilege-grant={g.appId}
-              variant="compact"
-              hoverable={false}
-              className="st-wrap-item"
-              title={g.appName || g.appId}
-              subtitle={`${g.reason || t('System access')} · ${formatRemainingTime(g.remainingSecs)}`}
-              rightContent={
-                <Button
-                  data-privilege-revoke={g.appId}
-                  disabled={revoking === g.appId}
-                  onClick={() => void handleRevoke(g.appId)}
-                >
-                  {revoking === g.appId ? t('Locking…') : t('Lock')}
-                </Button>
-              }
-            />
-          ))}
-        </div>
-      )}
-
+      <Group title={t('Open now')}>
+        {!state.active || state.grants.length === 0 ? (
+          <Setting data-privilege-status="locked" title={t('System files')} caption={t('No app can change them. One that needs to will ask for your password.')}>
+            <span className="px-row-state">{t('Locked')}</span>
+          </Setting>
+        ) : (
+          state.grants.map((g) => (
+            <Setting key={g.appId} data-privilege-grant={g.appId} title={g.appName || g.appId}
+              caption={`${g.reason || t('System access')} · ${formatRemainingTime(g.remainingSecs)}`}>
+              <Button data-privilege-revoke={g.appId} disabled={revoking === g.appId} onClick={() => void handleRevoke(g.appId)}>
+                {revoking === g.appId ? t('Locking…') : t('Lock')}
+              </Button>
+            </Setting>
+          ))
+        )}
+      </Group>
       {recentAudit.length > 0 && (
-        <div
-          data-privilege-audit=""
-          style={{
-            ...mochiCardStyle,
-            gap: '6px',
-            padding: '10px 14px',
-          }}
-        >
-          <div style={fieldLabelStyle}>{t('Recent activity')}</div>
-          <Divider />
+        <Group title={t('Recent activity')} data-privilege-audit="">
           {recentAudit.map((entry) => (
-            <div
-              key={entry.id}
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '8px',
-                overflowWrap: 'anywhere',
-                ...secondaryText,
-              }}
-            >
-              <span>
-                <strong style={{ color: 'var(--mochi-text)' }}>{entry.appId}</strong> · {entry.action}
-                {entry.reason ? ` (${entry.reason})` : ''}
-              </span>
-            </div>
+            <Setting key={entry.id} title={entry.appId} caption={entry.action + (entry.reason ? ` (${entry.reason})` : '')} />
           ))}
-        </div>
+        </Group>
       )}
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Per-app Echo capability viewer & runtime revocation (Settings → System)
+// What each app may use, and taking it away (System → App Permissions)
 
 export function AppPermissionsCard() {
   const [apps, setApps] = useState<AppPermissionInfo[]>([]);
@@ -616,78 +395,40 @@ export function AppPermissionsCard() {
     }
   };
 
-  if (loading) {
-    return (
-      <div data-app-permissions-card="" style={secondaryText}>
-        {t('Loading…')}
-      </div>
-    );
-  }
-
-  if (apps.length === 0) {
-    return (
-      <div data-app-permissions-card="" style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', minWidth: 0 }}>
-        <AlertBanner message={errorMsg} dataAttr="data-app-permissions-error" />
-        {!errorMsg && <div style={secondaryText}>{t('No app permissions')}</div>}
-      </div>
-    );
-  }
-
   return (
-    <div data-app-permissions-card="" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', minWidth: 0 }}>
+    <div data-app-permissions-card="">
       <AlertBanner message={errorMsg} dataAttr="data-app-permissions-error" />
+      {loading && <div className="px-pane-text">{t('Loading…')}</div>}
+      {!loading && !errorMsg && apps.length === 0 && <div className="px-pane-text">{t('No app has asked for anything.')}</div>}
       {apps.map((app) => (
-        <div
-          key={app.id}
-          data-app-permission-row={app.id}
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '6px',
-            width: '100%',
-            minWidth: 0,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', padding: '0 2px', minWidth: 0 }}>
-            <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--mochi-text)', overflowWrap: 'anywhere' }}>{app.name || app.id}</span>
-            <span style={{ ...secondaryText, overflowWrap: 'anywhere' }}>{app.id}</span>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 }}>
-            {app.declared.map((perm) => {
-              const granted = app.effective.includes(perm);
-              const key = `${app.id}:${perm}`;
-              return (
-                <Item
-                  key={perm}
-                  variant="compact"
-                  hoverable={false}
-                  className="st-wrap-item"
-                  title={perm}
-                  rightContent={
-                    <Toggle
-                      key={`${key}:${revertTicks[key] ?? 0}`}
-                      value={granted}
-                      checked={granted}
-                      onContent="On"
-                      offContent="Off"
-                      disabled={busyKey === key}
-                      data-permission-toggle={key}
-                      aria-label={t('{permission} for {app}', { permission: perm, app: app.name || app.id })}
-                      onChange={() => void handleToggle(app, perm)}
-                    />
-                  }
+        <Group key={app.id} title={app.name || app.id} data-app-permission-row={app.id}>
+          {app.declared.map((perm) => {
+            const granted = app.effective.includes(perm);
+            const key = `${app.id}:${perm}`;
+            return (
+              <Setting key={perm} title={perm}>
+                <Toggle
+                  key={`${key}:${revertTicks[key] ?? 0}`}
+                  value={granted}
+                  checked={granted}
+                  onContent={t('On')}
+                  offContent={t('Off')}
+                  disabled={busyKey === key}
+                  data-permission-toggle={key}
+                  aria-label={t('{permission} for {app}', { permission: perm, app: app.name || app.id })}
+                  onChange={() => void handleToggle(app, perm)}
                 />
-              );
-            })}
-          </div>
-        </div>
+              </Setting>
+            );
+          })}
+        </Group>
       ))}
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Display outputs, resolution, scaling & arrangement (Settings → System)
+// Display outputs, resolution, scaling & arrangement (System → Displays)
 
 interface DisplayMode {
   width: number;
@@ -764,7 +505,7 @@ export function DisplayCard() {
         setErrorMsg(res.error || t('Could not update display {name}.', { name }));
       } else if (Array.isArray(res?.outputs)) {
         setOutputs(res.outputs);
-        setSavedMsg(`Saved ${name}`);
+        setSavedMsg(t('Saved {name}', { name }));
       } else {
         setErrorMsg(t('Could not update display {name}.', { name }));
       }
@@ -775,99 +516,58 @@ export function DisplayCard() {
     }
   };
 
-  if (loading) {
-    return (
-      <div data-display-card="" style={secondaryText}>
-        {t('Loading…')}
-      </div>
-    );
-  }
-
-  if (outputs.length === 0) {
-    return (
-      <div data-display-card="" style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', minWidth: 0 }}>
-        <AlertBanner message={errorMsg} dataAttr="data-display-error" />
-        {!errorMsg && <div style={secondaryText}>{t('No displays')}</div>}
-      </div>
-    );
-  }
-
   return (
-    <div data-display-card="" style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%', minWidth: 0 }}>
+    <div data-display-card="">
       <AlertBanner message={errorMsg} dataAttr="data-display-error" />
-      {savedMsg && (
-        <div role="status" data-display-saved="" style={{ ...secondaryText, color: PRIMARY, fontWeight: 600 }}>
-          {savedMsg}
-        </div>
-      )}
+      {savedMsg && <div role="status" data-display-saved="" className="st-status">{savedMsg}</div>}
+      {loading && <div className="px-pane-text">{t('Loading…')}</div>}
+      {!loading && !errorMsg && outputs.length === 0 && <div className="px-pane-text">{t('No displays')}</div>}
       {outputs.map((out) => {
-        const currentModeValue = `${out.width}x${out.height}`;
         const modes =
           out.modes && out.modes.length > 0
             ? out.modes
             : [{ width: out.width, height: out.height, refresh_mhz: out.refresh_mhz }];
         return (
-          <div
-            key={out.name}
-            data-display-output={out.name}
-            style={mochiCardStyle}
-          >
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', minWidth: 0 }}>
-              <span style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--mochi-text)', overflowWrap: 'anywhere' }}>{out.description || out.name}</span>
-              <span style={secondaryText}>{out.name}</span>
-            </div>
-            <Divider />
-
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', minWidth: 0 }}>
-              <span style={fieldLabelStyle}>{t('Resolution')}</span>
-              <div style={{ flex: '0 1 240px', width: '100%', minWidth: 0, maxWidth: '100%' }}>
-                <Dropdown
-                  aria-label={t('Resolution for {name}', { name: out.name })}
-                  data-display-resolution={out.name}
-                  value={currentModeValue}
-                  disabled={busy === out.name}
-                  options={modes.map((m) => {
-                    const val = `${m.width}x${m.height}`;
-                    const hz = Math.round((m.refresh_mhz || 60000) / 1000);
-                    return { value: val, label: t('{width} × {height} ({hz} Hz)', { width: m.width, height: m.height, hz }) };
-                  })}
-                  onChange={(val) => {
-                    const [wStr, hStr] = String(val).split('x');
-                    const width = Number(wStr);
-                    const height = Number(hStr);
-                    if (width > 0 && height > 0) {
-                      void applyConfig(out.name, { width, height });
-                    }
-                  }}
-                />
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', minWidth: 0 }}>
-              <span style={fieldLabelStyle}>{t('Scale')}</span>
-              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', maxWidth: '100%' }} role="radiogroup" aria-label={t('Scale for {name}', { name: out.name })}>
-                {SCALE_PRESETS.map((scale) => {
-                  const active = Math.abs(out.scale - scale) < 0.01;
-                  return (
-                    <Radio
-                      key={scale}
-                      name={`display-scale-${out.name}`}
-                      value={String(scale)}
-                      checked={active}
-                      data-display-scale={`${out.name}:${scale}`}
-                      disabled={busy === out.name}
-                      onChange={() => void applyConfig(out.name, { scale })}
-                    >
-                      {Math.round(scale * 100)}%
-                    </Radio>
-                  );
+          <Group key={out.name} title={out.description || out.name} data-display-output={out.name}>
+            <div className="st-stack">
+              <span className="st-field-label">{t('Resolution')}</span>
+              <Dropdown
+                aria-label={t('Resolution for {name}', { name: out.name })}
+                data-display-resolution={out.name}
+                value={`${out.width}x${out.height}`}
+                disabled={busy === out.name}
+                options={modes.map((m) => {
+                  const hz = Math.round((m.refresh_mhz || 60000) / 1000);
+                  return { value: `${m.width}x${m.height}`, label: t('{width} × {height} ({hz} Hz)', { width: m.width, height: m.height, hz }) };
                 })}
+                onChange={(val) => {
+                  const [width, height] = String(val).split('x').map(Number);
+                  if (width > 0 && height > 0) void applyConfig(out.name, { width, height });
+                }}
+              />
+            </div>
+            <div className="st-stack">
+              <span className="st-field-label">{t('Scale')}</span>
+              <div className="st-opts" role="radiogroup" aria-label={t('Scale for {name}', { name: out.name })}>
+                {SCALE_PRESETS.map((scale) => (
+                  <Radio
+                    key={scale}
+                    className="st-choice"
+                    name={`display-scale-${out.name}`}
+                    value={String(scale)}
+                    checked={Math.abs(out.scale - scale) < 0.01}
+                    data-display-scale={`${out.name}:${scale}`}
+                    disabled={busy === out.name}
+                    onChange={() => void applyConfig(out.name, { scale })}
+                  >
+                    {Math.round(scale * 100)}%
+                  </Radio>
+                ))}
               </div>
             </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', minWidth: 0 }}>
-              <span style={fieldLabelStyle}>{t('Position')}</span>
-              <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', maxWidth: '100%', minWidth: 0 }}>
+            <div className="st-stack">
+              <span className="st-field-label">{t('Position')}</span>
+              <div className="st-two">
                 <NumberInput
                   label="X"
                   aria-label={t('X offset for {name}', { name: out.name })}
@@ -892,7 +592,7 @@ export function DisplayCard() {
                 />
               </div>
             </div>
-          </div>
+          </Group>
         );
       })}
     </div>
@@ -902,7 +602,8 @@ export function DisplayCard() {
 // ---------------------------------------------------------------------------
 // Power, brightness, Do Not Disturb & system reset (Settings → System)
 
-export function PowerBrightnessCard() {
+/** `onReset` asks first; what it is given does the resetting. */
+export function PowerBrightnessCard({ onReset }: { onReset: (run: () => void) => void }) {
   const percent = useSetting(SETTING_KEYS.showBatteryPercent, true, asBoolean);
   const [brightness, setBrightness] = useState<number>(80);
   const confirmedBrightnessRef = useRef<number>(80);
@@ -910,7 +611,6 @@ export function PowerBrightnessCard() {
   const [dnd, setDnd] = useState<boolean>(false);
   const [dndRevertKey, setDndRevertKey] = useState(0);
   const [battery, setBattery] = useState<BatteryStatus | null>(null);
-  const [confirmReset, setConfirmReset] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [resetStatus, setResetStatus] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
@@ -961,18 +661,6 @@ export function PowerBrightnessCard() {
       offSettings();
     };
   }, []);
-
-  useEffect(() => {
-    if (!confirmReset) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        setConfirmReset(false);
-      }
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [confirmReset]);
 
   const handleBrightness = async (next: number) => {
     const prev = confirmedBrightnessRef.current;
@@ -1026,11 +714,9 @@ export function PowerBrightnessCard() {
         | undefined;
       if (!mountedRef.current) return;
       if (res?.error || res?.success === false) {
-        setConfirmReset(false);
         setErrorMsg(res.error || t('Could not reset preferences.'));
         return;
       }
-      setConfirmReset(false);
       setResetStatus(t('Settings reset.'));
       const [brightRes, dndRes] = await Promise.allSettled([
         getSetting(SETTING_KEYS.brightness),
@@ -1047,7 +733,6 @@ export function PowerBrightnessCard() {
       void setScreenBrightness(defaultBright).catch(() => {});
     } catch (err) {
       if (!mountedRef.current) return;
-      setConfirmReset(false);
       setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Could not reset preferences.'));
     } finally {
       if (mountedRef.current) setResetting(false);
@@ -1056,119 +741,53 @@ export function PowerBrightnessCard() {
 
   const batteryText = battery
     ? battery.present && typeof battery.level === 'number'
-      ? `${battery.charging ? 'Charging' : t('On battery')} · ${battery.level}%`
+      ? `${battery.charging ? t('Charging') : t('On battery')} · ${battery.level}%`
       : t('Plugged in')
-    : 'Checking…';
+    : t('Checking…');
 
   return (
-    <div data-power-brightness-card="" style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', minWidth: 0 }}>
-      <div style={{ ...mochiCardStyle, gap: '8px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-          <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--mochi-text)' }}>{t('Screen brightness')}</span>
-          <span style={{ ...secondaryText, fontWeight: 600 }}>{brightness}%</span>
-        </div>
-        <div className="st-slider-compact">
-          <Slider
-            width="100%"
-            min={5}
-            max={100}
-            step={1}
-            value={brightness}
-            aria-label={t('Screen brightness')}
-            data-system-brightness=""
-            onChange={(next) => void handleBrightness(next)}
-          />
-        </div>
-        {!backlightSupported && (
-          <div style={secondaryText}>
-            {t('No backlight control on this display.')}
+    <div data-power-brightness-card="">
+      <AlertBanner message={errorMsg} dataAttr="data-power-error" />
+      <Group title={t('Screen')}>
+        <div className="st-set st-set-slider">
+          <span className="px-row-text">
+            <span className="px-row-title">{t('Brightness')}</span>
+            <span className="px-row-caption px-two-lines">{backlightSupported ? `${brightness}%` : t('No backlight control on this display.')}</span>
+          </span>
+          <div className="st-slider">
+            <Slider width="100%" min={5} max={100} step={1} value={brightness} aria-label={t('Screen brightness')}
+              data-system-brightness="" onChange={(next) => void handleBrightness(next)} />
           </div>
-        )}
-      </div>
-
-      <Item
-        variant="compact"
-        hoverable={false}
-        className="st-wrap-item"
-        title={t('Do Not Disturb')}
-        rightContent={
-          <Toggle
-            key={dndRevertKey}
-            value={dnd}
-            checked={dnd}
-            onContent="On"
-            offContent="Off"
-            aria-label={t('Do Not Disturb')}
-            data-system-dnd=""
-            onChange={() => void toggleDnd()}
-          />
-        }
-      />
-
-      <Item
-        data-system-battery=""
-        variant="compact"
-        hoverable={false}
-        className="st-wrap-item"
-        title={t('Power source')}
-        rightContent={<span style={{ fontWeight: 600, color: 'var(--mochi-text)' }}>{batteryText}</span>}
-      />
-
-      <Item
-        variant="compact"
-        hoverable={false}
-        className="st-wrap-item"
-        title={t('Battery percentage')}
-        subtitle={t('Show in the status bar')}
-        rightContent={
+        </div>
+        <Setting title={t('Do Not Disturb')} caption={t('Notifications wait quietly')}>
+          <Toggle key={dndRevertKey} value={dnd} checked={dnd} onContent={t('On')} offContent={t('Off')}
+            aria-label={t('Do Not Disturb')} data-system-dnd="" onChange={() => void toggleDnd()} />
+        </Setting>
+      </Group>
+      <Group title={t('Power')}>
+        <Setting data-system-battery="" title={t('Power source')}>
+          <span className="px-row-state">{batteryText}</span>
+        </Setting>
+        <Setting title={t('Battery percentage')} caption={t('Show in the status bar')}>
           <Toggle aria-label={t('Battery percentage')} value={percent}
             onChange={({ value }) => void setSetting(SETTING_KEYS.showBatteryPercent, value).catch(() => {
               setErrorMsg(t('Could not change the battery display.'));
             })} />
-        }
-      />
-
-      <Item
-        variant="compact"
-        hoverable={false}
-        className="st-wrap-item"
-        title={t('Reset settings')}
-        subtitle={t('Restores system defaults.')}
-        rightContent={
-          !confirmReset ? (
-            <Button
-              data-system-reset-settings=""
-              onClick={() => {
-                setResetStatus('');
-                setErrorMsg('');
-                setConfirmReset(true);
-              }}
-            >
-              {t('Reset')}
-            </Button>
-          ) : (
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: '100%' }}>
-              <Button
-                type="warning"
-                disabled={resetting}
-                data-system-reset-confirm=""
-                onClick={() => void handleReset()}
-              >
-                {resetting ? t('Resetting…') : t('Reset')}
-              </Button>
-              <Button disabled={resetting} data-system-reset-cancel="" onClick={() => setConfirmReset(false)}>
-                {t('Cancel')}
-              </Button>
-            </div>
-          )
-        }
-      />
-      {resetStatus && (
-        <div role="status" data-system-reset-status="" style={{ ...secondaryText, color: PRIMARY, fontWeight: 600 }}>
-          {resetStatus}
-        </div>
-      )}
-      <AlertBanner message={errorMsg} dataAttr="data-power-error" />
+        </Setting>
+      </Group>
+      <Group title={t('Start fresh')}>
+        <Setting title={t('Reset settings')} caption={t('Your files, apps and accounts stay')}>
+          <Button data-system-reset-settings="" disabled={resetting}
+            onClick={() => {
+              setResetStatus('');
+              setErrorMsg('');
+              onReset(() => void handleReset());
+            }}>
+            {resetting ? t('Resetting…') : t('Reset…')}
+          </Button>
+        </Setting>
+        {resetStatus && <div role="status" data-system-reset-status="" className="st-status">{resetStatus}</div>}
+      </Group>
     </div>
   );
 }
@@ -1232,7 +851,7 @@ export function NetworkConfigCard() {
       if (!mountedRef.current) return;
       setWifiList(scan.networks);
       setWirelessAvailable(scan.wirelessAvailable);
-      setStatusMsg(scan.wirelessAvailable ? `${scan.networks.length} networks found` : t('No Wi-Fi adapter'));
+      setStatusMsg(scan.wirelessAvailable ? tn(scan.networks.length, { one: '{count} network found', other: '{count} networks found' }) : t('No Wi-Fi adapter'));
     } catch (err) {
       if (!mountedRef.current) return;
       setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Could not scan Wi-Fi networks.'));
@@ -1250,7 +869,7 @@ export function NetworkConfigCard() {
       const res = await connectWifi(selectedSsid.trim(), wifiPassword);
       if (!mountedRef.current) return;
       if (res.success) {
-        setStatusMsg(res.message || `Saved ${selectedSsid}`);
+        setStatusMsg(res.message || t('Saved {name}', { name: selectedSsid }));
         setWifiPassword('');
         await refresh();
       } else {
@@ -1272,7 +891,7 @@ export function NetworkConfigCard() {
       const res = await disconnectWifi();
       if (!mountedRef.current) return;
       if (res.success) {
-        setStatusMsg('Disconnected');
+        setStatusMsg(t('Disconnected'));
         await refresh();
       } else {
         setErrorMsg(t('Could not disconnect.'));
@@ -1296,7 +915,7 @@ export function NetworkConfigCard() {
         setErrorMsg(t(iface.isUp ? 'Could not turn {name} off.' : 'Could not turn {name} on.', { name: iface.name }));
         return;
       }
-      setStatusMsg(`${iface.name} ${iface.isUp ? 'disabled' : 'enabled'}.`);
+      setStatusMsg(t(iface.isUp ? '{name} is off.' : '{name} is on.', { name: iface.name }));
       await refresh();
     } catch (err) {
       if (!mountedRef.current) return;
@@ -1365,315 +984,230 @@ export function NetworkConfigCard() {
     }
   };
 
-  return (
-    <div data-network-config="" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', minWidth: 0 }}>
-      <div
-        data-network-wifi=""
-        style={mochiCardStyle}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', minWidth: 0 }}>
-          <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--mochi-text)' }}>{t('Wi-Fi networks')}</span>
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-            <Button data-wifi-scan="" disabled={busy} onClick={() => void handleScan()}>
-              {t('Scan')}
-            </Button>
-            <Button data-wifi-disconnect="" disabled={busy} onClick={() => void handleDisconnect()}>
-              {t('Disconnect')}
-            </Button>
-          </div>
-        </div>
-        <Divider />
-        {!wirelessAvailable && wifiList.length === 0 ? (
-          <div style={secondaryText}>{t('No Wi-Fi adapter')}</div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 }}>
-            {wifiList.map((net) => {
-              const active = selectedSsid === net.ssid;
-              return (
-                <Item
-                  key={net.ssid}
-                  variant="compact"
-                  hoverable
-                  selected={active}
-                  className="st-wrap-item"
-                  data-wifi-network={net.ssid}
-                  title={net.ssid}
-                  rightContent={
-                    <span style={secondaryText}>
-                      {[net.security, `${net.signal}%`, net.connected && t('Active')].filter(Boolean).join(' · ')}
-                    </span>
-                  }
-                  onClick={() => setSelectedSsid(net.ssid)}
-                />
-              );
-            })}
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '4px', minWidth: 0 }}>
-              <Input
-                type="text"
-                placeholder={t('Network name')}
-                aria-label={t('Wi-Fi network name')}
-                data-wifi-ssid-input=""
-                value={selectedSsid}
-                onChange={(e) => setSelectedSsid(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && selectedSsid.trim()) {
-                    e.preventDefault();
-                    void handleConnect();
-                  }
-                }}
-                style={{ ...compactInputStyle, flex: '1 1 130px' }}
-              />
-              <Input
-                type="password"
-                placeholder={t('Password')}
-                aria-label={t('Wi-Fi password')}
-                data-wifi-password=""
-                value={wifiPassword}
-                onChange={(e) => setWifiPassword(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    void handleConnect();
-                  }
-                }}
-                style={{ ...compactInputStyle, flex: '1 1 130px' }}
-              />
-              <Button data-wifi-connect="" disabled={busy || !selectedSsid.trim()} onClick={() => void handleConnect()}>
-                {t('Join')}
-              </Button>
-            </div>
-          </div>
-        )}
-      </div>
+  const onEnter = (act: () => Promise<void>) => (e: ReactKeyboardEvent) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    void act();
+  };
 
-      <div
-        data-network-interfaces=""
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-          width: '100%',
-          minWidth: 0,
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '6px', padding: '0 2px', minWidth: 0 }}>
-          <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--mochi-text)' }}>{t('Interfaces')}</span>
-          {gateway && <span style={secondaryText}>{t('Gateway: {address}', { address: gateway })}</span>}
-        </div>
-        {interfaces.length === 0 ? (
-          <div style={secondaryText}>{t('No interfaces')}</div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 }}>
-            {interfaces.map((iface) => (
-              <Item
-                key={iface.name}
-                data-net-iface={iface.name}
-                variant="compact"
-                hoverable={false}
-                className="st-wrap-item"
-                title={`${iface.name} (${iface.type})`}
-                subtitle={`${iface.ipv4 || t('No IPv4')} · ${iface.macAddress || 'virtual'} · ${iface.isUp ? 'Up' : 'Down'}`}
-                rightContent={
-                  iface.name !== 'lo' ? (
+  // The section's body and foot: the actions here work on what the island holds.
+  return (
+    <div data-network-config="" className="px-pane">
+      <div className="px-pane-body">
+        <AlertBanner message={errorMsg} dataAttr="data-net-config-error" />
+        <div className="st-cols">
+          <div className="st-col">
+            <Group title={t('Wi-Fi networks')} data-network-wifi="">
+              {!wirelessAvailable && wifiList.length === 0 ? (
+                <div className="st-note">{t('No Wi-Fi adapter')}</div>
+              ) : (
+                <>
+                  {wifiList.map((net) => (
+                    <Item
+                      key={net.ssid}
+                      variant="plain"
+                      hoverable
+                      className={`px-row${selectedSsid === net.ssid ? ' on' : ''}`}
+                      data-wifi-network={net.ssid}
+                      onClick={() => setSelectedSsid(net.ssid)}
+                    >
+                      <span className="px-row-text">
+                        <span className="px-row-title">{net.ssid}</span>
+                        <span className="px-row-caption">{[net.security, `${net.signal}%`].filter(Boolean).join(' · ')}</span>
+                      </span>
+                      {net.connected && <span className="px-row-state">{t('Connected')}</span>}
+                    </Item>
+                  ))}
+                  <div className="st-form">
+                    <label className="st-stack">
+                      <span className="st-field-label">{t('Network name')}</span>
+                      <Input type="text" aria-label={t('Wi-Fi network name')} data-wifi-ssid-input="" value={selectedSsid}
+                        onChange={(e) => setSelectedSsid(e.target.value)} onKeyDown={onEnter(handleConnect)} />
+                    </label>
+                    <div className="st-save-field">
+                      <label className="st-stack">
+                        <span className="st-field-label">{t('Password')}</span>
+                        <Input type="password" aria-label={t('Wi-Fi password')} data-wifi-password="" value={wifiPassword}
+                          onChange={(e) => setWifiPassword(e.target.value)} onKeyDown={onEnter(handleConnect)} />
+                      </label>
+                      <Button data-wifi-connect="" disabled={busy || !selectedSsid.trim()} onClick={() => void handleConnect()}>
+                        {t('Join')}
+                      </Button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </Group>
+          </div>
+          <div className="st-col">
+            <Group title={t('Connections')} data-network-interfaces="">
+              {interfaces.length === 0 && <div className="st-note">{t('No interfaces')}</div>}
+              {interfaces.map((iface) => (
+                <Setting
+                  key={iface.name}
+                  data-net-iface={iface.name}
+                  title={`${iface.name} (${iface.type})`}
+                  caption={[iface.isUp ? t('Up') : t('Down'), iface.ipv4 || t('No IPv4'), iface.macAddress].filter(Boolean).join(' · ')}
+                >
+                  {iface.name !== 'lo' && (
                     <Button
                       data-net-iface-toggle={iface.name}
-                      aria-label={`${iface.isUp ? 'Disable' : 'Enable'} ${iface.name}`}
+                      aria-label={iface.isUp ? t('Disable {name}', { name: iface.name }) : t('Enable {name}', { name: iface.name })}
                       disabled={busy}
                       onClick={() => void handleToggleIface(iface)}
                     >
                       {iface.isUp ? t('Disable') : t('Enable')}
                     </Button>
-                  ) : undefined
-                }
+                  )}
+                </Setting>
+              ))}
+              {gateway && (
+                <Setting title={t('Gateway')}>
+                  <span className="px-row-state">{gateway}</span>
+                </Setting>
+              )}
+            </Group>
+            <Group title={t('Names')} data-network-dns-hostname="">
+          <div className="st-save-field">
+            <label className="st-stack">
+              <span className="st-field-label">{t('DNS servers')}</span>
+              <Input
+                type="text"
+                aria-label={t('DNS servers')}
+                aria-invalid={dnsInvalid || undefined}
+                className={dnsInvalid ? 'invalid' : undefined}
+                data-net-dns-input=""
+                value={dnsInput}
+                placeholder="1.1.1.1, 8.8.8.8"
+                onChange={(e) => {
+                  setDnsInput(e.target.value);
+                  if (dnsInvalid) setDnsInvalid(false);
+                }}
+                onKeyDown={onEnter(handleSaveDns)}
               />
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div
-        data-network-dns-hostname=""
-        style={mochiCardStyle}
-      >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
-          <span style={fieldLabelStyle}>{t('DNS servers')}</span>
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}>
-            <Input
-              type="text"
-              aria-label={t('DNS servers')}
-              aria-invalid={dnsInvalid || undefined}
-              data-net-dns-input=""
-              value={dnsInput}
-              placeholder="1.1.1.1, 8.8.8.8"
-              onChange={(e) => {
-                setDnsInput(e.target.value);
-                if (dnsInvalid) setDnsInvalid(false);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  void handleSaveDns();
-                }
-              }}
-              style={{
-                ...compactInputStyle,
-                flex: '1 1 160px',
-                minWidth: 0,
-                ...(dnsInvalid ? { borderColor: 'var(--mochi-error)' } : {}),
-              }}
-            />
+            </label>
             <Button data-net-dns-save="" disabled={busy} onClick={() => void handleSaveDns()}>
               {t('Save')}
             </Button>
           </div>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
-          <span style={fieldLabelStyle}>{t('Hostname')}</span>
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}>
-            <Input
-              type="text"
-              aria-label={t('Hostname')}
-              aria-invalid={hostnameInvalid || undefined}
-              data-net-hostname-input=""
-              value={hostnameInput}
-              placeholder={t('pyxis')}
-              onChange={(e) => {
-                setHostnameInput(e.target.value);
-                if (hostnameInvalid) setHostnameInvalid(false);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  void handleSaveHostname();
-                }
-              }}
-              style={{
-                ...compactInputStyle,
-                flex: '1 1 160px',
-                minWidth: 0,
-                ...(hostnameInvalid ? { borderColor: 'var(--mochi-error)' } : {}),
-              }}
-            />
+          <div className="st-save-field">
+            <label className="st-stack">
+              <span className="st-field-label">{t('Hostname')}</span>
+              <Input
+                type="text"
+                aria-label={t('Hostname')}
+                aria-invalid={hostnameInvalid || undefined}
+                className={hostnameInvalid ? 'invalid' : undefined}
+                data-net-hostname-input=""
+                value={hostnameInput}
+                placeholder={t('pyxis')}
+                onChange={(e) => {
+                  setHostnameInput(e.target.value);
+                  if (hostnameInvalid) setHostnameInvalid(false);
+                }}
+                onKeyDown={onEnter(handleSaveHostname)}
+              />
+            </label>
             <Button data-net-hostname-save="" disabled={busy} onClick={() => void handleSaveHostname()}>
               {t('Save')}
             </Button>
           </div>
+            </Group>
+          </div>
         </div>
       </div>
-
-      {statusMsg && (
-        <div role="status" data-net-config-status="" style={{ ...secondaryText, color: PRIMARY, fontWeight: 600 }}>
-          {statusMsg}
+      <div className="px-pane-foot px-behind">
+        <div className="px-pane-acts">
+          <Button data-wifi-scan="" disabled={busy} onClick={() => void handleScan()}>
+            {t('Scan')}
+          </Button>
+          <Button data-wifi-disconnect="" disabled={busy} onClick={() => void handleDisconnect()}>
+            {t('Disconnect')}
+          </Button>
+          {statusMsg && <span role="status" data-net-config-status="" className="px-foot-note">{statusMsg}</span>}
         </div>
-      )}
-      <AlertBanner message={errorMsg} dataAttr="data-net-config-error" />
+      </div>
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Storage partitions & Echo service diagnostics (Settings → About)
+// The disks (About) and what Pyxis is running (About → Services)
 
-export function SystemDiagnosticsCard() {
-  const [partitions, setPartitions] = useState<StoragePartition[]>([]);
-  const [services, setServices] = useState<SystemServiceStatus[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState('');
-  const mountedRef = useRef(true);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setErrorMsg('');
-    try {
-      const [storage, svcs] = await Promise.all([getStorageInfo(), listSystemServices()]);
-      if (!mountedRef.current) return;
-      setPartitions(storage);
-      setServices(svcs);
-    } catch (err) {
-      if (!mountedRef.current) return;
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Could not load storage and services.'));
-    } finally {
-      if (mountedRef.current) setLoading(false);
-    }
-  }, []);
-
+/** Reads when it opens and again each time `revision` moves; what it last read stays meanwhile. */
+function useReading<T>(read: () => Promise<T[]>, failed: string, revision: number) {
+  const [items, setItems] = useState<T[] | null>(null);
+  const [error, setError] = useState('');
   useEffect(() => {
-    mountedRef.current = true;
-    void load();
+    let live = true;
+    void read()
+      .then((list) => {
+        if (!live) return;
+        setItems(list);
+        setError('');
+      })
+      .catch((err) => {
+        if (live) setError(err instanceof Error ? installErrorText(err.message) : failed);
+      });
     return () => {
-      mountedRef.current = false;
+      live = false;
     };
-  }, [load]);
+  }, [read, failed, revision]);
+  return { items, error };
+}
 
-  if (loading && partitions.length === 0 && services.length === 0 && !errorMsg) {
-    return (
-      <div data-diagnostics-card="" style={secondaryText}>
-        {t('Loading…')}
-      </div>
-    );
-  }
-
+export function StorageCard({ revision }: { revision: number }) {
+  const { items, error } = useReading<StoragePartition>(getStorageInfo, t('Could not read the disks.'), revision);
   return (
-    <div data-diagnostics-card="" style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%', minWidth: 0 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '8px' }}>
-        <Button data-diagnostics-refresh="" disabled={loading} onClick={() => void load()}>
-          {loading ? t('Refreshing…') : t('Refresh')}
-        </Button>
-      </div>
-      <AlertBanner message={errorMsg} dataAttr="data-diagnostics-error" />
-      {partitions.map((part) => {
-        const pct = part.total > 0 ? Math.round((part.used / part.total) * 100) : 0;
-        return (
-          <div
-            key={part.mountPoint}
-            data-storage-mount={part.mountPoint}
-            style={{
-              ...mochiCardStyle,
-              gap: '6px',
-              padding: '10px 14px',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', fontSize: '0.82rem', minWidth: 0 }}>
-              <span style={{ fontWeight: 600, color: 'var(--mochi-text)', overflowWrap: 'anywhere' }}>
-                {part.mountPoint} ({part.device})
-              </span>
-              <span style={secondaryText}>
-                {t('{used} / {total} · {available} free', { used: formatBytes(part.used), total: formatBytes(part.total), available: formatBytes(part.available) })}
-              </span>
-            </div>
-            <ProgressBar value={Math.min(100, pct)} width="100%" height="6px" />
-          </div>
-        );
-      })}
-
-      {services.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', width: '100%', minWidth: 0 }}>
-          <div style={{ ...fieldLabelStyle, padding: '2px 2px 0' }}>{t('Services ({count})', { count: services.length })}</div>
-          {services.map((svc) => (
-            <Item
-              key={svc.destination || svc.name}
-              data-service-status={svc.name}
-              variant="compact"
-              hoverable={false}
-              className="st-wrap-item"
-              title={svc.name}
-              subtitle={svc.kind}
-              rightContent={
-                <Badge
-                  content={svc.reachable ? t('Online') : t('Offline')}
-                  background={
-                    svc.reachable
-                      ? 'color-mix(in srgb, var(--mochi-success) 15%, transparent)'
-                      : 'color-mix(in srgb, var(--mochi-error) 15%, transparent)'
-                  }
-                  color={svc.reachable ? 'var(--mochi-success)' : 'var(--mochi-error)'}
-                />
-              }
-            />
-          ))}
+    <div data-storage-card="">
+      <AlertBanner message={error} dataAttr="data-diagnostics-error" />
+      {!items && !error && <div className="st-note">{t('Loading…')}</div>}
+      {items?.length === 0 && <div className="st-note">{t('No disks reported')}</div>}
+      {items?.map((part) => (
+        <div key={part.mountPoint} data-storage-mount={part.mountPoint} className="st-set st-disk">
+          <span className="px-row-text">
+            <span className="px-row-title">{part.mountPoint === '/' ? t('This device') : part.mountPoint}</span>
+            <span className="px-row-caption px-two-lines">
+              {t('{used} of {total} used · {available} free', { used: formatBytes(part.used), total: formatBytes(part.total), available: formatBytes(part.available) })}
+            </span>
+          </span>
+          <ProgressBar value={part.total > 0 ? Math.min(100, Math.round((part.used / part.total) * 100)) : 0} width="100%" height="6px" />
         </div>
-      )}
+      ))}
     </div>
   );
 }
 
+export function ServicesCard() {
+  const [revision, setRevision] = useState(0);
+  const { items, error } = useReading<SystemServiceStatus>(listSystemServices, t('Could not list the services.'), revision);
+  const down = items?.filter((s) => !s.reachable).length ?? 0;
+  return (
+    <div data-diagnostics-card="" className="px-pane">
+      <div className="px-pane-body">
+        <AlertBanner message={error} dataAttr="data-services-error" />
+        {!items && !error && <div className="px-pane-text">{t('Loading…')}</div>}
+        {items?.length === 0 && <div className="px-pane-text">{t('No services reported')}</div>}
+        <Group>
+          {items?.map((svc) => (
+            <Setting key={svc.destination || svc.name} data-service-status={svc.name} title={svc.name} caption={svc.kind}>
+              <span className={`px-row-state${svc.reachable ? '' : ' st-down'}`}>{svc.reachable ? t('Online') : t('Offline')}</span>
+            </Setting>
+          ))}
+        </Group>
+      </div>
+      <div className="px-pane-foot px-behind">
+        <div className="px-pane-acts">
+          <Button data-services-refresh="" onClick={() => setRevision((n) => n + 1)}>
+            {t('Refresh')}
+          </Button>
+          {!!items?.length && (
+            <span role="status" className="px-foot-note">
+              {down === 0 ? t('All {count} answer', { count: items.length }) : t('{down} of {count} don’t answer', { down, count: items.length })}
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

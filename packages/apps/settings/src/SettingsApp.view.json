@@ -2,38 +2,168 @@
   "name": "Settings.App",
   "kind": "pyxis.Control",
   "classes": "st-app",
-  "published": { "windowId": "", "section": "appearance", "pendingPower": "", "powerStatus": "" },
-  "events": { "onClose": "" },
+  "published": {
+    "windowId": "",
+    "section": "appearance",
+    "drill": "",
+    "pendingPower": "",
+    "powerStatus": "",
+    "clock": null,
+    "volumeState": null
+  },
+  "events": {
+    "onClose": ""
+  },
   "components": [
-    { "kind": "pyxis.Control", "style": "flex:1;min-height:0;position:relative", "components": [
-      { "name": "stack", "kind": "remochi.RepanelStack", "keepPast": false, "activeIndex": 1, "peek": 260, "components": [
-        { "kind": "remochi.Repanel", "classes": "px-rail", "components": [
-          { "kind": "pyxis.Control", "style": "position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;min-width:0", "components": [
-            { "kind": "remochi.Header", "content": "Settings" },
-            { "kind": "pyxis.Control", "attributes": { "data-settings-rail": true }, "style": "flex:1;overflow-y:auto;overflow-x:hidden;min-height:0;min-width:0;padding:8px 0", "components": [
-              { "kind": "remochi.List", "components": [
-                { "name": "rail", "kind": "pyxis.Repeater", "itemKind": "Settings.RailRow", "keyField": "id", "itemProps": { "ontap": "pickSection" } }
-              ] }
-            ] },
-            { "name": "footer", "kind": "pyxis.Control", "style": "padding:12px 52px 14px var(--px-gutter);font-size:0.82rem;font-style:italic;color:var(--mochi-panel-text-muted)" }
-          ] }
-        ] },
-        { "kind": "remochi.Repanel", "classes": "px-sheet", "components": [
-          { "name": "stage", "kind": "pyxis.Control", "classes": "st-stage", "style": "position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;min-width:0", "components": [
-            { "name": "stageHeader", "kind": "remochi.Header", "customClasses": "px-wrap-title", "components": [
-              { "name": "backButton", "kind": "remochi.Button", "content": "Sections", "classes": "st-back-btn", "attributes": { "data-settings-back": true, "aria-label": "Back to sections" }, "ontap": "backToRail" }
-            ] },
-            { "kind": "remochi.NubbinDivider", "orientation": "horizontal", "nubbin": "up", "nubbinOffset": "calc(var(--st-edge) + 36px)" },
-            { "name": "stageTitle", "kind": "pyxis.Control", "tag": "h1", "classes": "st-sr-only" },
-            { "kind": "pyxis.Control", "classes": "st-page", "name": "page", "components": [
-              { "name": "host", "kind": "pyxis.Control", "style": "min-width:0;width:100%;max-width:100%;box-sizing:border-box" }
-            ] }
-          ] }
-        ] }
-      ] }
-    ] },
-    { "name": "powerDialog", "kind": "remochi.Dialog", "dialogType": "confirm", "tone": "warning", "confirmType": "warning", "cancelText": "Cancel", "onConfirm": "powerConfirmed", "onCancel": "powerCancelled", "onDismiss": "powerCancelled", "components": [
-      { "name": "powerText", "kind": "pyxis.Control", "tag": "p", "style": "margin:0;color:var(--mochi-text);font-size:0.9rem;line-height:1.5" }
-    ] }
+    {
+      "name": "stack",
+      "kind": "remochi.RepanelStack",
+      "keepPast": true,
+      "activeIndex": 1,
+      "peek": 320,
+      "upcoming": "",
+      "onUpcomingOpen": "waitingOpened",
+      "onActiveIndexChange": "panelMoved",
+      "components": [
+        {
+          "kind": "remochi.Repanel",
+          "classes": "px-far",
+          "components": [
+            {
+              "kind": "remochi.Header",
+              "content": "Settings"
+            },
+            {
+              "name": "footer",
+              "kind": "remochi.Subheader"
+            },
+            {
+              "kind": "pyxis.Control",
+              "classes": "px-pane-body",
+              "attributes": {
+                "data-settings-rail": true
+              },
+              "components": [
+                {
+                  "name": "rail",
+                  "kind": "pyxis.Repeater",
+                  "itemKind": "Settings.RailRow",
+                  "keyField": "id",
+                  "itemProps": {
+                    "ontap": "pickSection"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "stagePanel",
+          "kind": "remochi.Repanel",
+          "classes": "px-front",
+          "components": [
+            {
+              "name": "stage",
+              "kind": "pyxis.Control",
+              "classes": "px-pane st-stage",
+              "components": [
+                {
+                  "name": "stageHeader",
+                  "kind": "remochi.Header"
+                },
+                {
+                  "name": "stageSub",
+                  "kind": "remochi.Subheader"
+                },
+                {
+                  "kind": "remochi.NubbinDivider",
+                  "orientation": "horizontal",
+                  "nubbin": "up",
+                  "nubbinOffset": "68px"
+                },
+                {
+                  "name": "stageTitle",
+                  "kind": "pyxis.Control",
+                  "tag": "h1",
+                  "classes": "st-sr-only"
+                },
+                {
+                  "name": "host",
+                  "kind": "pyxis.Control",
+                  "classes": "px-pane",
+                  "components": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "drillPanel",
+          "kind": "remochi.Repanel",
+          "classes": "px-front",
+          "showing": false,
+          "components": [
+            {
+              "name": "drillStage",
+              "kind": "pyxis.Control",
+              "classes": "px-pane st-stage",
+              "components": [
+                {
+                  "name": "drillHeader",
+                  "kind": "remochi.Header"
+                },
+                {
+                  "name": "drillSub",
+                  "kind": "remochi.Subheader"
+                },
+                {
+                  "kind": "remochi.NubbinDivider",
+                  "orientation": "horizontal",
+                  "nubbin": "up",
+                  "nubbinOffset": "68px"
+                },
+                {
+                  "name": "drillTitle",
+                  "kind": "pyxis.Control",
+                  "tag": "h1",
+                  "classes": "st-sr-only"
+                },
+                {
+                  "name": "drillHost",
+                  "kind": "pyxis.Control",
+                  "classes": "px-pane",
+                  "components": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "waitingPanel",
+          "kind": "remochi.Repanel",
+          "classes": "px-front",
+          "showing": false
+        }
+      ]
+    },
+    {
+      "name": "powerDialog",
+      "kind": "remochi.Dialog",
+      "dialogType": "confirm",
+      "tone": "warning",
+      "confirmType": "warning",
+      "cancelText": "Cancel",
+      "onConfirm": "powerConfirmed",
+      "onCancel": "powerCancelled",
+      "onDismiss": "powerCancelled",
+      "components": [
+        {
+          "name": "powerText",
+          "kind": "pyxis.Control",
+          "tag": "p",
+          "style": "margin:0;font-size:14px;line-height:21px"
+        }
+      ]
+    }
   ]
 }

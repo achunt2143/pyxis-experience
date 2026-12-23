@@ -1,28 +1,141 @@
 {
   "name": "Settings.DateTime",
   "kind": "pyxis.Control",
-  "published": { "clock": null, "hour24": false, "clockError": "" },
+  "published": {
+    "clock": null,
+    "hour24": false,
+    "clockError": "",
+    "drill": "",
+    "location": null
+  },
   "components": [
-    { "kind": "Settings.Groupbox", "title": "Clock", "group": "clock", "components": [
-      { "kind": "pyxis.Control", "classes": "st-mochi-card", "style": "flex-direction:row;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap", "components": [
-        { "kind": "pyxis.Control", "style": "min-width:0;flex:1 1 200px", "components": [
-          { "name": "time", "kind": "pyxis.Control", "attributes": { "data-clock-time": true }, "style": "font-size:2rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums" },
-          { "kind": "pyxis.Control", "classes": "st-secondary", "style": "margin-top:4px", "components": [
-            { "name": "dateText", "kind": "pyxis.Control", "tag": "span" },
-            { "kind": "pyxis.Control", "tag": "span", "content": " · " },
-            { "name": "zoneText", "kind": "pyxis.Control", "tag": "span", "attributes": { "data-clock-zone": true } },
-            { "name": "offsetText", "kind": "pyxis.Control", "tag": "span" }
-          ] },
-          { "name": "unsynced", "kind": "pyxis.Control", "classes": "st-secondary", "showing": false, "content": "Time service unavailable.", "style": "margin-top:2px" }
-        ] },
-        { "kind": "pyxis.Control", "attributes": { "data-clock24h": true }, "style": "display:flex;align-items:center;gap:10px", "components": [
-          { "kind": "pyxis.Control", "tag": "span", "content": "24-hour clock", "style": "font-weight:600;font-size:0.88rem" },
-          { "name": "toggle", "kind": "remochi.Toggle", "attributes": { "aria-label": "24-hour clock" }, "onChange": "toggled" }
-        ] }
-      ] },
-      { "name": "error", "kind": "pyxis.Control", "classes": "st-error", "showing": false }
-    ] },
-    { "name": "zone", "kind": "Settings.TimeZone" },
-    { "name": "place", "kind": "Settings.Location" }
-  ]
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-body",
+      "components": [
+        {
+          "kind": "pyxis.Control",
+          "classes": "st-cols st-single",
+          "components": [
+            {
+              "kind": "pyxis.Control",
+              "classes": "st-col",
+              "components": [
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "Clock",
+                  "group": "clock",
+                  "components": [
+                    {
+                      "name": "time",
+                      "kind": "pyxis.Control",
+                      "attributes": {
+                        "data-clock-time": true
+                      },
+                      "classes": "st-clock"
+                    },
+                    {
+                      "kind": "pyxis.Control",
+                      "classes": "st-note",
+                      "components": [
+                        {
+                          "name": "dateText",
+                          "kind": "pyxis.Control",
+                          "tag": "span"
+                        },
+                        {
+                          "kind": "pyxis.Control",
+                          "tag": "span",
+                          "content": " · "
+                        },
+                        {
+                          "name": "zoneText",
+                          "kind": "pyxis.Control",
+                          "tag": "span",
+                          "attributes": {
+                            "data-clock-zone": true
+                          }
+                        },
+                        {
+                          "name": "offsetText",
+                          "kind": "pyxis.Control",
+                          "tag": "span"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "unsynced",
+                      "kind": "pyxis.Control",
+                      "classes": "st-note",
+                      "showing": false,
+                      "content": "Time service unavailable."
+                    },
+                    {
+                      "kind": "pyxis.Control",
+                      "attributes": {
+                        "data-clock24h": true
+                      },
+                      "components": [
+                        {
+                          "kind": "pyxis.Control",
+                          "tag": "span",
+                          "content": "24-hour clock",
+                          "classes": "px-row-title"
+                        },
+                        {
+                          "name": "toggle",
+                          "kind": "remochi.Toggle",
+                          "attributes": {
+                            "aria-label": "24-hour clock"
+                          },
+                          "onChange": "toggled"
+                        }
+                      ],
+                      "classes": "st-set"
+                    },
+                    {
+                      "name": "error",
+                      "kind": "pyxis.Control",
+                      "classes": "st-error",
+                      "showing": false
+                    }
+                  ]
+                },
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "Where you are",
+                  "components": [
+                    {
+                      "name": "zone",
+                      "kind": "Settings.DrillRow",
+                      "label": "Time zone",
+                      "caption": "",
+                      "drill": "timezone",
+                      "ontap": "openDrill"
+                    },
+                    {
+                      "name": "place",
+                      "kind": "Settings.DrillRow",
+                      "label": "Location",
+                      "caption": "",
+                      "drill": "location",
+                      "ontap": "openDrill"
+                    },
+                    {
+                      "kind": "pyxis.Control",
+                      "classes": "st-note",
+                      "content": "Where the sun is sets the Daylight wallpaper and the Auto theme. Nothing leaves this device."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "events": {
+    "onDrill": ""
+  }
 }

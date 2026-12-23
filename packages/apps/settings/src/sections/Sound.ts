@@ -428,6 +428,7 @@ export default view(spec, {
 
   draw() {
     const { noAudio, controls, slider, muteIcon, mute, level } = this.$;
+    this.$.tone.setShowing(this.volume !== null);
     renderVolumeChannel(
       { empty: noAudio, group: controls, slider, muteIcon, muteBtn: mute, level },
       this.volume as number | null,

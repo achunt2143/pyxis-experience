@@ -17,14 +17,14 @@ export type Named = {
   toggle: Instance<"remochi.Toggle">;
   /** pyxis.Control */
   error: Instance<"pyxis.Control">;
-  /** Settings.TimeZone */
-  zone: Instance<"Settings.TimeZone">;
-  /** Settings.Location */
-  place: Instance<"Settings.Location">;
+  /** Settings.DrillRow */
+  zone: Instance<"Settings.DrillRow">;
+  /** Settings.DrillRow */
+  place: Instance<"Settings.DrillRow">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'toggled';
+export type Handlers = 'openDrill' | 'toggled';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

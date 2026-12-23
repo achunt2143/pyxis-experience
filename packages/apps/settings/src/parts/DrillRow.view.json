@@ -1,0 +1,59 @@
+{
+  "name": "Settings.DrillRow",
+  "kind": "remochi.Item",
+  "variant": "plain",
+  "interactive": true,
+  "classes": "px-row st-drill",
+  "published": {
+    "item": null,
+    "index": 0,
+    "label": "",
+    "caption": "",
+    "value": "",
+    "drill": "",
+    "person": null,
+    "open": false,
+    "hooks": {}
+  },
+  "components": [
+    {
+      "name": "avatar",
+      "kind": "remochi.Avatar",
+      "pixels": 36,
+      "showing": false,
+      "attributes": {
+        "aria-hidden": true
+      }
+    },
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-row-text",
+      "components": [
+        {
+          "name": "title",
+          "kind": "pyxis.Control",
+          "tag": "span",
+          "classes": "px-row-title"
+        },
+        {
+          "name": "note",
+          "kind": "pyxis.Control",
+          "tag": "span",
+          "classes": "px-row-caption"
+        }
+      ]
+    },
+    {
+      "name": "state",
+      "kind": "pyxis.Control",
+      "tag": "span",
+      "classes": "px-row-state"
+    },
+    {
+      "kind": "pyxis.Icon",
+      "icon": "ChevronRight",
+      "size": 16,
+      "classes": "st-chevron"
+    }
+  ]
+}

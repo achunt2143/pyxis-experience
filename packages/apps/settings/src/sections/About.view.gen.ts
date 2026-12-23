@@ -11,12 +11,16 @@ export type Named = {
   rows: Instance<"pyxis.Repeater">;
   /** pyxis.Control */
   failed: Instance<"pyxis.Control">;
-  /** Settings.SystemDiagnosticsCard */
-  diagnostics: Instance<"Settings.SystemDiagnosticsCard">;
+  /** Settings.StorageCard */
+  storage: Instance<"Settings.StorageCard">;
+  /** Settings.DrillRow */
+  services: Instance<"Settings.DrillRow">;
+  /** pyxis.Control */
+  checked: Instance<"pyxis.Control">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = never;
+export type Handlers = 'openDrill' | 'refreshAll';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

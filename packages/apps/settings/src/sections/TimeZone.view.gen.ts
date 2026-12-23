@@ -11,12 +11,12 @@ export type Named = {
   detail: Instance<"pyxis.Control">;
   /** remochi.Input */
   search: Instance<"remochi.Input">;
-  /** Settings.ZoneList */
-  list: Instance<"Settings.ZoneList">;
   /** pyxis.Control */
   statusLine: Instance<"pyxis.Control">;
   /** pyxis.Control */
   errorLine: Instance<"pyxis.Control">;
+  /** Settings.ZoneList */
+  list: Instance<"Settings.ZoneList">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

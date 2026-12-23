@@ -7,7 +7,10 @@ import type { CodeBehind } from './RailRow.view.gen';
 
 /** What the rail gives a row: the section and whether it is the open one. */
 export interface RailItem {
+  id: string;
   section: SectionDef;
+  /** How it stands now. */
+  caption: string;
   selected: boolean;
 }
 
@@ -20,14 +23,14 @@ export default view(spec, {
   itemChanged() {
     const item = this.item as RailItem | null;
     if (!item) return;
-    const { section, selected } = item;
+    const { section, caption, selected } = item;
     this.$.item.setAttributes({
       'data-settings-section': section.id,
-      'aria-label': `${section.label}. ${section.caption}`,
+      'aria-label': `${section.label}. ${caption}`,
       ...(selected ? { 'aria-current': 'page' } : {}),
     });
     const row = this.$.item;
-    row.setSubtitle(section.caption);
+    row.setSubtitle(caption);
     row.setTitle(section.label);
     row.setSelected(selected);
     row.setIcon(createElement(RailGlyph, { icon: section.icon, color: section.color, bg: section.bg, selected }));

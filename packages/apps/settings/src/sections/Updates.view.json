@@ -1,56 +1,361 @@
 {
   "name": "Settings.Updates",
   "kind": "pyxis.Control",
-  "published": { "status": "" },
-  "events": { "onRequest": "" },
+  "published": {
+    "status": ""
+  },
+  "events": {
+    "onRequest": ""
+  },
   "components": [
-    { "name": "rolledBack", "kind": "pyxis.Control", "classes": "st-alert-banner", "showing": false, "style": "display:flex;flex-direction:column;gap:4px", "components": [
-      { "kind": "pyxis.Control", "classes": "st-row", "style": "font-size:0.86rem;font-weight:700;color:var(--mochi-error)", "components": [
-        { "kind": "pyxis.Icon", "icon": "TriangleAlert", "size": 16, "color": "var(--mochi-error)" },
-        { "name": "rolledBackText", "kind": "pyxis.Control", "tag": "span", "attributes": { "data-update-rolled-back-text": true } }
-      ] },
-      { "name": "rolledBackDetail", "kind": "pyxis.Control", "classes": "st-secondary" }
-    ] },
-    { "kind": "Settings.Groupbox", "title": "Pyxis OS", "group": "updates-status", "components": [
-      { "name": "facts", "kind": "pyxis.Repeater", "itemKind": "Settings.Fact", "keyField": "key", "style": "display:flex;flex-direction:column;gap:6px" },
-      { "kind": "pyxis.Control", "classes": "st-row", "style": "font-size:0.9rem;font-weight:600", "components": [
-        { "name": "headlineIcon", "kind": "pyxis.Icon", "size": 16 },
-        { "name": "headline", "kind": "pyxis.Control", "tag": "span", "attributes": { "data-update-headline": true, "role": "status", "aria-live": "polite" } }
-      ] },
-      { "name": "progressBox", "kind": "pyxis.Control", "showing": false, "style": "display:flex;flex-direction:column;gap:6px", "components": [
-        { "name": "bar", "kind": "remochi.ProgressBar", "value": 0, "color": "blue", "width": "100%", "height": "6px" },
-        { "name": "progressText", "kind": "pyxis.Control", "classes": "st-secondary", "attributes": { "data-update-progress": true } }
-      ] },
-      { "name": "notes", "kind": "pyxis.Control", "classes": "st-secondary", "showing": false, "style": "line-height:1.5" },
-      { "name": "shadowed", "kind": "pyxis.Control", "classes": "st-secondary", "showing": false },
-      { "name": "errorLine", "kind": "pyxis.Control", "classes": "st-error", "showing": false },
-      { "kind": "pyxis.Control", "style": "display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end", "components": [
-        { "name": "checkWrap", "kind": "pyxis.Control", "tag": "span", "components": [
-          { "name": "checkButton", "kind": "remochi.Button", "content": "Check now", "ontap": "checkNow" }
-        ] },
-        { "name": "downloadWrap", "kind": "pyxis.Control", "tag": "span", "showing": false, "components": [
-          { "name": "downloadButton", "kind": "remochi.Button", "variant": "affirmative", "ontap": "downloadNow" }
-        ] },
-        { "name": "restartWrap", "kind": "pyxis.Control", "tag": "span", "showing": false, "components": [
-          { "name": "restartButton", "kind": "remochi.Button", "variant": "affirmative", "content": "Restart", "ontap": "restartNow" }
-        ] }
-      ] },
-      { "name": "statusBox", "kind": "pyxis.Control", "showing": false, "components": [
-        { "name": "badge", "kind": "remochi.Badge", "background": "var(--mochi-primary)", "color": "var(--mochi-primary-text, #ffffff)" }
-      ] }
-    ] },
-    { "kind": "Settings.Groupbox", "title": "Update channel", "group": "updates-channel", "components": [
-      { "name": "channels", "kind": "pyxis.Control", "attributes": { "role": "radiogroup", "aria-label": "Update channel" }, "style": "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(180px, 100%), 1fr));gap:8px;width:100%;min-width:0", "components": [
-        {"name": "chStable", "kind": "remochi.Radio", "group": "settings-update-channel", "value": "stable", "controlled": true, "classes": "st-choice", "attributes": {"data-update-channel": "stable"}, "onChange": "pickChannel", "components": [{"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-copy", "components": [{"kind": "pyxis.Control", "tag": "span", "content": "Stable"}, {"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-hint", "content": "Most tested"}]}]},
-        {"name": "chBeta", "kind": "remochi.Radio", "group": "settings-update-channel", "value": "beta", "controlled": true, "classes": "st-choice", "attributes": {"data-update-channel": "beta"}, "onChange": "pickChannel", "components": [{"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-copy", "components": [{"kind": "pyxis.Control", "tag": "span", "content": "Beta"}, {"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-hint", "content": "Ahead of stable"}]}]},
-        {"name": "chDev", "kind": "remochi.Radio", "group": "settings-update-channel", "value": "dev", "controlled": true, "classes": "st-choice", "attributes": {"data-update-channel": "dev"}, "onChange": "pickChannel", "components": [{"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-copy", "components": [{"kind": "pyxis.Control", "tag": "span", "content": "Dev"}, {"kind": "pyxis.Control", "tag": "span", "classes": "st-choice-hint", "content": "Every build; may break"}]}]}
-      ] },
-      { "name": "channelWait", "kind": "pyxis.Control", "classes": "st-secondary", "showing": false, "content": "Waiting for your password…" },
-      { "name": "channelError", "kind": "pyxis.Control", "classes": "st-error", "showing": false }
-    ] },
-    { "kind": "Settings.Groupbox", "title": "History", "group": "updates-history", "components": [
-      { "name": "historyRows", "kind": "pyxis.Repeater", "itemKind": "Settings.Fact", "keyField": "key", "style": "display:flex;flex-direction:column;gap:6px" },
-      { "name": "historyEmpty", "kind": "pyxis.Control", "classes": "st-secondary", "content": "No updates yet", "showing": false }
-    ] }
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-body",
+      "components": [
+        {
+          "name": "rolledBack",
+          "kind": "pyxis.Control",
+          "classes": "st-alert",
+          "showing": false,
+          "components": [
+            {
+              "kind": "pyxis.Control",
+              "classes": "st-row",
+              "style": "font-size:0.86rem;font-weight:700;color:var(--mochi-error)",
+              "components": [
+                {
+                  "kind": "pyxis.Icon",
+                  "icon": "TriangleAlert",
+                  "size": 16,
+                  "color": "var(--mochi-error)"
+                },
+                {
+                  "name": "rolledBackText",
+                  "kind": "pyxis.Control",
+                  "tag": "span",
+                  "attributes": {
+                    "data-update-rolled-back-text": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "rolledBackDetail",
+              "kind": "pyxis.Control",
+              "classes": "st-note"
+            }
+          ]
+        },
+        {
+          "kind": "pyxis.Control",
+          "classes": "st-cols",
+          "components": [
+            {
+              "kind": "pyxis.Control",
+              "classes": "st-col",
+              "components": [
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "Pyxis OS",
+                  "group": "updates-status",
+                  "components": [
+                    {
+                      "kind": "pyxis.Control",
+                      "classes": "st-headline",
+                      "components": [
+                        {
+                          "name": "headlineIcon",
+                          "kind": "pyxis.Icon",
+                          "size": 16
+                        },
+                        {
+                          "name": "headline",
+                          "kind": "pyxis.Control",
+                          "tag": "span",
+                          "attributes": {
+                            "data-update-headline": true,
+                            "role": "status",
+                            "aria-live": "polite"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "facts",
+                      "kind": "pyxis.Repeater",
+                      "itemKind": "Settings.Fact",
+                      "keyField": "key"
+                    },
+                    {
+                      "name": "progressBox",
+                      "kind": "pyxis.Control",
+                      "showing": false,
+                      "style": "display:flex;flex-direction:column;gap:6px",
+                      "components": [
+                        {
+                          "name": "bar",
+                          "kind": "remochi.ProgressBar",
+                          "value": 0,
+                          "color": "blue",
+                          "width": "100%",
+                          "height": "6px"
+                        },
+                        {
+                          "name": "progressText",
+                          "kind": "pyxis.Control",
+                          "classes": "st-note",
+                          "attributes": {
+                            "data-update-progress": true
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "notes",
+                      "kind": "pyxis.Control",
+                      "classes": "st-note",
+                      "showing": false,
+                      "style": "line-height:1.5"
+                    },
+                    {
+                      "name": "shadowed",
+                      "kind": "pyxis.Control",
+                      "classes": "st-note",
+                      "showing": false
+                    },
+                    {
+                      "name": "errorLine",
+                      "kind": "pyxis.Control",
+                      "classes": "st-error",
+                      "showing": false
+                    },
+                    {
+                      "name": "statusBox",
+                      "kind": "pyxis.Control",
+                      "showing": false,
+                      "components": [
+                        {
+                          "name": "badge",
+                          "kind": "remochi.Badge",
+                          "background": "var(--mochi-primary)",
+                          "color": "var(--mochi-primary-text, #ffffff)"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "Update channel",
+                  "group": "updates-channel",
+                  "components": [
+                    {
+                      "name": "channels",
+                      "kind": "pyxis.Control",
+                      "attributes": {
+                        "role": "radiogroup",
+                        "aria-label": "Update channel"
+                      },
+                      "components": [
+                        {
+                          "name": "chStable",
+                          "kind": "remochi.Radio",
+                          "group": "settings-update-channel",
+                          "value": "stable",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-update-channel": "stable"
+                          },
+                          "onChange": "pickChannel",
+                          "components": [
+                            {
+                              "kind": "pyxis.Control",
+                              "tag": "span",
+                              "classes": "st-choice-copy",
+                              "components": [
+                                {
+                                  "kind": "pyxis.Control",
+                                  "tag": "span",
+                                  "content": "Stable"
+                                },
+                                {
+                                  "kind": "pyxis.Control",
+                                  "tag": "span",
+                                  "classes": "st-choice-hint",
+                                  "content": "Most tested"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "chBeta",
+                          "kind": "remochi.Radio",
+                          "group": "settings-update-channel",
+                          "value": "beta",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-update-channel": "beta"
+                          },
+                          "onChange": "pickChannel",
+                          "components": [
+                            {
+                              "kind": "pyxis.Control",
+                              "tag": "span",
+                              "classes": "st-choice-copy",
+                              "components": [
+                                {
+                                  "kind": "pyxis.Control",
+                                  "tag": "span",
+                                  "content": "Beta"
+                                },
+                                {
+                                  "kind": "pyxis.Control",
+                                  "tag": "span",
+                                  "classes": "st-choice-hint",
+                                  "content": "Ahead of stable"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "chDev",
+                          "kind": "remochi.Radio",
+                          "group": "settings-update-channel",
+                          "value": "dev",
+                          "controlled": true,
+                          "classes": "st-choice",
+                          "attributes": {
+                            "data-update-channel": "dev"
+                          },
+                          "onChange": "pickChannel",
+                          "components": [
+                            {
+                              "kind": "pyxis.Control",
+                              "tag": "span",
+                              "classes": "st-choice-copy",
+                              "components": [
+                                {
+                                  "kind": "pyxis.Control",
+                                  "tag": "span",
+                                  "content": "Dev"
+                                },
+                                {
+                                  "kind": "pyxis.Control",
+                                  "tag": "span",
+                                  "classes": "st-choice-hint",
+                                  "content": "Every build; may break"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "classes": "st-opts"
+                    },
+                    {
+                      "name": "channelWait",
+                      "kind": "pyxis.Control",
+                      "classes": "st-note",
+                      "showing": false,
+                      "content": "Waiting for your password…"
+                    },
+                    {
+                      "name": "channelError",
+                      "kind": "pyxis.Control",
+                      "classes": "st-error",
+                      "showing": false
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "pyxis.Control",
+              "classes": "st-col",
+              "components": [
+                {
+                  "kind": "Settings.Groupbox",
+                  "title": "History",
+                  "group": "updates-history",
+                  "components": [
+                    {
+                      "name": "historyRows",
+                      "kind": "pyxis.Repeater",
+                      "itemKind": "Settings.Fact",
+                      "keyField": "key"
+                    },
+                    {
+                      "name": "historyEmpty",
+                      "kind": "pyxis.Control",
+                      "classes": "st-note",
+                      "content": "No updates yet",
+                      "showing": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "pyxis.Control",
+      "classes": "px-pane-foot px-behind",
+      "components": [
+        {
+          "kind": "pyxis.Control",
+          "classes": "px-pane-acts",
+          "components": [
+            {
+              "name": "checkWrap",
+              "kind": "pyxis.Control",
+              "tag": "span",
+              "components": [
+                {
+                  "name": "checkButton",
+                  "kind": "remochi.Button",
+                  "content": "Check Now",
+                  "ontap": "checkNow"
+                }
+              ]
+            },
+            {
+              "name": "downloadWrap",
+              "kind": "pyxis.Control",
+              "tag": "span",
+              "showing": false,
+              "components": [
+                {
+                  "name": "downloadButton",
+                  "kind": "remochi.Button",
+                  "variant": "affirmative",
+                  "ontap": "downloadNow"
+                }
+              ]
+            },
+            {
+              "name": "restartWrap",
+              "kind": "pyxis.Control",
+              "tag": "span",
+              "showing": false,
+              "components": [
+                {
+                  "name": "restartButton",
+                  "kind": "remochi.Button",
+                  "variant": "affirmative",
+                  "content": "Restart",
+                  "ontap": "restartNow"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

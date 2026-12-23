@@ -31,6 +31,12 @@ export function stubCanvas() {
   })) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 }
 
+/** jsdom lays nothing out: give the pane stack a wide window. */
+export function stubWidth(width = 1280) {
+  HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, width, 800);
+  window.innerWidth = width;
+}
+
 export interface Call {
   service: string;
   method: string;
@@ -417,7 +423,8 @@ export interface Mounted {
 }
 
 /** Mounts Settings and lets the first round of Echo answers land. */
-export async function mountSettings(): Promise<Mounted> {
+export async function mountSettings(width = 1280): Promise<Mounted> {
+  stubWidth(width);
   const host = document.createElement('div');
   document.body.appendChild(host);
   let app!: DuyoApp;
@@ -454,6 +461,13 @@ export const click = async (el: HTMLElement) => {
 
 /** Opens a section by its rail row (`data-settings-section`). */
 export const openSection = async (host: HTMLElement, id: string) => click($(host, `[data-settings-section="${id}"]`)!);
+
+/** Opens the pane a row of the open section leads to (`data-settings-open`). */
+export const openDrill = async (host: HTMLElement, id: string) => click($(host, `[data-settings-open="${id}"]`)!);
+
+/** The button of the dialog that is up whose words start with `word`. */
+export const inDialog = (word: string) =>
+  $$(document.body, '[role="dialog"] button').find((b) => b.textContent!.replace(/[()]/g, '').startsWith(word))!;
 
 export const checked = (el: HTMLElement | null) =>
   el?.querySelector<HTMLInputElement>('input[type="radio"]')?.checked ?? (el?.getAttribute('aria-checked') === 'true');

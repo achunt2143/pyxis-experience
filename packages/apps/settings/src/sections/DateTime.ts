@@ -1,8 +1,12 @@
 
-import { SETTING_KEYS, formatClockTime, setSetting, type ClockState, t } from '@pyxis/app-sdk';
+import type { Component } from '@duyojs/duyo';
+import { SETTING_KEYS, formatClockTime, setSetting, type ClockState, type DeviceLocation, t } from '@pyxis/app-sdk';
 import { bindClock, bindSetting, view } from '@pyxis/app-sdk/duyo';
 import { present } from '../parts/present';
-import { formatOffset } from '../timezones';
+import { bindLocation } from '../bindLocation';
+import { geoOf } from '../sunInfo';
+import { formatOffset, splitZoneId } from '../timezones';
+import '../parts/DrillRow';
 import './TimeZone';
 import './Location';
 import spec from './DateTime.view.json';
@@ -13,16 +17,28 @@ const message = (err: unknown) => (err instanceof Error ? err.message : String(e
 /**
  * Date & Time: the clock (with the 24-hour switch), the time zone picker and the location.
  * The clock is the SDK's one-per-document loop, so it ticks on Echo's minute and follows a zone
- * change made here at once. The zone and the location are their own kinds.
+ * change made here at once. The zone and the location open beside it, as their own kinds.
  */
 export default view(spec, {
   create() {
     this.inherited();
     bindClock(this, 'clock');
+    bindLocation(this, 'location');
     bindSetting<boolean>(this, SETTING_KEYS.clock24h, 'hour24', false, (raw) => (typeof raw === 'boolean' ? raw : undefined));
     this.draw();
   },
 
+  openDrill(sender: Component) {
+    this.doDrill({ drill: sender['drill'] });
+    return true;
+  },
+  drillChanged() {
+    this.$.zone.setOpen(this.drill === 'timezone');
+    this.$.place.setOpen(this.drill === 'location');
+  },
+  locationChanged() {
+    this.draw();
+  },
   clockChanged() {
     this.draw();
   },
@@ -66,6 +82,13 @@ export default view(spec, {
           : ` (${formatOffset(clock.utcOffsetMinutes)})`
       );
       unsynced.setShowing(!clock.synced);
+      const location = this.location as DeviceLocation | null;
+      const geo = geoOf(location);
+      this.$.zone.setCaption(splitZoneId(clock.timezone).city);
+      this.$.zone.setValue(formatOffset(clock.utcOffsetMinutes));
+      this.$.place.setCaption(
+        location?.source === 'manual' && location.label ? location.label : geo ? t('From the time zone') : t('Not set')
+      );
     }
     toggle.setValue(hour24);
     error.setContent(this.clockError);

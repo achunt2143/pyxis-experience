@@ -3,6 +3,8 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
+  /** pyxis.Control */
+  errorRow: Instance<"pyxis.Control">;
   /** remochi.Radio */
   full: Instance<"remochi.Radio">;
   /** remochi.Radio */
@@ -17,18 +19,16 @@ export type Named = {
   scale125: Instance<"remochi.Radio">;
   /** remochi.Radio */
   scale150: Instance<"remochi.Radio">;
-  /** remochi.Toggle */
-  highContrastToggle: Instance<"remochi.Toggle">;
-  /** remochi.Toggle */
-  reduceTransparencyToggle: Instance<"remochi.Toggle">;
   /** remochi.Radio */
   cursorDefault: Instance<"remochi.Radio">;
   /** remochi.Radio */
   cursorLarge: Instance<"remochi.Radio">;
   /** remochi.Radio */
   cursorXLarge: Instance<"remochi.Radio">;
-  /** pyxis.Control */
-  errorRow: Instance<"pyxis.Control">;
+  /** remochi.Toggle */
+  highContrastToggle: Instance<"remochi.Toggle">;
+  /** remochi.Toggle */
+  reduceTransparencyToggle: Instance<"remochi.Toggle">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

@@ -2,7 +2,7 @@
 import { act, fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  $, $$, callsTo, checked, click, echo, emit, installEcho, mountSettings, openSection, settle, slideTo, stubCanvas, text, toggleSwitch, typeInto, visibleText,
+  $, $$, callsTo, checked, click, echo, emit, installEcho, inDialog, mountSettings, openDrill, openSection, settle, slideTo, stubCanvas, text, toggleSwitch, typeInto, visibleText,
   type Mounted,
 } from './testUtils';
 
@@ -119,7 +119,7 @@ describe('Settings: Network', () => {
     await openSection(m.host, 'network');
     const stage = $(m.host, '[data-settings-stage]')!;
     expect(stage.textContent).toContain('Connected to GeckoNet');
-    expect(stage.textContent).toContain('wifi');
+    expect(stage.textContent).toContain('Wi-Fi');
   });
 
   it('says Disconnected when it is, and clears spinner with an error when the service gives no answer or rejects', async () => {
@@ -134,7 +134,7 @@ describe('Settings: Network', () => {
     m = await mountSettings();
     await openSection(m.host, 'network');
     expect(visibleText($(m.host, '[data-settings-stage]')!)).not.toContain('Loading…');
-    expect(visibleText($(m.host, '[data-settings-stage]')!)).not.toContain('Connected');
+    expect(visibleText($(m.host, '[data-settings-stage]')!)).not.toContain('Connected to');
     expect($(m.host, '[data-network-error][role="alert"]')!.textContent).toContain('didn’t answer');
     m.unmount();
 
@@ -200,7 +200,7 @@ describe('Settings: System', () => {
     await openSection(m.host, 'system');
     const restart = $$(m.host, 'button').find((b) => b.textContent === '(Restart)')!;
     await click(restart);
-    expect(document.body.textContent).toContain('Restart?');
+    expect(document.body.textContent).toContain('Restart Pyxis?');
     expect(callsTo('power', 'reboot')).toHaveLength(0);
 
     const confirm = $$(document.body, 'button').find((b) => b.textContent!.includes('Restart') && b !== restart)!;
@@ -212,8 +212,8 @@ describe('Settings: System', () => {
   it('does nothing when the confirmation is cancelled', async () => {
     m = await mountSettings();
     await openSection(m.host, 'system');
-    await click($$(m.host, 'button').find((b) => b.textContent === '(Shut down)')!);
-    expect(document.body.textContent).toContain('Shut down?');
+    await click($$(m.host, 'button').find((b) => b.textContent === '(Shut Down)')!);
+    expect(document.body.textContent).toContain('Shut down Pyxis?');
     await click($$(document.body, 'button').find((b) => b.textContent!.includes('Cancel'))!);
     expect(callsTo('power', 'shutdown')).toHaveLength(0);
     expect(visibleText($(m.host, '[data-settings-stage]')!)).not.toContain('Shutting down');
@@ -223,7 +223,7 @@ describe('Settings: System', () => {
     m = await mountSettings();
     await openSection(m.host, 'system');
     await click($$(m.host, 'button').find((b) => b.textContent === '(Restart)')!);
-    expect(document.body.textContent).toContain('Restart?');
+    expect(document.body.textContent).toContain('Restart Pyxis?');
     await act(async () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     });
@@ -241,8 +241,9 @@ describe('Settings: System', () => {
   it('shows the Privileged access groupbox', async () => {
     m = await mountSettings();
     await openSection(m.host, 'system');
-    const stage = $(m.host, '[data-settings-stage]')!;
-    expect(stage.textContent).toContain('Privileged access');
+    expect($(m.host, '[data-privilege-card]')).toBeNull();
+    await openDrill(m.host, 'access');
+    expect(text(m.host, '[data-settings-drill] h1')).toBe('System Access');
     const card = $(m.host, '[data-privilege-card]');
     expect(card).not.toBeNull();
     expect($(m.host, '[data-privilege-details]')).toBeNull();
@@ -252,8 +253,8 @@ describe('Settings: System', () => {
     m = await mountSettings();
     const host = m.host;
     await openSection(host, 'system');
-    const stage = $(host, '[data-settings-stage]')!;
-    expect(stage.textContent).toContain('App permissions');
+    await openDrill(host, 'permissions');
+    expect(text(host, '[data-settings-drill] h1')).toBe('App Permissions');
     await vi.waitFor(() => {
       expect($(host, '[data-permission-toggle="files:filesystem:write"]')).not.toBeNull();
     });
@@ -275,8 +276,8 @@ describe('Settings: System', () => {
     m = await mountSettings();
     const host = m.host;
     await openSection(host, 'system');
-    const stage = $(host, '[data-settings-stage]')!;
-    expect(stage.textContent).toContain('Displays');
+    await openDrill(host, 'displays');
+    expect(text(host, '[data-settings-drill] h1')).toBe('Displays');
     await vi.waitFor(() => {
       expect($(host, '[data-display-scale="eDP-1:1.5"]')).not.toBeNull();
     });
@@ -358,7 +359,7 @@ describe('Settings: Sound', () => {
   it('plays the test tone as the notification sound', async () => {
     m = await mountSettings();
     await openSection(m.host, 'sound');
-    await click($$(m.host, 'button').find((b) => b.textContent!.includes('Play test tone'))!);
+    await click($$(m.host, 'button').find((b) => b.textContent!.includes('Play Test Tone'))!);
     expect(callsTo('sound', 'play').at(-1)?.args).toEqual({ name: 'notification' });
   });
 
@@ -367,7 +368,7 @@ describe('Settings: Sound', () => {
     m = await mountSettings();
     await openSection(m.host, 'sound');
     expect(visibleText($(m.host, '[data-settings-stage]')!)).toContain('No audio output');
-    expect(visibleText($(m.host, '[data-settings-stage]')!)).not.toContain('Play test tone');
+    expect(visibleText($(m.host, '[data-settings-stage]')!)).not.toContain('Play Test Tone');
   });
 
   it('controls microphone input mute, default input device, and system sound previews', async () => {
@@ -470,7 +471,6 @@ describe('Settings: Extended full-featured controls', () => {
     await openSection(m.host, 'system');
     await vi.waitFor(() => {
       expect($(m!.host, '[data-system-battery]')?.textContent).toContain('Charging · 82%');
-      expect($(m!.host, '[data-display-resolution="eDP-1"]')).not.toBeNull();
     });
 
     await toggleSwitch($(m.host, '[aria-label="Battery percentage"]')!, 'ArrowLeft');
@@ -484,6 +484,8 @@ describe('Settings: Extended full-featured controls', () => {
     await toggleSwitch($(m.host, '[data-system-dnd]')!, 'ArrowRight');
     expect(callsTo('settings', 'set').some((c) => c.args.key === 'pyxis.dnd' && c.args.value === true)).toBe(true);
 
+    await openDrill(m.host, 'displays');
+    await vi.waitFor(() => expect($(m!.host, '[data-display-resolution="eDP-1"]')).not.toBeNull());
     await click($(m.host, '[data-display-resolution="eDP-1"] [role="combobox"]')!);
     const resOption = $$(document.body, '[role="option"]').find((o) => o.textContent?.includes('2560 × 1440'))!;
     await click(resOption);
@@ -505,26 +507,60 @@ describe('Settings: Extended full-featured controls', () => {
     await openSection(m.host, 'about');
     await vi.waitFor(() => {
       expect($(m!.host, '[data-storage-mount="/"]')).not.toBeNull();
-      expect($(m!.host, '[data-service-status="settings"]')).not.toBeNull();
     });
+    await openDrill(m.host, 'services');
+    await vi.waitFor(() => expect($(m!.host, '[data-service-status="settings"]')).not.toBeNull());
     expect($(m.host, '[data-storage-mount="/"]')!.textContent).toContain('64 GB');
     expect($(m.host, '[data-service-status="network"]')!.textContent).toContain('Online');
   });
 });
 
-describe('Settings: Wave A reliability, validation, confirmations & a11y', () => {
-  it('supports returning to the section rail via the ← Sections Back button and refreshes About on entry', async () => {
+describe('Settings: the panes', () => {
+  const stack = () => m!.app.root.$.stack;
+
+  it('opens a pane beside the section, marks its row, and the same row closes it', async () => {
     m = await mountSettings();
-    expect(m.app.root.$.stack.activeIndex).toBe(1);
-    await click($(m.host, '[data-settings-back] button')!);
-    expect(m.app.root.$.stack.activeIndex).toBe(0);
+    await openSection(m.host, 'system');
+    await openDrill(m.host, 'displays');
+    expect(text(m.host, '[data-settings-drill] h1')).toBe('Displays');
+    expect(stack().activeIndex).toBe(2);
+    expect($(m.host, '[data-settings-open="displays"]')!.className).toContain('on');
+    await openDrill(m.host, 'access');
+    expect(text(m.host, '[data-settings-drill] h1')).toBe('System Access');
+    expect($(m.host, '[data-settings-open="displays"]')!.className).not.toMatch(/\bon\b/);
+    await openDrill(m.host, 'access');
+    expect(m.app.root.drill).toBe('');
+    expect(stack().activeIndex).toBe(1);
+  });
+
+  it('closes on Escape, and when another section is opened', async () => {
+    m = await mountSettings();
+    await openSection(m.host, 'system');
+    await openDrill(m.host, 'displays');
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    await settle();
+    expect(m.app.root.drill).toBe('');
+    await openDrill(m.host, 'access');
+    await openSection(m.host, 'sound');
+    expect(m.app.root.drill).toBe('');
+    expect($(m.host, '[data-settings-stage]')!.dataset.settingsStage).toBe('sound');
+  });
+});
+
+describe('Settings: Wave A reliability, validation, confirmations & a11y', () => {
+  it('asks the system again each time About is opened', async () => {
+    m = await mountSettings();
+    await openSection(m.host, 'about');
+    expect(text(m.host, '[data-about="uptime"]')).toContain('1 h 2 min');
+    await openSection(m.host, 'sound');
 
     echo.info = {
       ...echo.info,
       uptime: { seconds: 7320 },
     };
     await openSection(m.host, 'about');
-    expect(m.app.root.$.stack.activeIndex).toBe(1);
     expect(text(m.host, '[data-about="uptime"]')).toContain('2 h 2 min');
   });
 
@@ -601,22 +637,22 @@ describe('Settings: Wave A reliability, validation, confirmations & a11y', () =>
   it('uses warning tone & confirmType on powerDialog and Escape cancels Reset Settings cleanly', async () => {
     m = await mountSettings();
     await openSection(m.host, 'system');
-    const shutdownBtn = $$(m.host, 'button').find((b) => b.textContent === '(Shut down)')!;
+    const shutdownBtn = $$(m.host, 'button').find((b) => b.textContent === '(Shut Down)')!;
     await click(shutdownBtn);
     const dialog = document.body.querySelector<HTMLElement>('[role="dialog"]')!;
     expect(dialog.dataset.tone).toBe('warning');
     expect(dialog.className).toContain('mochi-dialog--warning');
-    const confirmPowerBtn = $$(document.body, '[role="dialog"] button').find((b) => b.textContent!.includes('Shut down'))!;
+    const confirmPowerBtn = $$(document.body, '[role="dialog"] button').find((b) => b.textContent!.includes('Shut Down'))!;
     expect(confirmPowerBtn.className).not.toContain('affirmative');
     await click($$(document.body, '[role="dialog"] button').find((b) => b.textContent!.includes('Cancel'))!);
 
     await click($(m.host, '[data-system-reset-settings]')!);
-    expect($(m.host, '[data-system-reset-confirm]')).not.toBeNull();
+    expect(document.body.querySelector('[role="dialog"]')!.textContent).toContain('Reset every setting?');
     await act(async () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     });
     await settle();
-    expect($(m.host, '[data-system-reset-confirm]')).toBeNull();
+    expect(m.app.root.$.powerDialog.get('open')).toBe(false);
     expect(callsTo('settings', 'reset')).toHaveLength(0);
   });
 
@@ -635,19 +671,20 @@ describe('Settings: Wave A reliability, validation, confirmations & a11y', () =>
 
     m = await mountSettings();
     await openSection(m.host, 'system');
-    await vi.waitFor(() => {
-      expect($(m!.host, '[data-display-scale="eDP-1:1.5"]')).not.toBeNull();
-      expect($(m!.host, '[data-permission-toggle="files:filesystem:write"]')).not.toBeNull();
-    });
+    await openDrill(m.host, 'displays');
+    await vi.waitFor(() => expect($(m!.host, '[data-display-scale="eDP-1:1.5"]')).not.toBeNull());
 
     await click($(m.host, '[data-display-scale="eDP-1:1.5"]')!);
     expect($(m.host, '[data-display-error][role="alert"]')!.textContent).toContain('mode rejected');
 
+    await openDrill(m.host, 'permissions');
+    await vi.waitFor(() => expect($(m!.host, '[data-permission-toggle="files:filesystem:write"]')).not.toBeNull());
     const permToggle = $(m.host, '[data-permission-toggle="files:filesystem:write"]')!;
     await toggleSwitch(permToggle, 'ArrowLeft');
     expect($(m.host, '[data-app-permissions-error][role="alert"]')!.textContent).toContain('Could not take');
     expect($(m.host, '[data-permission-toggle="files:filesystem:write"]')!.getAttribute('aria-checked')).toBe('true');
 
+    await openDrill(m.host, 'access');
     emit('org.pyxis.privilege', 'PrivilegeChanged', {
       active: true,
       grants: [
@@ -672,9 +709,8 @@ describe('Settings: Wave A reliability, validation, confirmations & a11y', () =>
     expect($(m.host, '[data-system-brightness]')!.getAttribute('aria-valuenow')).toBe('80');
 
     await click($(m.host, '[data-system-reset-settings]')!);
-    await click($(m.host, '[data-system-reset-confirm]')!);
+    await click(inDialog('Reset'));
     expect($(m.host, '[data-power-error][role="alert"]')!.textContent).toContain('reset blocked');
-    expect($(m.host, '[data-system-reset-confirm]')).toBeNull();
 
     mocked.mockImplementation(impl);
     await openSection(m.host, 'about');

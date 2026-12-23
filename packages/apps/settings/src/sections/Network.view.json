@@ -1,28 +1,88 @@
 {
   "name": "Settings.Network",
   "kind": "pyxis.Control",
-  "published": { "status": null, "loadState": "loading", "error": "" },
+  "published": {
+    "status": null,
+    "loadState": "loading",
+    "error": ""
+  },
   "components": [
-    { "kind": "Settings.Groupbox", "title": "Connection", "components": [
-      { "name": "loading", "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:8px;padding:12px 0", "components": [
-        { "kind": "remochi.Spinner", "styleType": "light", "size": "normal" },
-        { "kind": "pyxis.Control", "tag": "span", "classes": "st-secondary", "content": "Loading…" }
-      ] },
-      { "name": "errorRow", "kind": "pyxis.Control", "classes": "st-error st-alert-banner", "showing": false },
-      { "name": "panel", "kind": "pyxis.Control", "classes": "st-mochi-card", "showing": false, "components": [
-        { "kind": "pyxis.Control", "style": "display:flex;align-items:center;gap:12px;padding:2px 0;min-width:0;flex-wrap:wrap", "components": [
-          { "name": "badge", "kind": "pyxis.Control", "style": "width:42px;height:42px;flex-shrink:0;border-radius:12px;display:flex;align-items:center;justify-content:center", "components": [
-            { "name": "netIcon", "kind": "pyxis.Icon", "icon": "Wifi", "size": 22 }
-          ] },
-          { "kind": "pyxis.Control", "style": "min-width:0;flex:1 1 160px", "components": [
-            { "name": "headline", "kind": "pyxis.Control", "style": "font-weight:700;font-size:0.92rem;overflow-wrap:anywhere" },
-            { "name": "detail", "kind": "pyxis.Control", "classes": "st-secondary" }
-          ] }
-        ] }
-      ] }
-    ] },
-    { "kind": "Settings.Groupbox", "title": "Configuration", "components": [
-      { "name": "networkConfig", "kind": "Settings.NetworkConfigCard" }
-    ] }
+    {
+      "kind": "pyxis.Control",
+      "classes": "st-connection-box",
+      "components": [
+        {
+          "kind": "Settings.Groupbox",
+          "title": "Connection",
+          "components": [
+            {
+              "name": "loading",
+              "kind": "pyxis.Control",
+              "components": [
+                {
+                  "kind": "remochi.Spinner",
+                  "styleType": "light",
+                  "size": "normal"
+                },
+                {
+                  "kind": "pyxis.Control",
+                  "tag": "span",
+                  "classes": "st-note",
+                  "content": "Loading…"
+                }
+              ],
+              "classes": "st-note st-loading"
+            },
+            {
+              "name": "errorRow",
+              "kind": "pyxis.Control",
+              "classes": "st-error",
+              "showing": false
+            },
+            {
+              "name": "panel",
+              "kind": "pyxis.Control",
+              "classes": "st-connection",
+              "showing": false,
+              "components": [
+                {
+                  "name": "badge",
+                  "kind": "pyxis.Control",
+                  "classes": "st-badge",
+                  "components": [
+                    {
+                      "name": "netIcon",
+                      "kind": "pyxis.Icon",
+                      "icon": "Wifi",
+                      "size": 22
+                    }
+                  ]
+                },
+                {
+                  "kind": "pyxis.Control",
+                  "classes": "px-row-text",
+                  "components": [
+                    {
+                      "name": "headline",
+                      "kind": "pyxis.Control",
+                      "classes": "px-row-title px-two-lines"
+                    },
+                    {
+                      "name": "detail",
+                      "kind": "pyxis.Control",
+                      "classes": "px-row-caption"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "networkConfig",
+      "kind": "Settings.NetworkConfigCard"
+    }
   ]
 }
