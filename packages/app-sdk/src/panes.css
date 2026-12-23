@@ -202,3 +202,7 @@
 .px-menu-row.warning { color: var(--px-error-ink); }
 
 .px-foot-note { padding-left: 8px; font: 12px/16px var(--px-font-ui); color: var(--mochi-panel-text-muted); }
+
+/* The word on a waiting pane's sliver. Remochi 0.7 cuts it to the peek alone; what shows is
+   the peek and the overlap, so let it use both. */
+.mochi-panel-clue { width: calc(var(--repanel-peek-px, 80px) + var(--repanel-overlap, 0px) - 28px); }

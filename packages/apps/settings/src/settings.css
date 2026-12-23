@@ -94,7 +94,7 @@
 .st-disk > :last-child:not(:first-child) { flex: 1 0 100%; }
 
 /* One of a few: round Radios side by side. */
-.st-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(112px, 100%), 1fr)); gap: 4px 12px; }
+.st-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(96px, 100%), 1fr)); gap: 4px 12px; }
 .st-opts .st-choice, .st-swatches .st-choice { box-sizing: border-box; min-width: 0; min-height: 48px; padding-inline: 0; }
 .st-choice-copy { display: flex; flex-direction: column; min-width: 0; }
 .st-choice-hint { font: 13px/18px var(--px-font-ui); color: var(--mochi-panel-text-muted); }
@@ -156,7 +156,9 @@
 .st-output .mochi-item-content { min-width: 0; }
 
 /* ---- Appearance: the wallpapers, each a picture with its Radio ---- */
-.st-wallpapers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(76px, 100%), 1fr)); gap: 8px; margin-top: 12px; }
+.st-wallpapers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+/* Five across, or three and two: never one left on its own. */
+@container (max-width: 860px) { .st-wallpapers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .st-wallpaper-option { --sample-height: 48px; position: relative; min-width: 0; }
 .st-wallpapers .st-wallpaper-tile {
   box-sizing: border-box;

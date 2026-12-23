@@ -130,15 +130,16 @@ export interface Waiting {
   drill?: DrillId;
   /** Read out: "Open System Access". */
   name: string;
+  /** On the sliver, where about eight letters fit. */
   word: string;
 }
 
 /** The most pressing thing waiting, unless it is in the section that is open. */
 export function waitingOn(s: RailState, open: SectionId): Waiting | null {
   const all: (Waiting | false)[] = [
-    !!s.access && { section: 'system', drill: 'access', name: t('System Access, open now'), word: t('Access open') },
-    s.network?.connected === false && { section: 'network', name: t('Network, not connected'), word: t('No network') },
-    s.session?.has_password === false && { section: 'users', drill: 'password', name: t('Password, none set'), word: t('No password') },
+    !!s.access && { section: 'system', drill: 'access', name: t('System Access, open now'), word: t('Access') },
+    s.network?.connected === false && { section: 'network', name: t('Network, not connected'), word: t('Network') },
+    s.session?.has_password === false && { section: 'users', drill: 'password', name: t('Password, none set'), word: t('Password') },
   ];
   return all.find((w): w is Waiting => !!w && w.section !== open) ?? null;
 }
