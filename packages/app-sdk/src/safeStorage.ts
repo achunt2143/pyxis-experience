@@ -1,17 +1,16 @@
 /**
- * localStorage/sessionStorage throw synchronously on `pyxis://` origins —
- * Gecko's storage subsystem doesn't recognize the scheme as storage-eligible
- * (found via a real run: `NS_ERROR_FAILURE` from `localStorage.getItem`
- * at Bloom startup, crashing the whole app since it was uncaught at the
- * top of a component). Real support for this would mean teaching Gecko's
- * QuotaManager/Storage code about a brand-new scheme — genuine
- * core-Gecko-internals work, not something to take on for a first alpha.
- * These wrappers make storage failures degrade to "no persisted value"
- * instead of a crash, which is the right behavior anyway: a
- * desktop shell losing a wallpaper preference on restart is a cosmetic
- * regression, not a functional one.
+ * localStorage for the dev server's stand-ins, and never on a device.
+ *
+ * An app may use localStorage on `pyxis://` (alpha 8), but its first read waits
+ * for the disk with the page frozen: 10 ms on a quiet one, seconds on a busy
+ * one. Everything Pyxis keeps goes through Echo, so on a device these answer
+ * "nothing saved" at once. They also answer that wherever a browser refuses
+ * storage.
  */
+const onDevice = (): boolean => window.location.protocol === 'pyxis:';
+
 export function safeGetItem(key: string): string | null {
+  if (onDevice()) return null;
   try {
     return window.localStorage.getItem(key);
   } catch {
@@ -20,9 +19,10 @@ export function safeGetItem(key: string): string | null {
 }
 
 export function safeSetItem(key: string, value: string): void {
+  if (onDevice()) return;
   try {
     window.localStorage.setItem(key, value);
   } catch {
-    /* ignore — see file header */
+    /* see the header */
   }
 }

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowBigUpDash, Battery, BatteryCharging, BatteryLow, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react';
+import { ArrowBigUpDash, Battery, BatteryCharging, BatteryLow, EthernetPort, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react';
 import { Avatar, TileButton, Button } from 'remochi';
 import {
   DEFAULT_WALLPAPER_ID,
@@ -671,7 +671,7 @@ const LockStatus: React.FC = () => {
   const hasBattery = battery?.present === true && battery.level !== null;
   const showBatteryPercent = useSetting(SETTING_KEYS.showBatteryPercent, true, asBoolean);
   const BatteryGlyph = battery?.charging ? BatteryCharging : hasBattery && battery.level! <= 20 ? BatteryLow : Battery;
-  const WifiGlyph = network?.connected ? Wifi : WifiOff;
+  const WifiGlyph = !network?.connected ? WifiOff : network.type === 'ethernet' ? EthernetPort : Wifi;
   const VolumeGlyph = muted || volume === 0 ? VolumeX : Volume2;
   return (
     <div className="lock-status" aria-hidden="true">

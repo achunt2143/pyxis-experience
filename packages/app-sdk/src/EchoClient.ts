@@ -1240,8 +1240,7 @@ function mockResponse(
   // default, set refuses a bad pyxis.* value (settingsSchema.ts mirrors the
   // Rust schema), and every write that changes a key signals SettingChanged.
   // Persisted to localStorage so dev-mode preferences survive reloads
-  // (degrades to in-memory-nothing on pyxis:// where localStorage throws, see
-  // safeStorage.ts).
+  // (nothing is kept on a device, see safeStorage.ts).
   if (iface.endsWith('settings')) {
     const STORE_KEY = 'pyxis.mock.settings';
     const load = (): Record<string, unknown> => {
