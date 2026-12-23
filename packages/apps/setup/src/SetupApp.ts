@@ -584,7 +584,7 @@ export default view(spec, {
       case 'disk':
         $.disk.set('info', {
           listTitle: 'DISKS',
-          problem: st.tried === 'disk' ? t('Choose a disk to continue.') : '',
+          problem: st.tried === 'disk' && !f.diskId ? t('Choose a disk to continue.') : '',
           items: st.disks.map((d) => ({
             id: d.id,
             title: diskName(d),
@@ -625,7 +625,7 @@ export default view(spec, {
         const items = ids.map((id) => ({ id, title: zoneCity(id), subtitle: zoneRegion(id) }));
         $.timezone.set('info', {
           listTitle: t('TIME ZONES'),
-          problem: st.tried === 'timezone' ? t('Choose a time zone to continue.') : '',
+          problem: st.tried === 'timezone' && !f.timezone ? t('Choose a time zone to continue.') : '',
           items,
           selectedId: f.timezone,
           searchable: true,

@@ -26,6 +26,9 @@
   min-height: 54px;
   box-sizing: border-box;
 }
+/* Remochi 0.7 fills every disabled radio amber, chosen or not. A disk that can't be picked must
+   not look half picked. */
+.su-choice:has(input:disabled) .mochi-radio-box { background: var(--mochi-mark, #fff); }
 .su-choice .su-detail {
   display: block;
   font-size: .85rem;

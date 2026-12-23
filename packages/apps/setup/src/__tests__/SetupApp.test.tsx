@@ -139,6 +139,7 @@ describe('live mode', () => {
     await press('[data-setup-disk="9c02ae5571d3b8f0"]');
     expect(await nextStays()).toBe(true); // a disabled row can't be picked
     await press('[data-setup-disk="3f9a1c07b2d4e611"]');
+    expect(visible('[data-setup-page=disk] [role=alert]')).toHaveLength(0); // chosen: nothing left to ask
     await next();
     expect(page()).toBe('encryption');
   });
