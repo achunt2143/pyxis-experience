@@ -12,6 +12,7 @@ import {
   VolumeX,
   Wifi,
   WifiOff,
+  EthernetPort,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -95,6 +96,7 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
   const darkMode = theme === 'dark';
   const battery = useBatteryStatus();
   const network = useNetworkStatus();
+  const wired = !!network?.connected && network.type === 'ethernet';
   const clock = useClock();
   const headingId = useId();
   const powerId = useId();
@@ -429,9 +431,9 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
                 })} />
               )}
               <div className="px-qs-network" data-connected={network?.connected}>
-                {network?.connected ? <Wifi size={19} /> : <WifiOff size={19} />}
-                <span>{t('Wi-Fi')}</span>
-                <strong>{network?.connected ? network.ssid || t('Connected') : t('Offline')}</strong>
+                {!network?.connected ? <WifiOff size={19} /> : wired ? <EthernetPort size={19} /> : <Wifi size={19} />}
+                <span>{wired ? t('Wired') : t('Wi-Fi')}</span>
+                <strong>{!network?.connected ? t('Offline') : wired ? t('Connected') : network.ssid || t('Connected')}</strong>
               </div>
 
               <div className="px-qs-sliders">

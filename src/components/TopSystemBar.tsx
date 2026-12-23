@@ -4,6 +4,7 @@ import { useBatterySounds } from '../hooks/useShellSounds';
 import {
   Wifi,
   WifiOff,
+  EthernetPort,
   Battery,
   BatteryCharging,
   BatteryLow,
@@ -102,7 +103,7 @@ export const TopSystemBar: React.FC<TopSystemBarProps> = ({
     : hasBattery && battery.level! <= 20
       ? BatteryLow
       : Battery;
-  const WifiGlyph = network?.connected ? Wifi : WifiOff;
+  const WifiGlyph = !network?.connected ? WifiOff : network.type === 'ethernet' ? EthernetPort : Wifi;
   const VolumeGlyph =
     muted || volume === 0 ? VolumeX : volume === null ? Volume2 : volume < 34 ? Volume : volume < 67 ? Volume1 : Volume2;
 
@@ -113,7 +114,7 @@ export const TopSystemBar: React.FC<TopSystemBarProps> = ({
   const { time, meridiem } = splitClock(formatClockTime(clock, clock24h), clock24h);
 
   const statusLabel = [
-    network?.connected ? `Wi-Fi ${network.ssid ?? 'connected'}` : 'Offline',
+    !network?.connected ? 'Offline' : network.type === 'ethernet' ? 'Wired' : `Wi-Fi ${network.ssid || 'connected'}`,
     muted ? 'muted' : volume !== null ? `volume ${volume}%` : null,
     hasBattery ? `battery ${battery!.level}%${battery!.charging ? ' charging' : ''}` : null,
   ]
