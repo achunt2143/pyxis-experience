@@ -28,8 +28,8 @@ export const MOCK_UPDATE_TICK_MS = 250;
 /** Ticks each download phase takes. */
 export const MOCK_UPDATE_PHASE_TICKS = { download: 12, write: 4, verify: 2 } as const;
 
-const NEW_VERSION = '0.7.1-alpha7';
-const OLD_VERSION = '0.7.0-alpha7';
+const NEW_VERSION = '0.8.1-alpha8';
+const OLD_VERSION = '0.8.0-alpha8';
 
 type Phase = 'idle' | 'checking' | 'downloading' | 'ready' | 'error';
 type FanOut = (signal: string, data: unknown, ifaceOverride?: string) => void;

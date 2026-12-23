@@ -1,6 +1,6 @@
 # PIM makeover (Notes, Contacts, Tasks): implementation plan
 
-**Status:** Deferred to **Alpha 8, "First impressions"**. It ships alongside the Sonic identity (Pyxis's own sounds in place of the temporary webOS ones) and the boot animation. It belongs under scope D, "The identity reaches the apps". See the Alpha 8 section of `~/geckos/geckos/ROADMAP.md`. Revisit the tokens and colours against that release before building.
+**Status:** Built in alpha 8 (2026-12-22). What follows is the plan as it was written; the code is the reference now.
 
 How Alpha 8 bears on this plan:
 - **Bracketed caps (D):** the buttons written `( New Note )` here take whatever form replaces remochi's bracketed caps.

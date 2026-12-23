@@ -1,6 +1,6 @@
 # Settings makeover: implementation plan
 
-**Status:** Deferred past alpha 7; targets **Alpha 8, "First impressions"**, alongside the Sonic identity (Pyxis's own sounds replacing the temporary webOS ones) and the boot animation. See the Alpha 8 section of `ROADMAP.md` in the geckos repo. Before building, revisit the tokens and colours and D1–D5 against that release.
+**Status:** Built in alpha 8 (2026-12-22). What follows is the plan as it was written; the code is the reference now.
 
 Alpha 8 overlap:
 - **Scope D** settles Settings' accent (P2, in place of the hard-coded `--st-accent`) and remochi's bracketed button caps, which the "( Save )" / "( Power ⌄ )" buttons in this plan follow.

@@ -24,6 +24,10 @@ Alpha 8 ("First impressions").
 
 ### Changed
 
+- Notes, Contacts and Tasks as one family of panes: places, the list and the item
+  (`packages/app-sdk/src/duyo/panes.ts`, `panes.css`).
+- Settings: the rail says each section's state, and longer matters open in a pane
+  beside their section (`data-settings-open`, `data-settings-drill`).
 - The App Installer on Remochi's time line.
 - Remochi 0.7.0, Duyo 1.4.0.
 
