@@ -151,6 +151,7 @@ export function permissionLine(permission: string): PermissionLine {
     notifications: t('Show notifications'),
     power: t('Sleep, restart and shut down'),
     audio: t('Change the volume'),
+    media: t('Show what it’s playing'),
     network: t('See network connections'),
     'network.read': t('See network connections'),
     browser: t('Open web pages in Vela'),
@@ -158,6 +159,7 @@ export function permissionLine(permission: string): PermissionLine {
   if (given[id]) return { name: given[id], allowed: true };
   const withheld: Record<string, string> = {
     'network.manage': t('Change network connections'),
+    'media.control': t('Control what’s playing'),
     'notifications.manage': t('Read every notification'),
     'appmanager.install': t('Install apps'),
     'appmanager.manage': t('Manage apps'),
