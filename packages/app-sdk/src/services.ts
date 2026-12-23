@@ -13,6 +13,8 @@ export interface NetworkStatus {
 }
 
 export interface NetworkInterfaceInfo {
+  /** False for what the kernel made up (lo, dummy0). */
+  physical?: boolean;
   name: string;
   type: string;
   ipv4: string;
@@ -342,11 +344,14 @@ export async function scanWifi(): Promise<WifiScanResult> {
 export async function connectWifi(
   ssid: string,
   password?: string,
-  iface?: string
+  iface?: string,
+  /** The network doesn't say its name, so it has to be asked for. */
+  hidden?: boolean
 ): Promise<{ success: boolean; ssid?: string; connected?: boolean; saved?: boolean; message?: string }> {
   const args: Record<string, unknown> = { ssid };
   if (password !== undefined && password !== '') args.password = password;
   if (iface) args.interface = iface;
+  if (hidden) args.hidden = true;
   const res = (await echoClient.callMethod(NETWORK_SERVICE, NETWORK_IFACE, 'connectWifi', args)) as
     | { success: boolean; ssid?: string; connected?: boolean; saved?: boolean; message?: string }
     | undefined;

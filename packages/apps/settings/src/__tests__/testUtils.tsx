@@ -202,7 +202,8 @@ export function installEcho() {
   ];
   echo.wifiNetworks = [
     { ssid: 'GeckoNet', signal: 92, security: 'WPA2/WPA3', connected: true },
-    { ssid: 'StudioGuest', signal: 64, security: 'Open', connected: false },
+    { ssid: 'StudioGuest', signal: 64, security: 'WPA2', connected: false },
+    { ssid: 'Cafe', signal: 40, security: 'Open', connected: false },
   ];
   echo.networkDns = ['1.1.1.1', '8.8.8.8'];
   echo.networkGateway = '192.168.1.1';

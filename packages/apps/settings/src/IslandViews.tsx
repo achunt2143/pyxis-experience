@@ -804,6 +804,11 @@ export function NetworkConfigCard() {
   const [wirelessAvailable, setWirelessAvailable] = useState(false);
   const [selectedSsid, setSelectedSsid] = useState('');
   const [wifiPassword, setWifiPassword] = useState('');
+  // The network being joined opens beneath its own row; `other` is one not in the list.
+  const [other, setOther] = useState(false);
+  const [joining, setJoining] = useState(false);
+  const [joinError, setJoinError] = useState('');
+  const joinRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
@@ -822,7 +827,7 @@ export function NetworkConfigCard() {
         } | null>,
       ]);
       if (!mountedRef.current) return;
-      setInterfaces(ifaces);
+      setInterfaces(ifaces.filter((i) => i.physical !== false));
       setGateway(details.gateway);
       setDnsInput(details.dns.join(', '));
       if (sysInfo?.hostname) setHostnameInput(sysInfo.hostname);
@@ -841,6 +846,23 @@ export function NetworkConfigCard() {
       mountedRef.current = false;
     };
   }, [refresh]);
+
+  const openWifi = (ssid: string, isOther = false) => {
+    setSelectedSsid(ssid);
+    setOther(isOther);
+    setWifiPassword('');
+    setJoinError('');
+  };
+
+  const joinKey = other ? 'other' : `ssid ${selectedSsid}`;
+
+  // Ready to type in, and wholly in view, wherever in the list it opened.
+  useEffect(() => {
+    const form = joinRef.current;
+    if (!form) return;
+    form.querySelector('input')?.focus({ preventScroll: true });
+    form.scrollIntoView?.({ block: 'nearest' });
+  }, [joinKey]);
 
   const handleScan = async () => {
     setBusy(true);
@@ -861,25 +883,31 @@ export function NetworkConfigCard() {
   };
 
   const handleConnect = async () => {
-    if (!selectedSsid.trim() || busy) return;
+    const ssid = selectedSsid.trim();
+    if (!ssid || busy) return;
     setBusy(true);
+    setJoining(true);
     setStatusMsg('');
     setErrorMsg('');
+    setJoinError('');
     try {
-      const res = await connectWifi(selectedSsid.trim(), wifiPassword);
+      const res = await connectWifi(ssid, wifiPassword, undefined, other);
       if (!mountedRef.current) return;
       if (res.success) {
-        setStatusMsg(res.message || t('Saved {name}', { name: selectedSsid }));
-        setWifiPassword('');
+        setStatusMsg(res.message || t('Saved {name}', { name: ssid }));
+        openWifi('');
         await refresh();
       } else {
-        setErrorMsg(res.message || t('Could not join Wi-Fi.'));
+        setJoinError(res.message || t('Could not join Wi-Fi.'));
       }
     } catch (err) {
       if (!mountedRef.current) return;
-      setErrorMsg(err instanceof Error ? installErrorText(err.message) : t('Could not join Wi-Fi.'));
+      setJoinError(err instanceof Error ? installErrorText(err.message) : t('Could not join Wi-Fi.'));
     } finally {
-      if (mountedRef.current) setBusy(false);
+      if (mountedRef.current) {
+        setBusy(false);
+        setJoining(false);
+      }
     }
   };
 
@@ -990,6 +1018,33 @@ export function NetworkConfigCard() {
     void act();
   };
 
+  const joinForm = (secured: boolean) => (
+    <div className="st-join" data-wifi-join="" ref={joinRef}>
+      {other && (
+        <label className="st-stack">
+          <span className="st-field-label">{t('Network name')}</span>
+          <Input type="text" aria-label={t('Wi-Fi network name')} data-wifi-ssid-input="" value={selectedSsid}
+            onChange={(e) => setSelectedSsid(e.target.value)} onKeyDown={onEnter(handleConnect)} />
+        </label>
+      )}
+      <div className="st-save-field">
+        {secured ? (
+          <label className="st-stack">
+            <span className="st-field-label">{t('Password')}</span>
+            <Input type="password" aria-label={t('Wi-Fi password')} data-wifi-password="" value={wifiPassword}
+              onChange={(e) => setWifiPassword(e.target.value)} onKeyDown={onEnter(handleConnect)} />
+          </label>
+        ) : (
+          <span className="st-note st-join-open">{t('No password needed')}</span>
+        )}
+        <Button data-wifi-connect="" disabled={busy || !selectedSsid.trim()} onClick={() => void handleConnect()}>
+          {joining ? t('Joining…') : t('Join')}
+        </Button>
+      </div>
+      {joinError && <div role="alert" data-wifi-join-error="" className="st-error">{joinError}</div>}
+    </div>
+  );
+
   // The section's body and foot: the actions here work on what the island holds.
   return (
     <div data-network-config="" className="px-pane">
@@ -1002,39 +1057,40 @@ export function NetworkConfigCard() {
                 <div className="st-note">{t('No Wi-Fi adapter')}</div>
               ) : (
                 <>
-                  {wifiList.map((net) => (
-                    <Item
-                      key={net.ssid}
-                      variant="plain"
-                      hoverable
-                      className={`px-row${selectedSsid === net.ssid ? ' on' : ''}`}
-                      data-wifi-network={net.ssid}
-                      onClick={() => setSelectedSsid(net.ssid)}
-                    >
-                      <span className="px-row-text">
-                        <span className="px-row-title">{net.ssid}</span>
-                        <span className="px-row-caption">{[net.security, `${net.signal}%`].filter(Boolean).join(' · ')}</span>
-                      </span>
-                      {net.connected && <span className="px-row-state">{t('Connected')}</span>}
-                    </Item>
-                  ))}
-                  <div className="st-form">
-                    <label className="st-stack">
-                      <span className="st-field-label">{t('Network name')}</span>
-                      <Input type="text" aria-label={t('Wi-Fi network name')} data-wifi-ssid-input="" value={selectedSsid}
-                        onChange={(e) => setSelectedSsid(e.target.value)} onKeyDown={onEnter(handleConnect)} />
-                    </label>
-                    <div className="st-save-field">
-                      <label className="st-stack">
-                        <span className="st-field-label">{t('Password')}</span>
-                        <Input type="password" aria-label={t('Wi-Fi password')} data-wifi-password="" value={wifiPassword}
-                          onChange={(e) => setWifiPassword(e.target.value)} onKeyDown={onEnter(handleConnect)} />
-                      </label>
-                      <Button data-wifi-connect="" disabled={busy || !selectedSsid.trim()} onClick={() => void handleConnect()}>
-                        {t('Join')}
-                      </Button>
-                    </div>
-                  </div>
+                  {wifiList.map((net) => {
+                    const open = !other && selectedSsid === net.ssid;
+                    return (
+                      <Fragment key={net.ssid}>
+                        <Item
+                          variant="plain"
+                          hoverable
+                          className={`px-row${open ? ' on' : ''}`}
+                          data-wifi-network={net.ssid}
+                          onClick={() => !open && openWifi(net.ssid)}
+                        >
+                          <span className="px-row-text">
+                            <span className="px-row-title">{net.ssid}</span>
+                            <span className="px-row-caption">{[net.security, `${net.signal}%`].filter(Boolean).join(' · ')}</span>
+                          </span>
+                          {net.connected && <span className="px-row-state">{t('Connected')}</span>}
+                        </Item>
+                        {open && !net.connected && joinForm(net.security !== 'Open')}
+                      </Fragment>
+                    );
+                  })}
+                  <Item
+                    variant="plain"
+                    hoverable
+                    className={`px-row${other ? ' on' : ''}`}
+                    data-wifi-other=""
+                    onClick={() => !other && openWifi('', true)}
+                  >
+                    <span className="px-row-text">
+                      <span className="px-row-title">{t('Another network')}</span>
+                      <span className="px-row-caption">{t('One that hides its name')}</span>
+                    </span>
+                  </Item>
+                  {other && joinForm(true)}
                 </>
               )}
             </Group>

@@ -435,6 +435,31 @@ describe('Settings: Extended full-featured controls', () => {
     expect(checked($(m.host, '[data-cursor-size="large"]'))).toBe(true);
   });
 
+  it('opens the way in under the network it is for', async () => {
+    m = await mountSettings();
+    await openSection(m.host, 'network');
+    const row = (name: string) => $(m!.host, `[data-wifi-network="${name}"]`)!;
+    await vi.waitFor(() => expect(row('StudioGuest')).not.toBeNull());
+    expect($(m.host, '[data-wifi-join]')).toBeNull();
+
+    await click(row('StudioGuest'));
+    expect(row('StudioGuest').nextElementSibling).toBe($(m.host, '[data-wifi-join]'));
+    expect(document.activeElement).toBe($(m.host, '[data-wifi-password]'));
+
+    // An open network asks for nothing, and the one in use has no way in.
+    await click(row('Cafe'));
+    expect(row('Cafe').nextElementSibling).toBe($(m.host, '[data-wifi-join]'));
+    expect($(m.host, '[data-wifi-password]')).toBeNull();
+    await click(row('GeckoNet'));
+    expect($(m.host, '[data-wifi-join]')).toBeNull();
+
+    await click($(m.host, '[data-wifi-other]')!);
+    await typeInto($(m.host, '[data-wifi-ssid-input]') as HTMLInputElement, 'Attic');
+    await typeInto($(m.host, '[data-wifi-password]') as HTMLInputElement, 'atticpass');
+    await click($(m.host, '[data-wifi-connect]')!);
+    expect(callsTo('network', 'connectWifi').at(-1)?.args).toEqual({ ssid: 'Attic', password: 'atticpass', hidden: true });
+  });
+
   it('scans and joins Wi-Fi, saves DNS nameservers, and updates hostname in Network', async () => {
     m = await mountSettings();
     await openSection(m.host, 'network');
@@ -757,8 +782,8 @@ describe('Settings: Wave A reliability, validation, confirmations & a11y', () =>
     await settle();
     expect(callsTo('network', 'setHostname').at(-1)?.args).toEqual({ hostname: 'pyxis-node' });
 
-    const passInput = $(m.host, '[data-wifi-password]') as HTMLInputElement;
     await click($(m.host, '[data-wifi-network="StudioGuest"]')!);
+    const passInput = $(m.host, '[data-wifi-password]') as HTMLInputElement;
     await typeInto(passInput, 'enterpass');
     act(() => {
       fireEvent.keyDown(passInput, { key: 'Enter' });

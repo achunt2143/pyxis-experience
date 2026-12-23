@@ -187,6 +187,11 @@
 .st-badge.off { background: var(--mochi-hover); color: var(--px-error-ink); }
 .st-connection .px-row-title { font-size: 18px; line-height: 26px; }
 
+/* Joining opens under the network it is for, on the same tint. */
+.st-join { margin: 0 -24px 8px -32px; padding: 0 24px 8px 32px; background: var(--mochi-primary-soft); }
+.st-join-open { flex: 1; }
+.px-row.on:has(+ .st-join) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+
 /* ---- Date & Time ---- */
 .st-clock { white-space: nowrap; font: 300 clamp(40px, 16cqi, 64px)/1.125 var(--px-font-display); font-variant-numeric: tabular-nums; }
 .st-current { display: flex; flex-direction: column; padding-bottom: 8px; }
