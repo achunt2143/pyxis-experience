@@ -19,6 +19,7 @@ export {
   wallpaperState,
   type Sky,
   type SkyInputs,
+  type WallpaperMotion,
   type WallpaperState,
 } from './engine';
 export {
