@@ -1,5 +1,5 @@
 import { type Component, type ComponentEvent } from '@duyojs/duyo';
-import { getNetworkStatus, openExternalBrowser, t, tn, } from '@pyxis/app-sdk';
+import { getNetworkStatus, onNetworkChanged, openExternalBrowser, t, tn, } from '@pyxis/app-sdk';
 import { onDestroy, registerIcons, view } from '@pyxis/app-sdk/duyo';
 import { Search, Star, X } from 'lucide-react';
 import spec from './BrowserApp.view.json';
@@ -96,7 +96,7 @@ export default view(spec, {
     };
     document.addEventListener('keydown', onKeyDown);
 
-    // Network status: read now and every minute. Unknown (no answer) counts as online.
+    // Network status: read now, as it changes, and every minute. Unknown (no answer) counts as online.
     const poll = async () => {
       try {
         const res = await getNetworkStatus();
@@ -108,12 +108,17 @@ export default view(spec, {
       }
     };
     void poll();
+    const offNetwork = onNetworkChanged((status) => {
+      this.setOnline(status.connected);
+      this.sync();
+    });
     const timer = setInterval(() => void poll(), NETWORK_POLL_MS);
 
     onDestroy(this, () => {
       document.removeEventListener('mousedown', onMouseDown);
       document.removeEventListener('keydown', onKeyDown);
       clearInterval(timer);
+      offNetwork();
       if (this._focusTimer) {
         clearTimeout(this._focusTimer);
         this._focusTimer = null;

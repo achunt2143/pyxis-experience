@@ -98,7 +98,7 @@ export const TopSystemBar: React.FC<TopSystemBarProps> = ({
   const hasBattery = battery?.present === true && battery.level !== null;
   const showBatteryPercent = useSetting(SETTING_KEYS.showBatteryPercent, true, asBoolean);
 
-  const BatteryGlyph = battery?.charging
+  const BatteryGlyph = battery?.charging || battery?.plugged
     ? BatteryCharging
     : hasBattery && battery.level! <= 20
       ? BatteryLow
@@ -116,7 +116,7 @@ export const TopSystemBar: React.FC<TopSystemBarProps> = ({
   const statusLabel = [
     !network?.connected ? 'Offline' : network.type === 'ethernet' ? 'Wired' : `Wi-Fi ${network.ssid || 'connected'}`,
     muted ? 'muted' : volume !== null ? `volume ${volume}%` : null,
-    hasBattery ? `battery ${battery!.level}%${battery!.charging ? ' charging' : ''}` : null,
+    hasBattery ? `battery ${battery!.level}%${battery!.charging ? ' charging' : battery!.plugged ? ' plugged in' : ''}` : null,
   ]
     .filter(Boolean)
     .join(', ');

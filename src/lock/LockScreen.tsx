@@ -670,7 +670,7 @@ const LockStatus: React.FC = () => {
   const { volume, muted } = useOutputVolume();
   const hasBattery = battery?.present === true && battery.level !== null;
   const showBatteryPercent = useSetting(SETTING_KEYS.showBatteryPercent, true, asBoolean);
-  const BatteryGlyph = battery?.charging ? BatteryCharging : hasBattery && battery.level! <= 20 ? BatteryLow : Battery;
+  const BatteryGlyph = battery?.charging || battery?.plugged ? BatteryCharging : hasBattery && battery.level! <= 20 ? BatteryLow : Battery;
   const WifiGlyph = !network?.connected ? WifiOff : network.type === 'ethernet' ? EthernetPort : Wifi;
   const VolumeGlyph = muted || volume === 0 ? VolumeX : Volume2;
   return (

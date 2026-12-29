@@ -19,11 +19,11 @@ export const EVO_SIGNALS = {
 
 // A global shortcut Evo caught whichever app had the keyboard: `launcher` is
 // Super tapped alone, `overview` Super+Tab, `search` Super+Space, and
-// `show-desktop` Super+D. (Alt+Tab never reaches the shell: Evo does it.)
+// `show-desktop` Super+D, `power-menu` the power button held. (Alt+Tab never reaches the shell: Evo does it.)
 // Not a window signal, so the contract test's window-signal check leaves it
 // out; it reads this one on its own.
 export const EVO_SHORTCUT_SIGNAL = 'ShortcutTriggered';
-export type EvoShortcutAction = 'launcher' | 'overview' | 'search' | 'show-desktop';
+export type EvoShortcutAction = 'launcher' | 'overview' | 'search' | 'show-desktop' | 'power-menu';
 export interface EvoShortcutPayload {
   action: EvoShortcutAction;
   timestamp: number;

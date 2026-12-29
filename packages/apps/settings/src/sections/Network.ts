@@ -1,14 +1,19 @@
-import { view } from '@pyxis/app-sdk/duyo';
-import { getNetworkStatus, type NetworkStatus, t } from '@pyxis/app-sdk';
+import { onDestroy, view } from '@pyxis/app-sdk/duyo';
+import { getNetworkStatus, onNetworkChanged, type NetworkStatus, t } from '@pyxis/app-sdk';
 import { present } from '../parts/present';
 import spec from './Network.view.json';
 import type { CodeBehind } from './Network.view.gen';
 
-/** Network: what the network service says now; surfaces an error instead of spinning forever on failure. */
+/** Network: what the network service says, as it changes; surfaces an error instead of spinning forever on failure. */
 export default view(spec, {
   create() {
     this.inherited();
     this.draw();
+    onDestroy(this, onNetworkChanged((status) => {
+      this.setError('');
+      this.setStatus(status);
+      this.setLoadState('ready');
+    }));
     void this.loadStatus();
   },
   async loadStatus() {

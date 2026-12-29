@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  batterySource,
   useBatteryStatus,
   useNetworkStatus,
   useSetting,
@@ -77,6 +78,8 @@ function QuickSwitch({ label, value, icon, onChange }: {
 interface QuickSettingsMenuProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Open with the power options out: the power button was held. */
+  showPower?: boolean;
   contentRef?: React.Ref<HTMLDivElement>;
   onLaunchApp?: (appId: string) => void;
   /** Told whenever the Restart/Shut Down confirmation dialog opens or closes. */
@@ -86,6 +89,7 @@ interface QuickSettingsMenuProps {
 export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
   isOpen,
   onOpenChange,
+  showPower = false,
   contentRef,
   onLaunchApp,
   onConfirmOpenChange,
@@ -136,6 +140,11 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
   const [activeUser, setActiveUser] = useState<string>('geckouser');
 
   // If Quick Settings is closed externally, clear any pending confirm state.
+  const [powerShown, setPowerShown] = useState(false);
+  if (powerShown !== (isOpen && showPower)) {
+    setPowerShown(isOpen && showPower);
+    if (isOpen && showPower) setPowerOpen(true);
+  }
   const [wasOpen, setWasOpen] = useState(isOpen);
   if (wasOpen !== isOpen) {
     setWasOpen(isOpen);
@@ -331,8 +340,8 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
   };
 
   const hasBattery = battery?.present === true && battery.level !== null;
-  const isCharging = battery?.charging ?? false;
-  const BatteryGlyph = isCharging
+  const isPlugged = !!battery && (battery.charging || battery.plugged === true);
+  const BatteryGlyph = isPlugged
     ? BatteryCharging
     : hasBattery && battery.level! <= 20
     ? BatteryLow
@@ -408,7 +417,7 @@ export const QuickSettingsMenu: React.FC<QuickSettingsMenuProps> = ({
                 <h2 id={headingId} data-qs-heading className="px-display">{t('Quick settings')}</h2>
                 <div data-qs-date="">{formattedDate}</div>
               </div>
-              <span className="px-qs-battery" title={isCharging ? t('Charging') : undefined}>
+              <span className="px-qs-battery" title={battery && isPlugged ? batterySource(battery) : undefined}>
                 <BatteryGlyph size={18} />
                 {hasBattery ? `${battery!.level}%` : t('AC')}
               </span>

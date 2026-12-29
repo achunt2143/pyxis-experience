@@ -1502,7 +1502,7 @@ function mockResponse(
       console.log('[Mock Power] sleep action received');
       return { success: true, supported: true, action: 'sleep' };
     }
-    return { present: true, level: 87, charging: false };
+    return { present: true, level: 87, charging: false, plugged: false };
   }
   // Network
   if (iface.toLowerCase().endsWith('network') || method.toLowerCase().includes('network')) {

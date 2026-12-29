@@ -1,4 +1,5 @@
 {
+  "Charging": "Charging",
   "Clear Search": "Clear Search",
   "Could not check the password": "Could not check the password",
   "Could not remove the package": "Could not remove the package",
@@ -7,6 +8,8 @@
   "Installation failed.": "Installation failed.",
   "No answer in time, so nothing was changed.": "No answer in time, so nothing was changed.",
   "Not saved": "Not saved",
+  "On battery": "On battery",
+  "Plugged in": "Plugged in",
   "Pyxis storage didn’t take your last change. It’s still here.": "Pyxis storage didn’t take your last change. It’s still here.",
   "Retry": "Retry",
   "Saved": "Saved",

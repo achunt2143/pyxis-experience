@@ -1,6 +1,6 @@
 import {
   DEFAULT_WALLPAPER_ID, SETTING_KEYS, getBatteryStatus, getNetworkStatus, getPrivilegeState, getSessionState, getSetting,
-  getUpdateState, listOutputs, onOutputChanged, onPrivilegeChanged, onSettingChange, onUpdateAvailable, onUpdateReady,
+  getUpdateState, listOutputs, onBatteryChanged, onNetworkChanged, onOutputChanged, onPrivilegeChanged, onSettingChange, onUpdateAvailable, onUpdateReady,
   isAnimationMode, isWallpaperId, type AudioOutput, type ThemePreference,
 } from '@pyxis/app-sdk';
 import type { RailState } from './model';
@@ -16,9 +16,9 @@ const FROM_SETTING: Record<string, (raw: unknown) => RailState> = {
 };
 
 /**
- * Keeps the rail's lines current: settings, outputs, updates and system access by their
- * signals; the network, the battery and the account when `ask` is called, since nothing
- * announces those. A service that doesn't answer leaves its line as it was.
+ * Keeps the rail's lines current by their signals; the network, the battery and the
+ * account are also read when `ask` is called (nothing announces the account). A service
+ * that doesn't answer leaves its line as it was.
  */
 export function watchRail(tell: (part: RailState) => void): { ask: () => void; stop: () => void } {
   let live = true;
@@ -41,6 +41,8 @@ export function watchRail(tell: (part: RailState) => void): { ask: () => void; s
       if (part) say(part(value));
     }),
     onOutputChanged(outputs),
+    onNetworkChanged((v) => say({ network: v })),
+    onBatteryChanged((v) => say({ battery: v })),
     onUpdateAvailable(update),
     onUpdateReady(update),
     onPrivilegeChanged((v) => say({ access: v.grants.length })),

@@ -24,7 +24,10 @@ import {
   disconnectWifi,
   echoClient,
   getAppPermissions,
+  batterySource,
   getBatteryStatus,
+  onBatteryChanged,
+  onNetworkChanged,
   getNetworkDetails,
   getNetworkInterfaces,
   getScreenBrightness,
@@ -656,9 +659,11 @@ export function PowerBrightnessCard({ onReset }: { onReset: (run: () => void) =>
       }
       if (key === SETTING_KEYS.dnd && typeof value === 'boolean') setDnd(value);
     });
+    const offBattery = onBatteryChanged(setBattery);
     return () => {
       mountedRef.current = false;
       offSettings();
+      offBattery();
     };
   }, []);
 
@@ -741,7 +746,7 @@ export function PowerBrightnessCard({ onReset }: { onReset: (run: () => void) =>
 
   const batteryText = battery
     ? battery.present && typeof battery.level === 'number'
-      ? `${battery.charging ? t('Charging') : t('On battery')} · ${battery.level}%`
+      ? `${batterySource(battery)} · ${battery.level}%`
       : t('Plugged in')
     : t('Checking…');
 
@@ -842,8 +847,20 @@ export function NetworkConfigCard() {
   useEffect(() => {
     mountedRef.current = true;
     void refresh();
+    // A network was joined or lost. Not the name servers and the hostname, which
+    // may be being typed.
+    const off = onNetworkChanged(() => {
+      void Promise.all([getNetworkInterfaces(), getNetworkDetails(), scanWifi()]).then(([ifaces, details, scan]) => {
+        if (!mountedRef.current) return;
+        setInterfaces(ifaces.filter((i) => i.physical !== false));
+        setGateway(details.gateway);
+        setWifiList(scan.networks);
+        setWirelessAvailable(scan.wirelessAvailable);
+      });
+    });
     return () => {
       mountedRef.current = false;
+      off();
     };
   }, [refresh]);
 

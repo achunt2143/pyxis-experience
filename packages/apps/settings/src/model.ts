@@ -1,4 +1,4 @@
-import { WALLPAPERS, formatClockTime, t, type AnimationMode, type BatteryStatus, type ClockState, type NetworkStatus, type SessionState, type ThemePreference, type UpdateState, type VolumeState } from '@pyxis/app-sdk';
+import { WALLPAPERS, batterySource, formatClockTime, t, type AnimationMode, type BatteryStatus, type ClockState, type NetworkStatus, type SessionState, type ThemePreference, type UpdateState, type VolumeState } from '@pyxis/app-sdk';
 import {
   AccessGlyph as Accessibility, ClockGlyph as Clock, SystemGlyph as Cpu, InfoGlyph as Info,
   AppearanceGlyph as Palette, UpdatesGlyph as RefreshCw, PersonGlyph as UserRound,
@@ -110,7 +110,7 @@ export function railCaption(section: SectionDef, s: RailState): string {
     case 'system':
       if (!s.battery) return section.caption;
       return s.battery.present && typeof s.battery.level === 'number'
-        ? join(s.battery.charging ? t('Charging') : t('On battery'), `${s.battery.level}%`)
+        ? join(batterySource(s.battery), `${s.battery.level}%`)
         : t('Plugged in');
     case 'updates':
       if (!s.update) return section.caption;

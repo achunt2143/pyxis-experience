@@ -24,6 +24,11 @@ Alpha 8 ("First impressions").
 - Settings → Sound: alert volume, start-up sound, visual alert, window sounds.
 - The logo in Setup and Settings → About.
 
+- Wi-Fi, the battery, the clock and the volume follow Echo's signals in the bar, quick
+  settings, the lock screen and Settings (`useNetworkStatus`); they were read every 30 s.
+- Settings → Updates: what is new in a version, its size and the download's progress.
+- The power options, opened by holding the power button.
+
 ### Changed
 
 - Notes, Contacts and Tasks as one family of panes: places, the list and the item
@@ -35,6 +40,9 @@ Alpha 8 ("First impressions").
 
 ### Fixed
 
+- A shell that restarts on a locked screen drew its bars and the newest
+  notification until Echo had answered. It now draws nothing before that
+  (`useSessionState`'s `known`), and starts on the lock page without its Veil.
 - Notes no longer says "Saved" for a new note nothing has been written in.
 - The Terminal on a device says when its shell didn't start, and Enter tries
   again; it used to show the development mock.

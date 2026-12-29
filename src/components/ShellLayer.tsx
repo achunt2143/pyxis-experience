@@ -204,6 +204,9 @@ export const ShellLayer: React.FC<ShellLayerProps> = ({ windowStore, reporting }
     // Search closes itself: it hears this, and clears its query.
     if (panel !== 'search') window.dispatchEvent(new Event(CLOSE_SEARCH_EVENT));
   }, []);
+  // The power button was held: quick settings, with its power options out.
+  const [powerMenu, setPowerMenu] = useState(false);
+  if (powerMenu && !quickSettingsOpen) setPowerMenu(false);
   const togglePanel = (panel: ShellPanel, open: boolean) => showPanel(open ? null : panel);
   // The dashboard (at the launch bar's right end) opens the centre.
   const toggleNotifications = () => togglePanel('notifications', notificationsOpen);
@@ -231,12 +234,19 @@ export const ShellLayer: React.FC<ShellLayerProps> = ({ windowStore, reporting }
   // on screen it takes every click and the keyboard, and the rest of the shell
   // is hidden: beneath it during Veil (so the shell dissolves under the fade),
   // and gone once it is opaque, until Clear opens a hole onto it.
-  const { state: session, locked } = useSessionState();
+  const { state: session, locked, known } = useSessionState();
   useLockSounds(session?.locked);
   const privilegeState = usePrivilegeState();
   const pendingPrivilege = privilegeState.pending[0] ?? null;
   const privilegePending = (privilegeState?.pending?.length ?? 0) > 0;
   const [lockPhase, setLockPhase] = useState<LockLayerPhase>('off');
+  // Nothing is drawn until Echo has said whether the screen is locked, and a
+  // shell that starts on a locked one begins with the lock page, not its Veil.
+  const [started, setStarted] = useState(false);
+  if (known && !started) {
+    setStarted(true);
+    if (locked) setLockPhase('locked');
+  }
   const lockOn = lockPhase !== 'off';
   const lockCovers = lockPhase === 'locked';
 
@@ -292,7 +302,7 @@ export const ShellLayer: React.FC<ShellLayerProps> = ({ windowStore, reporting }
   }, [searchSummoned]);
   useShellRegion(reporting);
   useWorkArea(reporting);
-  useShellReady('overlay', reporting);
+  useShellReady('overlay', reporting && started);
   useMinimizeTargets(reporting);
   // Pictures of the windows for the overview and the switcher, drawn by Evo
   // and kept warm so Alt+Tab has them on its first frame.
@@ -315,17 +325,22 @@ export const ShellLayer: React.FC<ShellLayerProps> = ({ windowStore, reporting }
     overview: () => togglePanel('overview', overviewOpen),
     search: () => window.dispatchEvent(new Event(FOCUS_SEARCH_EVENT)),
     'show-desktop': showDesktop,
+    'power-menu': () => {
+      showPanel('quick-settings');
+      setPowerMenu(true);
+    },
   });
 
   return (
     <>
       {/* While the lock screen is opaque the shell is not drawn at all: nothing of it can show through or be reached. */}
-      {!lockCovers && (
+      {started && !lockCovers && (
         <>
         {/* Quick Settings — desktop system tray drop-down popover card */}
         <QuickSettingsMenu
           isOpen={quickSettingsOpen}
           onOpenChange={(open) => showPanel(open ? 'quick-settings' : null)}
+          showPower={powerMenu}
           onLaunchApp={(appId) => {
             launchApp(appId, appsById(appId)?.name ?? appId);
           }}
@@ -442,12 +457,14 @@ export const ShellLayer: React.FC<ShellLayerProps> = ({ windowStore, reporting }
       )}
 
       {/* The lock screen, over everything: Veil in, Clear out (src/lock/). */}
-      <LockLayer
-        locked={locked}
-        session={session}
-        notifications={notificationCenter.notifications}
-        onPhaseChange={setLockPhase}
-      />
+      {started && (
+        <LockLayer
+          locked={locked}
+          session={session}
+          notifications={notificationCenter.notifications}
+          onPhaseChange={setLockPhase}
+        />
+      )}
     </>
   );
 };

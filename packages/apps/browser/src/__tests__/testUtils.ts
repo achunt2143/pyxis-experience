@@ -32,6 +32,9 @@ export function fakeEcho() {
     if (method === 'getStatus') return echo.network;
     return undefined;
   });
+  vi.spyOn(echoClient, 'callMethodStrict').mockImplementation((service, iface, method, args) =>
+    echoClient.callMethod(service, iface, method, args)
+  );
 }
 
 export const opened = () => echo.calls.filter((c) => c.method === 'OpenExternalBrowser').map((c) => c.args['url']);

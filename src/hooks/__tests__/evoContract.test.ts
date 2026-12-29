@@ -84,9 +84,10 @@ describe.runIf(existsSync(ECHO_IPC_RS))('evo window signals', () => {
   it('ShortcutTriggered is emitted with an action the shell handles', () => {
     expect(rust).toMatch(new RegExp(`self\\.emit\\(\\s*"${EVO_SHORTCUT_SIGNAL}"\\s*,\\s*json!\\(\\{[^}]*"action"`));
     const handled = readFileSync(resolve(__dirname, '../../components/ShellLayer.tsx'), 'utf8');
-    const sent = [...readFileSync(resolve(__dirname, '../../../../geckos/evo/src/input_handler.rs'), 'utf8')
+    const sent = [...['input_handler.rs', 'shell/power_key.rs']
+      .map((file) => readFileSync(resolve(__dirname, '../../../../geckos/evo/src', file), 'utf8')).join('\n')
       .matchAll(/KeyAction::Shell\("([a-z-]+)"\)|emit_shortcut_triggered\("([a-z-]+)"\)/g)].map((m) => m[1] ?? m[2]);
-    expect(new Set(sent)).toEqual(new Set(['launcher', 'overview', 'search', 'show-desktop']));
+    expect(new Set(sent)).toEqual(new Set(['launcher', 'overview', 'search', 'show-desktop', 'power-menu']));
     for (const action of sent) expect(handled).toContain(action);
   });
 

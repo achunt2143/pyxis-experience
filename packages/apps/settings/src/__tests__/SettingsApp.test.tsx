@@ -114,6 +114,28 @@ describe('Settings: Accessibility', () => {
 });
 
 describe('Settings: Network', () => {
+  it('follows the network and the battery while it is open', async () => {
+    echo.network = { connected: false, ssid: '', type: 'none' };
+    m = await mountSettings();
+    await openSection(m.host, 'network');
+    const connection = () => $(m!.host, '.st-connection')!.textContent;
+    expect(connection()).toContain('Disconnected');
+    emit('org.pyxis.network', 'StatusChanged', { connected: true, ssid: 'Attic', type: 'wifi' });
+    expect(connection()).toContain('Connected to Attic');
+    expect($(m.host, '[data-settings-section="network"].mochi-item')!.textContent).toContain('Attic');
+    emit('org.pyxis.network', 'StatusChanged', { connected: false, ssid: '', type: 'none' });
+    expect(connection()).toContain('Disconnected');
+
+    await openSection(m.host, 'system');
+    emit('org.pyxis.power', 'BatteryChanged', { present: true, level: 41, charging: true });
+    expect($(m.host, '[data-system-battery]')!.textContent).toMatch(/Charging.*41%/);
+    // At its limit the battery stops, with the cable still in.
+    emit('org.pyxis.power', 'BatteryChanged', { present: true, level: 86, charging: false, plugged: true });
+    expect($(m.host, '[data-system-battery]')!.textContent).toMatch(/Plugged in.*86%/);
+    emit('org.pyxis.power', 'BatteryChanged', { present: true, level: 86, charging: false, plugged: false });
+    expect($(m.host, '[data-system-battery]')!.textContent).toMatch(/On battery.*86%/);
+  });
+
   it('shows the connection the network service reports', async () => {
     m = await mountSettings();
     await openSection(m.host, 'network');

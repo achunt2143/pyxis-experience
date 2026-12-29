@@ -178,6 +178,25 @@ describe('useClock', () => {
     a.unmount();
     b.unmount();
   });
+
+  it('shows the right minute as soon as the clock is set', async () => {
+    await setTimezone('UTC');
+    let set: (data: unknown) => void = () => {};
+    const real = echoClient.onSignal.bind(echoClient);
+    vi.spyOn(echoClient, 'onSignal').mockImplementation((iface, signal, callback) => {
+      if (signal === 'ClockChanged') set = callback;
+      return real(iface, signal, callback);
+    });
+    const { result, unmount } = renderHook(() => useClock());
+    await flush();
+    const before = result.current.epochMs;
+    // The time server answers: this page's clock jumps with the machine's.
+    vi.setSystemTime(Date.now() + 3 * 3_600_000);
+    await act(async () => set({}));
+    await flush();
+    expect(result.current.epochMs - before).toBeGreaterThanOrEqual(3 * 3_600_000);
+    unmount();
+  });
 });
 
 describe('useLocation', () => {

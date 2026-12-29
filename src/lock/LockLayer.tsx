@@ -54,7 +54,8 @@ export interface LockLayerProps {
  */
 export const LockLayer: React.FC<LockLayerProps> = ({ locked, session, notifications, onPhaseChange }) => {
   const { mode } = useMotion();
-  const [phase, setPhase] = useState<LockLayerPhase>('off');
+  // Mounted on a locked screen (the shell restarted): there is nothing to veil.
+  const [phase, setPhase] = useState<LockLayerPhase>(locked ? 'locked' : 'off');
   // A fresh mount of the screen for every lock: nothing typed carries over.
   const [epoch, setEpoch] = useState(0);
 

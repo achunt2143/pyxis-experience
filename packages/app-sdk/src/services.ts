@@ -5,6 +5,7 @@
 import echoClient from './EchoClient';
 import { EVO_SERVICE } from './evo';
 import { EVO_IFACE } from './overlay';
+import { t } from './words';
 
 export interface NetworkStatus {
   connected: boolean;
@@ -48,6 +49,8 @@ export interface BatteryStatus {
   present: boolean;
   level: number | null;
   charging: boolean;
+  /** Power from outside. A battery that has had enough stops charging with the cable in. */
+  plugged?: boolean;
   available?: boolean;
   percentage?: number;
   status?: string;
@@ -112,6 +115,9 @@ export const POWER_SERVICE = 'power';
 export const POWER_IFACE = 'org.pyxis.power';
 export const NETWORK_SERVICE = 'network';
 export const NETWORK_IFACE = 'org.pyxis.network';
+/** Sent by echo/src/services/watch.rs as the kernel tells it. */
+export const POWER_SIGNALS = { batteryChanged: 'BatteryChanged' } as const;
+export const NETWORK_SIGNALS = { statusChanged: 'StatusChanged' } as const;
 
 export const APPHOST_SERVICE = 'appHost';
 export const APPHOST_IFACE = 'org.pyxis.appHost';
@@ -288,9 +294,12 @@ export async function getAppIcon(appId: string): Promise<string | null> {
   }
 }
 
-/** Null when the network service didn't answer (never a fabricated healthy connection). */
+// The network and the battery are asked strictly: on a device a call that fails
+// must not answer with the dev server's stand-ins ("connected", 87%).
+
+/** Rejects, or null, when the network service didn't answer. */
 export async function getNetworkStatus(): Promise<NetworkStatus | null> {
-  const res = (await echoClient.callMethod(NETWORK_SERVICE, NETWORK_IFACE, 'getStatus', {})) as
+  const res = (await echoClient.callMethodStrict(NETWORK_SERVICE, NETWORK_IFACE, 'getStatus', {})) as
     | NetworkStatus
     | undefined;
   return res ?? null;
@@ -298,7 +307,7 @@ export async function getNetworkStatus(): Promise<NetworkStatus | null> {
 
 export async function getNetworkInterfaces(): Promise<NetworkInterfaceInfo[]> {
   try {
-    const res = (await echoClient.callMethod(NETWORK_SERVICE, NETWORK_IFACE, 'getInterfaces', {})) as
+    const res = (await echoClient.callMethodStrict(NETWORK_SERVICE, NETWORK_IFACE, 'getInterfaces', {})) as
       | { interfaces?: NetworkInterfaceInfo[] }
       | undefined;
     return Array.isArray(res?.interfaces) ? res.interfaces : [];
@@ -310,13 +319,13 @@ export async function getNetworkInterfaces(): Promise<NetworkInterfaceInfo[]> {
 export async function getNetworkDetails(iface?: string): Promise<NetworkDetails> {
   const [ipRes, gwRes, dnsRes] = await Promise.all([
     echoClient
-      .callMethod(NETWORK_SERVICE, NETWORK_IFACE, 'getIPAddress', iface ? { interface: iface } : {})
+      .callMethodStrict(NETWORK_SERVICE, NETWORK_IFACE, 'getIPAddress', iface ? { interface: iface } : {})
       .catch(() => undefined) as Promise<{ ipv4?: string } | undefined>,
     echoClient
-      .callMethod(NETWORK_SERVICE, NETWORK_IFACE, 'getGateway', {})
+      .callMethodStrict(NETWORK_SERVICE, NETWORK_IFACE, 'getGateway', {})
       .catch(() => undefined) as Promise<{ ipv4?: string; gateway?: string } | undefined>,
     echoClient
-      .callMethod(NETWORK_SERVICE, NETWORK_IFACE, 'getDNS', {})
+      .callMethodStrict(NETWORK_SERVICE, NETWORK_IFACE, 'getDNS', {})
       .catch(() => undefined) as Promise<{ nameservers?: string[] } | undefined>,
   ]);
   return {
@@ -328,7 +337,7 @@ export async function getNetworkDetails(iface?: string): Promise<NetworkDetails>
 
 export async function scanWifi(): Promise<WifiScanResult> {
   try {
-    const res = (await echoClient.callMethod(NETWORK_SERVICE, NETWORK_IFACE, 'scanWifi', {})) as
+    const res = (await echoClient.callMethodStrict(NETWORK_SERVICE, NETWORK_IFACE, 'scanWifi', {})) as
       | Partial<WifiScanResult>
       | undefined;
     return {
@@ -352,14 +361,14 @@ export async function connectWifi(
   if (password !== undefined && password !== '') args.password = password;
   if (iface) args.interface = iface;
   if (hidden) args.hidden = true;
-  const res = (await echoClient.callMethod(NETWORK_SERVICE, NETWORK_IFACE, 'connectWifi', args)) as
+  const res = (await echoClient.callMethodStrict(NETWORK_SERVICE, NETWORK_IFACE, 'connectWifi', args)) as
     | { success: boolean; ssid?: string; connected?: boolean; saved?: boolean; message?: string }
     | undefined;
   return res ?? { success: false };
 }
 
 export async function disconnectWifi(iface?: string): Promise<{ success: boolean; connected?: boolean }> {
-  const res = (await echoClient.callMethod(
+  const res = (await echoClient.callMethodStrict(
     NETWORK_SERVICE,
     NETWORK_IFACE,
     'disconnectWifi',
@@ -372,7 +381,7 @@ export async function setInterfaceEnabled(
   iface: string,
   enabled: boolean
 ): Promise<{ success: boolean; interface?: string; isUp?: boolean }> {
-  const res = (await echoClient.callMethod(NETWORK_SERVICE, NETWORK_IFACE, 'setInterfaceEnabled', {
+  const res = (await echoClient.callMethodStrict(NETWORK_SERVICE, NETWORK_IFACE, 'setInterfaceEnabled', {
     interface: iface,
     enabled,
   })) as { success: boolean; interface?: string; isUp?: boolean } | undefined;
@@ -380,14 +389,14 @@ export async function setInterfaceEnabled(
 }
 
 export async function setNetworkDns(nameservers: string[]): Promise<{ success: boolean; nameservers?: string[] }> {
-  const res = (await echoClient.callMethod(NETWORK_SERVICE, NETWORK_IFACE, 'setDNS', {
+  const res = (await echoClient.callMethodStrict(NETWORK_SERVICE, NETWORK_IFACE, 'setDNS', {
     nameservers,
   })) as { success: boolean; nameservers?: string[] } | undefined;
   return res ?? { success: false };
 }
 
 export async function setSystemHostname(hostname: string): Promise<{ success: boolean; hostname?: string }> {
-  const res = (await echoClient.callMethod(NETWORK_SERVICE, NETWORK_IFACE, 'setHostname', {
+  const res = (await echoClient.callMethodStrict(NETWORK_SERVICE, NETWORK_IFACE, 'setHostname', {
     hostname,
   })) as { success: boolean; hostname?: string } | undefined;
   return res ?? { success: false };
@@ -395,28 +404,54 @@ export async function setSystemHostname(hostname: string): Promise<{ success: bo
 
 export async function getBatteryStatus(): Promise<BatteryStatus | null> {
   try {
-    const res = (await echoClient.callMethod(POWER_SERVICE, POWER_IFACE, 'getBatteryStatus', {})) as
-      | Partial<BatteryStatus>
-      | undefined;
-    if (!res || typeof res !== 'object') return null;
-    const present = Boolean(res.present ?? res.available);
-    const level =
-      typeof res.level === 'number'
-        ? res.level
-        : typeof res.percentage === 'number'
-        ? res.percentage
-        : null;
-    return {
-      present,
-      level,
-      charging: Boolean(res.charging),
-      available: res.available ?? present,
-      percentage: res.percentage ?? (level ?? undefined),
-      status: res.status,
-    };
+    return batteryStatus(await echoClient.callMethodStrict(POWER_SERVICE, POWER_IFACE, 'getBatteryStatus', {}));
   } catch {
     return null;
   }
+}
+
+function batteryStatus(raw: unknown): BatteryStatus | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const res = raw as Partial<BatteryStatus>;
+  const present = Boolean(res.present ?? res.available);
+  const level =
+    typeof res.level === 'number'
+      ? res.level
+      : typeof res.percentage === 'number'
+      ? res.percentage
+      : null;
+  return {
+    present,
+    level,
+    charging: Boolean(res.charging),
+    plugged: Boolean(res.plugged ?? res.charging),
+    available: res.available ?? present,
+    percentage: res.percentage ?? (level ?? undefined),
+    status: res.status,
+  };
+}
+
+/** What the battery is doing, in words. */
+export function batterySource(battery: Pick<BatteryStatus, 'charging' | 'plugged'>): string {
+  return battery.charging ? t('Charging') : battery.plugged ? t('Plugged in') : t('On battery');
+}
+
+/** The battery as Echo announces it: plugged in, unplugged, another per cent. */
+export function onBatteryChanged(callback: (status: BatteryStatus) => void): () => void {
+  return echoClient.onSignal(POWER_IFACE, POWER_SIGNALS.batteryChanged, (data) => {
+    const status = batteryStatus(data);
+    if (status) callback(status);
+  });
+}
+
+/** The connection as Echo announces it: joined, lost, another network. */
+export function onNetworkChanged(callback: (status: NetworkStatus) => void): () => void {
+  return echoClient.onSignal(NETWORK_IFACE, NETWORK_SIGNALS.statusChanged, (data) => {
+    const status = data as Partial<NetworkStatus> | undefined;
+    if (typeof status?.connected === 'boolean') {
+      callback({ connected: status.connected, ssid: status.ssid ?? '', type: status.type ?? '' });
+    }
+  });
 }
 
 export async function getScreenBrightness(): Promise<ScreenBrightnessState | null> {

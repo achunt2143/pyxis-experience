@@ -1,17 +1,20 @@
 import { useEffect, useRef } from 'react';
 import { playSystemSound, type BatteryStatus, type SystemSound } from '@pyxis/app-sdk';
 
-type Power = Pick<BatteryStatus, 'present' | 'level' | 'charging'>;
+type Power = Pick<BatteryStatus, 'present' | 'level' | 'charging' | 'plugged'>;
+
+/** Full or at its limit, a battery on the cable is not one that lost its charger. */
+const powered = (battery: Power) => battery.charging || battery.plugged === true;
 
 export function batteryCue(before: Power | null, after: Power | null): SystemSound | undefined {
   if (!before?.present || !after?.present || before.level === null || after.level === null) return;
-  if (after.charging) {
-    if (!before.charging) return 'battery-charging';
+  if (powered(after)) {
+    if (!powered(before)) return 'battery-charging';
     if (before.level < 100 && after.level === 100) return 'battery-done';
   } else {
-    if (after.level <= 5 && (before.level > 5 || before.charging)) return 'very-low-battery';
-    if (after.level <= 20 && (before.level > 20 || before.charging)) return 'low-battery';
-    if (before.charging) return 'battery-not-charging';
+    if (after.level <= 5 && (before.level > 5 || powered(before))) return 'very-low-battery';
+    if (after.level <= 20 && (before.level > 20 || powered(before))) return 'low-battery';
+    if (powered(before)) return 'battery-not-charging';
   }
 }
 

@@ -164,13 +164,21 @@ export default view(spec, {
     this._live = null;
     this._op = 'downloading';
     this.draw();
+    let error = '';
     try {
       await downloadUpdate();
     } catch (err) {
-      if (this.destroyed) return true;
-      this._error = updateErrorText(err);
+      error = updateErrorText(err);
     }
-    await this.finishOp();
+    await this.refresh();
+    if (this.destroyed) return true;
+    // The bridge waits 150 s for an answer, and a big download takes longer: it goes on all
+    // the same, and this page follows it by the signals and by asking.
+    const now = (this._info as UpdateState | null | undefined)?.state;
+    if (now !== 'downloading' && now !== 'ready') this._error = error;
+    this._op = '';
+    this.draw();
+    this.schedulePoll();
     return true;
   },
 

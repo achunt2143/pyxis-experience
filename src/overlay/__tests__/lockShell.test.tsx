@@ -133,6 +133,40 @@ describe('ShellLayer in lock mode', () => {
     await waitFor(() => expect(q(container, '[data-stub="launch-bar"]')).toBeNull());
   });
 
+  it('restarted while locked: the shell is never drawn, not even under a Veil', async () => {
+    await lock();
+    const seen = new Set<string>();
+    const look = () => {
+      for (const el of document.querySelectorAll<HTMLElement>('[data-stub]')) seen.add(el.dataset.stub!);
+      const layer = document.querySelector<HTMLElement>('[data-lock-layer]');
+      if (layer) seen.add(`layer:${layer.dataset.lockLayer}`);
+    };
+    const watch = new MutationObserver(look);
+    watch.observe(document.body, { childList: true, subtree: true, attributes: true });
+    const { container } = await drawShell('full');
+    look();
+    await waitFor(() => expect(q(container, '[data-lock-screen]')).toBeTruthy());
+    await act(async () => {
+      await new Promise((done) => setTimeout(done, 50));
+    });
+    watch.disconnect();
+    expect([...seen]).toEqual(['layer:locked']);
+  });
+
+  it('draws nothing until Echo has said whether the screen is locked, and does not wait for ever', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    vi.spyOn(sdk.echoClient, 'callMethodStrict').mockImplementation(() => new Promise(() => {}));
+    const { container } = await drawShell();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(4900);
+    });
+    expect(q(container, '[data-stub]')).toBeNull();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(200);
+    });
+    expect(q(container, '[data-stub="launch-bar"]')).toBeTruthy();
+  });
+
   it('removes the lock screen once Clear is done, and the shell is back', async () => {
     const regions: unknown[] = [];
     const asked: boolean[] = [];

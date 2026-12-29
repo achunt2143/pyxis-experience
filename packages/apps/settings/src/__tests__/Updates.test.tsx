@@ -208,6 +208,26 @@ describe('Settings → Updates: the page', () => {
     expect(action('restart')).toBeNull();
   });
 
+  it('a download that outlasts the wait for its answer is no error, and is followed to the end', async () => {
+    svc.state = baseState({ available: AVAILABLE });
+    const pending = deferred<unknown>();
+    svc.download = () => pending.promise;
+    await open();
+    await click(action('download')!);
+    svc.state = baseState({ available: AVAILABLE, state: 'downloading', progress: 0.8 });
+    pending.reject(new Error('Echo request timed out after 150000ms (org.pyxis.update.download)'));
+    await flush();
+    expect(stateOf()).toBe('downloading');
+    expect($(m!.host, '[data-update-error]')?.textContent ?? '').toBe('');
+    emit(IFACE, 'UpdateProgress', { phase: 'download', progress: 0.9 });
+    expect(text(m!.host, '[data-update-progress]')).toBe('Downloading… 90%');
+    svc.state = baseState({ available: AVAILABLE, state: 'ready', progress: 1 });
+    emit(IFACE, 'UpdateReady', { version: AVAILABLE.version });
+    await flush();
+    expect(stateOf()).toBe('ready');
+    expect(action('restart')).not.toBeNull();
+  });
+
   it('a download the service reports as not ok is an error, never "ready"', async () => {
     svc.state = baseState({ available: AVAILABLE });
     svc.download = () => Promise.resolve({ ok: false, error: 'the spare slot is too small' });

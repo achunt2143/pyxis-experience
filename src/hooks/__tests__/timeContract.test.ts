@@ -95,7 +95,10 @@ describe('time mock matches the Rust service', () => {
       getLocation: null,
       setTimezone: 'settings:write',
     });
-    expect(bridgeTimeBlock(bridge, 'BRIDGE_SIGNALS')).toEqual({ [TIME_SIGNALS.timezoneChanged]: null });
+    expect(bridgeTimeBlock(bridge, 'BRIDGE_SIGNALS')).toEqual({
+      [TIME_SIGNALS.timezoneChanged]: null,
+      [TIME_SIGNALS.clockChanged]: null,
+    });
   });
 });
 

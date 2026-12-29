@@ -18,6 +18,7 @@ export const TIME_IFACE = 'org.pyxis.time';
 export const TIME_SIGNALS = {
   /** `{ timezone, utc_offset_minutes }` */
   timezoneChanged: 'TimezoneChanged',
+  clockChanged: 'ClockChanged',
 } as const;
 
 /** `getClock`'s answer, as time.rs's `Clock` serializes it. */
@@ -289,6 +290,13 @@ function startClock(): () => void {
     publish();
     void resync();
   });
+  // The clock was set (the time server answered). This page's own moved with it,
+  // so the minute shown is wrong at once, and the timer is due at the wrong time.
+  const offClock = echoClient.onSignal(TIME_IFACE, TIME_SIGNALS.clockChanged, () => {
+    publish();
+    schedule();
+    void resync();
+  });
   schedule();
   void resync();
 
@@ -296,6 +304,7 @@ function startClock(): () => void {
     stopped = true;
     clearTimeout(tickTimer);
     offZone();
+    offClock();
   };
 }
 

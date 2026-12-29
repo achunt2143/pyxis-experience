@@ -23,12 +23,14 @@ import {
   NOVA_IFACE,
   NOVA_SERVICE,
   NOVA_SIGNALS,
-  POWER_IFACE,
   closeApp,
   focusApp,
   getAppIcon,
+  getBatteryStatus,
   getNetworkStatus,
   launchApp,
+  onBatteryChanged,
+  onNetworkChanged,
   openExternalBrowser,
   powerCall,
   type BatteryStatus,
@@ -158,24 +160,7 @@ export function useEcho() {
       // `open_external_browser` for the full rationale.
       openExternalBrowser,
 
-      async getBatteryLevel(): Promise<BatteryStatus | null> {
-        // Method name must match echo/src/bin/daemon.rs's registered
-        // handler exactly ("getBatteryStatus", not "getBattery") — the
-        // mismatch meant every real call failed and silently fell back to
-        // a hardcoded value, which is why the status bar always showed a
-        // static 87% regardless of actual battery state.
-        //
-        // A failed call now returns null rather than a stand-in reading:
-        // callers can render "unknown", but they can't be handed a number
-        // that was never measured.
-        const res = (await echoClient.callMethod(
-          'power',
-          POWER_IFACE,
-          'getBatteryStatus',
-          {}
-        )) as BatteryStatus | undefined;
-        return res ?? null;
-      },
+      getBatteryLevel: getBatteryStatus,
 
       shutdown(delay?: number): Promise<{ success: boolean; action: string }> {
         return powerCall('shutdown', delay);
@@ -771,51 +756,67 @@ export function useAppHost(): AppHostState {
 }
 
 /**
- * useBatteryStatus — convenience hook that polls battery level.
+ * Something Echo announces as it changes. Asked for once, and again now and then
+ * in case an announcement was lost; an answer older than the last announcement is
+ * dropped, and one that never comes holds nothing up.
  */
-export function useBatteryStatus(intervalMs = 30_000): BatteryStatus | null {
-  const echo = useEcho();
-  const [status, setStatus] = useState<BatteryStatus | null>(null);
+function useAnnounced<T>(
+  ask: () => Promise<T | null>,
+  onChange: (callback: (status: T) => void) => () => void,
+  askAgainIn: (status: T | null) => number
+): T | null {
+  const [status, setStatus] = useState<T | null>(null);
 
   useEffect(() => {
     let mounted = true;
-    const tick = async () => {
-      const s = await echo.getBatteryLevel();
-      if (mounted) setStatus(s);
+    let timer: number | undefined;
+    let last: T | null = null;
+    let heard = 0;
+    const tell = (now: T) => {
+      last = now;
+      heard += 1;
+      setStatus(now);
     };
+    const tick = () => {
+      const before = heard;
+      timer = window.setTimeout(tick, askAgainIn(last));
+      ask().then(
+        (now) => {
+          if (mounted && now && before === heard) tell(now);
+        },
+        () => {
+          // Echo is restarting: asked again when the timer says.
+        }
+      );
+    };
+    const off = onChange((now) => {
+      if (mounted) tell(now);
+    });
     tick();
-    const id = window.setInterval(tick, intervalMs);
     return () => {
       mounted = false;
-      window.clearInterval(id);
+      off();
+      window.clearTimeout(timer);
     };
-  }, [echo, intervalMs]);
+  }, [ask, onChange, askAgainIn]);
 
   return status;
 }
 
-/**
- * useNetworkStatus — convenience hook that polls network connectivity.
- */
-export function useNetworkStatus(intervalMs = 30_000): NetworkStatus | null {
-  const echo = useEcho();
-  const [status, setStatus] = useState<NetworkStatus | null>(null);
+/** While nothing is known, or there is no connection: somebody is waiting to see it. */
+const WAITING_MS = 3_000;
+const ANYWAY_MS = 30_000;
+const batteryAgain = (status: BatteryStatus | null) => (status ? ANYWAY_MS : WAITING_MS);
+const networkAgain = (status: NetworkStatus | null) => (status?.connected ? ANYWAY_MS : WAITING_MS);
 
-  useEffect(() => {
-    let mounted = true;
-    const tick = async () => {
-      const s = await echo.getNetworkStatus();
-      if (mounted) setStatus(s);
-    };
-    tick();
-    const id = window.setInterval(tick, intervalMs);
-    return () => {
-      mounted = false;
-      window.clearInterval(id);
-    };
-  }, [echo, intervalMs]);
+/** The battery, live: null until it is known. */
+export function useBatteryStatus(): BatteryStatus | null {
+  return useAnnounced(getBatteryStatus, onBatteryChanged, batteryAgain);
+}
 
-  return status;
+/** The connection, live: null until it is known. */
+export function useNetworkStatus(): NetworkStatus | null {
+  return useAnnounced(getNetworkStatus, onNetworkChanged, networkAgain);
 }
 
 export default useEcho;
