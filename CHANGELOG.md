@@ -40,6 +40,9 @@ Alpha 8 ("First impressions").
 
 ### Fixed
 
+- The desktop's search finds notes, contacts and tasks again, and a note or task
+  made from it lands in Notes or Tasks. It asked for them by names no app has had
+  since alpha 6, so on a device it found none and what it made was never seen.
 - A shell that restarts on a locked screen drew its bars and the newest
   notification until Echo had answered. It now draws nothing before that
   (`useSessionState`'s `known`), and starts on the lock page without its Veil.
