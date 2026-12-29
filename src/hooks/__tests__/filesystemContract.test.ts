@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { echoClient, loadAppData, saveAppData } from '@pyxis/app-sdk';
+import { PYXIS_APPS } from '../../apps/registry';
 
 /**
  * Filesystem contract tests.
@@ -62,6 +63,15 @@ describe.skipIf(!haveBridge)('filesystem contract (bridge <-> mock)', () => {
       const refused = String(res?.error ?? '').includes('read-only');
       expect(refused, `${method} (${capability})`).toBe(capability === 'filesystem:write');
     }
+  });
+
+  // Search named `notes`, which nothing is called on a device since alpha 6: it
+  // found nothing there, and a note made from it was written where Notes never looks.
+  it('asks only for the documents of apps there are', () => {
+    const search = readFileSync(resolve(__dirname, '../../components/DesktopSearch.tsx'), 'utf8');
+    const named = [...search.matchAll(/(?:load|save)AppData[^;]*?\{ app: '([^']+)' \}/gs)].map((m) => m[1]);
+    expect(named).toHaveLength(7);
+    for (const id of named) expect(PYXIS_APPS.map((a) => a.id)).toContain(id);
   });
 
   it("keeps an app's documents under ~, and names another app's only when asked", async () => {

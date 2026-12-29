@@ -121,9 +121,9 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
     if (!open) return;
     let mounted = true;
     Promise.all([
-      loadAppData<{ contacts: StoredContact[] }>('contacts', { contacts: [] }, { app: 'contacts' }),
-      loadAppData<{ notes: StoredNote[] }>('notes', { notes: [] }, { app: 'notes' }),
-      loadAppData<{ tasks: StoredTask[] }>('tasks', { tasks: [] }, { app: 'tasks' }),
+      loadAppData<{ contacts: StoredContact[] }>('contacts', { contacts: [] }, { app: 'org.pyxis.contacts' }),
+      loadAppData<{ notes: StoredNote[] }>('notes', { notes: [] }, { app: 'org.pyxis.notes' }),
+      loadAppData<{ tasks: StoredTask[] }>('tasks', { tasks: [] }, { app: 'org.pyxis.tasks' }),
     ])
       .then(([cDoc, nDoc, tDoc]) => {
         if (!mounted) return;
@@ -200,8 +200,8 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
         icon: <NotesGlyph size={18} />,
         onSelect: async () => {
           const newN = buildQuickNote(rawQ);
-          const latest = await loadAppData('notes', { notes }, { app: 'notes' });
-          if (!await saveAppData('notes', { ...latest, notes: [newN, ...latest.notes] }, { app: 'notes' })) {
+          const latest = await loadAppData('notes', { notes }, { app: 'org.pyxis.notes' });
+          if (!await saveAppData('notes', { ...latest, notes: [newN, ...latest.notes] }, { app: 'org.pyxis.notes' })) {
             throw new Error('Could not save the note');
           }
           onLaunch('org.pyxis.notes', 'Notes');
@@ -217,8 +217,8 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
         icon: <TasksGlyph size={18} />,
         onSelect: async () => {
           const newT = buildQuickTask(rawQ);
-          const latest = await loadAppData('tasks', { tasks }, { app: 'tasks' });
-          if (!await saveAppData('tasks', { ...latest, tasks: [newT, ...latest.tasks] }, { app: 'tasks' })) {
+          const latest = await loadAppData('tasks', { tasks }, { app: 'org.pyxis.tasks' });
+          if (!await saveAppData('tasks', { ...latest, tasks: [newT, ...latest.tasks] }, { app: 'org.pyxis.tasks' })) {
             throw new Error('Could not save the task');
           }
           onLaunch('org.pyxis.tasks', 'Tasks');
@@ -310,7 +310,7 @@ export const DesktopSearch: React.FC<DesktopSearchProps> = ({ onLaunch, onActive
         type: 'task' as const,
         section: 'pim' as const,
         title: task.text,
-        subtitle: task.done ? t('Done') : task.priority ? t('{priority} priority', { priority: task.priority }) : undefined,
+        subtitle: task.done ? t('Done') : task.priority && task.priority !== 'none' ? t('{priority} priority', { priority: task.priority }) : undefined,
         badge: 'Task',
 
         icon: task.done ? <DoneGlyph size={18} /> : <TasksGlyph size={18} />,
