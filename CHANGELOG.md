@@ -10,6 +10,8 @@ need the matching Evo, Echo and vela bridge entries from that changelog.
 
 ## [Unreleased]
 
+## [0.8.0-alpha8] - 2026-12-29
+
 Alpha 8 ("First impressions").
 
 ### Added
